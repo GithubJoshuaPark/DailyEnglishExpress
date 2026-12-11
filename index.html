@@ -273,25 +273,31 @@
       line-height: 1.5;
     }
 
-    /* Card scene */
-    .card-scene {
-      perspective: 1400px;
-      margin: auto 0;
+    /* Flashcard View & Card scene */
+    #flashcardView {
       flex: 1;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .card-scene {
+      perspective: 1400px;
+      flex: 1;
+      display: flex;
+      align-items: stretch;
       justify-content: center;
-      min-height: 220px;
-      max-height: 620px;
-      padding: 16px 0;
+      min-height: 360px;
+      max-height: 680px;
+      padding: 10px 0 14px;
       touch-action: pan-y;
       user-select: none;
     }
 
     .card-flipper {
       width: 100%;
-      min-height: 380px;
-      max-height: 520px;
+      height: 100%;
+      min-height: 410px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -317,13 +323,15 @@
       height: 100%;
       background: var(--surface);
       border-radius: 28px;
-      padding: 32px 28px;
+      padding: 24px 22px;
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       justify-content: space-between;
       overflow-y: auto;
     }
@@ -512,29 +520,31 @@
       font-weight: 500;
     }
 
-    /* Controls */
-    .controls {
+    /* Common Bottom Dock Layout */
+    .bottom-dock {
+      margin-top: auto;
+      padding-top: 6px;
+      padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: auto;
+      gap: 8px;
     }
 
-    .nav-row {
+    .dock-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .btn-arrow {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
+      width: 48px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--line);
       color: var(--ink);
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -548,17 +558,11 @@
       background: var(--surface2);
     }
 
-    .counter {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-
     .btn-primary {
-      width: 100%;
-      padding: 16px;
-      border-radius: 18px;
+      flex: 1;
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 16px;
       border: 0;
       background: var(--accent);
       color: var(--on-accent);
@@ -579,11 +583,26 @@
       filter: brightness(0.94);
     }
 
-    .swipe-hint {
-      text-align: center;
+    .dock-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .counter {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .swipe-hint {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     /* Modals / Sheets (Quiz, All, Browse) */
@@ -1049,17 +1068,20 @@
         </div>
       </main>
 
-      <!-- Bottom Controls -->
-      <footer class="controls stagger-in">
-        <div class="nav-row">
+      <!-- Common Bottom Dock -->
+      <footer class="bottom-dock stagger-in">
+        <div class="dock-row">
           <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
-          <div class="counter" id="cardPos">1 / 48</div>
+          <button type="button" class="btn-primary" id="primaryBtn">
+            <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+          </button>
           <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
         </div>
-        <button type="button" class="btn-primary" id="primaryBtn">
-          <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
-        </button>
-        <div class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</div>
+        <div class="dock-meta">
+          <span class="counter" id="cardPos">1 / 48</span>
+          <span>·</span>
+          <span class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</span>
+        </div>
       </footer>
     </div>
 
@@ -2233,7 +2255,7 @@
 
     function openFlashcardView() {
       browseView.style.display = 'none';
-      flashcardView.style.display = 'block';
+      flashcardView.style.display = 'flex';
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
