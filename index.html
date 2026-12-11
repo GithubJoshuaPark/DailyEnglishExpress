@@ -90,7 +90,7 @@
     .wrap {
       max-width: 640px;
       margin: 0 auto;
-      padding: 18px 18px 16px;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -99,7 +99,7 @@
 
     @media (max-width: 480px) {
       .wrap {
-        padding: 14px 16px 12px;
+        padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
       }
     }
 
@@ -140,15 +140,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .brand .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .topbar-actions {
@@ -192,14 +185,15 @@
       border: 1px solid var(--line);
       color: var(--ink);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
@@ -698,8 +692,7 @@
     <!-- Top bar -->
     <header class="topbar stagger-in">
       <div class="brand">
-        <span id="brandLabel">38 everyday expressions</span>
-        <span class="badge" id="brandBadge">Learn with Maxx</span>
+        <span id="brandLabel">38 Idioms</span>
       </div>
       <div class="topbar-actions">
         <!-- Language Switcher (전역규칙 0단계: 한 / En) -->
