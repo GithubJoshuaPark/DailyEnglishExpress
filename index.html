@@ -1209,12 +1209,16 @@
     let order = []; // index order of DATA items
     let pos = 0; // current index in order
     let isFlipped = false;
-    let knownSet = new Set(); // memory only
+    let knownSet = new Set(); // localStorage persisted indices
     let seenArray = []; // localStorage persisted indices
+    let quizHistory = []; // localStorage persisted quiz results
     let soundEnabled = true;
 
     // LocalStorage keys
     const KEY_SEEN = 'english-expressions-practice:seen';
+    const KEY_KNOWN = 'english-expressions-practice:known';
+    const KEY_QUIZ_HISTORY = 'english-expressions-practice:quiz-history';
+    const KEY_LANG = 'english-expressions-practice:lang';
     const KEY_SOUND = 'english-expressions-practice:page-sound';
 
     // Elements
@@ -1365,6 +1369,61 @@
         seenArray.sort((a, b) => a - b);
         saveSeen();
       }
+    }
+
+    // --- LocalStorage Known & Quiz History Management ---
+    function loadKnown() {
+      try {
+        const raw = localStorage.getItem(KEY_KNOWN);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            knownSet = new Set(parsed.filter(idx => typeof idx === 'number' && idx >= 0 && idx < DATA.length));
+          }
+        }
+      } catch (e) {
+        knownSet = new Set();
+      }
+    }
+
+    function saveKnown() {
+      try {
+        localStorage.setItem(KEY_KNOWN, JSON.stringify(Array.from(knownSet).sort((a, b) => a - b)));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function loadQuizHistory() {
+      try {
+        const raw = localStorage.getItem(KEY_QUIZ_HISTORY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            quizHistory = parsed;
+            if (quizHistory.length > 0 && statQuiz) {
+              const last = quizHistory[0];
+              if (last && typeof last.score === 'number') {
+                statQuiz.textContent = `Quiz: ${last.score} / ${last.total || 10}`;
+              }
+            }
+          }
+        }
+      } catch (e) {
+        quizHistory = [];
+      }
+    }
+
+    function saveQuizResult(score, mistakes) {
+      try {
+        const entry = {
+          date: new Date().toISOString(),
+          score: score,
+          total: 10,
+          mistakes: (mistakes || []).map(m => ({ id: m.id || '', e: m.e, k: m.k }))
+        };
+        quizHistory = [entry].concat(quizHistory).slice(0, 10);
+        localStorage.setItem(KEY_QUIZ_HISTORY, JSON.stringify(quizHistory));
+      } catch (e) {}
     }
 
     function priorityOrder() {
@@ -1894,14 +1953,14 @@
       moreMenu.classList.remove('open');
       if (!order.length) return;
       knownSet.add(order[pos]);
-      updateStats();
+      saveKnown();
     });
 
     markLearn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       if (!order.length) return;
       knownSet.delete(order[pos]);
-      updateStats();
+      saveKnown();
     });
 
     // Shuffle (Fisher-Yates)
@@ -2052,6 +2111,7 @@
     function renderQuizEnd() {
       const score = quizState.score;
       statQuiz.textContent = `Quiz: ${score} / 10`;
+      saveQuizResult(score, quizState.mistakes);
 
       let message = '';
       if (score === 10) {
@@ -2476,8 +2536,14 @@
     }
 
     // --- Language Toggle Logic (전역규칙 i18n 한/En) ---
-    function setLanguage(lang) {
+    function setLanguage(lang, persist = true) {
       currentLang = lang;
+      document.documentElement.lang = lang;
+      if (persist) {
+        try {
+          localStorage.setItem(KEY_LANG, lang);
+        } catch (e) {}
+      }
       langKo.classList.toggle('active', lang === 'ko');
       langEn.classList.toggle('active', lang === 'en');
       updateDynamicCounts();
@@ -2546,6 +2612,8 @@
       BROWSE_KEYWORDS = items.map(it => it.keywords || []);
       buildSearchIndex();
       loadSeen();
+      loadKnown();
+      loadQuizHistory();
       order = priorityOrder();
       if (preservePosition && prevId) {
         const foundPos = order.findIndex(idx => (DATA[idx].id || DATA[idx].e) === prevId);
@@ -2595,20 +2663,18 @@
         }
       }
 
-      // Check URL parameter (?lang=en / ?lang=ko)
+      // Check URL parameter (?lang=en / ?lang=ko), then saved preference, then browser language
       const urlParams = new URLSearchParams(window.location.search);
       const paramLang = urlParams.get('lang');
-      if (paramLang === 'en') {
-        setLanguage('en');
-      } else if (paramLang === 'ko') {
-        setLanguage('ko');
+      let savedLang = null;
+      try { savedLang = localStorage.getItem(KEY_LANG); } catch (_) {}
+      if (paramLang === 'en' || paramLang === 'ko') {
+        setLanguage(paramLang, true);
+      } else if (savedLang === 'en' || savedLang === 'ko') {
+        setLanguage(savedLang, false);
       } else {
         const userLang = navigator.language || navigator.userLanguage || '';
-        if (userLang.startsWith('en')) {
-          setLanguage('en');
-        } else {
-          setLanguage('ko');
-        }
+        setLanguage(userLang.startsWith('en') ? 'en' : 'ko', false);
       }
 
       loadSoundSetting();
