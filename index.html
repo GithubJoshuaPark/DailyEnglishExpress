@@ -419,6 +419,99 @@
       margin-bottom: 16px;
     }
 
+    /* Common Listen Button & Example Box (Touch-Flip Isolated) */
+    .btn-listen {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 143, 122, 0.28);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-listen:active {
+      transform: scale(0.94);
+    }
+
+    .btn-listen svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-listen.speaking {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+    }
+
+    .btn-listen.speaking .wave-1,
+    .btn-listen.speaking .wave-2 {
+      animation: speakPulse 0.9s ease-in-out infinite;
+    }
+
+    .btn-listen.speaking .wave-2 {
+      animation-delay: 0.2s;
+    }
+
+    @keyframes speakPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .front-listen-wrap {
+      margin-top: 18px;
+    }
+
+    .example-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(11, 143, 122, 0.22);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 2px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .example-box {
+        border-color: rgba(62, 201, 174, 0.28);
+        border-left-color: var(--accent);
+      }
+      .btn-listen {
+        border-color: rgba(62, 201, 174, 0.32);
+      }
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .example-box .sub-heading {
+      margin-bottom: 0;
+      color: var(--accent);
+    }
+
+    .example-box .body-text {
+      margin-bottom: 0;
+      font-weight: 500;
+    }
+
     /* Controls */
     .controls {
       display: flex;
@@ -767,6 +860,16 @@
         <div class="face face-front" id="cardFront">
           <span class="tag-seen" id="tagSeen">SEEN</span>
           <div class="expr-main" id="frontExpr">What's the T?</div>
+          <div class="front-listen-wrap no-flip">
+            <button type="button" class="btn-listen no-flip" id="btnSpeakFront" aria-label="Listen expression">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span id="listenFrontLabel">듣기</span>
+            </button>
+          </div>
           <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
         </div>
         <!-- Back -->
@@ -779,8 +882,20 @@
           <div>
             <div class="sub-heading" id="backWhyLabel">Why it means that · 왜?</div>
             <div class="body-text" id="backWhy">T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.</div>
-            <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
-            <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
+            <div class="example-box no-flip" id="exampleBox">
+              <div class="example-header">
+                <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
+                <button type="button" class="btn-listen no-flip" id="btnSpeakExample" aria-label="Listen example">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span id="listenExLabel">듣기</span>
+                </button>
+              </div>
+              <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1461,6 +1576,7 @@
     }
 
     function flipCard() {
+      stopSpeaking();
       isFlipped = !isFlipped;
       cardFlipper.classList.toggle('flipped', isFlipped);
       updatePrimary();
@@ -1470,6 +1586,7 @@
     }
 
     function navigate(delta, playSound = 1) {
+      stopSpeaking();
       const oldPos = pos;
       pos = (pos + delta + order.length) % order.length;
       renderCard(true);
@@ -1549,8 +1666,9 @@
     cardScene.addEventListener('pointerup', endDrag);
     cardScene.addEventListener('pointercancel', endDrag);
 
-    // Click on card flipper (differentiate from drag)
+    // Click on card flipper (differentiate from drag and ignore .no-flip isolated zones)
     cardFlipper.addEventListener('click', (e) => {
+      if (e.target.closest('.no-flip')) return;
       if (Math.abs(e.clientX - pointerStartX) < 8) {
         flipCard();
       }
@@ -1600,22 +1718,75 @@
       renderCard(false);
     });
 
-    // SpeechSynthesis (Listen)
+    // Common SpeechSynthesis (Listen) helper
+    const btnSpeakFront = document.getElementById('btnSpeakFront');
+    const btnSpeakExample = document.getElementById('btnSpeakExample');
+    const listenFrontLabel = document.getElementById('listenFrontLabel');
+    const listenExLabel = document.getElementById('listenExLabel');
+    let activeSpeakBtn = null;
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove('speaking');
+        activeSpeakBtn = null;
+      }
+    }
+
+    function speakEnglish(rawText, btnEl) {
+      if (!('speechSynthesis' in window)) return;
+      if (activeSpeakBtn === btnEl && btnEl.classList.contains('speaking')) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+      let text = String(rawText || '').replace(/[“”"]/g, '').trim();
+      if (text === '86') text = 'eighty-six';
+      if (!text) return;
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us'))
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (enVoice) utter.voice = enVoice;
+
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        activeSpeakBtn = btnEl;
+      }
+      utter.onend = () => {
+        if (btnEl) btnEl.classList.remove('speaking');
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+      };
+      utter.onerror = () => {
+        if (btnEl) btnEl.classList.remove('speaking');
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+      };
+      setTimeout(() => {
+        window.speechSynthesis.speak(utter);
+      }, 20);
+    }
+
     listenBtn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       const item = DATA[order[pos]];
-      let text = item.e;
-      // Special rule: 86 pronounced as "eighty-six"
-      if (text === '86') {
-        text = 'eighty-six';
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = 0.9;
-        window.speechSynthesis.speak(utter);
-      }
+      speakEnglish(item.e, null);
+    });
+
+    btnSpeakFront.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = DATA[order[pos]];
+      speakEnglish(item.e, btnSpeakFront);
+    });
+
+    btnSpeakExample.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = DATA[order[pos]];
+      speakEnglish(item.x, btnSpeakExample);
     });
 
     // I know this / Still learning
@@ -2136,6 +2307,8 @@
         swipeHint.textContent = 'Swipe left/right ← →';
         backWhyLabel.textContent = 'Why it means that';
         backExampleLabel.textContent = 'Example';
+        listenFrontLabel.textContent = 'Listen';
+        listenExLabel.textContent = 'Listen';
         browseInput.placeholder = 'Search keywords (e.g. nervous, tea, again)';
       } else {
         moreText.textContent = '더보기';
@@ -2143,6 +2316,8 @@
         swipeHint.textContent = '좌우로 쓸어 넘기기 · Swipe ← →';
         backWhyLabel.textContent = 'Why it means that · 왜?';
         backExampleLabel.textContent = 'Example · 예문';
+        listenFrontLabel.textContent = '듣기';
+        listenExLabel.textContent = '듣기';
         browseInput.placeholder = '연관 단어 검색 (예: 긴장, tea, 원점)';
       }
       loadSoundSetting();
