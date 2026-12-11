@@ -156,7 +156,7 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     /* Language switcher (한/En) */
@@ -2617,6 +2617,18 @@
     }
 
     initApp();
+  </script>
+  <script src="assets/font-size-toggle.js"></script>
+  <script>
+    if (window.PickleFontSize) {
+      window.pklFontSizeCtrl = window.PickleFontSize.mount('.topbar-actions', {
+        insertBefore: '.lang-pill',
+        storageKey: 'dee:font-size-step',
+        exclude: ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
+        getLang: function () { return typeof currentLang !== 'undefined' ? currentLang : 'ko'; },
+        onChange: function () { if (typeof playTap === 'function') playTap(); }
+      });
+    }
   </script>
 </body>
 </html>
