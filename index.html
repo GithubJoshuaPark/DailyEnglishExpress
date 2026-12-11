@@ -1749,6 +1749,9 @@
       if (isFlipped) {
         markSeen(dataIdx);
       }
+      if (typeof prefetchCardAudio === 'function') {
+        prefetchCardAudio(pos);
+      }
     }
 
     function updatePrimary() {
@@ -1981,6 +1984,101 @@
       }, 20);
     }
 
+    const AUDIO_DB_NAME = 'dee-audio-db-v1';
+    const AUDIO_STORE_NAME = 'audioBlobs';
+    const audioBlobCache = new Map();
+    const audioPendingCache = new Map();
+    let audioDbPromise = null;
+
+    function openAudioDB() {
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      if (audioDbPromise) return audioDbPromise;
+      audioDbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(AUDIO_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+              db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+      return audioDbPromise;
+    }
+
+    function idbGetAudio(db, key) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function idbPutAudio(db, key, blob) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).put({ key, blob, size: blob.size, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function loadAudioIntoCache(key) {
+      if (!key) return null;
+      if (audioBlobCache.has(key)) return audioBlobCache.get(key);
+      if (audioPendingCache.has(key)) return audioPendingCache.get(key);
+
+      const url = 'audio/' + key + '.mp3';
+      const task = (async () => {
+        try {
+          const db = await openAudioDB();
+          let blob = db ? await idbGetAudio(db, key) : null;
+          if (!blob) {
+            const resp = await fetch(url);
+            if (!resp || !resp.ok) return null;
+            blob = await resp.blob();
+            if (db && blob) {
+              await idbPutAudio(db, key, blob);
+            }
+          }
+          const blobUrl = URL.createObjectURL(blob);
+          audioBlobCache.set(key, blobUrl);
+          return blobUrl;
+        } catch (_) {
+          return null;
+        } finally {
+          audioPendingCache.delete(key);
+        }
+      })();
+      audioPendingCache.set(key, task);
+      return task;
+    }
+
+    function prefetchCardAudio(posIdx) {
+      if (!order.length) return;
+      const targets = [posIdx];
+      if (posIdx + 1 < order.length) targets.push(posIdx + 1);
+      targets.forEach((p) => {
+        const prefix = String(order[p] + 1).padStart(2, '0');
+        loadAudioIntoCache(prefix + '-e');
+        loadAudioIntoCache(prefix + '-ex');
+      });
+    }
+
     function speakEnglish(rawText, btnEl, audioKey) {
       if (btnEl && activeSpeakBtn === btnEl && btnEl.classList.contains('speaking')) {
         stopSpeaking();
@@ -1993,7 +2091,12 @@
       }
       if (audioKey) {
         try {
-          const audio = new Audio('audio/' + audioKey + '.mp3');
+          const cachedSrc = audioBlobCache.get(audioKey);
+          const src = cachedSrc || ('audio/' + audioKey + '.mp3');
+          if (!cachedSrc) {
+            loadAudioIntoCache(audioKey);
+          }
+          const audio = new Audio(src);
           activeAudio = audio;
           let fellBack = false;
           const triggerFallback = () => {
