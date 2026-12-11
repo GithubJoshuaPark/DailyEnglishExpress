@@ -560,6 +560,7 @@
     }
 
     .btn-primary {
+      width: 100%;
       flex: 1;
       height: 50px;
       padding: 0 16px;
@@ -2090,7 +2091,7 @@
       html += `
         </div>
         <div class="quiz-feedback" id="quizFeedback"></div>
-        <button type="button" class="btn-primary" id="quizNextBtn" style="display:none;">
+        <button type="button" class="btn-primary" id="quizNextBtn" style="display:none; margin: 14px auto 0;">
           ${quizState.current === 9 ? 'See my score →' : 'Next question →'}
         </button>
       `;
