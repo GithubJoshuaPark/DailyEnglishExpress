@@ -629,14 +629,15 @@
     .sheet {
       width: 100%;
       max-width: 640px;
-      max-height: 88dvh;
+      height: calc(100dvh - max(18px, env(safe-area-inset-top, 18px)));
+      max-height: calc(100dvh - max(18px, env(safe-area-inset-top, 18px)));
       background: var(--surface);
-      border-radius: 28px 28px 0 0;
-      padding: 24px 20px 28px;
+      border-radius: 26px 26px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 12px));
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes slideUp {
@@ -676,8 +677,10 @@
 
     .sheet-body {
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       flex: 1;
       padding-right: 4px;
+      padding-bottom: 24px;
     }
 
     /* Quiz styles */
