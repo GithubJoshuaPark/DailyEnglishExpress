@@ -777,6 +777,153 @@
       border-color: var(--accent);
     }
 
+    /* Browse Dedicated View (Clean & Roomy) */
+    .btn-back-link {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-back-link:active {
+      opacity: 0.7;
+    }
+
+    .browse-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    .browse-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    .search-box-wrap {
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input-roomy {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      touch-action: manipulation;
+      transition: box-shadow 0.15s ease;
+      -webkit-appearance: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .search-input-roomy {
+        background: var(--surface2);
+      }
+    }
+
+    .search-input-roomy:focus {
+      box-shadow: 0 0 0 4px rgba(11, 143, 122, 0.22);
+    }
+
+    .search-input-roomy::placeholder {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .browse-count-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .browse-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 40px;
+    }
+
+    .browse-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .browse-card {
+        background: var(--surface2);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    .browse-card:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .browse-card .bc-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .browse-card .bc-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .browse-card .bc-mean {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
     /* Reduced motion override */
     @media (prefers-reduced-motion: reduce) {
       * {
@@ -853,66 +1000,87 @@
       </div>
     </header>
 
-    <!-- Main Flashcard Scene -->
-    <main class="card-scene stagger-in" id="cardScene">
-      <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
-        <!-- Front -->
-        <div class="face face-front" id="cardFront">
-          <span class="tag-seen" id="tagSeen">SEEN</span>
-          <div class="expr-main" id="frontExpr">What's the T?</div>
-          <div class="front-listen-wrap no-flip">
-            <button type="button" class="btn-listen no-flip" id="btnSpeakFront" aria-label="Listen expression">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              </svg>
-              <span id="listenFrontLabel">듣기</span>
-            </button>
+    <!-- Flashcard View -->
+    <div id="flashcardView">
+      <main class="card-scene stagger-in" id="cardScene">
+        <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
+          <!-- Front -->
+          <div class="face face-front" id="cardFront">
+            <span class="tag-seen" id="tagSeen">SEEN</span>
+            <div class="expr-main" id="frontExpr">What's the T?</div>
+            <div class="front-listen-wrap no-flip">
+              <button type="button" class="btn-listen no-flip" id="btnSpeakFront" aria-label="Listen expression">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span id="listenFrontLabel">듣기</span>
+              </button>
+            </div>
+            <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
           </div>
-          <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
-        </div>
-        <!-- Back -->
-        <div class="face face-back" id="cardBack">
-          <div>
-            <div class="expr-title" id="backExpr">What's the T?</div>
-            <div class="mean-en" id="backMeanEn">What's the gossip?</div>
-            <div class="mean-ko kr" id="backMeanKo">무슨 소문 있어?</div>
-          </div>
-          <div>
-            <div class="sub-heading" id="backWhyLabel">Why it means that · 왜?</div>
-            <div class="body-text" id="backWhy">T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.</div>
-            <div class="example-box no-flip" id="exampleBox">
-              <div class="example-header">
-                <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
-                <button type="button" class="btn-listen no-flip" id="btnSpeakExample" aria-label="Listen example">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                    <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                  </svg>
-                  <span id="listenExLabel">듣기</span>
-                </button>
+          <!-- Back -->
+          <div class="face face-back" id="cardBack">
+            <div>
+              <div class="expr-title" id="backExpr">What's the T?</div>
+              <div class="mean-en" id="backMeanEn">What's the gossip?</div>
+              <div class="mean-ko kr" id="backMeanKo">무슨 소문 있어?</div>
+            </div>
+            <div>
+              <div class="sub-heading" id="backWhyLabel">Why it means that · 왜?</div>
+              <div class="body-text" id="backWhy">T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.</div>
+              <div class="example-box no-flip" id="exampleBox">
+                <div class="example-header">
+                  <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
+                  <button type="button" class="btn-listen no-flip" id="btnSpeakExample" aria-label="Listen example">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span id="listenExLabel">듣기</span>
+                  </button>
+                </div>
+                <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
               </div>
-              <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
 
-    <!-- Bottom Controls -->
-    <footer class="controls stagger-in">
-      <div class="nav-row">
-        <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
-        <div class="counter" id="cardPos">1 / 48</div>
-        <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
-      </div>
-      <button type="button" class="btn-primary" id="primaryBtn">
-        <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+      <!-- Bottom Controls -->
+      <footer class="controls stagger-in">
+        <div class="nav-row">
+          <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
+          <div class="counter" id="cardPos">1 / 48</div>
+          <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
+        </div>
+        <button type="button" class="btn-primary" id="primaryBtn">
+          <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+        </button>
+        <div class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</div>
+      </footer>
+    </div>
+
+    <!-- Browse Dedicated View (Clean & Roomy, replaces modal sheet) -->
+    <div id="browseView" style="display: none;">
+      <button type="button" class="btn-back-link" id="btnBackToCards">
+        ‹ 플래시카드로 돌아가기 · Back to flashcards
       </button>
-      <div class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</div>
-    </footer>
+      <h1 class="browse-title" id="browseHeading">찾아보기</h1>
+      <p class="browse-desc kr" id="browseDesc">
+        그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />
+        예: 긴장 · 곤란 · 비밀 · nervous
+      </p>
+      <div class="search-box-wrap">
+        <input type="text" class="search-input-roomy" id="browseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
+      </div>
+      <div class="browse-count-label" id="browseCountLabel">
+        전체 48개 · All 48 expressions
+      </div>
+      <div class="browse-card-list" id="browseResults"></div>
+    </div>
   </div>
 
   <!-- Quiz Sheet -->
@@ -937,20 +1105,6 @@
       </div>
       <div class="sheet-body" id="listBody">
         <!-- Injected via JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Browse Sheet -->
-  <div class="sheet-overlay" id="browseSheet">
-    <div class="sheet">
-      <div class="sheet-header">
-        <div class="sheet-title" id="browseTitle">찾아보기 · Browse</div>
-        <button type="button" class="btn-close" id="browseCloseBtn">✕</button>
-      </div>
-      <div class="sheet-body">
-        <input type="text" class="search-input" id="browseInput" placeholder="연관 단어 검색 (예: 긴장, tea, 원점)" />
-        <div id="browseResults"></div>
       </div>
     </div>
   </div>
@@ -1393,17 +1547,21 @@
     const statKnow = document.getElementById('statKnow');
     const statQuiz = document.getElementById('statQuiz');
 
-    // Sheets
+    // Views & Sheets
+    const flashcardView = document.getElementById('flashcardView');
+    const browseView = document.getElementById('browseView');
+    const btnBackToCards = document.getElementById('btnBackToCards');
+    const browseHeading = document.getElementById('browseHeading');
+    const browseDesc = document.getElementById('browseDesc');
+    const browseInput = document.getElementById('browseInput');
+    const browseCountLabel = document.getElementById('browseCountLabel');
+    const browseResults = document.getElementById('browseResults');
     const quizSheet = document.getElementById('quizSheet');
     const quizBody = document.getElementById('quizBody');
     const quizCloseBtn = document.getElementById('quizCloseBtn');
     const listSheet = document.getElementById('listSheet');
     const listBody = document.getElementById('listBody');
     const listCloseBtn = document.getElementById('listCloseBtn');
-    const browseSheet = document.getElementById('browseSheet');
-    const browseInput = document.getElementById('browseInput');
-    const browseResults = document.getElementById('browseResults');
-    const browseCloseBtn = document.getElementById('browseCloseBtn');
 
     // Language buttons
     const langKo = document.getElementById('langKo');
@@ -1715,6 +1873,7 @@
 
     menuCards.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      openFlashcardView();
       renderCard(false);
     });
 
@@ -1737,7 +1896,7 @@
 
     function speakEnglish(rawText, btnEl) {
       if (!('speechSynthesis' in window)) return;
-      if (activeSpeakBtn === btnEl && btnEl.classList.contains('speaking')) {
+      if (btnEl && activeSpeakBtn === btnEl && btnEl.classList.contains('speaking')) {
         stopSpeaking();
         return;
       }
@@ -2030,72 +2189,127 @@
 
     listCloseBtn.addEventListener('click', () => listSheet.classList.remove('open'));
 
-    // --- Browse Search ---
+    // --- Pre-tokenized Search Index & Browse Dedicated View ---
+    function tokenizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/[“”".,!?;:()\-—/·]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    const SEARCH_INDEX = DATA.map((item, idx) => {
+      const kw = BROWSE_KEYWORDS[idx] || '';
+      const tokens = Array.from(new Set([
+        ...tokenizeText(item.e),
+        ...tokenizeText(item.m),
+        ...tokenizeText(item.k),
+        ...tokenizeText(item.w),
+        ...tokenizeText(item.x),
+        ...tokenizeText(kw)
+      ]));
+      return {
+        idx,
+        item,
+        exprLower: item.e.toLowerCase().replace(/[’']/g, "'"),
+        koLower: item.k.toLowerCase(),
+        kwLower: kw.toLowerCase(),
+        tokens,
+        fullCorpus: tokens.join(' ')
+      };
+    });
+
+    function openBrowseView() {
+      moreMenu.classList.remove('open');
+      stopSpeaking();
+      flashcardView.style.display = 'none';
+      browseView.style.display = 'block';
+      browseInput.value = '';
+      searchBrowse('');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setTimeout(() => browseInput.focus(), 120);
+    }
+
+    function openFlashcardView() {
+      browseView.style.display = 'none';
+      flashcardView.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
     function searchBrowse(query) {
-      const q = query.trim().toLowerCase().replace(/[’']/g, "'");
+      const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
+      let itemsToRender = [];
+
       if (!q) {
-        browseResults.innerHTML = '';
-        return;
-      }
-      const tokens = q.split(/\s+/);
-
-      const scored = [];
-      DATA.forEach((item, idx) => {
-        const kw = BROWSE_KEYWORDS[idx] || '';
-        const corpus = `${item.e} ${item.m} ${item.k} ${item.w} ${item.x} ${kw}`.toLowerCase().replace(/[’']/g, "'");
-
-        const allMatch = tokens.every(tok => corpus.includes(tok));
-        if (allMatch) {
-          let score = 0;
-          if (item.e.toLowerCase().startsWith(q)) score += 40;
-          else if (item.e.toLowerCase().includes(q)) score += 30;
-          if (item.k.includes(q)) score += 25;
-          if (kw.toLowerCase().includes(q)) score += 20;
-          score += 10;
-          scored.push({ idx, item, score });
+        browseCountLabel.textContent = currentLang === 'en'
+          ? `All ${DATA.length} expressions`
+          : `전체 ${DATA.length}개 · All ${DATA.length} expressions`;
+        itemsToRender = SEARCH_INDEX;
+      } else {
+        const qTokens = q.split(/\s+/).filter(Boolean);
+        const scored = [];
+        for (let i = 0; i < SEARCH_INDEX.length; i++) {
+          const entry = SEARCH_INDEX[i];
+          const allMatch = qTokens.every(tok =>
+            entry.tokens.some(t => t.includes(tok)) || entry.fullCorpus.includes(tok)
+          );
+          if (allMatch) {
+            let score = 0;
+            if (entry.exprLower.startsWith(q)) score += 40;
+            else if (entry.exprLower.includes(q)) score += 30;
+            if (entry.koLower.includes(q)) score += 25;
+            if (entry.kwLower.includes(q)) score += 20;
+            qTokens.forEach(tok => {
+              if (entry.tokens.some(t => t === tok)) score += 15;
+              else if (entry.tokens.some(t => t.startsWith(tok))) score += 10;
+            });
+            score += 5;
+            scored.push({ idx: entry.idx, item: entry.item, score });
+          }
         }
-      });
+        scored.sort((a, b) => b.score - a.score);
+        itemsToRender = scored;
 
-      scored.sort((a, b) => b.score - a.score);
+        browseCountLabel.textContent = currentLang === 'en'
+          ? `${itemsToRender.length} expression${itemsToRender.length === 1 ? '' : 's'} found`
+          : `검색 결과 ${itemsToRender.length}개 · ${itemsToRender.length} found`;
+      }
 
-      if (scored.length === 0) {
-        browseResults.innerHTML = '<div style="padding: 20px; text-align:center; color:var(--muted);">검색 결과가 없어요.</div>';
+      if (itemsToRender.length === 0) {
+        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${currentLang === 'en' ? 'No matching expressions found.' : '검색 결과가 없어요.'}</div>`;
         return;
       }
 
       let html = '';
-      scored.forEach(res => {
+      itemsToRender.forEach(res => {
         html += `
-          <div class="list-item" data-idx="${res.idx}">
-            <div class="li-expr">${res.item.e}</div>
-            <div class="li-mean kr">${res.item.k}</div>
+          <div class="browse-card" data-idx="${res.idx}">
+            <div class="bc-title">
+              <span class="bc-num">${res.idx + 1}</span>
+              <span class="bc-expr">${res.item.e}</span>
+            </div>
+            <div class="bc-mean kr">${res.item.k}</div>
           </div>
         `;
       });
       browseResults.innerHTML = html;
 
-      browseResults.querySelectorAll('.list-item').forEach(el => {
+      browseResults.querySelectorAll('.browse-card').forEach(el => {
         el.addEventListener('click', () => {
           const targetDataIdx = parseInt(el.dataset.idx, 10);
           const foundPos = order.indexOf(targetDataIdx);
           if (foundPos !== -1) pos = foundPos;
-          browseSheet.classList.remove('open');
+          openFlashcardView();
           renderCard(false);
           if (!isFlipped) flipCard();
         });
       });
     }
 
-    menuBrowse.addEventListener('click', () => {
-      moreMenu.classList.remove('open');
-      browseInput.value = '';
-      browseResults.innerHTML = '';
-      browseSheet.classList.add('open');
-      setTimeout(() => browseInput.focus(), 150);
-    });
-
+    btnBackToCards.addEventListener('click', openFlashcardView);
+    menuBrowse.addEventListener('click', openBrowseView);
     browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
-    browseCloseBtn.addEventListener('click', () => browseSheet.classList.remove('open'));
 
     // --- Zero-Dependency Client A4 PDF Generator (Step 17) ---
     downloadPdf.addEventListener('click', async () => {
@@ -2309,7 +2523,10 @@
         backExampleLabel.textContent = 'Example';
         listenFrontLabel.textContent = 'Listen';
         listenExLabel.textContent = 'Listen';
-        browseInput.placeholder = 'Search keywords (e.g. nervous, tea, again)';
+        btnBackToCards.textContent = '‹ Back to flashcards';
+        browseHeading.textContent = 'Browse';
+        browseDesc.innerHTML = 'Can\'t recall the exact idiom? Search by related keywords or situation.<br />Ex: nervous, stuck, secret, comparison';
+        browseInput.placeholder = 'Search by keyword · Search';
       } else {
         moreText.textContent = '더보기';
         frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
@@ -2318,7 +2535,13 @@
         backExampleLabel.textContent = 'Example · 예문';
         listenFrontLabel.textContent = '듣기';
         listenExLabel.textContent = '듣기';
-        browseInput.placeholder = '연관 단어 검색 (예: 긴장, tea, 원점)';
+        btnBackToCards.textContent = '‹ 플래시카드로 돌아가기 · Back to flashcards';
+        browseHeading.textContent = '찾아보기';
+        browseDesc.innerHTML = '그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />예: 긴장 · 곤란 · 비밀 · nervous';
+        browseInput.placeholder = '연관 단어로 검색 · Search';
+      }
+      if (browseView && browseView.style.display !== 'none') {
+        searchBrowse(browseInput.value);
       }
       loadSoundSetting();
       renderCard(false);
