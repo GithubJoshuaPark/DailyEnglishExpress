@@ -1723,6 +1723,7 @@
     function renderCard(resetFlip = true) {
       if (!order.length) return;
       if (resetFlip) isFlipped = false;
+      cardFlipper.style.transform = '';
       cardFlipper.classList.toggle('flipped', isFlipped);
 
       const dataIdx = order[pos];
@@ -1759,6 +1760,7 @@
     function flipCard() {
       stopSpeaking();
       isFlipped = !isFlipped;
+      cardFlipper.style.transform = '';
       cardFlipper.classList.toggle('flipped', isFlipped);
       updatePrimary();
       if (isFlipped) {
