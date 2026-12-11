@@ -1018,7 +1018,7 @@
     <!-- Top bar -->
     <header class="topbar stagger-in">
       <div class="brand">
-        <span id="brandLabel">48 Idioms</span>
+        <span id="brandLabel">Idioms</span>
       </div>
       <div class="topbar-actions">
         <!-- Language Switcher (전역규칙 0단계: 한 / En) -->
@@ -1050,7 +1050,7 @@
             <span>퀴즈 · Quiz</span>
           </button>
           <button type="button" class="menu-item" id="menuList">
-            <span>전체 48개 · All 48</span>
+            <span>전체 · All</span>
           </button>
           <button type="button" class="menu-item" id="menuBrowse">
             <span>찾아보기 · Browse</span>
@@ -1079,7 +1079,7 @@
           </button>
           <div class="menu-divider"></div>
           <div class="menu-stat" id="menuStats">
-            <span id="statSeen">0 / 48 seen</span> · <span id="statKnow">0 known</span><br />
+            <span id="statSeen">0 / 0 seen</span> · <span id="statKnow">0 known</span><br />
             <span id="statQuiz">Quiz: not started</span>
           </div>
         </div>
@@ -1145,7 +1145,7 @@
           <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
         </div>
         <div class="dock-meta">
-          <span class="counter" id="cardPos">1 / 48</span>
+          <span class="counter" id="cardPos">— / —</span>
           <span>·</span>
           <span class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</span>
         </div>
@@ -1166,7 +1166,7 @@
         <input type="text" class="search-input-roomy" id="browseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="browse-count-label" id="browseCountLabel">
-        전체 48개 · All 48 expressions
+        전체 · All expressions
       </div>
       <div class="browse-card-list" id="browseResults"></div>
     </div>
@@ -1189,7 +1189,7 @@
   <div class="sheet-overlay" id="listSheet">
     <div class="sheet">
       <div class="sheet-header">
-        <div class="sheet-title" id="listTitle">전체 48개 표현 · All 48</div>
+        <div class="sheet-title" id="listTitle">전체 표현 · All</div>
         <button type="button" class="btn-close" id="listCloseBtn">✕</button>
       </div>
       <div class="sheet-body" id="listBody">
@@ -1720,6 +1720,7 @@
     const AUDIO_STORE_NAME = 'audioBlobs';
     const audioBlobCache = new Map();
     const audioPendingCache = new Map();
+    const failedAudioKeys = new Set();
     let audioDbPromise = null;
 
     function openAudioDB() {
@@ -1771,6 +1772,7 @@
 
     async function loadAudioIntoCache(key) {
       if (!key) return null;
+      if (failedAudioKeys.has(key)) return null;
       if (audioBlobCache.has(key)) return audioBlobCache.get(key);
       if (audioPendingCache.has(key)) return audioPendingCache.get(key);
 
@@ -1781,7 +1783,10 @@
           let blob = db ? await idbGetAudio(db, key) : null;
           if (!blob) {
             const resp = await fetch(url);
-            if (!resp || !resp.ok) return null;
+            if (!resp || !resp.ok) {
+              failedAudioKeys.add(key);
+              return null;
+            }
             blob = await resp.blob();
             if (db && blob) {
               await idbPutAudio(db, key, blob);
@@ -1791,6 +1796,7 @@
           audioBlobCache.set(key, blobUrl);
           return blobUrl;
         } catch (_) {
+          failedAudioKeys.add(key);
           return null;
         } finally {
           audioPendingCache.delete(key);
@@ -1805,7 +1811,8 @@
       const targets = [posIdx];
       if (posIdx + 1 < order.length) targets.push(posIdx + 1);
       targets.forEach((p) => {
-        const prefix = String(order[p] + 1).padStart(2, '0');
+        const it = DATA[order[p]];
+        const prefix = (it && it.id) ? String(it.id) : String(order[p] + 1).padStart(2, '0');
         loadAudioIntoCache(prefix + '-e');
         loadAudioIntoCache(prefix + '-ex');
       });
@@ -1821,7 +1828,7 @@
         btnEl.classList.add('speaking');
         activeSpeakBtn = btnEl;
       }
-      if (audioKey) {
+      if (audioKey && !failedAudioKeys.has(audioKey)) {
         try {
           const cachedSrc = audioBlobCache.get(audioKey);
           const src = cachedSrc || ('audio/' + audioKey + '.mp3');
@@ -1860,31 +1867,39 @@
 
     listenBtn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!DATA.length || !order.length) return;
       const item = DATA[order[pos]];
+      if (!item) return;
       speakEnglish(item.e, null, currentAudioPrefix() + '-e');
     });
 
     btnSpeakFront.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!DATA.length || !order.length) return;
       const item = DATA[order[pos]];
+      if (!item) return;
       speakEnglish(item.e, btnSpeakFront, currentAudioPrefix() + '-e');
     });
 
     btnSpeakExample.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!DATA.length || !order.length) return;
       const item = DATA[order[pos]];
+      if (!item) return;
       speakEnglish(item.x, btnSpeakExample, currentAudioPrefix() + '-ex');
     });
 
     // I know this / Still learning
     markKnow.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!order.length) return;
       knownSet.add(order[pos]);
       updateStats();
     });
 
     markLearn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!order.length) return;
       knownSet.delete(order[pos]);
       updateStats();
     });
@@ -1892,6 +1907,7 @@
     // Shuffle (Fisher-Yates)
     shuffleBtn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!order.length) return;
       const newOrder = [...order];
       for (let i = newOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -2078,6 +2094,7 @@
 
     menuQuiz.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!DATA.length) return;
       buildQuiz();
       quizSheet.classList.add('open');
     });
@@ -2111,6 +2128,7 @@
 
     menuList.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!DATA.length) return;
       renderList();
       listSheet.classList.add('open');
     });
@@ -2246,6 +2264,7 @@
     // --- Zero-Dependency Client A4 PDF Generator (Step 17) ---
     downloadPdf.addEventListener('click', async () => {
       moreMenu.classList.remove('open');
+      if (!DATA.length) return;
 
       // Create an offscreen A4 canvas (1240 x 1754 at 150 DPI)
       const canvas = document.createElement('canvas');
@@ -2264,7 +2283,7 @@
         // Header
         ctx.fillStyle = '#0b8f7a';
         ctx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Daily English Express — 48 Everyday English Idioms', 80, 100);
+        ctx.fillText(`Daily English Express — ${DATA.length} Everyday English Idioms`, 80, 100);
 
         ctx.fillStyle = '#6a7280';
         ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
@@ -2347,7 +2366,7 @@
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = '48-everyday-expressions.pdf';
+      a.download = `${DATA.length}-everyday-expressions.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
@@ -2441,11 +2460,27 @@
       return new Blob([bytes], { type: 'application/pdf' });
     }
 
+    function updateDynamicCounts() {
+      const total = DATA.length;
+      const brandLabelEl = document.getElementById('brandLabel');
+      const listTitleEl = document.getElementById('listTitle');
+      const menuListSpan = menuList ? menuList.querySelector('span') : null;
+      if (brandLabelEl) brandLabelEl.textContent = `${total} Idioms`;
+      if (currentLang === 'en') {
+        if (menuListSpan) menuListSpan.textContent = `All ${total}`;
+        if (listTitleEl) listTitleEl.textContent = `All ${total} Expressions`;
+      } else {
+        if (menuListSpan) menuListSpan.textContent = `전체 ${total}개 · All ${total}`;
+        if (listTitleEl) listTitleEl.textContent = `전체 ${total}개 표현 · All ${total}`;
+      }
+    }
+
     // --- Language Toggle Logic (전역규칙 i18n 한/En) ---
     function setLanguage(lang) {
       currentLang = lang;
       langKo.classList.toggle('active', lang === 'ko');
       langEn.classList.toggle('active', lang === 'en');
+      updateDynamicCounts();
 
       if (lang === 'en') {
         moreText.textContent = 'More';
@@ -2475,6 +2510,9 @@
       if (browseView && browseView.style.display !== 'none') {
         searchBrowse(browseInput.value);
       }
+      if (listSheet && listSheet.classList.contains('open')) {
+        renderList();
+      }
       loadSoundSetting();
       renderCard(false);
     }
@@ -2501,18 +2539,26 @@
       } catch (_) {}
     }
 
-    function applyExpressionsItems(items) {
+    function applyExpressionsItems(items, preservePosition) {
+      const prevItem = (preservePosition && DATA.length && order.length && DATA[order[pos]]) ? DATA[order[pos]] : null;
+      const prevId = prevItem ? (prevItem.id || prevItem.e) : null;
       DATA = items;
       BROWSE_KEYWORDS = items.map(it => it.keywords || []);
       buildSearchIndex();
       loadSeen();
       order = priorityOrder();
-      pos = 0;
+      if (preservePosition && prevId) {
+        const foundPos = order.findIndex(idx => (DATA[idx].id || DATA[idx].e) === prevId);
+        pos = foundPos >= 0 ? foundPos : Math.min(pos, Math.max(0, order.length - 1));
+      } else {
+        pos = 0;
+      }
+      updateDynamicCounts();
     }
 
     async function fetchAndSyncExpressions(hasCached) {
       try {
-        const resp = await fetch('data/expressions.json');
+        const resp = await fetch('data/expressions.json', { cache: 'no-cache' });
         if (!resp || !resp.ok) return null;
         const payload = await resp.json();
         if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
@@ -2521,9 +2567,15 @@
           try { prevRaw = localStorage.getItem(KEY_DATA_CACHE); } catch (_) {}
           saveCachedExpressionsPayload(payload);
           if (hasCached && prevRaw !== nextRaw) {
-            applyExpressionsItems(payload.items);
+            applyExpressionsItems(payload.items, true);
             renderCard(true);
             updateStats();
+            if (browseView && browseView.style.display !== 'none') {
+              searchBrowse(browseInput.value);
+            }
+            if (listSheet && listSheet.classList.contains('open')) {
+              renderList();
+            }
           }
           return payload.items;
         }
