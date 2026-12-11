@@ -1,7 +1,7 @@
-# English Expressions Practice — 38 Everyday English Idioms
+# English Expressions Practice — 48 Everyday English Idioms
 ### Daily English Express
 
-Learn and master 38 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, native SpeechSynthesis audio, and self-contained A4 PDF export.
+Learn and master 48 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, native SpeechSynthesis audio, and self-contained A4 PDF export.
 
 ## Architecture & State Machine
 
@@ -13,7 +13,7 @@ graph TD
     C -->|Flip: renderCard + markSeen| D[(localStorage: seen)]
     C -->|More Menu| E[Action Sheets]
     E --> F[10-Question Quiz: unseen weighted]
-    E --> G[All 38 Expressions Table]
+    E --> G[All 48 Expressions Table]
     E --> H[Browse Keyword Search: AND token ranking]
     E --> I[Browser Client A4 PDF Generator]
     E --> J[SpeechSynthesis en-US / 86 pronunciation]
