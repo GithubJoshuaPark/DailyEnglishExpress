@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily English Express — 48 Everyday English Idioms</title>
   <meta name="description" content="일상 영어 표현 48개를 한국어 설명과 함께 플래시카드와 퀴즈로 연습해요. Practice 48 everyday English expressions with Korean explanations, flashcards, and a quiz." />
 
@@ -70,6 +70,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -79,8 +80,16 @@
       color: var(--ink);
       font-family: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
       overflow-x: hidden;
       min-height: 100dvh;
+    }
+
+    button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .kr {
