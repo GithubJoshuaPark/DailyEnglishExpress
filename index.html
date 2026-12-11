@@ -1343,6 +1343,7 @@
 
     // --- Render Card ---
     function renderCard(resetFlip = true) {
+      if (!order.length) return;
       if (resetFlip) isFlipped = false;
       cardFlipper.classList.toggle('flipped', isFlipped);
 
@@ -2069,6 +2070,11 @@
     langKo.addEventListener('click', () => setLanguage('ko'));
     langEn.addEventListener('click', () => setLanguage('en'));
 
+    // --- Initialization ---
+    loadSeen();
+    order = priorityOrder();
+    pos = 0;
+
     // Check URL parameter (?lang=en / ?lang=ko)
     const urlParams = new URLSearchParams(window.location.search);
     const paramLang = urlParams.get('lang');
@@ -2085,11 +2091,7 @@
       }
     }
 
-    // --- Initialization ---
-    loadSeen();
     loadSoundSetting();
-    order = priorityOrder();
-    pos = 0;
     renderCard(true);
     updateStats();
   </script>
