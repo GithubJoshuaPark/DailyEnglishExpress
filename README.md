@@ -1,7 +1,7 @@
 # English Expressions Practice — 48 Everyday English Idioms
 ### Daily English Express
 
-Learn and master 48 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, native SpeechSynthesis audio, and self-contained A4 PDF export.
+Learn and master 48 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, neural-voice MP3 audio (96 files) with a high-quality SpeechSynthesis fallback, and self-contained A4 PDF export.
 
 ## Architecture & State Machine
 
@@ -24,6 +24,7 @@ graph TD
 
 - **Extreme Minimalist UI**: Main screen shows only 1 flashcard, arrow controls, counter, and a primary action button.
 - **Swipe & Motion (WAAPI)**: Pointer Events with touch tracking and `translate3d` spring-back animations, respecting `prefers-reduced-motion` and iOS Safari WebKit quirks.
+- **Neural-Voice Audio**: Each card plays a pre-generated neural TTS MP3 (`audio/NN-e.mp3`, `audio/NN-ex.mp3`) through a single `Audio` element; on any load/play error it falls back automatically to the best available English SpeechSynthesis voice (`pickBestEnglishVoice`).
 - **Web Audio Paper Turn**: Synthesized bandpass filtered noise page-turn audio without external MP3 dependencies.
 - **Zero-Dependency PDF Export**: Client-side canvas rendering directly structured into valid PDF 1.4 binary blobs.
 - **Smart Seen Priority**: Cards flipped are saved to `localStorage`, automatically presenting unseen idioms first on next session.
@@ -41,6 +42,9 @@ english-expressions-practice/
 ├── favicon-32.png               # Browser Favicon (32x32)
 ├── assets/
 │   └── og-thumbnail.png        # 1200x630 OpenGraph social share card
+├── audio/
+│   ├── 01-e.mp3 … 48-e.mp3      # Neural-voice pronunciation of each expression
+│   └── 01-ex.mp3 … 48-ex.mp3    # Neural-voice pronunciation of each example sentence
 └── README.md                   # Project documentation
 ```
 
