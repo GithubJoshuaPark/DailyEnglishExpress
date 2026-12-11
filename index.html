@@ -1137,394 +1137,8 @@
   </div>
 
   <script>
-    const DATA = [
-  {
-    "e": "What's the T?",
-    "m": "What's the gossip?",
-    "k": "무슨 소문 있어?",
-    "w": "T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.",
-    "x": "“You saw Minji yesterday? Okay, what's the T?”"
-  },
-  {
-    "e": "What's eating you?",
-    "m": "What's bothering you?",
-    "k": "뭐가 널 괴롭혀? / 무슨 일 있어?",
-    "w": "Picture a worry eating you from the inside. Something is bothering you quietly.",
-    "x": "“You've been quiet all day. What's eating you?”"
-  },
-  {
-    "e": "Dot the I's and cross the T's",
-    "m": "Be very careful and make sure everything is correct.",
-    "k": "꼼꼼히 확인해",
-    "w": "When you write by hand, you dot the i and cross the t last. So it means: check every small detail before you finish.",
-    "x": "“Before you send the contract, dot the I's and cross the T's.”"
-  },
-  {
-    "e": "No fuss, no muss",
-    "m": "Simple and easy, no hassle.",
-    "k": "귀찮은 일 없이, 간단하게",
-    "w": "Fuss = 소란 (noise and trouble), muss = mess (지저분함). No trouble, no mess — easy.",
-    "x": "“Just email me the file — no fuss, no muss.”"
-  },
-  {
-    "e": "I kid you not",
-    "m": "I'm not joking.",
-    "k": "농담 아니야, 진짜야",
-    "w": "Kid here is a verb: to joke or tease (놀리다 / 장난치다). “I'm not kidding you.”",
-    "x": "“He finished the whole pizza alone. I kid you not.”"
-  },
-  {
-    "e": "Mum's the word",
-    "m": "Keep it a secret.",
-    "k": "비밀이야, 입단속해",
-    "w": "Careful — mum here means silent, not 엄마. Keep your mouth shut.",
-    "x": "“It's a surprise party, so mum's the word.”"
-  },
-  {
-    "e": "Back to square one",
-    "m": "Start over again.",
-    "k": "원점으로, 처음부터 다시",
-    "w": "Like a board game: you go back to the very first square and start again.",
-    "x": "“The plan didn't work, so we're back to square one.”"
-  },
-  {
-    "e": "Another day, another dollar",
-    "m": "Another day of working and earning money.",
-    "k": "또 하루 일하고 돈 버는 날",
-    "w": "A dollar = the money you earn. One more day, one more day's pay — just a normal workday.",
-    "x": "“Morning! Another day, another dollar.”"
-  },
-  {
-    "e": "Talk the talk, walk the walk",
-    "m": "Don't just talk — prove it with action.",
-    "k": "말보다 행동",
-    "w": "Talk = your words, walk = what you actually do. Your actions should match your words.",
-    "x": "“He talks the talk, but can he walk the walk?”"
-  },
-  {
-    "e": "Been there, done that",
-    "m": "I've already experienced that.",
-    "k": "나도 해봤어 / 겪어봤어",
-    "w": "Been there (I was in that situation) + done that (I did that thing) = it's not new to me.",
-    "x": "“Working on weekends? Been there, done that.”"
-  },
-  {
-    "e": "Same old, same old",
-    "m": "Nothing new — everything's still the same.",
-    "k": "똑같아, 늘 그렇지 뭐",
-    "w": "“Same old thing,” said twice for emphasis. Nothing has changed.",
-    "x": "“How's work?” — “Same old, same old.”"
-  },
-  {
-    "e": "So far, so good",
-    "m": "Everything's going well up to now.",
-    "k": "지금까지는 괜찮아",
-    "w": "So far = up to now, so good = good up to now. It's going well — but it's not finished yet.",
-    "x": "“How's the new job?” — “So far, so good.”"
-  },
-  {
-    "e": "Catch-22",
-    "m": "A no-win situation.",
-    "k": "진퇴양난",
-    "w": "From a famous novel. Do it and it's bad, don't do it and it's also bad — you lose either way.",
-    "x": "“I need experience to get the job, but I need the job to get experience. It's a catch-22.”"
-  },
-  {
-    "e": "10-4",
-    "m": "I understood. / Got it.",
-    "k": "알겠어 / 수신 완료",
-    "w": "Old radio and CB code for “message understood” — like saying “Roger” or 오버.",
-    "x": "“Meet at six?” — “10-4.”"
-  },
-  {
-    "e": "Keep it 100",
-    "m": "Be honest. Be real.",
-    "k": "솔직하게, 100% 진심으로",
-    "w": "100 = 100%. Be completely honest, no pretending.",
-    "x": "“Keep it 100 — did you really like the movie?”"
-  },
-  {
-    "e": "That's my two cents",
-    "m": "That's my opinion.",
-    "k": "내 생각은 이거야",
-    "w": "Two cents is a tiny amount of money. It means “this is just small opinion” — said humbly.",
-    "x": "“I think we should wait a week. That's my two cents.”"
-  },
-  {
-    "e": "Take five",
-    "m": "Take a break.",
-    "k": "5분 쉬자",
-    "w": "Short for “take a five-minute break.” The five is minutes.",
-    "x": "“We've worked for two hours. Let's take five.”"
-  },
-  {
-    "e": "86",
-    "m": "Get rid of something (or someone).",
-    "k": "내쫓아 / 없애버려",
-    "w": "Restaurant and bar slang. “86 the soup” first meant “we're out of soup,” then it grew to mean get rid of that thing or person.",
-    "x": "“That broken chair in the corner? Let's 86 it.”"
-  },
-  {
-    "e": "What's your 20?",
-    "m": "Where are you?",
-    "k": "너 어디야? 위치가 어디야?",
-    "w": "From the radio code 10-20, which means location. So “your 20” = your location.",
-    "x": "“I'm near the station. What's your 20?”"
-  },
-  {
-    "e": "What's the 411?",
-    "m": "What's the latest update / information?",
-    "k": "최신 소식 / 정보가 뭐야?",
-    "w": "In the US, 411 is the number you call for information — like 114 in Korea. So “the 411” = the latest info.",
-    "x": "“What's the 411 on the new manager?”"
-  },
-  {
-    "e": "Have butterflies in my stomach",
-    "m": "Feeling nervous, with a fluttering stomach.",
-    "k": "긴장돼서 배 속이 간지럽다",
-    "w": "When you're nervous, your stomach feels fluttery — like butterflies are flying around inside it. Korean says 배 속이 간지럽다, English pictures the butterflies.",
-    "x": "“I have butterflies in my stomach before the interview.”"
-  },
-  {
-    "e": "A lump in your throat",
-    "m": "Your throat feels tight with sadness or emotion, so you can't speak.",
-    "k": "목이 메다",
-    "w": "Lump = 덩어리. It feels like a lump is stuck in your throat, so the words can't come out.",
-    "x": "“I had a lump in my throat when he said goodbye.”"
-  },
-  {
-    "e": "To be green with envy",
-    "m": "Very jealous.",
-    "k": "질투로 얼굴이 시퍼렇게 되다",
-    "w": "English pictures jealousy as green — your face turns green with envy. Similar feeling to Korean 시샘으로 얼굴이 파랗게 질리다.",
-    "x": "“She was green with envy when she saw my new car.”"
-  },
-  {
-    "e": "Wear your heart on your sleeve",
-    "m": "Show your feelings openly.",
-    "k": "감정을 숨기지 않고 드러내다",
-    "w": "Your sleeve (소매) is on the outside, where everyone can see it. If your heart were there, everyone could see exactly how you feel.",
-    "x": "“He wears his heart on his sleeve. You can always tell how he feels.”"
-  },
-  {
-    "e": "To be on cloud nine",
-    "m": "Extremely happy.",
-    "k": "기분이 하늘을 날 듯이 좋다",
-    "w": "Cloud nine is pictured as the highest cloud — the happiest place in the sky, floating above everything.",
-    "x": "“She was on cloud nine after she passed the exam.”"
-  },
-  {
-    "e": "Add fuel to the fire",
-    "m": "Make a bad situation worse.",
-    "k": "불난 집에 부채질하다",
-    "w": "Fuel (연료) makes a fire burn bigger. Adding it to an already bad situation only makes things worse — just like 부채질 on a burning house.",
-    "x": "“Don't add fuel to the fire by arguing with him now.”"
-  },
-  {
-    "e": "Have a bigger fish to fry",
-    "m": "Have more important things to do.",
-    "k": "더 중요한 일이 있다",
-    "w": "A bigger fish is a more important matter to deal with. This small thing can wait — there's a bigger fish to fry (튀기다) first.",
-    "x": "“I can't worry about that now. I have bigger fish to fry.”"
-  },
-  {
-    "e": "Open a can of worms",
-    "m": "Bring up a messy problem that causes more trouble.",
-    "k": "골치 아픈 문제를 꺼내다",
-    "w": "Open a can of worms and they spill out everywhere — hard to put back. One question opens a whole messy problem.",
-    "x": "“Asking about his past opened a can of worms.”"
-  },
-  {
-    "e": "Be in a pickle",
-    "m": "Be in a difficult situation.",
-    "k": "곤란한 처지에 빠지다",
-    "w": "Pickle has long meant a tricky, messy situation in English — not just the food. You're stuck in a 난처한 상황.",
-    "x": "“I'm in a pickle. I lost my keys and my phone is dead.”"
-  },
-  {
-    "e": "Between a rock and a hard place",
-    "m": "Stuck between two bad choices.",
-    "k": "진퇴양난",
-    "w": "A rock on one side and a hard place on the other — whichever way you move, it's bad. No good way out.",
-    "x": "“I'm between a rock and a hard place. I can't afford it, but I need it.”"
-  },
-  {
-    "e": "Behind the eight ball",
-    "m": "In a difficult situation, in trouble.",
-    "k": "곤경에 처했다, 어려운 처지에 있다",
-    "w": "In pool, being stuck behind the 8 ball makes the next shot very hard to play — a situation that is hard to get out of.",
-    "x": "“I lost my wallet, so I'm behind the eight ball this month.”"
-  },
-  {
-    "e": "Water under the bridge",
-    "m": "Something from the past that no longer matters.",
-    "k": "지난 일은 지난 일이다",
-    "w": "Water that has flowed under the bridge never comes back — it is already gone.",
-    "x": "“We argued, but that's water under the bridge now.”"
-  },
-  {
-    "e": "Testing the waters",
-    "m": "Trying something carefully before deciding.",
-    "k": "본격적으로 결정하기 전에 조심스럽게 떠보다, 간을 보다",
-    "w": "Like dipping a foot in the water to check the temperature before jumping in — try it lightly first.",
-    "x": "“I'm just testing the waters before I change jobs.”"
-  },
-  {
-    "e": "Never been better",
-    "m": "I feel the best I have ever felt.",
-    "k": "지금이 최고야, 이보다 좋을 순 없어",
-    "w": "Never (never once) + been better (been in a better state) — up to now, this is the best.",
-    "x": "“How are you?” — “Never been better!”"
-  },
-  {
-    "e": "Not too shabby",
-    "m": "Quite good, better than expected.",
-    "k": "꽤 괜찮네, 나쁘지 않네",
-    "w": "Shabby means 초라한. Not too shabby says it is not so shabby at all — English often praises by negating.",
-    "x": "“Not too shabby for your first try!”"
-  },
-  {
-    "e": "Every dog has his day",
-    "m": "Everyone gets their chance to succeed someday.",
-    "k": "누구에게나 잘되는 날이 온다",
-    "w": "Even a dog has its day — however unimportant someone seems, their moment will come.",
-    "x": "“Don't give up. Every dog has his day.”"
-  },
-  {
-    "e": "Apples and oranges",
-    "m": "Two things so different they cannot be compared.",
-    "k": "비교 자체가 안 되는 것들",
-    "w": "An apple and an orange are both fruit but completely different — comparing different kinds makes no sense.",
-    "x": "“Comparing them is like apples and oranges.”"
-  },
-  {
-    "e": "Don't get fresh with me",
-    "m": "Don't be rude or disrespectful to me.",
-    "k": "나한테 건방지게 굴지 마, 무례하게 굴지 마",
-    "w": "Here fresh does not mean 신선한; it means 건방진, 무례한 — cheeky and rude.",
-    "x": "“Don't get fresh with me. Show some respect.”"
-  },
-  {
-    "e": "It doesn't hold a candle to you",
-    "m": "It is nowhere near as good as you.",
-    "k": "너에 비하면 아무것도 아니야 (비교가 안 돼)",
-    "w": "Long ago, helpers held a candle so a master could see to work. If something cannot even hold a candle to you, it is far inferior.",
-    "x": "“That new café? It doesn't hold a candle to your coffee.”"
-  },
-  {
-    "e": "High and dry",
-    "m": "Left alone in a difficult situation with no help.",
-    "k": "도움 없이 난처한 상황에 홀로 남겨진",
-    "w": "Originally a ship stuck on the shore after the tide goes out — stranded and helpless.",
-    "x": "“My partner quit right before the deadline and left me high and dry.”"
-  },
-  {
-    "e": "I wasn't born yesterday",
-    "m": "I'm not naive or easy to fool.",
-    "k": "나 어제 태어난 사람 아니야 (속을 만큼 순진하지 않아)",
-    "w": "You have enough life experience to see through a lie or trick right away.",
-    "x": "“You expect me to believe that excuse? Come on, I wasn't born yesterday.”"
-  },
-  {
-    "e": "Don't get me wrong",
-    "m": "Please don't misunderstand what I mean.",
-    "k": "오해하지 마, 내 말 뜻은 그게 아니야",
-    "w": "Used right before giving honest feedback or a contrast, so the listener doesn't take it negatively.",
-    "x": "“Don't get me wrong — I love the design, I just think the font is too small.”"
-  },
-  {
-    "e": "Cat got your tongue?",
-    "m": "Why are you suddenly quiet and saying nothing?",
-    "k": "왜 갑자기 말이 없어? (꿀 먹은 벙어리처럼 왜 조용해?)",
-    "w": "A playful phrase asked when someone who usually talks suddenly goes silent or hesitates to answer.",
-    "x": "“You were so confident a minute ago. Cat got your tongue?”"
-  },
-  {
-    "e": "I'm an open book",
-    "m": "I don't hide anything; I'm honest and easy to read.",
-    "k": "난 숨기는 게 없어, 속이 훤히 들여다보여",
-    "w": "Just like a book lying open on a table, anyone can see your thoughts and feelings clearly.",
-    "x": "“Ask me anything you want — I'm an open book.”"
-  },
-  {
-    "e": "I beg your pardon",
-    "m": "Excuse me / Please say that again / I'm sorry.",
-    "k": "실례지만 다시 말씀해 주시겠어요? / 죄송합니다 / 뭐라고요?",
-    "w": "A polite way to ask someone to repeat what they said, apologize gently, or react in mild shock.",
-    "x": "“I beg your pardon, could you repeat that last part?”"
-  },
-  {
-    "e": "Paint the town red",
-    "m": "Go out and celebrate wildly; have a lively night out.",
-    "k": "신나게 밤새 놀다, 한바탕 크게 축하하며 즐기다",
-    "w": "To celebrate so energetically that it feels like painting the whole town in bright red.",
-    "x": "“We finished the big project! Let's go out and paint the town red.”"
-  },
-  {
-    "e": "Cherry on top",
-    "m": "An extra good detail that makes a great thing even better.",
-    "k": "금상첨화, 화룡점정 (완벽한 마무리)",
-    "w": "Like placing one bright red cherry on top of a finished sundae or cake — the final touch.",
-    "x": "“Getting the promotion was great, and the bonus was the cherry on top.”"
-  },
-  {
-    "e": "Hats off",
-    "m": "Deep respect and admiration for someone's achievement.",
-    "k": "진심으로 존경해, 정말 대단하다 (경의를 표해)",
-    "w": "Taking off your hat is a classic gesture of respect and salute to someone who did amazingly well.",
-    "x": "“Running a marathon in the rain? Hats off to you!”"
-  }
-];
-    const BROWSE_KEYWORDS = [
-  "gossip rumor tea 소문 뒷담 썰 이야기 비밀",
-  "bother worry upset 고민 걱정 괴롭 힘듦 우울 기분 무슨일",
-  "careful detail check 꼼꼼 확인 정확 실수 계약 점검 디테일",
-  "easy simple hassle 간단 귀찮 편하게 소란",
-  "joke serious really 농담 장난 진짜 거짓말 믿어",
-  "secret silent 비밀 입단속 조용 말하지마 서프라이즈",
-  "start over restart beginning 처음 다시 원점 실패 재시작",
-  "work job money 돈 일 월급 직장 하루 반복 출근",
-  "action prove 행동 말 실천 약속 증명",
-  "experience already 경험 해봤어 겪어봤어 익숙",
-  "same nothing new 똑같 변화없 지루 일상 늘",
-  "good progress so far 지금까지 괜찮 순조 잘되고",
-  "dilemma stuck no win 진퇴양난 곤란 선택 이러지도 저러지도 난처",
-  "understood roger got it 알겠어 이해 수신 오버",
-  "honest real truth 솔직 진심 거짓말 진실",
-  "opinion advice 생각 의견 내생각 조언",
-  "break rest pause 쉬다 휴식 잠깐 오분",
-  "remove get rid throw 없애 내쫓 버려 쫓아내",
-  "where location 위치 어디 장소",
-  "information update news 정보 소식 업데이트 뉴스 최신",
-  "nervous anxious butterflies stomach 긴장 떨려 불안 조마조마 면접 배 간지럽",
-  "sad emotion tears throat lump 슬픔 감동 목메 울컥 눈물 목",
-  "jealous envy green 질투 부러움 부럽 시샘",
-  "feelings heart sleeve 감정 솔직 드러내 마음 숨기지 소매",
-  "happy joy cloud nine 행복 기분 최고 기쁨 하늘",
-  "worse worsen fire fuel 악화 부채질 화 불 상황 연료",
-  "important busy priority fish fry 중요 큰일 바쁘 우선순위 물고기",
-  "problem trouble messy worms 문제 골치 복잡 건드리 벌레",
-  "difficult trouble stuck pickle 곤란 난처 어려움 처지 피클",
-  "dilemma stuck choice rock hard 진퇴양난 곤란 선택 바위 난처",
-  "trouble difficult stuck pool eight ball 곤란 곤경 어려움 처지 당구 지갑",
-  "past forget forgive argument bridge 지난일 과거 잊어 용서 다툼 다리 물",
-  "try careful test water decide 떠보다 간보다 조심 시도 결정 이직 물 온도",
-  "best great happy feel 최고 기분 좋아 최고야 잘지내 안부",
-  "good praise nice shabby 괜찮네 나쁘지않네 칭찬 초라 잘했네",
-  "chance succeed someday dog opportunity 기회 성공 언젠가 잘되는날 개 포기",
-  "compare different apples oranges 비교 사과 오렌지 다르다 종류",
-  "rude fresh respect cheeky 무례 건방 예의 존중 건방지게 신선",
-  "compare candle inferior better 비교 촛불 못하다 최고 상대가안돼 비교불가",
-  "stranded helpless alone stuck 난처 곤란 홀로 도움 방치 고립",
-  "naive fool lie experience 순진 속다 거짓말 경험 어리숙 속지않아",
-  "misunderstand clarify feedback 오해 피드백 설명 솔직 잘못생각",
-  "quiet silent speech speechless 조용 말없 침묵 벙어리 대답 왜조용",
-  "honest transparent hide open 솔직 숨김 비밀 투명 오픈북 솔직함",
-  "sorry excuse repeat polite 죄송 실례 다시 뭐라고 정중 사과 반복",
-  "celebrate party night fun 축하 파티 밤새 놀다 즐기다 술 회식",
-  "bonus best extra perfect 금상첨화 화룡점정 마무리 보너스 최고 완벽",
-  "respect admire salute great 존경 경의 대단 박수 축하 인정 최고"
-];
+    let DATA = [];
+    let BROWSE_KEYWORDS = [];
 
     // State
     let currentLang = 'ko'; // 'ko' or 'en'
@@ -2122,7 +1736,8 @@
     }
 
     function currentAudioPrefix() {
-      return String(order[pos] + 1).padStart(2, '0');
+      const item = DATA[order[pos]];
+      return (item && item.id) ? String(item.id) : String(order[pos] + 1).padStart(2, '0');
     }
 
     listenBtn.addEventListener('click', () => {
@@ -2394,26 +2009,30 @@
         .filter(Boolean);
     }
 
-    const SEARCH_INDEX = DATA.map((item, idx) => {
-      const kw = BROWSE_KEYWORDS[idx] || '';
-      const tokens = Array.from(new Set([
-        ...tokenizeText(item.e),
-        ...tokenizeText(item.m),
-        ...tokenizeText(item.k),
-        ...tokenizeText(item.w),
-        ...tokenizeText(item.x),
-        ...tokenizeText(kw)
-      ]));
-      return {
-        idx,
-        item,
-        exprLower: item.e.toLowerCase().replace(/[’']/g, "'"),
-        koLower: item.k.toLowerCase(),
-        kwLower: kw.toLowerCase(),
-        tokens,
-        fullCorpus: tokens.join(' ')
-      };
-    });
+    let SEARCH_INDEX = [];
+    function buildSearchIndex() {
+      SEARCH_INDEX = DATA.map((item, idx) => {
+        const kwRaw = BROWSE_KEYWORDS[idx];
+        const kw = Array.isArray(kwRaw) ? kwRaw.join(' ') : (kwRaw || '');
+        const tokens = Array.from(new Set([
+          ...tokenizeText(item.e),
+          ...tokenizeText(item.m),
+          ...tokenizeText(item.k),
+          ...tokenizeText(item.w),
+          ...tokenizeText(item.x),
+          ...tokenizeText(kw)
+        ]));
+        return {
+          idx,
+          item,
+          exprLower: item.e.toLowerCase().replace(/[’']/g, "'"),
+          koLower: item.k.toLowerCase(),
+          kwLower: kw.toLowerCase(),
+          tokens,
+          fullCorpus: tokens.join(' ')
+        };
+      });
+    }
 
     function openBrowseView() {
       moreMenu.classList.remove('open');
@@ -2745,30 +2364,63 @@
     langKo.addEventListener('click', () => setLanguage('ko'));
     langEn.addEventListener('click', () => setLanguage('en'));
 
-    // --- Initialization ---
-    loadSeen();
-    order = priorityOrder();
-    pos = 0;
-
-    // Check URL parameter (?lang=en / ?lang=ko)
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramLang = urlParams.get('lang');
-    if (paramLang === 'en') {
-      setLanguage('en');
-    } else if (paramLang === 'ko') {
-      setLanguage('ko');
-    } else {
-      const userLang = navigator.language || navigator.userLanguage || '';
-      if (userLang.startsWith('en')) {
-        setLanguage('en');
-      } else {
-        setLanguage('ko');
-      }
+    // --- Initialization (Load JSON externally for extensibility) ---
+    async function loadExpressionsData() {
+      try {
+        const resp = await fetch('data/expressions.json');
+        if (resp && resp.ok) {
+          const payload = await resp.json();
+          if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+            try {
+              const db = await openAudioDB();
+              if (db) await idbPutAudio(db, '__expressions_json__', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+            } catch (_) {}
+            return payload.items;
+          }
+        }
+      } catch (_) {}
+      try {
+        const db = await openAudioDB();
+        const cachedBlob = db ? await idbGetAudio(db, '__expressions_json__') : null;
+        if (cachedBlob) {
+          const payload = JSON.parse(await cachedBlob.text());
+          if (payload && Array.isArray(payload.items)) return payload.items;
+        }
+      } catch (_) {}
+      return [];
     }
 
-    loadSoundSetting();
-    renderCard(true);
-    updateStats();
+    async function initApp() {
+      const items = await loadExpressionsData();
+      DATA = items;
+      BROWSE_KEYWORDS = items.map(it => it.keywords || []);
+      buildSearchIndex();
+      loadSeen();
+      order = priorityOrder();
+      pos = 0;
+
+      // Check URL parameter (?lang=en / ?lang=ko)
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramLang = urlParams.get('lang');
+      if (paramLang === 'en') {
+        setLanguage('en');
+      } else if (paramLang === 'ko') {
+        setLanguage('ko');
+      } else {
+        const userLang = navigator.language || navigator.userLanguage || '';
+        if (userLang.startsWith('en')) {
+          setLanguage('en');
+        } else {
+          setLanguage('ko');
+        }
+      }
+
+      loadSoundSetting();
+      renderCard(true);
+      updateStats();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
