@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily English Express — 38 Everyday English Idioms</title>
+  <meta name="description" content="일상 영어 표현 38개를 한국어 설명과 함께 플래시카드와 퀴즈로 연습해요. Practice 38 everyday English expressions with Korean explanations, flashcards, and a quiz." />
+
+  <!-- OpenGraph & Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Daily English Express — 38 Everyday English Idioms" />
+  <meta property="og:description" content="일상 영어 표현 38개를 한국어 설명과 함께 플래시카드와 퀴즈로 연습해요. Practice 38 everyday English expressions with Korean explanations, flashcards, and a quiz." />
+  <meta property="og:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="38 Everyday English Idioms — 한국어 설명과 함께 연습해요" />
+  <meta property="og:url" content="https://githubjoshuapark.github.io/DailyEnglishExpress/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Daily English Express — 38 Everyday English Idioms" />
+  <meta name="twitter:description" content="일상 영어 표현 38개를 한국어 설명과 함께 플래시카드와 퀴즈로 연습해요. Practice 38 everyday English expressions with Korean explanations, flashcards, and a quiz." />
+  <meta name="twitter:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png" />
+
+  <!-- PWA & Apple Mobile Web App -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Daily English" />
+  <meta name="theme-color" content="#0b8f7a" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface2: #f1f3f6;
+      --ink: #161a22;
+      --muted: #6a7280;
+      --line: #e3e6eb;
+      --accent: #0b8f7a;
+      --accent-soft: #e7f4f1;
+      --on-accent: #ffffff;
+      --bad: #c0392b;
+      --bad-soft: #fdecec;
+      --shadow: 0 16px 40px rgba(22, 26, 34, .09);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1218;
+        --surface: #171c24;
+        --surface2: #1e242f;
+        --ink: #eef1f6;
+        --muted: #9aa3b2;
+        --line: #2a313d;
+        --accent: #3ec9ae;
+        --accent-soft: #17352f;
+        --on-accent: #0b201b;
+        --bad: #ff8a7a;
+        --bad-soft: #3d2226;
+        --shadow: 0 16px 40px rgba(0, 0, 0, .4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .kr {
+      font-family: "Noto Sans KR", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 18px 16px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      .wrap {
+        padding: 14px 16px 12px;
+      }
+    }
+
+    /* Stagger entry animation */
+    .stagger-in {
+      animation: fadeInSlide 0.38s ease backwards;
+    }
+    .stagger-in:nth-child(1) { animation-delay: 0.04s; }
+    .stagger-in:nth-child(2) { animation-delay: 0.10s; }
+    .stagger-in:nth-child(3) { animation-delay: 0.16s; }
+
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Language switcher (한/En) */
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    /* More menu button */
+    .btn-more {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-more:active {
+      transform: scale(0.96);
+    }
+
+    /* More menu dropdown */
+    .more-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 8px 0;
+      z-index: 50;
+      display: none;
+    }
+
+    .more-menu.open {
+      display: block;
+      animation: menuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.95) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.12s ease;
+    }
+
+    .menu-item:hover, .menu-item:focus {
+      background: var(--surface2);
+    }
+
+    .menu-item.on {
+      color: var(--accent);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+    }
+
+    .menu-stat {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Card scene */
+    .card-scene {
+      perspective: 1400px;
+      margin: auto 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      max-height: 620px;
+      padding: 16px 0;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .card-flipper {
+      width: 100%;
+      min-height: 380px;
+      max-height: 520px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .card-flipper.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-flipper.btn-pressed {
+      transform: scale(0.985);
+    }
+    .card-flipper.flipped.btn-pressed {
+      transform: rotateY(180deg) scale(0.985);
+    }
+
+    .face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 480px) {
+      .face {
+        padding: 24px 22px;
+      }
+    }
+
+    /* Front face */
+    .face-front {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .face-front .tag-seen {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .face-front .tag-seen.visible {
+      display: inline-block;
+    }
+
+    .face-front .expr-main {
+      font-size: clamp(34px, 8vw, 54px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .face-front .hint {
+      margin-top: 24px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* Back face */
+    .face-back {
+      transform: rotateY(180deg);
+      text-align: left;
+    }
+
+    .face-back .expr-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .face-back .mean-en {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .face-back .mean-ko {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .face-back .sub-heading {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .face-back .body-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-arrow {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-arrow:active {
+      transform: scale(0.92);
+      background: var(--surface2);
+    }
+
+    .counter {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: 18px;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.94);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Modals / Sheets (Quiz, All, Browse) */
+    .sheet-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88dvh;
+      background: var(--surface);
+      border-radius: 28px 28px 0 0;
+      padding: 24px 20px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .btn-close {
+      background: var(--surface2);
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+
+    /* Quiz styles */
+    .quiz-progress {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .quiz-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .quiz-q-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .quiz-question {
+      font-size: clamp(22px, 5.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .opt-btn {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s, border 0.12s;
+    }
+
+    .opt-btn.correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .quiz-feedback {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface2);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* All list */
+    .list-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .list-item:hover {
+      background: var(--surface2);
+    }
+    .list-item .li-expr {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .list-item .li-mean {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Browse search */
+    .search-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Reduced motion override */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .card-flipper {
+        transition: transform 0.1s linear !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top bar -->
+    <header class="topbar stagger-in">
+      <div class="brand">
+        <span id="brandLabel">38 everyday expressions</span>
+        <span class="badge" id="brandBadge">Learn with Maxx</span>
+      </div>
+      <div class="topbar-actions">
+        <!-- Language Switcher (전역규칙 0단계: 한 / En) -->
+        <div class="lang-pill" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="langKo" data-lang="ko">한</button>
+          <button type="button" class="lang-btn" id="langEn" data-lang="en">En</button>
+        </div>
+
+        <!-- More Menu Button -->
+        <button type="button" class="btn-more" id="moreBtn" aria-label="더보기 메뉴" aria-expanded="false">
+          ··· <span id="moreText">더보기</span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div class="more-menu" id="moreMenu" role="menu">
+          <button type="button" class="menu-item" id="menuCards">
+            <span>플래시카드 · Flashcards</span>
+          </button>
+          <button type="button" class="menu-item" id="menuQuiz">
+            <span>퀴즈 · Quiz</span>
+          </button>
+          <button type="button" class="menu-item" id="menuList">
+            <span>전체 38개 · All 38</span>
+          </button>
+          <button type="button" class="menu-item" id="menuBrowse">
+            <span>찾아보기 · Browse</span>
+          </button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" id="listenBtn">
+            <span>▶ 듣기 · Listen</span>
+          </button>
+          <button type="button" class="menu-item" id="markKnow">
+            <span>✓ 알아요 · I know this</span>
+          </button>
+          <button type="button" class="menu-item" id="markLearn">
+            <span>아직 배우는 중 · Still learning</span>
+          </button>
+          <button type="button" class="menu-item" id="shuffleBtn">
+            <span>⇄ 섞기 · Shuffle</span>
+          </button>
+          <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
+            <span id="soundLabel">♪ 종이 소리 켜짐 · Page sound on</span>
+          </button>
+          <button type="button" class="menu-item" id="downloadPdf">
+            <span>↓ 자료 다운받기 (PDF)</span>
+          </button>
+          <button type="button" class="menu-item" id="resetSeen">
+            <span id="resetSeenLabel">본 기록 초기화 · Reset seen</span>
+          </button>
+          <div class="menu-divider"></div>
+          <div class="menu-stat" id="menuStats">
+            <span id="statSeen">0 / 38 seen</span> · <span id="statKnow">0 known</span><br />
+            <span id="statQuiz">Quiz: not started</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Flashcard Scene -->
+    <main class="card-scene stagger-in" id="cardScene">
+      <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
+        <!-- Front -->
+        <div class="face face-front" id="cardFront">
+          <span class="tag-seen" id="tagSeen">SEEN</span>
+          <div class="expr-main" id="frontExpr">What's the T?</div>
+          <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
+        </div>
+        <!-- Back -->
+        <div class="face face-back" id="cardBack">
+          <div>
+            <div class="expr-title" id="backExpr">What's the T?</div>
+            <div class="mean-en" id="backMeanEn">What's the gossip?</div>
+            <div class="mean-ko kr" id="backMeanKo">무슨 소문 있어?</div>
+          </div>
+          <div>
+            <div class="sub-heading" id="backWhyLabel">Why it means that · 왜?</div>
+            <div class="body-text" id="backWhy">T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.</div>
+            <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
+            <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls stagger-in">
+      <div class="nav-row">
+        <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
+        <div class="counter" id="cardPos">1 / 38</div>
+        <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
+      </div>
+      <button type="button" class="btn-primary" id="primaryBtn">
+        <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+      </button>
+      <div class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</div>
+    </footer>
+  </div>
+
+  <!-- Quiz Sheet -->
+  <div class="sheet-overlay" id="quizSheet">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title" id="quizTitle">Quick Quiz</div>
+        <button type="button" class="btn-close" id="quizCloseBtn">✕</button>
+      </div>
+      <div class="sheet-body" id="quizBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- All List Sheet -->
+  <div class="sheet-overlay" id="listSheet">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title" id="listTitle">전체 38개 표현 · All 38</div>
+        <button type="button" class="btn-close" id="listCloseBtn">✕</button>
+      </div>
+      <div class="sheet-body" id="listBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse Sheet -->
+  <div class="sheet-overlay" id="browseSheet">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title" id="browseTitle">찾아보기 · Browse</div>
+        <button type="button" class="btn-close" id="browseCloseBtn">✕</button>
+      </div>
+      <div class="sheet-body">
+        <input type="text" class="search-input" id="browseInput" placeholder="연관 단어 검색 (예: 긴장, tea, 원점)" />
+        <div id="browseResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = [
+  {
+    "e": "What's the T?",
+    "m": "What's the gossip?",
+    "k": "무슨 소문 있어?",
+    "w": "T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.",
+    "x": "“You saw Minji yesterday? Okay, what's the T?”"
+  },
+  {
+    "e": "What's eating you?",
+    "m": "What's bothering you?",
+    "k": "뭐가 널 괴롭혀? / 무슨 일 있어?",
+    "w": "Picture a worry eating you from the inside. Something is bothering you quietly.",
+    "x": "“You've been quiet all day. What's eating you?”"
+  },
+  {
+    "e": "Dot the I's and cross the T's",
+    "m": "Be very careful and make sure everything is correct.",
+    "k": "꼼꼼히 확인해",
+    "w": "When you write by hand, you dot the i and cross the t last. So it means: check every small detail before you finish.",
+    "x": "“Before you send the contract, dot the I's and cross the T's.”"
+  },
+  {
+    "e": "No fuss, no muss",
+    "m": "Simple and easy, no hassle.",
+    "k": "귀찮은 일 없이, 간단하게",
+    "w": "Fuss = 소란 (noise and trouble), muss = mess (지저분함). No trouble, no mess — easy.",
+    "x": "“Just email me the file — no fuss, no muss.”"
+  },
+  {
+    "e": "I kid you not",
+    "m": "I'm not joking.",
+    "k": "농담 아니야, 진짜야",
+    "w": "Kid here is a verb: to joke or tease (놀리다 / 장난치다). “I'm not kidding you.”",
+    "x": "“He finished the whole pizza alone. I kid you not.”"
+  },
+  {
+    "e": "Mum's the word",
+    "m": "Keep it a secret.",
+    "k": "비밀이야, 입단속해",
+    "w": "Careful — mum here means silent, not 엄마. Keep your mouth shut.",
+    "x": "“It's a surprise party, so mum's the word.”"
+  },
+  {
+    "e": "Back to square one",
+    "m": "Start over again.",
+    "k": "원점으로, 처음부터 다시",
+    "w": "Like a board game: you go back to the very first square and start again.",
+    "x": "“The plan didn't work, so we're back to square one.”"
+  },
+  {
+    "e": "Another day, another dollar",
+    "m": "Another day of working and earning money.",
+    "k": "또 하루 일하고 돈 버는 날",
+    "w": "A dollar = the money you earn. One more day, one more day's pay — just a normal workday.",
+    "x": "“Morning! Another day, another dollar.”"
+  },
+  {
+    "e": "Talk the talk, walk the walk",
+    "m": "Don't just talk — prove it with action.",
+    "k": "말보다 행동",
+    "w": "Talk = your words, walk = what you actually do. Your actions should match your words.",
+    "x": "“He talks the talk, but can he walk the walk?”"
+  },
+  {
+    "e": "Been there, done that",
+    "m": "I've already experienced that.",
+    "k": "나도 해봤어 / 겪어봤어",
+    "w": "Been there (I was in that situation) + done that (I did that thing) = it's not new to me.",
+    "x": "“Working on weekends? Been there, done that.”"
+  },
+  {
+    "e": "Same old, same old",
+    "m": "Nothing new — everything's still the same.",
+    "k": "똑같아, 늘 그렇지 뭐",
+    "w": "“Same old thing,” said twice for emphasis. Nothing has changed.",
+    "x": "“How's work?” — “Same old, same old.”"
+  },
+  {
+    "e": "So far, so good",
+    "m": "Everything's going well up to now.",
+    "k": "지금까지는 괜찮아",
+    "w": "So far = up to now, so good = good up to now. It's going well — but it's not finished yet.",
+    "x": "“How's the new job?” — “So far, so good.”"
+  },
+  {
+    "e": "Catch-22",
+    "m": "A no-win situation.",
+    "k": "진퇴양난",
+    "w": "From a famous novel. Do it and it's bad, don't do it and it's also bad — you lose either way.",
+    "x": "“I need experience to get the job, but I need the job to get experience. It's a catch-22.”"
+  },
+  {
+    "e": "10-4",
+    "m": "I understood. / Got it.",
+    "k": "알겠어 / 수신 완료",
+    "w": "Old radio and CB code for “message understood” — like saying “Roger” or 오버.",
+    "x": "“Meet at six?” — “10-4.”"
+  },
+  {
+    "e": "Keep it 100",
+    "m": "Be honest. Be real.",
+    "k": "솔직하게, 100% 진심으로",
+    "w": "100 = 100%. Be completely honest, no pretending.",
+    "x": "“Keep it 100 — did you really like the movie?”"
+  },
+  {
+    "e": "That's my two cents",
+    "m": "That's my opinion.",
+    "k": "내 생각은 이거야",
+    "w": "Two cents is a tiny amount of money. It means “this is just small opinion” — said humbly.",
+    "x": "“I think we should wait a week. That's my two cents.”"
+  },
+  {
+    "e": "Take five",
+    "m": "Take a break.",
+    "k": "5분 쉬자",
+    "w": "Short for “take a five-minute break.” The five is minutes.",
+    "x": "“We've worked for two hours. Let's take five.”"
+  },
+  {
+    "e": "86",
+    "m": "Get rid of something (or someone).",
+    "k": "내쫓아 / 없애버려",
+    "w": "Restaurant and bar slang. “86 the soup” first meant “we're out of soup,” then it grew to mean get rid of that thing or person.",
+    "x": "“That broken chair in the corner? Let's 86 it.”"
+  },
+  {
+    "e": "What's your 20?",
+    "m": "Where are you?",
+    "k": "너 어디야? 위치가 어디야?",
+    "w": "From the radio code 10-20, which means location. So “your 20” = your location.",
+    "x": "“I'm near the station. What's your 20?”"
+  },
+  {
+    "e": "What's the 411?",
+    "m": "What's the latest update / information?",
+    "k": "최신 소식 / 정보가 뭐야?",
+    "w": "In the US, 411 is the number you call for information — like 114 in Korea. So “the 411” = the latest info.",
+    "x": "“What's the 411 on the new manager?”"
+  },
+  {
+    "e": "Have butterflies in my stomach",
+    "m": "Feeling nervous, with a fluttering stomach.",
+    "k": "긴장돼서 배 속이 간지럽다",
+    "w": "When you're nervous, your stomach feels fluttery — like butterflies are flying around inside it. Korean says 배 속이 간지럽다, English pictures the butterflies.",
+    "x": "“I have butterflies in my stomach before the interview.”"
+  },
+  {
+    "e": "A lump in your throat",
+    "m": "Your throat feels tight with sadness or emotion, so you can't speak.",
+    "k": "목이 메다",
+    "w": "Lump = 덩어리. It feels like a lump is stuck in your throat, so the words can't come out.",
+    "x": "“I had a lump in my throat when he said goodbye.”"
+  },
+  {
+    "e": "To be green with envy",
+    "m": "Very jealous.",
+    "k": "질투로 얼굴이 시퍼렇게 되다",
+    "w": "English pictures jealousy as green — your face turns green with envy. Similar feeling to Korean 시샘으로 얼굴이 파랗게 질리다.",
+    "x": "“She was green with envy when she saw my new car.”"
+  },
+  {
+    "e": "Wear your heart on your sleeve",
+    "m": "Show your feelings openly.",
+    "k": "감정을 숨기지 않고 드러내다",
+    "w": "Your sleeve (소매) is on the outside, where everyone can see it. If your heart were there, everyone could see exactly how you feel.",
+    "x": "“He wears his heart on his sleeve. You can always tell how he feels.”"
+  },
+  {
+    "e": "To be on cloud nine",
+    "m": "Extremely happy.",
+    "k": "기분이 하늘을 날 듯이 좋다",
+    "w": "Cloud nine is pictured as the highest cloud — the happiest place in the sky, floating above everything.",
+    "x": "“She was on cloud nine after she passed the exam.”"
+  },
+  {
+    "e": "Add fuel to the fire",
+    "m": "Make a bad situation worse.",
+    "k": "불난 집에 부채질하다",
+    "w": "Fuel (연료) makes a fire burn bigger. Adding it to an already bad situation only makes things worse — just like 부채질 on a burning house.",
+    "x": "“Don't add fuel to the fire by arguing with him now.”"
+  },
+  {
+    "e": "Have a bigger fish to fry",
+    "m": "Have more important things to do.",
+    "k": "더 중요한 일이 있다",
+    "w": "A bigger fish is a more important matter to deal with. This small thing can wait — there's a bigger fish to fry (튀기다) first.",
+    "x": "“I can't worry about that now. I have bigger fish to fry.”"
+  },
+  {
+    "e": "Open a can of worms",
+    "m": "Bring up a messy problem that causes more trouble.",
+    "k": "골치 아픈 문제를 꺼내다",
+    "w": "Open a can of worms and they spill out everywhere — hard to put back. One question opens a whole messy problem.",
+    "x": "“Asking about his past opened a can of worms.”"
+  },
+  {
+    "e": "Be in a pickle",
+    "m": "Be in a difficult situation.",
+    "k": "곤란한 처지에 빠지다",
+    "w": "Pickle has long meant a tricky, messy situation in English — not just the food. You're stuck in a 난처한 상황.",
+    "x": "“I'm in a pickle. I lost my keys and my phone is dead.”"
+  },
+  {
+    "e": "Between a rock and a hard place",
+    "m": "Stuck between two bad choices.",
+    "k": "진퇴양난",
+    "w": "A rock on one side and a hard place on the other — whichever way you move, it's bad. No good way out.",
+    "x": "“I'm between a rock and a hard place. I can't afford it, but I need it.”"
+  },
+  {
+    "e": "Behind the eight ball",
+    "m": "In a difficult situation, in trouble.",
+    "k": "곤경에 처했다, 어려운 처지에 있다",
+    "w": "In pool, being stuck behind the 8 ball makes the next shot very hard to play — a situation that is hard to get out of.",
+    "x": "“I lost my wallet, so I'm behind the eight ball this month.”"
+  },
+  {
+    "e": "Water under the bridge",
+    "m": "Something from the past that no longer matters.",
+    "k": "지난 일은 지난 일이다",
+    "w": "Water that has flowed under the bridge never comes back — it is already gone.",
+    "x": "“We argued, but that's water under the bridge now.”"
+  },
+  {
+    "e": "Testing the waters",
+    "m": "Trying something carefully before deciding.",
+    "k": "본격적으로 결정하기 전에 조심스럽게 떠보다, 간을 보다",
+    "w": "Like dipping a foot in the water to check the temperature before jumping in — try it lightly first.",
+    "x": "“I'm just testing the waters before I change jobs.”"
+  },
+  {
+    "e": "Never been better",
+    "m": "I feel the best I have ever felt.",
+    "k": "지금이 최고야, 이보다 좋을 순 없어",
+    "w": "Never (never once) + been better (been in a better state) — up to now, this is the best.",
+    "x": "“How are you?” — “Never been better!”"
+  },
+  {
+    "e": "Not too shabby",
+    "m": "Quite good, better than expected.",
+    "k": "꽤 괜찮네, 나쁘지 않네",
+    "w": "Shabby means 초라한. Not too shabby says it is not so shabby at all — English often praises by negating.",
+    "x": "“Not too shabby for your first try!”"
+  },
+  {
+    "e": "Every dog has his day",
+    "m": "Everyone gets their chance to succeed someday.",
+    "k": "누구에게나 잘되는 날이 온다",
+    "w": "Even a dog has its day — however unimportant someone seems, their moment will come.",
+    "x": "“Don't give up. Every dog has his day.”"
+  },
+  {
+    "e": "Apples and oranges",
+    "m": "Two things so different they cannot be compared.",
+    "k": "비교 자체가 안 되는 것들",
+    "w": "An apple and an orange are both fruit but completely different — comparing different kinds makes no sense.",
+    "x": "“Comparing them is like apples and oranges.”"
+  },
+  {
+    "e": "Don't get fresh with me",
+    "m": "Don't be rude or disrespectful to me.",
+    "k": "나한테 건방지게 굴지 마, 무례하게 굴지 마",
+    "w": "Here fresh does not mean 신선한; it means 건방진, 무례한 — cheeky and rude.",
+    "x": "“Don't get fresh with me. Show some respect.”"
+  }
+];
+    const BROWSE_KEYWORDS = [
+  "gossip rumor tea 소문 뒷담 썰 이야기 비밀",
+  "bother worry upset 고민 걱정 괴롭 힘듦 우울 기분 무슨일",
+  "careful detail check 꼼꼼 확인 정확 실수 계약 점검 디테일",
+  "easy simple hassle 간단 귀찮 편하게 소란",
+  "joke serious really 농담 장난 진짜 거짓말 믿어",
+  "secret silent 비밀 입단속 조용 말하지마 서프라이즈",
+  "start over restart beginning 처음 다시 원점 실패 재시작",
+  "work job money 돈 일 월급 직장 하루 반복 출근",
+  "action prove 행동 말 실천 약속 증명",
+  "experience already 경험 해봤어 겪어봤어 익숙",
+  "same nothing new 똑같 변화없 지루 일상 늘",
+  "good progress so far 지금까지 괜찮 순조 잘되고",
+  "dilemma stuck no win 진퇴양난 곤란 선택 이러지도 저러지도 난처",
+  "understood roger got it 알겠어 이해 수신 오버",
+  "honest real truth 솔직 진심 거짓말 진실",
+  "opinion advice 생각 의견 내생각 조언",
+  "break rest pause 쉬다 휴식 잠깐 오분",
+  "remove get rid throw 없애 내쫓 버려 쫓아내",
+  "where location 위치 어디 장소",
+  "information update news 정보 소식 업데이트 뉴스 최신",
+  "nervous anxious butterflies stomach 긴장 떨려 불안 조마조마 면접 배 간지럽",
+  "sad emotion tears throat lump 슬픔 감동 목메 울컥 눈물 목",
+  "jealous envy green 질투 부러움 부럽 시샘",
+  "feelings heart sleeve 감정 솔직 드러내 마음 숨기지 소매",
+  "happy joy cloud nine 행복 기분 최고 기쁨 하늘",
+  "worse worsen fire fuel 악화 부채질 화 불 상황 연료",
+  "important busy priority fish fry 중요 큰일 바쁘 우선순위 물고기",
+  "problem trouble messy worms 문제 골치 복잡 건드리 벌레",
+  "difficult trouble stuck pickle 곤란 난처 어려움 처지 피클",
+  "dilemma stuck choice rock hard 진퇴양난 곤란 선택 바위 난처",
+  "trouble difficult stuck pool eight ball 곤란 곤경 어려움 처지 당구 지갑",
+  "past forget forgive argument bridge 지난일 과거 잊어 용서 다툼 다리 물",
+  "try careful test water decide 떠보다 간보다 조심 시도 결정 이직 물 온도",
+  "best great happy feel 최고 기분 좋아 최고야 잘지내 안부",
+  "good praise nice shabby 괜찮네 나쁘지않네 칭찬 초라 잘했네",
+  "chance succeed someday dog opportunity 기회 성공 언젠가 잘되는날 개 포기",
+  "compare different apples oranges 비교 사과 오렌지 다르다 종류",
+  "rude fresh respect cheeky 무례 건방 예의 존중 건방지게 신선"
+];
+
+    // State
+    let currentLang = 'ko'; // 'ko' or 'en'
+    let order = []; // index order of DATA items
+    let pos = 0; // current index in order
+    let isFlipped = false;
+    let knownSet = new Set(); // memory only
+    let seenArray = []; // localStorage persisted indices
+    let soundEnabled = true;
+
+    // LocalStorage keys
+    const KEY_SEEN = 'english-expressions-practice:seen';
+    const KEY_SOUND = 'english-expressions-practice:page-sound';
+
+    // Elements
+    const cardFlipper = document.getElementById('cardFlipper');
+    const frontExpr = document.getElementById('frontExpr');
+    const tagSeen = document.getElementById('tagSeen');
+    const backExpr = document.getElementById('backExpr');
+    const backMeanEn = document.getElementById('backMeanEn');
+    const backMeanKo = document.getElementById('backMeanKo');
+    const backWhy = document.getElementById('backWhy');
+    const backExample = document.getElementById('backExample');
+    const cardPos = document.getElementById('cardPos');
+    const primaryBtn = document.getElementById('primaryBtn');
+    const primaryBtnKr = document.getElementById('primaryBtnKr');
+    const primaryBtnEn = document.getElementById('primaryBtnEn');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    // Menu Elements
+    const moreBtn = document.getElementById('moreBtn');
+    const moreMenu = document.getElementById('moreMenu');
+    const menuCards = document.getElementById('menuCards');
+    const menuQuiz = document.getElementById('menuQuiz');
+    const menuList = document.getElementById('menuList');
+    const menuBrowse = document.getElementById('menuBrowse');
+    const listenBtn = document.getElementById('listenBtn');
+    const markKnow = document.getElementById('markKnow');
+    const markLearn = document.getElementById('markLearn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const soundLabel = document.getElementById('soundLabel');
+    const downloadPdf = document.getElementById('downloadPdf');
+    const resetSeen = document.getElementById('resetSeen');
+    const statSeen = document.getElementById('statSeen');
+    const statKnow = document.getElementById('statKnow');
+    const statQuiz = document.getElementById('statQuiz');
+
+    // Sheets
+    const quizSheet = document.getElementById('quizSheet');
+    const quizBody = document.getElementById('quizBody');
+    const quizCloseBtn = document.getElementById('quizCloseBtn');
+    const listSheet = document.getElementById('listSheet');
+    const listBody = document.getElementById('listBody');
+    const listCloseBtn = document.getElementById('listCloseBtn');
+    const browseSheet = document.getElementById('browseSheet');
+    const browseInput = document.getElementById('browseInput');
+    const browseResults = document.getElementById('browseResults');
+    const browseCloseBtn = document.getElementById('browseCloseBtn');
+
+    // Language buttons
+    const langKo = document.getElementById('langKo');
+    const langEn = document.getElementById('langEn');
+    const moreText = document.getElementById('moreText');
+    const frontHint = document.getElementById('frontHint');
+    const swipeHint = document.getElementById('swipeHint');
+    const backWhyLabel = document.getElementById('backWhyLabel');
+    const backExampleLabel = document.getElementById('backExampleLabel');
+
+    // --- Audio Synthesis (Web Audio Page Turn) ---
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume();
+      }
+    }
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
+    function playPageTurn(direction = 1) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const duration = 0.27;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = direction > 0 ? 1200 : 950;
+      filter.Q.value = 1.2;
+
+      const gainNode = ctx.createGain();
+      const now = ctx.currentTime;
+      gainNode.gain.setValueAtTime(0.01, now);
+      gainNode.gain.linearRampToValueAtTime(0.15, now + 0.08);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      whiteNoise.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      whiteNoise.start(now);
+      whiteNoise.stop(now + duration);
+    }
+
+    // --- LocalStorage Seen Management ---
+    function loadSeen() {
+      try {
+        const raw = localStorage.getItem(KEY_SEEN);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            seenArray = parsed.filter(idx => typeof idx === 'number' && idx >= 0 && idx < DATA.length);
+          }
+        }
+      } catch (e) {
+        seenArray = [];
+      }
+    }
+
+    function saveSeen() {
+      try {
+        localStorage.setItem(KEY_SEEN, JSON.stringify(seenArray));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function markSeen(dataIndex) {
+      if (!seenArray.includes(dataIndex)) {
+        seenArray.push(dataIndex);
+        seenArray.sort((a, b) => a - b);
+        saveSeen();
+      }
+    }
+
+    function priorityOrder() {
+      const seenSet = new Set(seenArray);
+      const unseen = [];
+      const seen = [];
+      for (let i = 0; i < DATA.length; i++) {
+        if (seenSet.has(i)) {
+          seen.push(i);
+        } else {
+          unseen.push(i);
+        }
+      }
+      if (unseen.length === 0 || seen.length === 0) {
+        return Array.from({ length: DATA.length }, (_, i) => i);
+      }
+      return unseen.concat(seen);
+    }
+
+    // --- Sound Setting ---
+    function loadSoundSetting() {
+      try {
+        const saved = localStorage.getItem(KEY_SOUND);
+        if (saved !== null) {
+          soundEnabled = saved === 'on';
+        }
+      } catch (e) {
+        soundEnabled = true;
+      }
+      soundToggle.classList.toggle('on', soundEnabled);
+      soundToggle.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+      soundLabel.textContent = soundEnabled
+        ? (currentLang === 'en' ? '♪ Page sound on' : '♪ 종이 소리 켜짐 · Page sound on')
+        : (currentLang === 'en' ? '♪ Page sound off' : '♪ 종이 소리 꺼짐 · Page sound off');
+    }
+
+    // --- Render Card ---
+    function renderCard(resetFlip = true) {
+      if (resetFlip) isFlipped = false;
+      cardFlipper.classList.toggle('flipped', isFlipped);
+
+      const dataIdx = order[pos];
+      const item = DATA[dataIdx];
+
+      frontExpr.textContent = item.e;
+      backExpr.textContent = item.e;
+      backMeanEn.textContent = item.m;
+      backMeanKo.textContent = item.k;
+      backWhy.textContent = item.w;
+      backExample.textContent = item.x;
+
+      tagSeen.classList.toggle('visible', seenArray.includes(dataIdx));
+
+      cardPos.textContent = `${pos + 1} / ${DATA.length}`;
+      updatePrimary();
+
+      // Step 24 rule: cards flipped to see back are marked seen
+      if (isFlipped) {
+        markSeen(dataIdx);
+      }
+    }
+
+    function updatePrimary() {
+      if (!isFlipped) {
+        primaryBtnKr.textContent = '뜻 보기';
+        primaryBtnEn.textContent = 'Flip';
+      } else {
+        primaryBtnKr.textContent = '다음 카드';
+        primaryBtnEn.textContent = 'Next →';
+      }
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      cardFlipper.classList.toggle('flipped', isFlipped);
+      updatePrimary();
+      if (isFlipped) {
+        markSeen(order[pos]);
+      }
+    }
+
+    function navigate(delta, playSound = 1) {
+      const oldPos = pos;
+      pos = (pos + delta + order.length) % order.length;
+      renderCard(true);
+      if (playSound && soundEnabled) {
+        playPageTurn(delta);
+      }
+    }
+
+    // --- Stats Update ---
+    function updateStats() {
+      statSeen.textContent = `${seenArray.length} / ${DATA.length} seen`;
+      statKnow.textContent = `${knownSet.size} known`;
+    }
+
+    // --- Swipe Navigation (Pointer Events + WAAPI) ---
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let isDragging = false;
+    let isHorizontalSwipe = false;
+    const SWIPE_THRESHOLD = 52;
+
+    const cardScene = document.getElementById('cardScene');
+
+    cardScene.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      isDragging = true;
+      isHorizontalSwipe = false;
+    });
+
+    cardScene.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - pointerStartX;
+      const dy = e.clientY - pointerStartY;
+
+      if (!isHorizontalSwipe) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          isHorizontalSwipe = true;
+        } else if (Math.abs(dy) > 10) {
+          isDragging = false;
+          return;
+        }
+      }
+
+      if (isHorizontalSwipe) {
+        cardFlipper.style.transform = isFlipped
+          ? `rotateY(180deg) translate3d(${dx * 0.4}px, 0, 0)`
+          : `translate3d(${dx * 0.4}px, 0, 0)`;
+      }
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      const dx = e.clientX - pointerStartX;
+
+      if (isHorizontalSwipe && Math.abs(dx) > SWIPE_THRESHOLD) {
+        const dir = dx < 0 ? 1 : -1;
+        cardFlipper.style.transform = '';
+        navigate(dir, 1);
+      } else {
+        // Spring back
+        cardFlipper.animate([
+          { transform: cardFlipper.style.transform },
+          { transform: isFlipped ? 'rotateY(180deg)' : 'none' }
+        ], {
+          duration: 180,
+          easing: 'ease-out'
+        }).onfinish = () => {
+          cardFlipper.style.transform = isFlipped ? 'rotateY(180deg)' : '';
+        };
+      }
+      isHorizontalSwipe = false;
+    }
+
+    cardScene.addEventListener('pointerup', endDrag);
+    cardScene.addEventListener('pointercancel', endDrag);
+
+    // Click on card flipper (differentiate from drag)
+    cardFlipper.addEventListener('click', (e) => {
+      if (Math.abs(e.clientX - pointerStartX) < 8) {
+        flipCard();
+      }
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        navigate(1, 1);
+      } else if (e.key === 'ArrowLeft') {
+        navigate(-1, 1);
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    // Button interactions
+    primaryBtn.addEventListener('click', () => {
+      if (!isFlipped) {
+        flipCard();
+      } else {
+        navigate(1, 1);
+      }
+    });
+
+    btnPrev.addEventListener('click', () => navigate(-1, 1));
+    btnNext.addEventListener('click', () => navigate(1, 1));
+
+    // --- More Menu ---
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = moreMenu.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreBtn) {
+        moreMenu.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    menuCards.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      renderCard(false);
+    });
+
+    // SpeechSynthesis (Listen)
+    listenBtn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      const item = DATA[order[pos]];
+      let text = item.e;
+      // Special rule: 86 pronounced as "eighty-six"
+      if (text === '86') {
+        text = 'eighty-six';
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      }
+    });
+
+    // I know this / Still learning
+    markKnow.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      knownSet.add(order[pos]);
+      updateStats();
+    });
+
+    markLearn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      knownSet.delete(order[pos]);
+      updateStats();
+    });
+
+    // Shuffle (Fisher-Yates)
+    shuffleBtn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      const newOrder = [...order];
+      for (let i = newOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newOrder[i], newOrder[j]] = [newOrder[j], newOrder[i]];
+      }
+      order = newOrder;
+      pos = 0;
+      renderCard(true);
+    });
+
+    // Sound toggle
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem(KEY_SOUND, soundEnabled ? 'on' : 'off');
+      } catch (e) {}
+      loadSoundSetting();
+    });
+
+    // Reset seen
+    resetSeen.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      seenArray = [];
+      try {
+        localStorage.removeItem(KEY_SEEN);
+      } catch (e) {}
+      order = Array.from({ length: DATA.length }, (_, i) => i);
+      pos = 0;
+      renderCard(true);
+      updateStats();
+    });
+
+    // --- Quiz (10 questions, weighted unseen) ---
+    let quizState = {};
+
+    function buildQuiz() {
+      const seenSet = new Set(seenArray);
+      const unseen = [];
+      const seen = [];
+      for (let i = 0; i < DATA.length; i++) {
+        if (seenSet.has(i)) seen.push(i);
+        else unseen.push(i);
+      }
+
+      // Shuffle unseen and seen separately
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const candidateIndices = shuffleArr(unseen).concat(shuffleArr(seen)).slice(0, 10);
+      const finalIndices = shuffleArr(candidateIndices);
+
+      quizState = {
+        indices: finalIndices,
+        current: 0,
+        score: 0,
+        mistakes: []
+      };
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const idx = quizState.indices[quizState.current];
+      const target = DATA[idx];
+      const type = quizState.current % 2; // 0: expr -> mean, 1: mean -> expr
+
+      // 1 correct + 3 random distractors
+      const distractors = [];
+      const pool = Array.from({ length: DATA.length }, (_, i) => i).filter(i => i !== idx);
+      while (distractors.length < 3 && pool.length > 0) {
+        const r = Math.floor(Math.random() * pool.length);
+        distractors.push(pool.splice(r, 1)[0]);
+      }
+      const options = [idx, ...distractors].sort(() => Math.random() - 0.5);
+
+      const progressPct = ((quizState.current) / 10) * 100;
+
+      let html = `
+        <div class="quiz-progress"><div class="quiz-bar" style="width: ${progressPct}%;"></div></div>
+        <div class="quiz-q-label">${quizState.current + 1} / 10 · ${type === 0 ? 'What does this mean?' : 'Which expression means this?'}</div>
+        <div class="quiz-question">${type === 0 ? target.e : target.m}</div>
+        <div class="quiz-options">
+      `;
+
+      options.forEach(optIdx => {
+        const optItem = DATA[optIdx];
+        const label = type === 0 ? optItem.m : optItem.e;
+        html += `<button type="button" class="opt-btn" data-idx="${optIdx}">${label}</button>`;
+      });
+
+      html += `
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button type="button" class="btn-primary" id="quizNextBtn" style="display:none;">
+          ${quizState.current === 9 ? 'See my score →' : 'Next question →'}
+        </button>
+      `;
+
+      quizBody.innerHTML = html;
+
+      const optBtns = quizBody.querySelectorAll('.opt-btn');
+      const feedback = document.getElementById('quizFeedback');
+      const nextBtn = document.getElementById('quizNextBtn');
+
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          optBtns.forEach(b => b.disabled = true);
+          const chosenIdx = parseInt(btn.dataset.idx, 10);
+          const isCorrect = chosenIdx === idx;
+
+          if (isCorrect) {
+            btn.classList.add('correct');
+            quizState.score++;
+            feedback.innerHTML = `<strong>Correct! 잘했어요.</strong><br>${target.e} — ${target.k}<br>${target.w}`;
+          } else {
+            btn.classList.add('wrong');
+            const correctBtn = Array.from(optBtns).find(b => parseInt(b.dataset.idx, 10) === idx);
+            if (correctBtn) correctBtn.classList.add('correct');
+            quizState.mistakes.push(target);
+            feedback.innerHTML = `<strong>Not quite.</strong> <b>${target.e}</b> — ${target.k}<br>${target.w}`;
+          }
+          feedback.style.display = 'block';
+          nextBtn.style.display = 'flex';
+        });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        quizState.current++;
+        if (quizState.current < 10) {
+          renderQuizQuestion();
+        } else {
+          renderQuizEnd();
+        }
+      });
+    }
+
+    function renderQuizEnd() {
+      const score = quizState.score;
+      statQuiz.textContent = `Quiz: ${score} / 10`;
+
+      let message = '';
+      if (score === 10) {
+        message = 'Perfect — 10 out of 10! 완벽해요. These are yours now.';
+      } else if (score >= 8) {
+        message = "Great work! Almost there — review the ones below once and they'll stick.";
+      } else if (score >= 5) {
+        message = 'Good start. Flip through the cards below, then try again.';
+      } else {
+        message = "No worries — that's what practice is for. Look at these cards, then play again.";
+      }
+
+      let mistakesHtml = '';
+      if (quizState.mistakes.length > 0) {
+        mistakesHtml = `<h3>Review these (${quizState.mistakes.length}):</h3><ul>`;
+        quizState.mistakes.forEach(m => {
+          mistakesHtml += `<li><b>${m.e}</b> — ${m.k}</li>`;
+        });
+        mistakesHtml += `</ul>`;
+      }
+
+      quizBody.innerHTML = `
+        <div style="text-align:center; padding: 18px 0;">
+          <div style="font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Quiz finished</div>
+          <div style="font-size: 56px; font-weight: 800; color: var(--accent); margin: 12px 0;">${score} / 10</div>
+          <div style="font-size: 15px; line-height: 1.5; color: var(--ink); margin-bottom: 20px;">${message}</div>
+        </div>
+        ${mistakesHtml}
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+          <button type="button" class="btn-primary" id="btnPlayAgain">Play again (다시 풀기)</button>
+          <button type="button" class="opt-btn" style="text-align:center;" id="btnBackCards">Back to flashcards</button>
+        </div>
+      `;
+
+      document.getElementById('btnPlayAgain').addEventListener('click', buildQuiz);
+      document.getElementById('btnBackCards').addEventListener('click', () => {
+        quizSheet.classList.remove('open');
+      });
+    }
+
+    menuQuiz.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      buildQuiz();
+      quizSheet.classList.add('open');
+    });
+
+    quizCloseBtn.addEventListener('click', () => quizSheet.classList.remove('open'));
+
+    // --- All 38 List ---
+    function renderList() {
+      let html = '';
+      DATA.forEach((item, idx) => {
+        html += `
+          <div class="list-item" data-idx="${idx}">
+            <div class="li-expr">${idx + 1}. ${item.e}</div>
+            <div class="li-mean kr">${item.k}</div>
+          </div>
+        `;
+      });
+      listBody.innerHTML = html;
+      listBody.querySelectorAll('.list-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetDataIdx = parseInt(el.dataset.idx, 10);
+          const foundPos = order.indexOf(targetDataIdx);
+          if (foundPos !== -1) {
+            pos = foundPos;
+          }
+          listSheet.classList.remove('open');
+          renderCard(true);
+        });
+      });
+    }
+
+    menuList.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      renderList();
+      listSheet.classList.add('open');
+    });
+
+    listCloseBtn.addEventListener('click', () => listSheet.classList.remove('open'));
+
+    // --- Browse Search ---
+    function searchBrowse(query) {
+      const q = query.trim().toLowerCase().replace(/[’']/g, "'");
+      if (!q) {
+        browseResults.innerHTML = '';
+        return;
+      }
+      const tokens = q.split(/\s+/);
+
+      const scored = [];
+      DATA.forEach((item, idx) => {
+        const kw = BROWSE_KEYWORDS[idx] || '';
+        const corpus = `${item.e} ${item.m} ${item.k} ${item.w} ${item.x} ${kw}`.toLowerCase().replace(/[’']/g, "'");
+
+        const allMatch = tokens.every(tok => corpus.includes(tok));
+        if (allMatch) {
+          let score = 0;
+          if (item.e.toLowerCase().startsWith(q)) score += 40;
+          else if (item.e.toLowerCase().includes(q)) score += 30;
+          if (item.k.includes(q)) score += 25;
+          if (kw.toLowerCase().includes(q)) score += 20;
+          score += 10;
+          scored.push({ idx, item, score });
+        }
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+
+      if (scored.length === 0) {
+        browseResults.innerHTML = '<div style="padding: 20px; text-align:center; color:var(--muted);">검색 결과가 없어요.</div>';
+        return;
+      }
+
+      let html = '';
+      scored.forEach(res => {
+        html += `
+          <div class="list-item" data-idx="${res.idx}">
+            <div class="li-expr">${res.item.e}</div>
+            <div class="li-mean kr">${res.item.k}</div>
+          </div>
+        `;
+      });
+      browseResults.innerHTML = html;
+
+      browseResults.querySelectorAll('.list-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetDataIdx = parseInt(el.dataset.idx, 10);
+          const foundPos = order.indexOf(targetDataIdx);
+          if (foundPos !== -1) pos = foundPos;
+          browseSheet.classList.remove('open');
+          renderCard(false);
+          if (!isFlipped) flipCard();
+        });
+      });
+    }
+
+    menuBrowse.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      browseInput.value = '';
+      browseResults.innerHTML = '';
+      browseSheet.classList.add('open');
+      setTimeout(() => browseInput.focus(), 150);
+    });
+
+    browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
+    browseCloseBtn.addEventListener('click', () => browseSheet.classList.remove('open'));
+
+    // --- Zero-Dependency Client A4 PDF Generator (Step 17) ---
+    downloadPdf.addEventListener('click', async () => {
+      moreMenu.classList.remove('open');
+
+      // Create an offscreen A4 canvas (1240 x 1754 at 150 DPI)
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1754;
+      const ctx = canvas.getContext('2d');
+
+      const itemsPerPage = 3;
+      const totalPages = Math.ceil(DATA.length / itemsPerPage);
+      const pageImages = [];
+
+      for (let p = 0; p < totalPages; p++) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Header
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Daily English Express — 38 Everyday English Idioms', 80, 100);
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Learn with Maxx · Practical Flashcard Reference', 80, 135);
+
+        ctx.strokeStyle = '#e3e6eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 160);
+        ctx.lineTo(1160, 160);
+        ctx.stroke();
+
+        // 3 items per page
+        const startIdx = p * itemsPerPage;
+        const pageItems = DATA.slice(startIdx, startIdx + itemsPerPage);
+
+        let y = 220;
+        pageItems.forEach((item, i) => {
+          const num = startIdx + i + 1;
+
+          // Card container box
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(80, y, 1080, 420, 20);
+          ctx.fill();
+          ctx.stroke();
+
+          // Title & Korean
+          ctx.fillStyle = '#161a22';
+          ctx.font = 'bold 32px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(`${num}. ${item.e}`, 110, y + 55);
+
+          ctx.fillStyle = '#0b8f7a';
+          ctx.font = 'bold 24px "Noto Sans KR", sans-serif';
+          ctx.fillText(item.k, 110, y + 100);
+
+          ctx.fillStyle = '#3c4452';
+          ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(`Meaning: ${item.m}`, 110, y + 145);
+
+          // Why Box
+          ctx.fillStyle = '#eef5f3';
+          ctx.beginPath();
+          ctx.roundRect(110, y + 175, 1020, 110, 12);
+          ctx.fill();
+
+          ctx.fillStyle = '#0b8f7a';
+          ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('WHY IT MEANS THAT', 130, y + 205);
+
+          ctx.fillStyle = '#161a22';
+          ctx.font = '19px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+          wrapText(ctx, item.w, 130, y + 240, 980, 28);
+
+          // Example
+          ctx.fillStyle = '#6a7280';
+          ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText('EXAMPLE', 110, y + 330);
+
+          ctx.fillStyle = '#161a22';
+          ctx.font = 'italic 20px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(item.x, 110, y + 365);
+
+          y += 460;
+        });
+
+        // Footer & Page number
+        ctx.fillStyle = '#9aa3b2';
+        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`Page ${p + 1} of ${totalPages}`, 580, 1700);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        pageImages.push(dataUrl);
+      }
+
+      // Build valid PDF 1.4 binary blob with custom xref table
+      const pdfBlob = createPdfFromJpegDataUrls(pageImages, 1240, 1754);
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '38-everyday-expressions.pdf';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function createPdfFromJpegDataUrls(dataUrls, widthPt, heightPt) {
+      // Standard minimal PDF 1.4 structure
+      let pdfStr = '%PDF-1.4\n';
+      const offsets = [];
+
+      function addObj(content) {
+        offsets.push(pdfStr.length);
+        pdfStr += `${offsets.length} 0 obj\n${content}\nendobj\n`;
+        return offsets.length;
+      }
+
+      // 1: Catalog
+      // 2: Pages
+      const catalogObj = 1;
+      const pagesObj = 2;
+
+      const pageObjIds = [];
+      const imageObjIds = [];
+
+      // Pre-reserve
+      offsets.push(pdfStr.length);
+      pdfStr += '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+
+      offsets.push(pdfStr.length);
+      // Pages placeholder, will overwrite later
+      const pagesPlaceholderIdx = pdfStr.length;
+      pdfStr += '2 0 obj\n<< /Type /Pages /Count ' + dataUrls.length + ' /Kids [';
+      for (let i = 0; i < dataUrls.length; i++) {
+        pdfStr += `${5 + i * 3} 0 R `;
+      }
+      pdfStr += '] >>\nendobj\n';
+
+      dataUrls.forEach((dUrl, idx) => {
+        const base64Data = dUrl.split(',')[1];
+        const binary = atob(base64Data);
+        const imgLen = binary.length;
+
+        // Image XObject
+        const imgObjId = addObj(
+          `<< /Type /XObject /Subtype /Image /Width ${widthPt} /Height ${heightPt} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n` +
+          binary +
+          '\nendstream'
+        );
+
+        // Content stream to draw image full page
+        const contentStream = `q ${widthPt} 0 0 ${heightPt} 0 0 cm /Im${idx + 1} Do Q`;
+        const contentObjId = addObj(
+          `<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream`
+        );
+
+        // Page Object
+        addObj(
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${widthPt} ${heightPt}] /Contents ${contentObjId} 0 R /Resources << /XObject << /Im${idx + 1} ${imgObjId} 0 R >> >> >>`
+        );
+      });
+
+      const xrefOffset = pdfStr.length;
+      pdfStr += `xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`;
+      offsets.forEach(off => {
+        pdfStr += String(off).padStart(10, '0') + ' 00000 n \n';
+      });
+      pdfStr += `trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      // Convert binary string to Uint8Array
+      const len = pdfStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+      }
+      return new Blob([bytes], { type: 'application/pdf' });
+    }
+
+    // --- Language Toggle Logic (전역규칙 i18n 한/En) ---
+    function setLanguage(lang) {
+      currentLang = lang;
+      langKo.classList.toggle('active', lang === 'ko');
+      langEn.classList.toggle('active', lang === 'en');
+
+      if (lang === 'en') {
+        moreText.textContent = 'More';
+        frontHint.textContent = 'Tap to flip / Swipe ← →';
+        swipeHint.textContent = 'Swipe left/right ← →';
+        backWhyLabel.textContent = 'Why it means that';
+        backExampleLabel.textContent = 'Example';
+        browseInput.placeholder = 'Search keywords (e.g. nervous, tea, again)';
+      } else {
+        moreText.textContent = '더보기';
+        frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
+        swipeHint.textContent = '좌우로 쓸어 넘기기 · Swipe ← →';
+        backWhyLabel.textContent = 'Why it means that · 왜?';
+        backExampleLabel.textContent = 'Example · 예문';
+        browseInput.placeholder = '연관 단어 검색 (예: 긴장, tea, 원점)';
+      }
+      loadSoundSetting();
+      renderCard(false);
+    }
+
+    langKo.addEventListener('click', () => setLanguage('ko'));
+    langEn.addEventListener('click', () => setLanguage('en'));
+
+    // Check URL parameter (?lang=en / ?lang=ko)
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramLang = urlParams.get('lang');
+    if (paramLang === 'en') {
+      setLanguage('en');
+    } else if (paramLang === 'ko') {
+      setLanguage('ko');
+    } else {
+      const userLang = navigator.language || navigator.userLanguage || '';
+      if (userLang.startsWith('en')) {
+        setLanguage('en');
+      } else {
+        setLanguage('ko');
+      }
+    }
+
+    // --- Initialization ---
+    loadSeen();
+    loadSoundSetting();
+    order = priorityOrder();
+    pos = 0;
+    renderCard(true);
+    updateStats();
+  </script>
+</body>
+</html>
