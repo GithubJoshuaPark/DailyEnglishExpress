@@ -432,6 +432,96 @@
       "w": "Taking off your hat is a classic gesture of respect and salute to someone who did amazingly well.",
       "x": "“Running a marathon in the rain? Hats off to you!”",
       "keywords": "respect admire salute great 존경 경의 대단 박수 축하 인정 최고"
+    },
+    {
+      "id": "49",
+      "e": "A frog in my throat",
+      "m": "Difficulty speaking because your throat feels hoarse or blocked.",
+      "k": "목이 잠겨서 소리가 잘 안 나와 (목에 개구리가 든 것 같아)",
+      "w": "Imagine a tiny frog sitting in your throat, making your voice croaky until you clear it.",
+      "x": "“Excuse me, let me drink some water — I've got a frog in my throat.”",
+      "keywords": "throat voice hoarse cough 목잠김 목감기 기침 목소리 개구리 쉰목소리"
+    },
+    {
+      "id": "50",
+      "e": "Egg on my face",
+      "m": "Looking foolish or embarrassed because of a mistake you made.",
+      "k": "창피하게 망신당하다, 체면을 구기다",
+      "w": "Picture having messy egg splattered on your face in front of everyone — obvious embarrassment after being wrong.",
+      "x": "“I bragged that our code had no bugs, and then it crashed in the demo. Talk about egg on my face!”",
+      "keywords": "embarrassed foolish mistake shame 망신 창피 실수 체면 부끄러움 민망"
+    },
+    {
+      "id": "51",
+      "e": "Pick your brain",
+      "m": "Ask someone for advice, ideas, or expert information.",
+      "k": "조언을 구하다, 생각·노하우를 좀 물어보다",
+      "w": "Like gently borrowing smart ideas straight out of someone's head over a quick chat.",
+      "x": "“Got five minutes? I'd love to pick your brain about the new project.”",
+      "keywords": "advice ideas ask expert 조언 아이디어 질문 노하우 상의 물어보다"
+    },
+    {
+      "id": "52",
+      "e": "Once bitten, twice shy",
+      "m": "Being extra cautious after a bad experience.",
+      "k": "자라 보고 놀란 가슴 솥뚜껑 보고 놀란다 (한 번 데면 조심한다)",
+      "w": "If a dog bites you once, you stay far back the second time. One bad burn makes you careful.",
+      "x": "“I lost money on that sketchy app last year, so I'm skipping this one — once bitten, twice shy.”",
+      "keywords": "cautious careful experience burn 조심 경계 경험 트라우마 자라 솥뚜껑"
+    },
+    {
+      "id": "53",
+      "e": "You killed it",
+      "m": "You did an amazing job; you nailed it completely.",
+      "k": "완전 대박, 엄청 잘했어! (완벽하게 해냈어)",
+      "w": "To “kill” a performance or presentation in casual English means to crush it with awesome energy — total praise.",
+      "x": "“Your presentation was so clear and confident. Seriously, you killed it!”",
+      "keywords": "amazing great job nailed praise 대박 최고 잘했어 완벽 칭찬 성공"
+    },
+    {
+      "id": "54",
+      "e": "Read my lips",
+      "m": "Listen very carefully to what I am saying — I mean it.",
+      "k": "내 말 똑똑히 들어 (절대 진심이야)",
+      "w": "Said to emphasize a firm promise or warning so strongly that you want the other person to watch every word.",
+      "x": "“Read my lips: we are not pushing this release until the tests pass.”",
+      "keywords": "listen serious firm promise 똑똑히 진심 경고 강조 약속 단호"
+    },
+    {
+      "id": "55",
+      "e": "Let it slide",
+      "m": "Choose to ignore a small mistake or issue without making a fuss.",
+      "k": "그냥 넘어가 주다, 이번 한 번만 눈감아 주다",
+      "w": "Instead of stopping everything to argue, you let the minor mistake glide right past you.",
+      "x": "“He was only five minutes late, so let's let it slide this time.”",
+      "keywords": "ignore forgive overlook pass 넘어가다 눈감아 용서 패스 관대 그냥"
+    },
+    {
+      "id": "56",
+      "e": "Stop whining",
+      "m": "Stop complaining in an annoying, childish way.",
+      "k": "징징대지 마, 불평 좀 그만해",
+      "w": "Whining is that drawn-out, complaining tone kids use. Telling someone to stop whining means “deal with it and move on.”",
+      "x": "“We all have extra work today, so stop whining and let's finish together.”",
+      "keywords": "complain annoying cry 불평 징징 짜증 투정 그만 불만"
+    },
+    {
+      "id": "57",
+      "e": "Shake it off",
+      "m": "Stop worrying about something upsetting or disappointing and move on.",
+      "k": "털어내다, 기분 전환하고 잊어버리다",
+      "w": "Like a dog shaking water off its fur — drop the stress or disappointment and keep moving forward.",
+      "x": "“One bad call doesn't ruin your week. Shake it off and start fresh.”",
+      "keywords": "recover move on forget stress 털어내 잊어 극복 기분전환 스트레스"
+    },
+    {
+      "id": "58",
+      "e": "It's crystal clear",
+      "m": "Completely obvious, transparent, and easy to understand.",
+      "k": "수정처럼 투명하고 명확해 (완전 확실해)",
+      "w": "As clear as pure crystal glass — zero confusion, zero doubt about what is meant.",
+      "x": "“Thanks for the diagram — now the whole architecture is crystal clear.”",
+      "keywords": "clear obvious understand exact 명확 확실 분명 이해 투명 깔끔"
     }
   ]
 }
