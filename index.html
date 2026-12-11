@@ -2364,40 +2364,66 @@
     langKo.addEventListener('click', () => setLanguage('ko'));
     langEn.addEventListener('click', () => setLanguage('en'));
 
-    // --- Initialization (Load JSON externally for extensibility) ---
-    async function loadExpressionsData() {
+    // --- Initialization (Load JSON externally + localStorage cache) ---
+    const KEY_DATA_CACHE = 'english-expressions-practice:expressions-cache-v1';
+
+    function readCachedExpressionsPayload() {
       try {
-        const resp = await fetch('data/expressions.json');
-        if (resp && resp.ok) {
-          const payload = await resp.json();
-          if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
-            try {
-              const db = await openAudioDB();
-              if (db) await idbPutAudio(db, '__expressions_json__', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
-            } catch (_) {}
-            return payload.items;
-          }
-        }
+        const raw = localStorage.getItem(KEY_DATA_CACHE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) return parsed;
       } catch (_) {}
-      try {
-        const db = await openAudioDB();
-        const cachedBlob = db ? await idbGetAudio(db, '__expressions_json__') : null;
-        if (cachedBlob) {
-          const payload = JSON.parse(await cachedBlob.text());
-          if (payload && Array.isArray(payload.items)) return payload.items;
-        }
-      } catch (_) {}
-      return [];
+      return null;
     }
 
-    async function initApp() {
-      const items = await loadExpressionsData();
+    function saveCachedExpressionsPayload(payload) {
+      try {
+        localStorage.setItem(KEY_DATA_CACHE, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function applyExpressionsItems(items) {
       DATA = items;
       BROWSE_KEYWORDS = items.map(it => it.keywords || []);
       buildSearchIndex();
       loadSeen();
       order = priorityOrder();
       pos = 0;
+    }
+
+    async function fetchAndSyncExpressions(hasCached) {
+      try {
+        const resp = await fetch('data/expressions.json');
+        if (!resp || !resp.ok) return null;
+        const payload = await resp.json();
+        if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+          const nextRaw = JSON.stringify(payload);
+          let prevRaw = null;
+          try { prevRaw = localStorage.getItem(KEY_DATA_CACHE); } catch (_) {}
+          saveCachedExpressionsPayload(payload);
+          if (hasCached && prevRaw !== nextRaw) {
+            applyExpressionsItems(payload.items);
+            renderCard(true);
+            updateStats();
+          }
+          return payload.items;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function initApp() {
+      const cached = readCachedExpressionsPayload();
+      if (cached) {
+        applyExpressionsItems(cached.items);
+        fetchAndSyncExpressions(true);
+      } else {
+        const freshItems = await fetchAndSyncExpressions(false);
+        if (freshItems) {
+          applyExpressionsItems(freshItems);
+        }
+      }
 
       // Check URL parameter (?lang=en / ?lang=ko)
       const urlParams = new URLSearchParams(window.location.search);
