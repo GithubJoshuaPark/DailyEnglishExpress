@@ -32,7 +32,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -324,6 +324,85 @@
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
+    }
+
+    .menu-deck-box {
+      padding: 10px 12px 12px;
+      margin: 4px 10px 8px;
+      background: var(--surface2);
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    .menu-deck-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .deck-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .deck-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .deck-btn:active {
+      transform: scale(0.97);
+    }
+    .deck-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(11, 143, 122, 0.28);
+    }
+
+    .expr-reading {
+      display: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+      padding: 3px 12px;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+      max-width: 90%;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .expr-reading.visible {
+      display: inline-block;
+    }
+    .expr-reading-back {
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .expr-reading-back.visible {
+      display: block;
     }
 
     /* Flashcard View & Card scene */
@@ -1043,6 +1122,21 @@
 
         <!-- Dropdown Menu -->
         <div class="more-menu" id="moreMenu" role="menu">
+          <!-- Deck Selector -->
+          <div class="menu-deck-box" id="menuDeckBox">
+            <div class="menu-deck-title">
+              <span id="deckSelectLabel">학습 언어 · Deck</span>
+              <span id="deckActiveBadge" style="font-size:10px;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;">EN</span>
+            </div>
+            <div class="deck-btn-group">
+              <button type="button" class="deck-btn active" id="deckBtnEn" data-deck="en">
+                <span>🇺🇸</span> <span id="labelDeckEn">영어</span>
+              </button>
+              <button type="button" class="deck-btn" id="deckBtnJa" data-deck="ja">
+                <span>🇯🇵</span> <span id="labelDeckJa">일본어</span>
+              </button>
+            </div>
+          </div>
           <button type="button" class="menu-item" id="menuCards">
             <span>플래시카드 · Flashcards</span>
           </button>
@@ -1093,6 +1187,7 @@
           <!-- Front -->
           <div class="face face-front" id="cardFront">
             <span class="tag-seen" id="tagSeen">SEEN</span>
+            <div class="expr-reading" id="frontReading"></div>
             <div class="expr-main" id="frontExpr">What's the T?</div>
             <div class="front-listen-wrap no-flip">
               <button type="button" class="btn-listen no-flip" id="btnSpeakFront" aria-label="Listen expression">
@@ -1110,6 +1205,7 @@
           <div class="face face-back" id="cardBack">
             <div>
               <div class="expr-title" id="backExpr">What's the T?</div>
+              <div class="expr-reading-back" id="backReading"></div>
               <div class="mean-en" id="backMeanEn">What's the gossip?</div>
               <div class="mean-ko kr" id="backMeanKo">무슨 소문 있어?</div>
             </div>
@@ -1213,19 +1309,73 @@
     let seenArray = []; // localStorage persisted indices
     let quizHistory = []; // localStorage persisted quiz results
     let soundEnabled = true;
+    let currentDeck = 'en';
+
+    function getDeckConfig(deck = currentDeck) {
+      if (deck === 'ja') {
+        return {
+          id: 'ja',
+          flag: '🇯🇵',
+          name: 'Jpn',
+          fullNameKo: '일본어 표현',
+          fullNameEn: 'Japanese Expressions',
+          badge: 'JA',
+          dataFile: 'data/jap_expressions.json',
+          cacheKey: 'english-expressions-practice:ja:expressions-cache-v1',
+          seenKey: 'english-expressions-practice:ja:seen',
+          knownKey: 'english-expressions-practice:ja:known',
+          quizKey: 'english-expressions-practice:ja:quiz-history',
+          audioPrefix: 'audio/ja/',
+          idbKeyPrefix: 'ja:',
+          ttsLang: 'ja-JP',
+          emptyTitleKo: '🇯🇵 준비 중인 일본어 덱이에요',
+          emptyTitleEn: '🇯🇵 Japanese Deck Coming Soon',
+          emptyDescKo: '곧 일본어 일상 표현이 업데이트될 예정이에요.',
+          emptyDescEn: 'Japanese everyday expressions will be added soon.'
+        };
+      }
+      return {
+        id: 'en',
+        flag: '🇺🇸',
+        name: 'Idioms',
+        fullNameKo: '영어 이디엄',
+        fullNameEn: 'Everyday English Idioms',
+        badge: 'EN',
+        dataFile: 'data/eng_expressions.json',
+        cacheKey: 'english-expressions-practice:expressions-cache-v1',
+        seenKey: 'english-expressions-practice:seen',
+        knownKey: 'english-expressions-practice:known',
+        quizKey: 'english-expressions-practice:quiz-history',
+        audioPrefix: 'audio/',
+        idbKeyPrefix: '',
+        ttsLang: 'en-US',
+        emptyTitleKo: '등록된 표현이 없습니다',
+        emptyTitleEn: 'No Expressions Available',
+        emptyDescKo: '표현 데이터를 불러오지 못했습니다.',
+        emptyDescEn: 'Could not load expressions.'
+      };
+    }
+
+    function getSeenKey() { return getDeckConfig().seenKey; }
+    function getKnownKey() { return getDeckConfig().knownKey; }
+    function getQuizKey() { return getDeckConfig().quizKey; }
+    function getDataCacheKey() { return getDeckConfig().cacheKey; }
 
     // LocalStorage keys
-    const KEY_SEEN = 'english-expressions-practice:seen';
-    const KEY_KNOWN = 'english-expressions-practice:known';
-    const KEY_QUIZ_HISTORY = 'english-expressions-practice:quiz-history';
     const KEY_LANG = 'english-expressions-practice:lang';
     const KEY_SOUND = 'english-expressions-practice:page-sound';
+    const KEY_SELECTED_DECK = 'daily-express:selected-deck';
 
     // Elements
     const cardFlipper = document.getElementById('cardFlipper');
     const frontExpr = document.getElementById('frontExpr');
+    const frontReading = document.getElementById('frontReading');
     const tagSeen = document.getElementById('tagSeen');
     const backExpr = document.getElementById('backExpr');
+    const backReading = document.getElementById('backReading');
+    const deckBtnEn = document.getElementById('deckBtnEn');
+    const deckBtnJa = document.getElementById('deckBtnJa');
+    const deckActiveBadge = document.getElementById('deckActiveBadge');
     const backMeanEn = document.getElementById('backMeanEn');
     const backMeanKo = document.getElementById('backMeanKo');
     const backWhy = document.getElementById('backWhy');
@@ -1374,13 +1524,13 @@
 
     function loadSeen() {
       try {
-        const raw = localStorage.getItem(KEY_SEEN);
+        const raw = localStorage.getItem(getSeenKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           const res = normalizeIdList(parsed);
           seenArray = res.list;
           if (res.migrated) {
-            localStorage.setItem(KEY_SEEN, JSON.stringify(seenArray));
+            localStorage.setItem(getSeenKey(), JSON.stringify(seenArray));
           }
         } else {
           seenArray = [];
@@ -1392,7 +1542,7 @@
 
     function saveSeen() {
       try {
-        localStorage.setItem(KEY_SEEN, JSON.stringify(seenArray));
+        localStorage.setItem(getSeenKey(), JSON.stringify(seenArray));
       } catch (e) {}
       updateStats();
     }
@@ -1409,13 +1559,13 @@
     // --- LocalStorage Known & Quiz History Management ---
     function loadKnown() {
       try {
-        const raw = localStorage.getItem(KEY_KNOWN);
+        const raw = localStorage.getItem(getKnownKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           const res = normalizeIdList(parsed);
           knownSet = new Set(res.list);
           if (res.migrated) {
-            localStorage.setItem(KEY_KNOWN, JSON.stringify(res.list));
+            localStorage.setItem(getKnownKey(), JSON.stringify(res.list));
           }
         } else {
           knownSet = new Set();
@@ -1427,14 +1577,14 @@
 
     function saveKnown() {
       try {
-        localStorage.setItem(KEY_KNOWN, JSON.stringify(Array.from(knownSet)));
+        localStorage.setItem(getKnownKey(), JSON.stringify(Array.from(knownSet)));
       } catch (e) {}
       updateStats();
     }
 
     function loadQuizHistory() {
       try {
-        const raw = localStorage.getItem(KEY_QUIZ_HISTORY);
+        const raw = localStorage.getItem(getQuizKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -1444,11 +1594,20 @@
               if (last && typeof last.score === 'number') {
                 statQuiz.textContent = `Quiz: ${last.score} / ${last.total || 10}`;
               }
+            } else if (statQuiz) {
+              statQuiz.textContent = 'Quiz: not started';
             }
+          } else {
+            quizHistory = [];
+            if (statQuiz) statQuiz.textContent = 'Quiz: not started';
           }
+        } else {
+          quizHistory = [];
+          if (statQuiz) statQuiz.textContent = 'Quiz: not started';
         }
       } catch (e) {
         quizHistory = [];
+        if (statQuiz) statQuiz.textContent = 'Quiz: not started';
       }
     }
 
@@ -1461,7 +1620,7 @@
           mistakes: (mistakes || []).map(m => ({ id: m.id || '', e: m.e, k: m.k }))
         };
         quizHistory = [entry].concat(quizHistory).slice(0, 10);
-        localStorage.setItem(KEY_QUIZ_HISTORY, JSON.stringify(quizHistory));
+        localStorage.setItem(getQuizKey(), JSON.stringify(quizHistory));
       } catch (e) {}
     }
 
@@ -1501,7 +1660,50 @@
 
     // --- Render Card ---
     function renderCard(resetFlip = true) {
-      if (!order.length) return;
+      const cfg = getDeckConfig();
+      if (!DATA.length || !order.length) {
+        isFlipped = false;
+        cardFlipper.style.transform = '';
+        cardFlipper.classList.remove('flipped');
+
+        const title = currentLang === 'en' ? cfg.emptyTitleEn : cfg.emptyTitleKo;
+        const desc = currentLang === 'en' ? cfg.emptyDescEn : cfg.emptyDescKo;
+
+        frontExpr.textContent = title;
+        frontExpr.style.fontSize = '24px';
+        if (frontReading) frontReading.classList.remove('visible');
+        tagSeen.classList.remove('visible');
+        frontHint.textContent = desc;
+
+        backExpr.textContent = title;
+        if (backReading) backReading.classList.remove('visible');
+        backMeanEn.textContent = cfg.emptyDescEn;
+        backMeanKo.textContent = cfg.emptyDescKo;
+        backWhy.textContent = '';
+        backExample.textContent = '';
+
+        cardPos.textContent = '0 / 0';
+        primaryBtnKr.textContent = '준비 중';
+        primaryBtnEn.textContent = 'Coming Soon';
+        primaryBtn.setAttribute('disabled', 'true');
+        primaryBtn.style.opacity = '0.45';
+        primaryBtn.style.pointerEvents = 'none';
+        btnPrev.style.opacity = '0.35';
+        btnNext.style.opacity = '0.35';
+        btnSpeakFront.style.display = 'none';
+        btnSpeakExample.style.display = 'none';
+        return;
+      }
+
+      primaryBtn.removeAttribute('disabled');
+      primaryBtn.style.opacity = '';
+      primaryBtn.style.pointerEvents = '';
+      btnPrev.style.opacity = '';
+      btnNext.style.opacity = '';
+      btnSpeakFront.style.display = '';
+      btnSpeakExample.style.display = '';
+      frontExpr.style.fontSize = '';
+
       if (resetFlip) isFlipped = false;
       cardFlipper.style.transform = '';
       cardFlipper.classList.toggle('flipped', isFlipped);
@@ -1511,10 +1713,24 @@
 
       frontExpr.textContent = item.e;
       backExpr.textContent = item.e;
-      backMeanEn.textContent = item.m;
-      backMeanKo.textContent = item.k;
-      backWhy.textContent = item.w;
-      backExample.textContent = item.x;
+      if (item.r) {
+        if (frontReading) {
+          frontReading.textContent = item.r;
+          frontReading.classList.add('visible');
+        }
+        if (backReading) {
+          backReading.textContent = item.r;
+          backReading.classList.add('visible');
+        }
+      } else {
+        if (frontReading) frontReading.classList.remove('visible');
+        if (backReading) backReading.classList.remove('visible');
+      }
+
+      backMeanEn.textContent = item.m || '';
+      backMeanKo.textContent = item.k || '';
+      backWhy.textContent = item.w || '';
+      backExample.textContent = item.x || '';
 
       tagSeen.classList.toggle('visible', seenArray.includes(getItemId(item, dataIdx)));
 
@@ -1541,6 +1757,7 @@
     }
 
     function flipCard() {
+      if (!DATA.length || !order.length) return;
       stopSpeaking();
       isFlipped = !isFlipped;
       cardFlipper.style.transform = '';
@@ -1552,6 +1769,7 @@
     }
 
     function navigate(delta, playSound = 1) {
+      if (!DATA.length || !order.length) return;
       stopSpeaking();
       const oldPos = pos;
       pos = (pos + delta + order.length) % order.length;
@@ -1785,6 +2003,23 @@
       return enVoices[0];
     }
 
+    function pickBestJapaneseVoice() {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const jaVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      if (!jaVoices.length) return null;
+      const score = (v) => {
+        const name = (v.name || '').toLowerCase();
+        let s = 0;
+        if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+        if (name.includes('kyoko') || name.includes('otoya') || name.includes('siri') || name.includes('haruka')) s += 30;
+        if (v.localService === false) s += 10;
+        return s;
+      };
+      jaVoices.sort((a, b) => score(b) - score(a));
+      return jaVoices[0];
+    }
+
     function speakFallbackTTS(rawText, btnEl) {
       if (!('speechSynthesis' in window)) {
         if (btnEl) btnEl.classList.remove('speaking');
@@ -1792,14 +2027,21 @@
         return;
       }
       let text = String(rawText || '').replace(/[“”"]/g, '').trim();
-      if (text === '86') text = 'eighty-six';
+      if (currentDeck === 'en' && text === '86') text = 'eighty-six';
       if (!text) return;
 
+      const cfg = getDeckConfig();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
-      utter.rate = 0.94;
-      const bestVoice = pickBestEnglishVoice();
-      if (bestVoice) utter.voice = bestVoice;
+      utter.lang = cfg.ttsLang;
+      if (cfg.id === 'ja') {
+        utter.rate = 0.95;
+        const bestVoice = pickBestJapaneseVoice();
+        if (bestVoice) utter.voice = bestVoice;
+      } else {
+        utter.rate = 0.94;
+        const bestVoice = pickBestEnglishVoice();
+        if (bestVoice) utter.voice = bestVoice;
+      }
 
       utter.onend = () => {
         if (btnEl) btnEl.classList.remove('speaking');
@@ -1870,37 +2112,40 @@
 
     async function loadAudioIntoCache(key) {
       if (!key) return null;
-      if (failedAudioKeys.has(key)) return null;
-      if (audioBlobCache.has(key)) return audioBlobCache.get(key);
-      if (audioPendingCache.has(key)) return audioPendingCache.get(key);
+      const cfg = getDeckConfig();
+      const idbKey = cfg.idbKeyPrefix + key;
+      const cacheKey = cfg.id + ':' + key;
+      if (failedAudioKeys.has(cacheKey)) return null;
+      if (audioBlobCache.has(cacheKey)) return audioBlobCache.get(cacheKey);
+      if (audioPendingCache.has(cacheKey)) return audioPendingCache.get(cacheKey);
 
-      const url = 'audio/' + key + '.mp3';
+      const url = cfg.audioPrefix + key + '.mp3';
       const task = (async () => {
         try {
           const db = await openAudioDB();
-          let blob = db ? await idbGetAudio(db, key) : null;
+          let blob = db ? await idbGetAudio(db, idbKey) : null;
           if (!blob) {
             const resp = await fetch(url);
             if (!resp || !resp.ok) {
-              failedAudioKeys.add(key);
+              failedAudioKeys.add(cacheKey);
               return null;
             }
             blob = await resp.blob();
             if (db && blob) {
-              await idbPutAudio(db, key, blob);
+              await idbPutAudio(db, idbKey, blob);
             }
           }
           const blobUrl = URL.createObjectURL(blob);
-          audioBlobCache.set(key, blobUrl);
+          audioBlobCache.set(cacheKey, blobUrl);
           return blobUrl;
         } catch (_) {
-          failedAudioKeys.add(key);
+          failedAudioKeys.add(cacheKey);
           return null;
         } finally {
-          audioPendingCache.delete(key);
+          audioPendingCache.delete(cacheKey);
         }
       })();
-      audioPendingCache.set(key, task);
+      audioPendingCache.set(cacheKey, task);
       return task;
     }
 
@@ -1926,10 +2171,12 @@
         btnEl.classList.add('speaking');
         activeSpeakBtn = btnEl;
       }
-      if (audioKey && !failedAudioKeys.has(audioKey)) {
+      const cfg = getDeckConfig();
+      const cacheKey = cfg.id + ':' + audioKey;
+      if (audioKey && !failedAudioKeys.has(cacheKey)) {
         try {
-          const cachedSrc = audioBlobCache.get(audioKey);
-          const src = cachedSrc || ('audio/' + audioKey + '.mp3');
+          const cachedSrc = audioBlobCache.get(cacheKey);
+          const src = cachedSrc || (cfg.audioPrefix + audioKey + '.mp3');
           if (!cachedSrc) {
             loadAudioIntoCache(audioKey);
           }
@@ -2030,9 +2277,10 @@
     // Reset seen
     resetSeen.addEventListener('click', () => {
       moreMenu.classList.remove('open');
+      if (!DATA.length) return;
       seenArray = [];
       try {
-        localStorage.removeItem(KEY_SEEN);
+        localStorage.removeItem(getSeenKey());
       } catch (e) {}
       order = Array.from({ length: DATA.length }, (_, i) => i);
       pos = 0;
@@ -2195,19 +2443,28 @@
 
     menuQuiz.addEventListener('click', () => {
       moreMenu.classList.remove('open');
-      if (!DATA.length) return;
+      if (!DATA.length) {
+        alert(currentLang === 'en' ? 'No expressions available for quiz yet.' : '표현이 등록된 후 퀴즈를 풀 수 있어요.');
+        return;
+      }
       buildQuiz();
       quizSheet.classList.add('open');
     });
 
     quizCloseBtn.addEventListener('click', () => quizSheet.classList.remove('open'));
 
-    // --- All 48 List ---
+    // --- All List ---
     function renderList() {
+      if (!DATA.length) {
+        listBody.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);font-weight:600;">${currentLang === 'en' ? 'No expressions yet.' : '등록된 표현이 없습니다.'}</div>`;
+        return;
+      }
       let html = '';
       DATA.forEach((item, idx) => {
+        const readingHtml = item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${item.r}</div>` : '';
         html += `
           <div class="list-item" data-idx="${idx}">
+            ${readingHtml}
             <div class="li-expr">${idx + 1}. ${item.e}</div>
             <div class="li-mean kr">${item.k}</div>
           </div>
@@ -2229,7 +2486,6 @@
 
     menuList.addEventListener('click', () => {
       moreMenu.classList.remove('open');
-      if (!DATA.length) return;
       renderList();
       listSheet.classList.add('open');
     });
@@ -2327,6 +2583,10 @@
           : `검색 결과 ${itemsToRender.length}개 · ${itemsToRender.length} found`;
       }
 
+      if (!DATA.length) {
+        browseResults.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${currentLang === 'en' ? 'No expressions yet.' : '등록된 표현이 없습니다.'}</div>`;
+        return;
+      }
       if (itemsToRender.length === 0) {
         browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${currentLang === 'en' ? 'No matching expressions found.' : '검색 결과가 없어요.'}</div>`;
         return;
@@ -2334,12 +2594,14 @@
 
       let html = '';
       itemsToRender.forEach(res => {
+        const readingHtml = res.item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${res.item.r}</div>` : '';
         html += `
           <div class="browse-card" data-idx="${res.idx}">
             <div class="bc-title">
               <span class="bc-num">${res.idx + 1}</span>
               <span class="bc-expr">${res.item.e}</span>
             </div>
+            ${readingHtml}
             <div class="bc-mean kr">${res.item.k}</div>
           </div>
         `;
@@ -2365,7 +2627,10 @@
     // --- Zero-Dependency Client A4 PDF Generator (Step 17) ---
     downloadPdf.addEventListener('click', async () => {
       moreMenu.classList.remove('open');
-      if (!DATA.length) return;
+      if (!DATA.length) {
+        alert(currentLang === 'en' ? 'No expressions to download yet.' : '다운로드할 표현이 등록되지 않았습니다.');
+        return;
+      }
 
       // Create an offscreen A4 canvas (1240 x 1754 at 150 DPI)
       const canvas = document.createElement('canvas');
@@ -2562,17 +2827,25 @@
     }
 
     function updateDynamicCounts() {
+      const cfg = getDeckConfig();
       const total = DATA.length;
       const brandLabelEl = document.getElementById('brandLabel');
       const listTitleEl = document.getElementById('listTitle');
       const menuListSpan = menuList ? menuList.querySelector('span') : null;
-      if (brandLabelEl) brandLabelEl.textContent = `${total} Idioms`;
+      if (brandLabelEl) {
+        brandLabelEl.textContent = total > 0 ? `${total} ${cfg.name}` : `${cfg.name} (0)`;
+      }
       if (currentLang === 'en') {
         if (menuListSpan) menuListSpan.textContent = `All ${total}`;
-        if (listTitleEl) listTitleEl.textContent = `All ${total} Expressions`;
+        if (listTitleEl) listTitleEl.textContent = `All ${total} ${cfg.fullNameEn}`;
       } else {
         if (menuListSpan) menuListSpan.textContent = `전체 ${total}개 · All ${total}`;
-        if (listTitleEl) listTitleEl.textContent = `전체 ${total}개 표현 · All ${total}`;
+        if (listTitleEl) listTitleEl.textContent = `전체 ${total}개 ${cfg.fullNameKo} · All ${total}`;
+      }
+      if (browseCountLabel) {
+        browseCountLabel.textContent = currentLang === 'en'
+          ? `All ${total} expressions`
+          : `전체 ${total}개 · All ${total} expressions`;
       }
     }
 
@@ -2589,6 +2862,10 @@
       langEn.classList.toggle('active', lang === 'en');
       updateDynamicCounts();
 
+      const deckSelectLabelEl = document.getElementById('deckSelectLabel');
+      const labelDeckEnEl = document.getElementById('labelDeckEn');
+      const labelDeckJaEl = document.getElementById('labelDeckJa');
+
       if (lang === 'en') {
         moreText.textContent = 'More';
         frontHint.textContent = 'Tap to flip / Swipe ← →';
@@ -2599,8 +2876,11 @@
         listenExLabel.textContent = 'Listen';
         btnBackToCards.textContent = '‹ Back to flashcards';
         browseHeading.textContent = 'Browse';
-        browseDesc.innerHTML = 'Can\'t recall the exact idiom? Search by related keywords or situation.<br />Ex: nervous, stuck, secret, comparison';
+        browseDesc.innerHTML = 'Can\'t recall the exact expression? Search by related keywords or situation.<br />Ex: nervous, stuck, secret, comparison';
         browseInput.placeholder = 'Search by keyword · Search';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
       } else {
         moreText.textContent = '더보기';
         frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
@@ -2613,6 +2893,9 @@
         browseHeading.textContent = '찾아보기';
         browseDesc.innerHTML = '그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />예: 긴장 · 곤란 · 비밀 · nervous';
         browseInput.placeholder = '연관 단어로 검색 · Search';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
       }
       if (browseView && browseView.style.display !== 'none') {
         searchBrowse(browseInput.value);
@@ -2627,22 +2910,20 @@
     langKo.addEventListener('click', () => setLanguage('ko'));
     langEn.addEventListener('click', () => setLanguage('en'));
 
-    // --- Initialization (Load JSON externally + localStorage cache) ---
-    const KEY_DATA_CACHE = 'english-expressions-practice:expressions-cache-v1';
-
+    // --- Initialization & Deck Switching ---
     function readCachedExpressionsPayload() {
       try {
-        const raw = localStorage.getItem(KEY_DATA_CACHE);
+        const raw = localStorage.getItem(getDataCacheKey());
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) return parsed;
+        if (parsed && Array.isArray(parsed.items)) return parsed;
       } catch (_) {}
       return null;
     }
 
     function saveCachedExpressionsPayload(payload) {
       try {
-        localStorage.setItem(KEY_DATA_CACHE, JSON.stringify(payload));
+        localStorage.setItem(getDataCacheKey(), JSON.stringify(payload));
       } catch (_) {}
     }
 
@@ -2668,13 +2949,14 @@
 
     async function fetchAndSyncExpressions(hasCached) {
       try {
-        const resp = await fetch('data/eng_expressions.json', { cache: 'no-cache' });
+        const cfg = getDeckConfig();
+        const resp = await fetch(cfg.dataFile, { cache: 'no-cache' });
         if (!resp || !resp.ok) return null;
         const payload = await resp.json();
-        if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+        if (payload && Array.isArray(payload.items)) {
           const nextRaw = JSON.stringify(payload);
           let prevRaw = null;
-          try { prevRaw = localStorage.getItem(KEY_DATA_CACHE); } catch (_) {}
+          try { prevRaw = localStorage.getItem(getDataCacheKey()); } catch (_) {}
           saveCachedExpressionsPayload(payload);
           if (hasCached && prevRaw !== nextRaw) {
             applyExpressionsItems(payload.items, true);
@@ -2693,20 +2975,81 @@
       return null;
     }
 
-    async function initApp() {
+    function updateDeckUI(deck) {
+      if (deckBtnEn) deckBtnEn.classList.toggle('active', deck === 'en');
+      if (deckBtnJa) deckBtnJa.classList.toggle('active', deck === 'ja');
+      if (deckActiveBadge) {
+        deckActiveBadge.textContent = deck === 'ja' ? 'JA' : 'EN';
+      }
+    }
+
+    async function loadAndApplyDeck(deck) {
+      currentDeck = deck;
+      updateDeckUI(deck);
       const cached = readCachedExpressionsPayload();
-      if (cached) {
-        applyExpressionsItems(cached.items);
+      if (cached && Array.isArray(cached.items)) {
+        applyExpressionsItems(cached.items, false);
+        renderCard(true);
         fetchAndSyncExpressions(true);
       } else {
         const freshItems = await fetchAndSyncExpressions(false);
         if (freshItems) {
-          applyExpressionsItems(freshItems);
+          applyExpressionsItems(freshItems, false);
+        } else {
+          applyExpressionsItems([], false);
         }
+        renderCard(true);
       }
+      updateStats();
+    }
+
+    async function switchDeck(newDeck) {
+      if (newDeck === currentDeck) {
+        moreMenu.classList.remove('open');
+        return;
+      }
+      stopSpeaking();
+      moreMenu.classList.remove('open');
+      try {
+        localStorage.setItem(KEY_SELECTED_DECK, newDeck);
+      } catch (_) {}
+      try {
+        const url = new URL(window.location);
+        url.searchParams.set('deck', newDeck);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+      await loadAndApplyDeck(newDeck);
+      if (browseView && browseView.style.display !== 'none') {
+        searchBrowse(browseInput.value);
+      }
+      if (listSheet && listSheet.classList.contains('open')) {
+        renderList();
+      }
+    }
+
+    if (deckBtnEn) deckBtnEn.addEventListener('click', () => switchDeck('en'));
+    if (deckBtnJa) deckBtnJa.addEventListener('click', () => switchDeck('ja'));
+
+    async function initApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramDeck = (urlParams.get('deck') || '').toLowerCase();
+      let initDeck = 'en';
+      if (paramDeck === 'ja' || paramDeck === 'jp' || paramDeck === 'japanese') {
+        initDeck = 'ja';
+      } else if (paramDeck === 'en' || paramDeck === 'english') {
+        initDeck = 'en';
+      } else {
+        try {
+          const saved = localStorage.getItem(KEY_SELECTED_DECK);
+          if (saved === 'ja') initDeck = 'ja';
+        } catch (_) {}
+      }
+      currentDeck = initDeck;
+      updateDeckUI(initDeck);
+
+      await loadAndApplyDeck(initDeck);
 
       // Check URL parameter (?lang=en / ?lang=ko), then saved preference, then browser language
-      const urlParams = new URLSearchParams(window.location.search);
       const paramLang = urlParams.get('lang');
       let savedLang = null;
       try { savedLang = localStorage.getItem(KEY_LANG); } catch (_) {}
