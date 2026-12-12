@@ -549,6 +549,186 @@
       "w": "A glass fishbowl has no privacy — anyone walking by can see everything inside. Great for describing life under constant scrutiny.",
       "x": "“Working at a small office can feel like living in a fishbowl.”",
       "keywords": "fishbowl watching judging privacy 감시 시선 눈치 어항 속 부담"
+    },
+    {
+      "id": "62",
+      "e": "Condescending",
+      "m": "Acting as if you are superior to others and talking down to them.",
+      "k": "잘난 체하는, 내려다보는 듯한",
+      "w": "From con- (down) + descend. You act like you're stepping down from a high pedestal to talk to someone “below” you.",
+      "x": "“I hated his condescending tone when he explained the basics to me.”",
+      "keywords": "condescending arrogant patronizing 잘난체 거만 깔보는 내려다보는 태도"
+    },
+    {
+      "id": "63",
+      "e": "Incorrigible",
+      "m": "Unable to be corrected, improved, or reformed; hopelessly bad.",
+      "k": "고칠 수 없는, 구제 불능의",
+      "w": "In- (not) + corrigible (correctable). Often used half-jokingly for someone whose bad habits never change.",
+      "x": "“He is an incorrigible optimist who smiles even during a crisis.”",
+      "keywords": "incorrigible hopeless incurable 고칠수없는 구제불능 습관 못고치는"
+    },
+    {
+      "id": "64",
+      "e": "Frugal",
+      "m": "Careful with money or food; avoiding waste without being stingy.",
+      "k": "검소한, 알뜰한",
+      "w": "Unlike 'stingy' (인색한), frugal has a positive nuance — spending wisely and not wasting resources.",
+      "x": "“Living a frugal lifestyle helped her save enough to buy a house.”",
+      "keywords": "frugal thrifty economical saving 검소 알뜰 절약 낭비없는"
+    },
+    {
+      "id": "65",
+      "e": "Flabbergasted",
+      "m": "Extremely surprised, shocked, or astonished beyond words.",
+      "k": "깜짝 놀란, 아연실색한",
+      "w": "Much stronger than 'surprised' — your jaw drops and you literally don't know what to say.",
+      "x": "“We were completely flabbergasted when we heard the sudden announcement.”",
+      "keywords": "flabbergasted shocked astonished amazed 깜짝놀란 충격 어안이벙벙"
+    },
+    {
+      "id": "66",
+      "e": "Elated",
+      "m": "Extremely happy, excited, and proud about something wonderful.",
+      "k": "매우 기뻐하는, 의기양양한",
+      "w": "Like being lifted up into the clouds with joy — stronger and more energetic than just 'happy.'",
+      "x": "“She was elated to hear that her team won first prize.”",
+      "keywords": "elated overjoyed thrilled ecstatic 기쁜 환희 신난 들뜬"
+    },
+    {
+      "id": "67",
+      "e": "Vivacious",
+      "m": "Full of life, energy, and cheerful charm.",
+      "k": "활발하고 생기가 넘치는, 발랄한",
+      "w": "Shares the Latin root 'viv-' (life, like vivid). Describes someone whose bright energy lights up a room.",
+      "x": "“Her vivacious personality makes every gathering fun and lively.”",
+      "keywords": "vivacious lively energetic cheerful 활발 생기 발랄 에너지 밝은"
+    },
+    {
+      "id": "68",
+      "e": "Teetotaler",
+      "m": "A person who never drinks alcohol at all.",
+      "k": "금주하는 사람, 술을 전혀 안 마시는 사람",
+      "w": "Originated in the 1830s temperance movement — saying 'T-total' (total abstinence) with emphasis.",
+      "x": "“Order a mocktail for him; he has been a strict teetotaler for years.”",
+      "keywords": "teetotaler sober alcohol-free 금주 술안마시는 비음주"
+    },
+    {
+      "id": "69",
+      "e": "Prejudice",
+      "m": "An unfair opinion or feeling formed without knowing the facts.",
+      "k": "편견, 선입견",
+      "w": "Pre- (before) + judge. Judging someone or something before actually getting to know them.",
+      "x": "“Travel helps break down prejudice and understand different cultures.”",
+      "keywords": "prejudice bias stereotype unfair 편견 선입견 차별 고정관념"
+    },
+    {
+      "id": "70",
+      "e": "Supercalifragilisticexpialidocious",
+      "m": "Extraordinarily wonderful, fantastic, or beyond description.",
+      "k": "기막히게 멋진, 말로 다 표현할 수 없이 훌륭한",
+      "w": "Made famous by the 1964 film Mary Poppins. Used playfully when ordinary words like 'great' aren't enough!",
+      "x": "“The sunset over the ocean looked absolutely supercalifragilisticexpialidocious.”",
+      "keywords": "supercalifragilisticexpialidocious wonderful fantastic mary poppins 최고 멋진 환상적"
+    },
+    {
+      "id": "71",
+      "e": "Precocious",
+      "m": "Showing mature abilities, intelligence, or behavior at a very young age.",
+      "k": "조숙한, 나이에 비해 영특한",
+      "w": "Pre- (early) + coquere (ripen/cook) — like fruit that ripens ahead of its season.",
+      "x": "“She was a precocious child who started reading novels at age four.”",
+      "keywords": "precocious mature gifted early 조숙 영특 똑똑한 일찍철든"
+    },
+    {
+      "id": "72",
+      "e": "Benjamin Button",
+      "m": "Someone who seems to look younger or grow more youthful as time passes.",
+      "k": "시간이 갈수록 더 젊어 보이는 사람 (벤자민 버튼)",
+      "w": "From F. Scott Fitzgerald's story about a man born old who ages backward. Great as a playful compliment!",
+      "x": "“You haven't aged a day in ten years — are you pulling a Benjamin Button?”",
+      "keywords": "benjamin button youthful aging backward 동안 젊어지는"
+    },
+    {
+      "id": "73",
+      "e": "Uptight",
+      "m": "Anxious, tense, or overly strict about rules and minor details.",
+      "k": "긴장한, 신경이 곤두선, 융통성 없는",
+      "w": "Picture someone holding their shoulders tight and stiff — unable to relax or go with the flow.",
+      "x": "“Don't be so uptight about the schedule; let's just enjoy the weekend.”",
+      "keywords": "uptight tense strict anxious 긴장 예민 깐깐 융통성없는"
+    },
+    {
+      "id": "74",
+      "e": "Bravado",
+      "m": "A show of bold confidence meant to impress or hide fear.",
+      "k": "허세, 객기, 용감한 척함",
+      "w": "Often hollow on the inside — acting tough and fearless on the outside to cover up nervousness.",
+      "x": "“His loud bragging was just pure bravado to hide how nervous he felt.”",
+      "keywords": "bravado boast swagger bluff 허세 객기 허풍 용감한척"
+    },
+    {
+      "id": "75",
+      "e": "Pencil pusher",
+      "m": "An office worker whose job involves boring, routine paperwork.",
+      "k": "서류 작업만 하는 사무직 직원, 탁상공론가",
+      "w": "Someone who just pushes a pencil across forms all day without doing hands-on or creative work.",
+      "x": "“I'm tired of being a pencil pusher; I want to build real products.”",
+      "keywords": "pencil pusher clerk paperwork bureaucrat 사무직 서류작업 탁상공론"
+    },
+    {
+      "id": "76",
+      "e": "One-trick pony",
+      "m": "A person or thing with only one special talent, skill, or feature.",
+      "k": "한 가지 재주밖에 없는 사람(것), 원툴",
+      "w": "A circus pony that knows only a single trick — impressive once, but quickly repetitive.",
+      "x": "“To succeed long term, a startup cannot afford to be a one-trick pony.”",
+      "keywords": "one-trick pony limited single talent 한가지재주 원툴 단조로운"
+    },
+    {
+      "id": "77",
+      "e": "On paper",
+      "m": "In theory or according to written records, though not always in reality.",
+      "k": "서류상으로는, 이론상으로는",
+      "w": "Something looks great when written down on a resume or plan, even if real-world results differ.",
+      "x": "“The new system looks perfect on paper, but we still need to test it live.”",
+      "keywords": "on paper theory official record 서류상 이론상 계획상 명목상"
+    },
+    {
+      "id": "78",
+      "e": "Paraphernalia",
+      "m": "A collection of equipment, gear, or accessories needed for a specific activity.",
+      "k": "특정 활동에 필요한 장비·용품 일체",
+      "w": "All the miscellaneous tools and gadgets you carry around for a hobby or job (like camping or coffee gear).",
+      "x": "“He packed all his camera paraphernalia for the weekend trip.”",
+      "keywords": "paraphernalia gear equipment accessories 장비 용품 도구 소품"
+    },
+    {
+      "id": "79",
+      "e": "Trepidation",
+      "m": "A feeling of fear, anxiety, or hesitation about something about to happen.",
+      "k": "불안감, 두려움, 조바심",
+      "w": "From Latin meaning 'trembling.' You feel your heart flutter nervously right before stepping into the unknown.",
+      "x": "“She opened the exam results email with great trepidation.”",
+      "keywords": "trepidation fear anxiety dread 불안 두려움 조바심 떨림"
+    },
+    {
+      "id": "80",
+      "e": "Iffy",
+      "m": "Uncertain, doubtful, or not very reliable in quality.",
+      "k": "불확실한, 미심쩍은, 애매한",
+      "w": "Built from the word 'if' — full of 'ifs' and doubts! Very common in casual everyday speech.",
+      "x": "“The weekend weather looks a bit iffy, so let's keep an indoor plan ready.”",
+      "keywords": "iffy uncertain doubtful sketchy 애매 불확실 미심쩍은 글쎄"
+    },
+    {
+      "id": "81",
+      "e": "Odious",
+      "m": "Extremely unpleasant, hateful, or deserving strong dislike.",
+      "k": "몹시 싫은, 혐오스러운, 역겨운",
+      "w": "Much stronger than 'annoying' — something morally or emotionally repulsive.",
+      "x": "“Cleaning the clogged drain was an odious chore, but someone had to do it.”",
+      "keywords": "odious hateful disgusting awful 혐오 극혐 끔찍 역겨운"
     }
   ]
 }
