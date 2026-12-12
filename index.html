@@ -505,6 +505,31 @@
       letter-spacing: -0.03em;
       color: var(--ink);
       word-break: keep-all;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    /* 일본어 전용 줄바꿈 & 문장 길이별 가독성 스케일링 (띄어쓰기 없음 대응) */
+    .face-front .expr-main.is-ja {
+      word-break: normal;
+      line-break: strict;
+      overflow-wrap: anywhere;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+    }
+    .face-front .expr-main.is-ja.len-md {
+      font-size: clamp(24px, 6.2vw, 38px);
+    }
+    .face-front .expr-main.is-ja.len-lg {
+      font-size: clamp(20px, 5.2vw, 30px);
+    }
+    html[data-deck="ja"] .face-back .expr-sub,
+    html[data-deck="ja"] .ex-box p,
+    html[data-deck="ja"] .list-item .li-expr,
+    html[data-deck="ja"] .browse-item .bi-expr {
+      word-break: normal;
+      line-break: strict;
+      overflow-wrap: anywhere;
     }
 
     .face-front .hint {
@@ -1705,8 +1730,21 @@
       const dataIdx = order[pos];
       const item = DATA[dataIdx];
 
+      // Reset inline styles & apply Japanese line-break / length-adaptive sizing
+      frontExpr.style.fontSize = '';
+      frontExpr.removeAttribute('data-pkl-fs-base');
+      const isJaItem = cfg.id === 'ja' || /[぀-ヿ一-龯]/.test(item.e || '');
+      const exprLen = (item.e || '').length;
+      frontExpr.classList.toggle('is-ja', isJaItem);
+      frontExpr.classList.toggle('len-md', isJaItem && exprLen >= 13 && exprLen < 22);
+      frontExpr.classList.toggle('len-lg', isJaItem && exprLen >= 22);
       frontExpr.textContent = item.e;
       backExpr.textContent = item.e;
+
+      // Restore normal frontHint text (clear any leftover empty-deck message)
+      if (frontHint) {
+        frontHint.textContent = getFrontHintText(currentLang);
+      }
       if (item.r) {
         if (frontReading) {
           frontReading.textContent = item.r;
@@ -2855,6 +2893,12 @@
         else if (currentLang === 'ja') browseCountLabel.textContent = `全${total}件の表現`;
         else browseCountLabel.textContent = `전체 ${total}개 · All ${total} expressions`;
       }
+    }
+
+    function getFrontHintText(lang) {
+      if (lang === 'en') return 'Tap to flip / Swipe ← →';
+      if (lang === 'ja') return 'タップで意味表示 / 左右にスワイプ ← →';
+      return '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
     }
 
     // --- Language Toggle Logic (공통 순환 토글 한/En/日) ---
