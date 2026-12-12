@@ -170,6 +170,126 @@
       "w": "자기 전에 하는 정중한 인사예요. 편한 사이에서는 짧게 おやすみ라고 해요.",
       "x": "もう遅いですね。おやすみなさい、また明日。",
       "keywords": "밤 취침 인사 잘자요 oyasuminasai good night sleep"
+    },
+    {
+      "id": "18",
+      "e": "おはようございます。",
+      "r": "Ohayō gozaimasu.",
+      "m": "Good morning (polite).",
+      "k": "안녕하세요 (아침 인사 · 정중).",
+      "w": "[Nihongo with Taahiki] 원래 “일찍 나오셨네요(お早うございます)”의 줄임말에서 시작된 아침 인사예요. 편한 사이에서는 짧게 おはよう라고 해요.",
+      "x": "おはようございます。今日もいい天気ですね。",
+      "keywords": "아침 인사 안녕하세요 오하요 줄임말 ohayo morning greeting"
+    },
+    {
+      "id": "19",
+      "e": "こんにちは。",
+      "r": "Konnichiwa.",
+      "m": "Hello / Good afternoon.",
+      "k": "안녕하세요 (낮 인사).",
+      "w": "[Nihongo with Taahiki] “오늘은 기분 어떠세요?(今日は、ご機嫌いかがですか？)”의 앞부분만 남은 줄임말이에요. 낮 시간에 가장 널리 쓰는 인사예요.",
+      "x": "こんにちは。お元気ですか？",
+      "keywords": "낮 인사 안녕하세요 곤니치와 줄임말 konnichiwa hello afternoon"
+    },
+    {
+      "id": "20",
+      "e": "さようなら。",
+      "r": "Sayōnara.",
+      "m": "Goodbye / Farewell.",
+      "k": "안녕히 가세요 (작별 인사).",
+      "w": "[Nihongo with Taahiki] “그렇다면(左様なら, 그럼 이만)”에서 유래한 말이에요. 매일 만나는 사이보다는 오래 헤어질 때나 격식 있는 작별에 주로 써요.",
+      "x": "また来年お会いしましょう。さようなら。",
+      "keywords": "작별 인사 안녕 사요나라 이별 sayonara goodbye farewell"
+    },
+    {
+      "id": "21",
+      "e": "そういや。",
+      "r": "Sō iya.",
+      "m": "By the way (casual native).",
+      "k": "아 맞다, 그런데 말이야 (회화체).",
+      "w": "[Arigato Tatsuya] 문어체·표준어인 そういえば(그러고 보니)를 원어민들이 편한 대화에서 자연스럽게 줄여 말하는 표현이에요.",
+      "x": "そういや、昨日の映画どうだった？",
+      "keywords": "그런데 그러고보니 회화 네이티브 슬랭 so iya by the way casual"
+    },
+    {
+      "id": "22",
+      "e": "首を突っ込む",
+      "r": "Kubi o tsukkomu",
+      "m": "To stick one's nose in / interfere.",
+      "k": "남의 일에 참견하다, 끼어들다.",
+      "w": "[Arigato Tatsuya] 직역하면 “목을 들이밀다”라는 뜻의 관용구예요. 자기 일이 아닌데 괜히 간섭하거나 깊숙이 개입할 때 써요.",
+      "x": "人の問題に首を突っ込まないほうがいいよ。",
+      "keywords": "관용구 참견 간섭 끼어들다 구비 kubi tsukkomu interfere idiom"
+    },
+    {
+      "id": "23",
+      "e": "気が利く",
+      "r": "Ki ga kiku",
+      "m": "To be thoughtful / perceptive / tactful.",
+      "k": "눈치가 빠르다, 센스 있다, 배려심이 깊다.",
+      "w": "[Arigato Tatsuya] 상대가 말하기 전에 필요한 걸 알아채고 챙겨 줄 때 칭찬으로 자주 쓰는 일상 관용구예요.",
+      "x": "田中さんは本当に気が利く人ですね。",
+      "keywords": "관용구 센스 눈치 배려 기가키쿠 ki ga kiku thoughtful idiom"
+    },
+    {
+      "id": "24",
+      "e": "馬が合う",
+      "r": "Uma ga au",
+      "m": "To get along well / hit it off.",
+      "k": "죽이 잘 맞다, 마음이 잘 통하다.",
+      "w": "[Arigato Tatsuya] 원래 승마에서 말과 기수의 호흡이 잘 맞는다는 뜻에서 나와, 사람끼리 성격이나 취향이 딱 맞을 때 쓰는 관용구예요.",
+      "x": "新しい同僚とはとても馬が合います。",
+      "keywords": "관용구 죽이맞다 마음통함 우정 친구 uma ga au get along idiom"
+    },
+    {
+      "id": "25",
+      "e": "見てください。",
+      "r": "Mite kudasai.",
+      "m": "Please look at this.",
+      "k": "이것 좀 보세요 / 봐 주세요.",
+      "w": "[おすし先生] [동사 て형] + ください(kudasai)는 “~해 주세요”라는 기본 부탁 문형이에요. 見る(보다)의 て형이 見て예요.",
+      "x": "わあ、きれいな海！ちょっと見てください。",
+      "keywords": "문법 부탁 보세요 구다사이 동사て형 mite kudasai please look"
+    },
+    {
+      "id": "26",
+      "e": "時間があります。",
+      "r": "Jikan ga arimasu.",
+      "m": "I have time / There is time.",
+      "k": "시간이 있어요.",
+      "w": "[おすし先生] [명사] + があります(ga arimasu)는 사물·시간·장소 등 무생물이 “있다”고 말할 때 쓰는 필수 문형이에요.",
+      "x": "今日の午後は少し時間があります。",
+      "keywords": "문법 있다 시간 아리마스 jikan ga arimasu there is have time"
+    },
+    {
+      "id": "27",
+      "e": "日本語を話すことができます。",
+      "r": "Nihongo o hanasu koto ga dekimasu.",
+      "m": "I can speak Japanese.",
+      "k": "일본어를 말할 수 있어요.",
+      "w": "[おすし先生] [동사 사전형 + こと] + ができます(ga dekimasu)는 “~할 수 있어요”라는 가능 표현이에요.",
+      "x": "毎日練習すれば、少しずつ話すことができます。",
+      "keywords": "문법 가능 할수있다 데키마스 일본어 말하기 koto ga dekimasu can speak"
+    },
+    {
+      "id": "28",
+      "e": "学生じゃありません。",
+      "r": "Gakusei ja arimasen.",
+      "m": "I am not a student.",
+      "k": "학생이 아니에요.",
+      "w": "[おすし先生] [명사] + じゃありません(ja arimasen)은 “~이(가) 아닙니다”라고 정중하게 부정할 때 쓰는 기본 문형이에요.",
+      "x": "私は学生じゃありません。会社員です。",
+      "keywords": "문법 부정 아니다 자아리마센 학생 ja arimasen is not"
+    },
+    {
+      "id": "29",
+      "e": "ちいさいみかんです。",
+      "r": "Chiisai mikan desu.",
+      "m": "It is a small mandarin orange.",
+      "k": "작은 귤이에요.",
+      "w": "[おすし先生] い형용사 ちいさい(작다)로 명사 みかん(귤)을 꾸며 주는 따라 말하기 연습 문장이에요.",
+      "x": "これは甘くてちいさいみかんです。",
+      "keywords": "형용사 작다 귤 미깡 따라말하기 chiisai mikan small mandarin"
     }
   ]
 }
