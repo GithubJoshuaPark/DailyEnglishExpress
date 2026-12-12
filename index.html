@@ -504,7 +504,8 @@
       line-height: 1.18;
       letter-spacing: -0.03em;
       color: var(--ink);
-      word-break: keep-all;
+      /* 긴 단어(예: Supercalifragilisticexpialidocious)도 카드 폭 안에서 줄바꿈 */
+      word-break: normal;
       max-width: 100%;
       overflow-wrap: anywhere;
     }
@@ -553,6 +554,8 @@
       line-height: 1.25;
       color: var(--ink);
       margin-bottom: 6px;
+      word-break: normal;
+      overflow-wrap: anywhere;
     }
 
     .face-back .mean-en {
