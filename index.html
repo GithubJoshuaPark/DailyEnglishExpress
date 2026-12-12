@@ -2513,6 +2513,7 @@
         const kw = Array.isArray(kwRaw) ? kwRaw.join(' ') : (kwRaw || '');
         const tokens = Array.from(new Set([
           ...tokenizeText(item.e),
+          ...tokenizeText(item.r),
           ...tokenizeText(item.m),
           ...tokenizeText(item.k),
           ...tokenizeText(item.w),
