@@ -1,7 +1,7 @@
-# English Expressions Practice — 48 Everyday English Idioms
-### Daily English Express
+# Daily Express — Everyday English Idioms
+### Daily Express
 
-Learn and master 48 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, neural-voice MP3 audio (96 files) with a high-quality SpeechSynthesis fallback, and self-contained A4 PDF export.
+Learn and master 61 everyday English idioms with interactive flashcards, 10-question quizzes, smart priority review, neural-voice MP3 audio (122 files) with a high-quality SpeechSynthesis fallback, and self-contained A4 PDF export.
 
 ## Architecture & State Machine
 
