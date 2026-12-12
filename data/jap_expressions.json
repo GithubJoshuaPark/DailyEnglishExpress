@@ -1,4 +1,175 @@
 {
   "version": 1,
-  "items": []
+  "items": [
+    {
+      "id": "01",
+      "e": "はじめまして、私はジョシュアです。よろしくお願いします。",
+      "r": "Hajimemashite, watashi wa Joshua desu. Yoroshiku onegai shimasu.",
+      "m": "Nice to meet you. I'm Joshua. Pleased to meet you.",
+      "k": "처음 뵙겠습니다. 저는 조슈아입니다. 잘 부탁드립니다.",
+      "w": "はじめまして는 처음 만났을 때 하는 인사, よろしくお願いします는 “잘 부탁드립니다”라는 정중한 말이에요. 이름은 가타카나 ジョシュア로 써요.",
+      "x": "はじめまして、私はジョシュアです。今日からよろしくお願いします。",
+      "keywords": "인사 첫만남 자기소개 처음 뵙겠습니다 잘 부탁드립니다 hajimemashite yoroshiku greeting intro"
+    },
+    {
+      "id": "02",
+      "e": "今日は元気です。",
+      "r": "Kyō wa genki desu.",
+      "m": "I'm feeling good / energetic today.",
+      "k": "오늘은 기운이 좋아요 / 건강해요.",
+      "w": "元気(げんき)는 기운·건강, です는 “~예요”라는 정중한 표현이에요.",
+      "x": "おはようございます！今日はとても元気です。",
+      "keywords": "건강 기운 안부 오늘 겡끼 genki healthy fine today"
+    },
+    {
+      "id": "03",
+      "e": "気分がいいです。",
+      "r": "Kibun ga ii desu.",
+      "m": "I'm in a good mood.",
+      "k": "기분이 좋아요.",
+      "w": "気分(きぶん)은 기분, いい는 “좋다”예요.",
+      "x": "天気がよくて、今日は気分がいいです。",
+      "keywords": "기분 좋다 기분전환 kibun mood good feel"
+    },
+    {
+      "id": "04",
+      "e": "今朝起きてから、ロータスさんと一緒に日本語の練習をしています。",
+      "r": "Kesa okite kara, Rōtasu-san to issho ni Nihongo no renshū o shite imasu.",
+      "m": "Since waking up this morning, I've been practicing Japanese with Lotus.",
+      "k": "오늘 아침 일어나서부터 로터스 씨와 함께 일본어 연습을 하고 있어요.",
+      "w": "今朝(けさ)는 오늘 아침, 起きてから는 일어나서부터, 一緒に는 함께, 練習는 연습이에요. 로터스는 길게 ロータス라고 써요.",
+      "x": "毎日朝起きてから、少しずつ日本語の練習をしています。",
+      "keywords": "아침 연습 공부 함께 일본어 로터스 kesa renshu practice study morning"
+    },
+    {
+      "id": "05",
+      "e": "まだ朝ごはんを食べていません。",
+      "r": "Mada asagohan o tabete imasen.",
+      "m": "I haven't eaten breakfast yet.",
+      "k": "아직 아침밥을 먹지 않았어요.",
+      "w": "まだ는 아직, 朝ごはん은 아침밥이에요. 食べていません은 아직 먹지 않은 상태를 말해요. (습관처럼 먹지 않는다는 食べません과 달라요.)",
+      "x": "忙しいので、まだ朝ごはんを食べていません。",
+      "keywords": "아침밥 식사 아직 안먹음 mada asagohan breakfast eat yet"
+    },
+    {
+      "id": "06",
+      "e": "いただきます。",
+      "r": "Itadakimasu.",
+      "m": "Thank you for the meal (said before eating).",
+      "k": "잘 먹겠습니다 (먹기 전에 하는 말).",
+      "w": "먹기 전에 감사하는 마음으로 하는 인사예요. 다 먹고 나서는 ごちそうさまでした라고 해요.",
+      "x": "わあ、おいしそう！いただきます。",
+      "keywords": "식사 인사 잘먹겠습니다 감사 itadakimasu meal eat"
+    },
+    {
+      "id": "07",
+      "e": "食欲がありません。",
+      "r": "Shokuyoku ga arimasen.",
+      "m": "I have no appetite.",
+      "k": "식욕이 없어요.",
+      "w": "食欲(しょくよく)은 식욕, ありません은 “없어요”예요.",
+      "x": "少し疲れていて、今日は食欲がありません。",
+      "keywords": "식욕 입맛 없음 컨디션 shokuyoku appetite"
+    },
+    {
+      "id": "08",
+      "e": "あまり食べたくありません。",
+      "r": "Amari tabetaku arimasen.",
+      "m": "I don't really feel like eating.",
+      "k": "별로 먹고 싶지 않아요.",
+      "w": "あまり는 뒤에 부정 표현이 오면 “별로 ~하지 않아요”가 돼요. 食べたい는 먹고 싶다는 뜻이에요.",
+      "x": "お腹がいっぱいで、今はあまり食べたくありません。",
+      "keywords": "식사 별로 먹고싶지않다 부정 amari tabetaku eat"
+    },
+    {
+      "id": "09",
+      "e": "お腹は空いていません。",
+      "r": "Onaka wa suite imasen.",
+      "m": "I'm not hungry.",
+      "k": "배가 고프지 않아요.",
+      "w": "お腹(おなか)는 배, 空く(すく)는 비다·고프다예요. 空いていません은 고프지 않은 상태예요.",
+      "x": "さっき食べたばかりなので、まだお腹は空いていません。",
+      "keywords": "배고픔 안고픔 식사 onaka hungry"
+    },
+    {
+      "id": "10",
+      "e": "体調は大丈夫です。",
+      "r": "Taichō wa daijōbu desu.",
+      "m": "My physical condition is fine.",
+      "k": "몸 상태는 괜찮아요.",
+      "w": "体調(たいちょう)는 몸 상태, 大丈夫(だいじょうぶ)는 괜찮다는 뜻이에요. (대처·처리를 뜻하는 対処(たいしょ)와 발음이 비슷하니 구분하세요.)",
+      "x": "よく寝たので、今日の体調は大丈夫です。",
+      "keywords": "컨디션 몸상태 건강 괜찮아 体調 対処 taicho daijobu condition fine"
+    },
+    {
+      "id": "11",
+      "e": "全然問題ありません。",
+      "r": "Zenzen mondai arimasen.",
+      "m": "No problem at all.",
+      "k": "전혀 문제없어요.",
+      "w": "全然(ぜんぜん)은 부정 표현과 함께 “전혀 ~없어요”가 돼요. 問題(もんだい)는 문제예요.",
+      "x": "その時間でも、私は全然問題ありません。",
+      "keywords": "문제없음 괜찮아 전혀 zenzen mondai no problem"
+    },
+    {
+      "id": "12",
+      "e": "今日の予定は何ですか？",
+      "r": "Kyō no yotei wa nan desu ka?",
+      "m": "What is your schedule for today?",
+      "k": "오늘 일정은 뭐예요?",
+      "w": "予定(よてい)는 일정·예정, 何ですか는 “무엇인가요?”라고 묻는 말이에요.",
+      "x": "午後の予定は何ですか？会議がありますか？",
+      "keywords": "일정 스케줄 계획 오늘 질문 yotei schedule plan today"
+    },
+    {
+      "id": "13",
+      "e": "こんばんは。",
+      "r": "Konbanwa.",
+      "m": "Good evening.",
+      "k": "안녕하세요 (저녁 인사).",
+      "w": "해가 진 뒤 저녁에 하는 인사예요. 낮 인사 こんにちは 대신 써요.",
+      "x": "こんばんは！今日もお疲れさまでした。",
+      "keywords": "저녁 인사 안녕하세요 밤 konbanwa evening greeting"
+    },
+    {
+      "id": "14",
+      "e": "今日はどうでしたか？",
+      "r": "Kyō wa dō deshita ka?",
+      "m": "How was your day today?",
+      "k": "오늘 하루 어땠어요?",
+      "w": "오늘 하루가 어땠는지 묻는 말이에요. どうでしたか는 “어땠어요?”라는 과거 표현이에요.",
+      "x": "おかえりなさい。今日はどうでしたか？",
+      "keywords": "안부 오늘 하루 어땠어요 질문 과거 do deshita how was today"
+    },
+    {
+      "id": "15",
+      "e": "夕ごはんは何を食べましたか？",
+      "r": "Yū-gohan wa nani o tabemashita ka?",
+      "m": "What did you eat for dinner?",
+      "k": "저녁 뭐 먹었어요?",
+      "w": "夕ごはん은 저녁밥이에요. 아침밥 朝ごはん과 짝을 이뤄요. 食べましたか는 “먹었어요?”라고 묻는 말이에요.",
+      "x": "昨日の夕ごはんは何を食べましたか？",
+      "keywords": "저녁밥 식사 질문 먹었어 yugohan dinner eat"
+    },
+    {
+      "id": "16",
+      "e": "私は疲れました。",
+      "r": "Watashi wa tsukaremashita.",
+      "m": "I'm tired.",
+      "k": "저 피곤해요.",
+      "w": "疲れる(つかれる)는 피곤해지다, 疲れました는 “피곤해졌어요 / 지금 피곤해요”라는 뜻이에요.",
+      "x": "仕事がたくさんあって、少し疲れました。",
+      "keywords": "피곤 피로 지침 tsukaremashita tired"
+    },
+    {
+      "id": "17",
+      "e": "おやすみなさい。",
+      "r": "Oyasuminasai.",
+      "m": "Good night.",
+      "k": "잘 자요.",
+      "w": "자기 전에 하는 정중한 인사예요. 편한 사이에서는 짧게 おやすみ라고 해요.",
+      "x": "もう遅いですね。おやすみなさい、また明日。",
+      "keywords": "밤 취침 인사 잘자요 oyasuminasai good night sleep"
+    }
+  ]
 }
