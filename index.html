@@ -1100,11 +1100,7 @@
         <span id="brandLabel">Idioms</span>
       </div>
       <div class="topbar-actions">
-        <!-- Language Switcher (전역규칙 0단계: 한 / En) -->
-        <div class="lang-pill" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" id="langKo" data-lang="ko">한</button>
-          <button type="button" class="lang-btn" id="langEn" data-lang="en">En</button>
-        </div>
+        <!-- Language Switcher mounted by PickleLangToggle (한/En/日) -->
 
         <!-- Share Button -->
         <button type="button" class="btn-share" id="shareBtn" aria-label="공유 링크 복사" title="공유하기">
@@ -1422,9 +1418,7 @@
     const listBody = document.getElementById('listBody');
     const listCloseBtn = document.getElementById('listCloseBtn');
 
-    // Language buttons
-    const langKo = document.getElementById('langKo');
-    const langEn = document.getElementById('langEn');
+    // UI text references
     const moreText = document.getElementById('moreText');
     const frontHint = document.getElementById('frontHint');
     const swipeHint = document.getElementById('swipeHint');
@@ -1654,8 +1648,8 @@
       soundToggle.classList.toggle('on', soundEnabled);
       soundToggle.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
       soundLabel.textContent = soundEnabled
-        ? (currentLang === 'en' ? '♪ Page sound on' : '♪ 종이 소리 켜짐 · Page sound on')
-        : (currentLang === 'en' ? '♪ Page sound off' : '♪ 종이 소리 꺼짐 · Page sound off');
+        ? (currentLang === 'en' ? '♪ Page sound on' : (currentLang === 'ja' ? '♪ ページ音 オン' : '♪ 종이 소리 켜짐 · Page sound on'))
+        : (currentLang === 'en' ? '♪ Page sound off' : (currentLang === 'ja' ? '♪ ページ音 オフ' : '♪ 종이 소리 꺼짐 · Page sound off'));
     }
 
     // --- Render Card ---
@@ -1748,11 +1742,21 @@
 
     function updatePrimary() {
       if (!isFlipped) {
-        primaryBtnKr.textContent = '뜻 보기';
-        primaryBtnEn.textContent = 'Flip';
+        if (currentLang === 'ja') {
+          primaryBtnKr.textContent = '意味を見る';
+          primaryBtnEn.textContent = 'Flip';
+        } else {
+          primaryBtnKr.textContent = '뜻 보기';
+          primaryBtnEn.textContent = 'Flip';
+        }
       } else {
-        primaryBtnKr.textContent = '다음 카드';
-        primaryBtnEn.textContent = 'Next →';
+        if (currentLang === 'ja') {
+          primaryBtnKr.textContent = '次へ';
+          primaryBtnEn.textContent = 'Next →';
+        } else {
+          primaryBtnKr.textContent = '다음 카드';
+          primaryBtnEn.textContent = 'Next →';
+        }
       }
     }
 
@@ -2838,19 +2842,23 @@
       if (currentLang === 'en') {
         if (menuListSpan) menuListSpan.textContent = `All ${total}`;
         if (listTitleEl) listTitleEl.textContent = `All ${total} ${cfg.fullNameEn}`;
+      } else if (currentLang === 'ja') {
+        if (menuListSpan) menuListSpan.textContent = `すべて ${total}件`;
+        if (listTitleEl) listTitleEl.textContent = `全${total}件 · ${cfg.fullNameEn}`;
       } else {
         if (menuListSpan) menuListSpan.textContent = `전체 ${total}개 · All ${total}`;
         if (listTitleEl) listTitleEl.textContent = `전체 ${total}개 ${cfg.fullNameKo} · All ${total}`;
       }
       if (browseCountLabel) {
-        browseCountLabel.textContent = currentLang === 'en'
-          ? `All ${total} expressions`
-          : `전체 ${total}개 · All ${total} expressions`;
+        if (currentLang === 'en') browseCountLabel.textContent = `All ${total} expressions`;
+        else if (currentLang === 'ja') browseCountLabel.textContent = `全${total}件の表現`;
+        else browseCountLabel.textContent = `전체 ${total}개 · All ${total} expressions`;
       }
     }
 
-    // --- Language Toggle Logic (전역규칙 i18n 한/En) ---
+    // --- Language Toggle Logic (공통 순환 토글 한/En/日) ---
     function setLanguage(lang, persist = true) {
+      if (lang !== 'ko' && lang !== 'en' && lang !== 'ja') lang = 'ko';
       currentLang = lang;
       document.documentElement.lang = lang;
       if (persist) {
@@ -2858,8 +2866,9 @@
           localStorage.setItem(KEY_LANG, lang);
         } catch (e) {}
       }
-      langKo.classList.toggle('active', lang === 'ko');
-      langEn.classList.toggle('active', lang === 'en');
+      if (window.pklLangCtrl && window.pklLangCtrl.getLang() !== lang) {
+        window.pklLangCtrl.setLang(lang, false);
+      }
       updateDynamicCounts();
 
       const deckSelectLabelEl = document.getElementById('deckSelectLabel');
@@ -2881,6 +2890,21 @@
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
         if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
+      } else if (lang === 'ja') {
+        moreText.textContent = 'その他';
+        frontHint.textContent = 'タップで意味表示 / 左右にスワイプ ← →';
+        swipeHint.textContent = '左右にスワイプ ← →';
+        backWhyLabel.textContent = '意味・ニュアンス';
+        backExampleLabel.textContent = '例文';
+        listenFrontLabel.textContent = '再生';
+        listenExLabel.textContent = '再生';
+        btnBackToCards.textContent = '‹ カードに戻る';
+        browseHeading.textContent = '検索';
+        browseDesc.innerHTML = '思い浮かぶキーワードで表現を探せます。<br />例: 緊張 · 秘密 · nervous';
+        browseInput.placeholder = 'キーワードで検索';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = '英語';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = '日本語';
       } else {
         moreText.textContent = '더보기';
         frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
@@ -2906,9 +2930,6 @@
       loadSoundSetting();
       renderCard(false);
     }
-
-    langKo.addEventListener('click', () => setLanguage('ko'));
-    langEn.addEventListener('click', () => setLanguage('en'));
 
     // --- Initialization & Deck Switching ---
     function readCachedExpressionsPayload() {
@@ -3049,17 +3070,19 @@
 
       await loadAndApplyDeck(initDeck);
 
-      // Check URL parameter (?lang=en / ?lang=ko), then saved preference, then browser language
-      const paramLang = urlParams.get('lang');
+      // Check URL parameter (?lang=en / ?lang=ko / ?lang=ja), then saved preference, then browser language
+      const paramLang = (urlParams.get('lang') || '').toLowerCase();
       let savedLang = null;
       try { savedLang = localStorage.getItem(KEY_LANG); } catch (_) {}
-      if (paramLang === 'en' || paramLang === 'ko') {
+      if (paramLang === 'en' || paramLang === 'ko' || paramLang === 'ja') {
         setLanguage(paramLang, true);
-      } else if (savedLang === 'en' || savedLang === 'ko') {
+      } else if (savedLang === 'en' || savedLang === 'ko' || savedLang === 'ja') {
         setLanguage(savedLang, false);
       } else {
-        const userLang = navigator.language || navigator.userLanguage || '';
-        setLanguage(userLang.startsWith('en') ? 'en' : 'ko', false);
+        const userLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        if (userLang.startsWith('ja')) setLanguage('ja', false);
+        else if (userLang.startsWith('en')) setLanguage('en', false);
+        else setLanguage('ko', false);
       }
 
       loadSoundSetting();
@@ -3069,11 +3092,25 @@
 
     initApp();
   </script>
+  <script src="assets/lang-cycle-toggle.js"></script>
   <script src="assets/font-size-toggle.js"></script>
   <script>
+    if (window.PickleLangToggle) {
+      window.pklLangCtrl = window.PickleLangToggle.mount('.topbar-actions', {
+        id: 'langCycleBtn',
+        insertBefore: '#shareBtn',
+        storageKey: 'english-expressions-practice:lang',
+        langs: ['ko', 'en', 'ja'],
+        initialLang: typeof currentLang !== 'undefined' ? currentLang : 'ko',
+        onChange: function (nextLang) {
+          if (typeof playTap === 'function') playTap();
+          if (typeof setLanguage === 'function') setLanguage(nextLang, true);
+        }
+      });
+    }
     if (window.PickleFontSize) {
       window.pklFontSizeCtrl = window.PickleFontSize.mount('.topbar-actions', {
-        insertBefore: '.lang-pill',
+        insertBefore: '#langCycleBtn',
         storageKey: 'dee:font-size-step',
         exclude: ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
         getLang: function () { return typeof currentLang !== 'undefined' ? currentLang : 'ko'; },
