@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Daily Express — Everyday English Idioms</title>
+  <meta name="description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
+
+  <!-- OpenGraph & Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Daily Express — Everyday English Idioms" />
+  <meta property="og:description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
+  <meta property="og:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Daily Express — 가볍게 즐기는 일상 영어 표현 카드" />
+  <meta property="og:url" content="https://githubjoshuapark.github.io/DailyEnglishExpress/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Daily Express — Everyday English Idioms" />
+  <meta name="twitter:description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
+  <meta name="twitter:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2" />
+
+  <!-- PWA & Apple Mobile Web App -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Daily Express" />
+  <meta name="theme-color" content="#0b8f7a" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface2: #f1f3f6;
+      --ink: #161a22;
+      --muted: #6a7280;
+      --line: #e3e6eb;
+      --accent: #0b8f7a;
+      --accent-soft: #e7f4f1;
+      --on-accent: #ffffff;
+      --bad: #c0392b;
+      --bad-soft: #fdecec;
+      --shadow: 0 16px 40px rgba(22, 26, 34, .09);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1218;
+        --surface: #171c24;
+        --surface2: #1e242f;
+        --ink: #eef1f6;
+        --muted: #9aa3b2;
+        --line: #2a313d;
+        --accent: #3ec9ae;
+        --accent-soft: #17352f;
+        --on-accent: #0b201b;
+        --bad: #ff8a7a;
+        --bad-soft: #3d2226;
+        --shadow: 0 16px 40px rgba(0, 0, 0, .4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .btn-share {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .kr {
+      font-family: "Noto Sans KR", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 480px) {
+      .wrap {
+        padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* Stagger entry animation */
+    .stagger-in {
+      animation: fadeInSlide 0.38s ease backwards;
+    }
+    .stagger-in:nth-child(1) { animation-delay: 0.04s; }
+    .stagger-in:nth-child(2) { animation-delay: 0.10s; }
+    .stagger-in:nth-child(3) { animation-delay: 0.16s; }
+
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 40;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Language switcher (한/En) */
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    /* Share button */
+    .btn-share {
+      background: var(--accent-soft);
+      border: 1px solid rgba(11, 143, 122, 0.22);
+      color: var(--accent);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-share:active {
+      transform: scale(0.93);
+    }
+
+    .btn-share svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .share-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(-50%, 14px, 0);
+      background: rgba(20, 32, 29, 0.94);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .share-toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* More menu button */
+    .btn-more {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-more:active {
+      transform: scale(0.96);
+    }
+
+    /* More menu dropdown */
+    .more-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 8px 0;
+      z-index: 50;
+      display: none;
+    }
+
+    .more-menu.open {
+      display: block;
+      animation: menuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.95) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.12s ease;
+    }
+
+    .menu-item:hover, .menu-item:focus {
+      background: var(--surface2);
+    }
+
+    .menu-item.on {
+      color: var(--accent);
+    }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+    }
+
+    .menu-stat {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .menu-deck-box {
+      padding: 10px 12px 12px;
+      margin: 4px 10px 8px;
+      background: var(--surface2);
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    .menu-deck-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .deck-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .deck-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .deck-btn:active {
+      transform: scale(0.97);
+    }
+    .deck-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(11, 143, 122, 0.28);
+    }
+
+    .expr-reading {
+      display: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+      padding: 3px 12px;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+      max-width: 90%;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .expr-reading.visible {
+      display: inline-block;
+    }
+    .expr-reading-back {
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .expr-reading-back.visible {
+      display: block;
+    }
+
+    /* Flashcard View & Card scene */
+    #flashcardView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .card-scene {
+      perspective: 1400px;
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      min-height: 360px;
+      max-height: 680px;
+      padding: 10px 0 14px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .card-flipper {
+      width: 100%;
+      align-self: stretch;
+      min-height: 410px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .card-flipper.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-flipper.btn-pressed {
+      transform: scale(0.985);
+    }
+    .card-flipper.flipped.btn-pressed {
+      transform: rotateY(180deg) scale(0.985);
+    }
+
+    .face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 480px) {
+      .face {
+        padding: 24px 22px;
+      }
+    }
+
+    /* Front face */
+    .face-front {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .face-front .tag-seen {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .face-front .tag-seen.visible {
+      display: inline-block;
+    }
+
+    .face-front .expr-main {
+      font-size: clamp(34px, 8vw, 54px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      /* 긴 단어(예: Supercalifragilisticexpialidocious)도 카드 폭 안에서 줄바꿈 */
+      word-break: normal;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    /* 일본어 전용 줄바꿈 & 문장 길이별 가독성 스케일링 (띄어쓰기 없음 대응) */
+    .face-front .expr-main.is-ja {
+      word-break: normal;
+      line-break: strict;
+      overflow-wrap: anywhere;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+    }
+    .face-front .expr-main.is-ja.len-md {
+      font-size: clamp(24px, 6.2vw, 38px);
+    }
+    .face-front .expr-main.is-ja.len-lg {
+      font-size: clamp(20px, 5.2vw, 30px);
+    }
+    html[data-deck="ja"] .face-back .expr-sub,
+    html[data-deck="ja"] .ex-box p,
+    html[data-deck="ja"] .list-item .li-expr,
+    html[data-deck="ja"] .browse-item .bi-expr {
+      word-break: normal;
+      line-break: strict;
+      overflow-wrap: anywhere;
+    }
+
+    .face-front .hint {
+      margin-top: 24px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    /* Back face */
+    .face-back {
+      transform: rotateY(180deg);
+      text-align: left;
+      justify-content: flex-start;
+    }
+
+    .face-back .expr-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 6px;
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .face-back .mean-en {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .face-back .mean-ko {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .face-back .sub-heading {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .face-back .body-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    /* Common Listen Button & Example Box (Touch-Flip Isolated) */
+    .btn-listen {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 143, 122, 0.28);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-listen:active {
+      transform: scale(0.94);
+    }
+
+    .btn-listen svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-listen.speaking {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+    }
+
+    .btn-listen.speaking .wave-1,
+    .btn-listen.speaking .wave-2 {
+      animation: speakPulse 0.9s ease-in-out infinite;
+    }
+
+    .btn-listen.speaking .wave-2 {
+      animation-delay: 0.2s;
+    }
+
+    @keyframes speakPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .front-listen-wrap {
+      margin-top: 18px;
+    }
+
+    .example-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(11, 143, 122, 0.22);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 2px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .example-box {
+        border-color: rgba(62, 201, 174, 0.28);
+        border-left-color: var(--accent);
+      }
+      .btn-listen {
+        border-color: rgba(62, 201, 174, 0.32);
+      }
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .example-box .sub-heading {
+      margin-bottom: 0;
+      color: var(--accent);
+    }
+
+    .example-box .body-text {
+      margin-bottom: 0;
+      font-weight: 500;
+    }
+
+    .example-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .btn-copy-ex {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 143, 122, 0.24);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-copy-ex:active {
+      transform: scale(0.9);
+    }
+
+    .btn-copy-ex.copied {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-copy-ex {
+        background: rgba(20, 26, 36, 0.72);
+        border-color: rgba(62, 201, 174, 0.34);
+      }
+    }
+
+    /* Common Bottom Dock Layout */
+    .bottom-dock {
+      margin-top: auto;
+      padding-top: 6px;
+      padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-arrow {
+      width: 48px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-arrow:active {
+      transform: scale(0.92);
+      background: var(--surface2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      flex: 1;
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.94);
+    }
+
+    .dock-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .counter {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .swipe-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modals / Sheets (Quiz, All, Browse) */
+    .sheet-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 640px;
+      height: calc(100dvh - max(18px, env(safe-area-inset-top, 18px)));
+      max-height: calc(100dvh - max(18px, env(safe-area-inset-top, 18px)));
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 12px));
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .btn-close {
+      background: var(--surface2);
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      padding-right: 4px;
+      padding-bottom: 24px;
+    }
+
+    /* Quiz styles */
+    .quiz-progress {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .quiz-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .quiz-q-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .quiz-question {
+      font-size: clamp(22px, 5.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .opt-btn {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s, border 0.12s;
+    }
+
+    .opt-btn.correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .quiz-feedback {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface2);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* All list */
+    .list-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .list-item:hover {
+      background: var(--surface2);
+    }
+    .list-item .li-expr {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .list-item .li-mean {
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Browse search */
+    .search-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Browse Dedicated View (Clean & Roomy) */
+    .btn-back-link {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-back-link:active {
+      opacity: 0.7;
+    }
+
+    .browse-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    .browse-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+
+    .search-box-wrap {
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input-roomy {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      touch-action: manipulation;
+      transition: box-shadow 0.15s ease;
+      -webkit-appearance: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .search-input-roomy {
+        background: var(--surface2);
+      }
+    }
+
+    .search-input-roomy:focus {
+      box-shadow: 0 0 0 4px rgba(11, 143, 122, 0.22);
+    }
+
+    .search-input-roomy::placeholder {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .browse-count-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .browse-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 40px;
+    }
+
+    .browse-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .browse-card {
+        background: var(--surface2);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    .browse-card:active {
+      transform: scale(0.985);
+      border-color: var(--accent);
+    }
+
+    .browse-card .bc-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .browse-card .bc-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .browse-card .bc-mean {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    /* Reduced motion override */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .card-flipper {
+        transition: transform 0.1s linear !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top bar -->
+    <header class="topbar stagger-in">
+      <div class="brand">
+        <span id="brandLabel">Idioms</span>
+      </div>
+      <div class="topbar-actions">
+        <!-- Language Switcher mounted by PickleLangToggle (한/En/日) -->
+
+        <!-- Share Button -->
+        <button type="button" class="btn-share" id="shareBtn" aria-label="공유 링크 복사" title="공유하기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- More Menu Button -->
+        <button type="button" class="btn-more" id="moreBtn" aria-label="더보기 메뉴" aria-expanded="false">
+          ··· <span id="moreText">더보기</span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div class="more-menu" id="moreMenu" role="menu">
+          <!-- Deck Selector -->
+          <div class="menu-deck-box" id="menuDeckBox">
+            <div class="menu-deck-title">
+              <span id="deckSelectLabel">학습 언어 · Deck</span>
+              <span id="deckActiveBadge" style="font-size:10px;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;">EN</span>
+            </div>
+            <div class="deck-btn-group">
+              <button type="button" class="deck-btn active" id="deckBtnEn" data-deck="en">
+                <span>🇺🇸</span> <span id="labelDeckEn">영어</span>
+              </button>
+              <button type="button" class="deck-btn" id="deckBtnJa" data-deck="ja">
+                <span>🇯🇵</span> <span id="labelDeckJa">일본어</span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="menu-item" id="menuCards">
+            <span>플래시카드 · Flashcards</span>
+          </button>
+          <button type="button" class="menu-item" id="menuQuiz">
+            <span>퀴즈 · Quiz</span>
+          </button>
+          <button type="button" class="menu-item" id="menuList">
+            <span>전체 · All</span>
+          </button>
+          <button type="button" class="menu-item" id="menuBrowse">
+            <span>찾아보기 · Browse</span>
+          </button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" id="listenBtn">
+            <span>▶ 듣기 · Listen</span>
+          </button>
+          <button type="button" class="menu-item" id="markKnow">
+            <span>✓ 알아요 · I know this</span>
+          </button>
+          <button type="button" class="menu-item" id="markLearn">
+            <span>아직 배우는 중 · Still learning</span>
+          </button>
+          <button type="button" class="menu-item" id="shuffleBtn">
+            <span>⇄ 섞기 · Shuffle</span>
+          </button>
+          <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
+            <span id="soundLabel">♪ 종이 소리 켜짐 · Page sound on</span>
+          </button>
+          <button type="button" class="menu-item" id="downloadPdf">
+            <span>↓ 자료 다운받기 (PDF)</span>
+          </button>
+          <button type="button" class="menu-item" id="resetSeen">
+            <span id="resetSeenLabel">본 기록 초기화 · Reset seen</span>
+          </button>
+          <div class="menu-divider"></div>
+          <div class="menu-stat" id="menuStats">
+            <span id="statSeen">0 / 0 seen</span> · <span id="statKnow">0 known</span><br />
+            <span id="statQuiz">Quiz: not started</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flashcard View -->
+    <div id="flashcardView">
+      <main class="card-scene stagger-in" id="cardScene">
+        <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
+          <!-- Front -->
+          <div class="face face-front" id="cardFront">
+            <span class="tag-seen" id="tagSeen">SEEN</span>
+            <div class="expr-reading" id="frontReading"></div>
+            <div class="expr-main" id="frontExpr">What's the T?</div>
+            <div class="front-listen-wrap no-flip">
+              <button type="button" class="btn-listen no-flip" id="btnSpeakFront" aria-label="Listen expression">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span id="listenFrontLabel">듣기</span>
+              </button>
+            </div>
+            <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
+          </div>
+          <!-- Back -->
+          <div class="face face-back" id="cardBack">
+            <div>
+              <div class="expr-title" id="backExpr">What's the T?</div>
+              <div class="expr-reading-back" id="backReading"></div>
+              <div class="mean-en" id="backMeanEn">What's the gossip?</div>
+              <div class="mean-ko kr" id="backMeanKo">무슨 소문 있어?</div>
+            </div>
+            <div>
+              <div class="sub-heading" id="backWhyLabel">Why it means that · 왜?</div>
+              <div class="body-text" id="backWhy">T = tea. “Spilling the tea” means sharing gossip — like 썰 풀다 in Korean.</div>
+              <div class="example-box no-flip" id="exampleBox">
+                <div class="example-header">
+                  <div class="sub-heading" id="backExampleLabel">Example · 예문</div>
+                  <button type="button" class="btn-listen no-flip" id="btnSpeakExample" aria-label="Listen example">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span id="listenExLabel">듣기</span>
+                  </button>
+                </div>
+                <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
+                <div class="example-footer">
+                  <button type="button" class="btn-copy-ex no-flip" id="btnCopyExample" title="예문 복사" aria-label="예문 복사">📋</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Common Bottom Dock -->
+      <footer class="bottom-dock stagger-in">
+        <div class="dock-row">
+          <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
+          <button type="button" class="btn-primary" id="primaryBtn">
+            <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+          </button>
+          <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
+        </div>
+        <div class="dock-meta">
+          <span class="counter" id="cardPos">— / —</span>
+          <span>·</span>
+          <span class="swipe-hint" id="swipeHint">좌우로 쓸어 넘기기 · Swipe ← →</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Browse Dedicated View (Clean & Roomy, replaces modal sheet) -->
+    <div id="browseView" style="display: none;">
+      <button type="button" class="btn-back-link" id="btnBackToCards">
+        ‹ 플래시카드로 돌아가기 · Back to flashcards
+      </button>
+      <h1 class="browse-title" id="browseHeading">찾아보기</h1>
+      <p class="browse-desc kr" id="browseDesc">
+        그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />
+        예: 긴장 · 곤란 · 비밀 · nervous
+      </p>
+      <div class="search-box-wrap">
+        <input type="text" class="search-input-roomy" id="browseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
+      </div>
+      <div class="browse-count-label" id="browseCountLabel">
+        전체 · All expressions
+      </div>
+      <div class="browse-card-list" id="browseResults"></div>
+    </div>
+  </div>
+
+  <!-- Quiz Sheet -->
+  <div class="sheet-overlay" id="quizSheet">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title" id="quizTitle">Quick Quiz</div>
+        <button type="button" class="btn-close" id="quizCloseBtn">✕</button>
+      </div>
+      <div class="sheet-body" id="quizBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- All List Sheet -->
+  <div class="sheet-overlay" id="listSheet">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title" id="listTitle">전체 표현 · All</div>
+        <button type="button" class="btn-close" id="listCloseBtn">✕</button>
+      </div>
+      <div class="sheet-body" id="listBody">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
+
+  <script>
+    let DATA = [];
+    let BROWSE_KEYWORDS = [];
+
+    // State
+    let currentLang = 'ko'; // 'ko' | 'en' | 'ja'
+
+    const UI_I18N = {
+      ko: {
+        shareTitle: '공유하기',
+        shareAria: '공유 링크 복사',
+        shareInvite: '요즘 짬짬이 보기 좋은 다국어 표현 카드예요 ☕️\n하루 한두 개씩 가볍게 넘겨보고 원어민 발음으로 바로 들어볼 수 있어서, 이동할 때나 잠깐 쉬는 시간에 딱 좋더라고요.\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/',
+        shareCopied: '초대 문구와 링크를 복사했어요! 바로 붙여넣기 하세요 💚',
+        shareFailed: '복사에 실패했어요. 주소를 직접 복사해 주세요.',
+        menuCards: '플래시카드 · Flashcards',
+        menuQuiz: '퀴즈 · Quiz',
+        menuBrowse: '찾아보기 · Browse',
+        listenBtn: '▶ 듣기 · Listen',
+        markKnow: '✓ 알아요 · I know this',
+        markLearn: '아직 배우는 중 · Still learning',
+        shuffleBtn: '⇄ 섞기 · Shuffle',
+        downloadPdf: '↓ 자료 다운받기 (PDF)',
+        resetSeen: '본 기록 초기화 · Reset seen',
+        seenUnit: 'seen',
+        knownUnit: 'known',
+        quizNotStarted: 'Quiz: not started',
+        quizLabel: 'Quiz',
+        comingSoonKr: '준비 중',
+        comingSoonSub: 'Coming Soon',
+        emptyList: '등록된 표현이 없습니다.',
+        noResults: '검색 결과가 없어요.',
+        quizTitle: 'Quick Quiz',
+        quizQ0: 'What does this mean?',
+        quizQ1: 'Which expression means this?',
+        quizNext: 'Next question →',
+        quizSeeScore: 'See my score →',
+        quizCorrect: 'Correct! 잘했어요.',
+        quizWrong: 'Not quite.',
+        quizFinished: 'Quiz finished',
+        quizMsg10: 'Perfect — 10 out of 10! 완벽해요. These are yours now.',
+        quizMsg8: "Great work! Almost there — review the ones below once and they'll stick.",
+        quizMsg5: 'Good start. Flip through the cards below, then try again.',
+        quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
+        quizReview: 'Review these',
+        quizPlayAgain: 'Play again (다시 풀기)',
+        quizBackCards: 'Back to flashcards',
+        pdfEmpty: '다운로드할 표현이 아직 없어요.',
+        pdfTitleEn: 'Daily Express — {n}가지 영어 표현',
+        pdfTitleJa: 'Daily Express — {n}가지 일본어 표현',
+        pdfSubtitle: 'Daily Express · 실전 회화 플래시카드 노트',
+        pdfMeaningLabel: 'MEANING · 뜻',
+        pdfWhyLabel: 'WHY IT MEANS THAT · 왜?',
+        pdfExampleLabel: 'EXAMPLE · 예문',
+        pdfPageOf: '페이지 {p} / {total}',
+        pdfGenerating: 'PDF 생성 중이에요… 📄',
+        pdfDone: 'PDF 파일이 준비됐어요! 📄',
+        exampleCopyTitle: '예문 복사',
+        exampleCopied: '예문을 복사했어요! 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: '일상 회화에서 자주 쓰이는 핵심 영어 표현과 예문을 한 권에 담았어요.',
+        pdfCoverDescJa: '일상 회화와 원어민 관용구·필수 문형을 로마자 읽기와 함께 정리했어요.',
+        pdfCoverCount: '수록 표현',
+        pdfCoverPages: '전체 분량',
+        pdfCoverDate: '생성 날짜',
+        pdfTocTitle: '목차 · Contents',
+        pdfTocSub: '표현을 찾고 오른쪽 페이지 번호로 바로 이동해 보세요.',
+        leitnerKnownToast: 'Box {box} · {days}일 뒤 다시 복습해요! 🧠',
+        leitnerLearnToast: 'Box 1 · 오늘 다시 복습 목록에 넣었어요! 🔁',
+        dueUnit: '복습'
+      },
+      en: {
+        shareTitle: 'Share',
+        shareAria: 'Copy share link',
+        shareInvite: "Here's a cozy little Daily Express flashcard app I've been enjoying ☕️\nFlip through everyday expressions, listen to native audio, and quiz yourself in seconds!\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/",
+        shareCopied: 'Copied warm invite & link! Ready to paste 💚',
+        shareFailed: 'Copy failed. Please copy the URL.',
+        menuCards: 'Flashcards',
+        menuQuiz: 'Quiz',
+        menuBrowse: 'Browse',
+        listenBtn: '▶ Listen',
+        markKnow: '✓ I know this',
+        markLearn: 'Still learning',
+        shuffleBtn: '⇄ Shuffle',
+        downloadPdf: '↓ Download PDF',
+        resetSeen: 'Reset seen',
+        seenUnit: 'seen',
+        knownUnit: 'known',
+        quizNotStarted: 'Quiz: not started',
+        quizLabel: 'Quiz',
+        comingSoonKr: 'Coming',
+        comingSoonSub: 'Soon',
+        emptyList: 'No expressions yet.',
+        noResults: 'No matching expressions found.',
+        quizTitle: 'Quick Quiz',
+        quizQ0: 'What does this mean?',
+        quizQ1: 'Which expression means this?',
+        quizNext: 'Next question →',
+        quizSeeScore: 'See my score →',
+        quizCorrect: 'Correct!',
+        quizWrong: 'Not quite.',
+        quizFinished: 'Quiz finished',
+        quizMsg10: 'Perfect — 10 out of 10! These are yours now.',
+        quizMsg8: "Great work! Almost there — review the ones below once and they'll stick.",
+        quizMsg5: 'Good start. Flip through the cards below, then try again.',
+        quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
+        quizReview: 'Review these',
+        quizPlayAgain: 'Play again',
+        quizBackCards: 'Back to flashcards',
+        pdfEmpty: 'No expressions to download yet.',
+        pdfTitleEn: 'Daily Express — {n} Everyday English Expressions',
+        pdfTitleJa: 'Daily Express — {n} Everyday Japanese Expressions',
+        pdfSubtitle: 'Daily Express · Practical Flashcard Reference',
+        pdfMeaningLabel: 'MEANING',
+        pdfWhyLabel: 'WHY IT MEANS THAT',
+        pdfExampleLabel: 'EXAMPLE',
+        pdfPageOf: 'Page {p} of {total}',
+        pdfGenerating: 'Generating PDF… 📄',
+        pdfDone: 'PDF downloaded! 📄',
+        exampleCopyTitle: 'Copy example',
+        exampleCopied: 'Example copied! 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: 'Curated everyday English expressions with meanings, nuances, and natural examples.',
+        pdfCoverDescJa: 'Practical Japanese expressions, idioms, and daily patterns with romaji readings.',
+        pdfCoverCount: 'Expressions',
+        pdfCoverPages: 'Total Pages',
+        pdfCoverDate: 'Generated',
+        pdfTocTitle: 'Table of Contents',
+        pdfTocSub: 'Browse all expressions and jump straight to the matching page.',
+        leitnerKnownToast: 'Box {box} · Next review in {days}d! 🧠',
+        leitnerLearnToast: 'Box 1 · Queued for today’s review! 🔁',
+        dueUnit: 'due'
+      },
+      ja: {
+        shareTitle: '共有',
+        shareAria: '共有リンクをコピー',
+        shareInvite: 'すきま時間にぴったりな表現フラッシュカードアプリです ☕️\nネイティブ音声を聞きながらサクッと復習できるので、移動中にもおすすめですよ。\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/',
+        shareCopied: '紹介メッセージとリンクをコピーしました 💚',
+        shareFailed: 'コピーに失敗しました。URLを直接コピーしてください。',
+        menuCards: 'フラッシュカード',
+        menuQuiz: 'クイズ',
+        menuBrowse: '検索',
+        listenBtn: '▶ 再生',
+        markKnow: '✓ 覚えた',
+        markLearn: 'まだ練習中',
+        shuffleBtn: '⇄ シャッフル',
+        downloadPdf: '↓ 資料ダウンロード (PDF)',
+        resetSeen: '学習履歴をリセット',
+        seenUnit: '閲覧',
+        knownUnit: '習得',
+        quizNotStarted: 'クイズ: 未受験',
+        quizLabel: 'クイズ',
+        comingSoonKr: '準備中',
+        comingSoonSub: 'Coming Soon',
+        emptyList: '登録された表現がありません。',
+        noResults: '一致する表現が見つかりません。',
+        quizTitle: 'クイッククイズ',
+        quizQ0: 'この表現の意味は？',
+        quizQ1: 'この意味に合う表現は？',
+        quizNext: '次の問題 →',
+        quizSeeScore: '結果を見る →',
+        quizCorrect: '正解！よくできました。',
+        quizWrong: 'おしい！',
+        quizFinished: 'クイズ終了',
+        quizMsg10: '満点！10問全問正解です。完璧ですね！',
+        quizMsg8: '素晴らしいです！間違えた表現だけ軽く復習しましょう。',
+        quizMsg5: 'いいスタートです。カードを見直してもう一度挑戦しましょう。',
+        quizMsg0: '大丈夫、練習あるのみです！カードを確認して再挑戦しましょう。',
+        quizReview: '復習リスト',
+        quizPlayAgain: 'もう一度解く',
+        quizBackCards: 'カードに戻る',
+        pdfEmpty: 'ダウンロードできる表現がまだありません。',
+        pdfTitleEn: 'Daily Express — 英語表現 {n}選',
+        pdfTitleJa: 'Daily Express — 日本語表現 {n}選',
+        pdfSubtitle: 'Daily Express · 実践フレーズ帳',
+        pdfMeaningLabel: 'MEANING · 意味',
+        pdfWhyLabel: 'WHY IT MEANS THAT · 解説',
+        pdfExampleLabel: 'EXAMPLE · 例文',
+        pdfPageOf: '{p} / {total} ページ',
+        pdfGenerating: 'PDFを作成中… 📄',
+        pdfDone: 'PDFをダウンロードしました！ 📄',
+        exampleCopyTitle: '例文をコピー',
+        exampleCopied: '例文をコピーしました！ 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: '日常会話でよく使う英語表現・イディオムを例文付きでまとめました。',
+        pdfCoverDescJa: '日常会話・慣用句・基本文型をローマ字読み付きで整理したフレーズ帳です。',
+        pdfCoverCount: '収録表現',
+        pdfCoverPages: '総ページ数',
+        pdfCoverDate: '作成日',
+        pdfTocTitle: '目次 · Contents',
+        pdfTocSub: '表現の一覧と右側のページ番号からすぐに見つけられます。',
+        leitnerKnownToast: 'Box {box} · {days}日後に復習します！ 🧠',
+        leitnerLearnToast: 'Box 1 · 今日の復習リストに追加しました！ 🔁',
+        dueUnit: '復習'
+      }
+    };
+
+    function t(key) {
+      const pack = UI_I18N[currentLang] || UI_I18N.ko;
+      return pack[key] !== undefined ? pack[key] : (UI_I18N.ko[key] || '');
+    }
+    let order = []; // index order of DATA items
+    let pos = 0; // current index in order
+    let isFlipped = false;
+    let knownSet = new Set(); // localStorage persisted indices
+    let seenArray = []; // localStorage persisted indices
+    let quizHistory = []; // localStorage persisted quiz results
+    let leitnerMap = {}; // localStorage persisted Leitner box & nextDue per item.id
+    const LEITNER_DAYS = [0, 1, 3, 7, 14];
+    let soundEnabled = true;
+    let currentDeck = 'en';
+
+    function getDeckConfig(deck = currentDeck) {
+      if (deck === 'ja') {
+        return {
+          id: 'ja',
+          flag: '🇯🇵',
+          name: 'Jpn',
+          fullNameKo: '일본어 표현',
+          fullNameEn: 'Japanese Expressions',
+          badge: 'JA',
+          dataFile: 'data/jap_expressions.json',
+          cacheKey: 'english-expressions-practice:ja:expressions-cache-v1',
+          seenKey: 'english-expressions-practice:ja:seen',
+          knownKey: 'english-expressions-practice:ja:known',
+          quizKey: 'english-expressions-practice:ja:quiz-history',
+          leitnerKey: 'english-expressions-practice:ja:leitner',
+          audioPrefix: 'audio/ja/',
+          idbKeyPrefix: 'ja:',
+          ttsLang: 'ja-JP',
+          emptyTitleKo: '🇯🇵 준비 중인 일본어 덱이에요',
+          emptyTitleEn: '🇯🇵 Japanese Deck Coming Soon',
+          emptyTitleJa: '🇯🇵 準備中の日本語デッキです',
+          emptyDescKo: '곧 일본어 일상 표현이 업데이트될 예정이에요.',
+          emptyDescEn: 'Japanese everyday expressions will be added soon.',
+          emptyDescJa: 'まもなく日本語の日常表現が追加されます。'
+        };
+      }
+      return {
+        id: 'en',
+        flag: '🇺🇸',
+        name: 'Idioms',
+        fullNameKo: '영어 이디엄',
+        fullNameEn: 'Everyday English Idioms',
+        badge: 'EN',
+        dataFile: 'data/eng_expressions.json',
+        cacheKey: 'english-expressions-practice:expressions-cache-v1',
+        seenKey: 'english-expressions-practice:seen',
+        knownKey: 'english-expressions-practice:known',
+        quizKey: 'english-expressions-practice:quiz-history',
+        leitnerKey: 'english-expressions-practice:en:leitner',
+        audioPrefix: 'audio/',
+        idbKeyPrefix: '',
+        ttsLang: 'en-US',
+        emptyTitleKo: '등록된 표현이 없습니다',
+        emptyTitleEn: 'No Expressions Available',
+        emptyTitleJa: '登録された表現がありません',
+        emptyDescKo: '표현 데이터를 불러오지 못했습니다.',
+        emptyDescEn: 'Could not load expressions.',
+        emptyDescJa: '表現データを読み込めませんでした。'
+      };
+    }
+
+    function getSeenKey() { return getDeckConfig().seenKey; }
+    function getKnownKey() { return getDeckConfig().knownKey; }
+    function getQuizKey() { return getDeckConfig().quizKey; }
+    function getLeitnerKey() { return getDeckConfig().leitnerKey; }
+    function getDataCacheKey() { return getDeckConfig().cacheKey; }
+
+    // LocalStorage keys
+    const KEY_LANG = 'english-expressions-practice:lang';
+    const KEY_SOUND = 'english-expressions-practice:page-sound';
+    const KEY_SELECTED_DECK = 'daily-express:selected-deck';
+
+    // Elements
+    const cardFlipper = document.getElementById('cardFlipper');
+    const frontExpr = document.getElementById('frontExpr');
+    const frontReading = document.getElementById('frontReading');
+    const tagSeen = document.getElementById('tagSeen');
+    const backExpr = document.getElementById('backExpr');
+    const backReading = document.getElementById('backReading');
+    const deckBtnEn = document.getElementById('deckBtnEn');
+    const deckBtnJa = document.getElementById('deckBtnJa');
+    const deckActiveBadge = document.getElementById('deckActiveBadge');
+    const backMeanEn = document.getElementById('backMeanEn');
+    const backMeanKo = document.getElementById('backMeanKo');
+    const backWhy = document.getElementById('backWhy');
+    const backExample = document.getElementById('backExample');
+    const cardPos = document.getElementById('cardPos');
+    const primaryBtn = document.getElementById('primaryBtn');
+    const primaryBtnKr = document.getElementById('primaryBtnKr');
+    const primaryBtnEn = document.getElementById('primaryBtnEn');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    // Menu Elements
+    const moreBtn = document.getElementById('moreBtn');
+    const moreMenu = document.getElementById('moreMenu');
+    const menuCards = document.getElementById('menuCards');
+    const menuQuiz = document.getElementById('menuQuiz');
+    const menuList = document.getElementById('menuList');
+    const menuBrowse = document.getElementById('menuBrowse');
+    const listenBtn = document.getElementById('listenBtn');
+    const markKnow = document.getElementById('markKnow');
+    const markLearn = document.getElementById('markLearn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const soundLabel = document.getElementById('soundLabel');
+    const downloadPdf = document.getElementById('downloadPdf');
+    const resetSeen = document.getElementById('resetSeen');
+    const statSeen = document.getElementById('statSeen');
+    const statKnow = document.getElementById('statKnow');
+    const statQuiz = document.getElementById('statQuiz');
+
+    // Views & Sheets
+    const flashcardView = document.getElementById('flashcardView');
+    const browseView = document.getElementById('browseView');
+    const btnBackToCards = document.getElementById('btnBackToCards');
+    const browseHeading = document.getElementById('browseHeading');
+    const browseDesc = document.getElementById('browseDesc');
+    const browseInput = document.getElementById('browseInput');
+    const browseCountLabel = document.getElementById('browseCountLabel');
+    const browseResults = document.getElementById('browseResults');
+    const quizSheet = document.getElementById('quizSheet');
+    const quizBody = document.getElementById('quizBody');
+    const quizCloseBtn = document.getElementById('quizCloseBtn');
+    const listSheet = document.getElementById('listSheet');
+    const listBody = document.getElementById('listBody');
+    const listCloseBtn = document.getElementById('listCloseBtn');
+
+    // UI text references
+    const moreText = document.getElementById('moreText');
+    const frontHint = document.getElementById('frontHint');
+    const swipeHint = document.getElementById('swipeHint');
+    const backWhyLabel = document.getElementById('backWhyLabel');
+    const backExampleLabel = document.getElementById('backExampleLabel');
+
+    // --- Audio Synthesis (Web Audio Page Turn) ---
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume();
+      }
+    }
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
+    function playPageTurn(direction = 1) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx || ctx.state !== 'running') return;
+
+      const duration = 0.27;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = direction > 0 ? 1200 : 950;
+      filter.Q.value = 1.2;
+
+      const gainNode = ctx.createGain();
+      const now = ctx.currentTime;
+      gainNode.gain.setValueAtTime(0.01, now);
+      gainNode.gain.linearRampToValueAtTime(0.15, now + 0.08);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      whiteNoise.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      whiteNoise.start(now);
+      whiteNoise.stop(now + duration);
+    }
+
+    // --- LocalStorage Seen Management (item.id based + lossless migration) ---
+    function getItemId(item, fallbackIdx) {
+      if (item && item.id != null && String(item.id).trim() !== '') {
+        return String(item.id).trim();
+      }
+      return String(fallbackIdx + 1).padStart(2, '0');
+    }
+
+    function normalizeIdList(parsed) {
+      const validIds = new Set(DATA.map((it, idx) => getItemId(it, idx)));
+      const out = [];
+      const seenOut = new Set();
+      let migrated = false;
+      if (!Array.isArray(parsed)) return { list: out, migrated: false };
+      for (const v of parsed) {
+        let id = null;
+        if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < DATA.length) {
+          id = getItemId(DATA[v], v);
+          migrated = true;
+        } else if (typeof v === 'string') {
+          const trimmed = v.trim();
+          if (validIds.has(trimmed)) id = trimmed;
+        }
+        if (id && !seenOut.has(id)) {
+          seenOut.add(id);
+          out.push(id);
+        }
+      }
+      return { list: out, migrated };
+    }
+
+    function loadSeen() {
+      try {
+        const raw = localStorage.getItem(getSeenKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const res = normalizeIdList(parsed);
+          seenArray = res.list;
+          if (res.migrated) {
+            localStorage.setItem(getSeenKey(), JSON.stringify(seenArray));
+          }
+        } else {
+          seenArray = [];
+        }
+      } catch (e) {
+        seenArray = [];
+      }
+    }
+
+    function saveSeen() {
+      try {
+        localStorage.setItem(getSeenKey(), JSON.stringify(seenArray));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function markSeen(dataIndex) {
+      if (dataIndex < 0 || dataIndex >= DATA.length) return;
+      const id = getItemId(DATA[dataIndex], dataIndex);
+      if (!seenArray.includes(id)) {
+        seenArray.push(id);
+        saveSeen();
+      }
+    }
+
+    // --- LocalStorage Known & Quiz History Management ---
+    function loadKnown() {
+      try {
+        const raw = localStorage.getItem(getKnownKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const res = normalizeIdList(parsed);
+          knownSet = new Set(res.list);
+          if (res.migrated) {
+            localStorage.setItem(getKnownKey(), JSON.stringify(res.list));
+          }
+        } else {
+          knownSet = new Set();
+        }
+      } catch (e) {
+        knownSet = new Set();
+      }
+    }
+
+    function saveKnown() {
+      try {
+        localStorage.setItem(getKnownKey(), JSON.stringify(Array.from(knownSet)));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function loadLeitner() {
+      try {
+        const raw = localStorage.getItem(getLeitnerKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          leitnerMap = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } else {
+          leitnerMap = {};
+        }
+      } catch (e) {
+        leitnerMap = {};
+      }
+    }
+
+    function saveLeitner() {
+      try {
+        localStorage.setItem(getLeitnerKey(), JSON.stringify(leitnerMap));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function recordLeitner(dataIndex, isKnown) {
+      if (dataIndex < 0 || dataIndex >= DATA.length) return;
+      const id = getItemId(DATA[dataIndex], dataIndex);
+      const now = Date.now();
+      const prev = leitnerMap[id] && typeof leitnerMap[id] === 'object' ? leitnerMap[id] : null;
+      const curBox = prev && typeof prev.box === 'number' ? prev.box : 0;
+      if (isKnown) {
+        const nextBox = curBox === 0 ? 1 : Math.min(4, curBox + 1);
+        const days = LEITNER_DAYS[nextBox] || 1;
+        leitnerMap[id] = { box: nextBox, nextDue: now + days * 86400000 };
+        saveLeitner();
+        showToast(t('leitnerKnownToast').replace('{box}', String(nextBox)).replace('{days}', String(days)));
+      } else {
+        leitnerMap[id] = { box: 1, nextDue: now };
+        saveLeitner();
+        showToast(t('leitnerLearnToast'));
+      }
+    }
+
+    function getDueCount() {
+      const now = Date.now();
+      let count = 0;
+      for (let i = 0; i < DATA.length; i++) {
+        const id = getItemId(DATA[i], i);
+        const entry = leitnerMap[id];
+        if (entry && typeof entry.nextDue === 'number' && entry.nextDue <= now) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    function loadQuizHistory() {
+      try {
+        const raw = localStorage.getItem(getQuizKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            quizHistory = parsed;
+            if (quizHistory.length > 0 && statQuiz) {
+              const last = quizHistory[0];
+              if (last && typeof last.score === 'number') {
+                statQuiz.textContent = `${t('quizLabel')}: ${last.score} / ${last.total || 10}`;
+              }
+            } else if (statQuiz) {
+              statQuiz.textContent = t('quizNotStarted');
+            }
+          } else {
+            quizHistory = [];
+            if (statQuiz) statQuiz.textContent = t('quizNotStarted');
+          }
+        } else {
+          quizHistory = [];
+          if (statQuiz) statQuiz.textContent = t('quizNotStarted');
+        }
+      } catch (e) {
+        quizHistory = [];
+        if (statQuiz) statQuiz.textContent = t('quizNotStarted');
+      }
+    }
+
+    function saveQuizResult(score, mistakes) {
+      try {
+        const entry = {
+          date: new Date().toISOString(),
+          score: score,
+          total: 10,
+          mistakes: (mistakes || []).map(m => ({ id: m.id || '', e: m.e, k: m.k }))
+        };
+        quizHistory = [entry].concat(quizHistory).slice(0, 10);
+        localStorage.setItem(getQuizKey(), JSON.stringify(quizHistory));
+      } catch (e) {}
+    }
+
+    function priorityOrder() {
+      const now = Date.now();
+      const seenSet = new Set(seenArray);
+      const dueList = [];
+      const unseen = [];
+      const seen = [];
+      for (let i = 0; i < DATA.length; i++) {
+        const id = getItemId(DATA[i], i);
+        const entry = leitnerMap[id];
+        if (entry && typeof entry.nextDue === 'number' && entry.nextDue <= now) {
+          dueList.push({ idx: i, due: entry.nextDue });
+        } else if (seenSet.has(id)) {
+          seen.push(i);
+        } else {
+          unseen.push(i);
+        }
+      }
+      dueList.sort((a, b) => a.due - b.due);
+      const due = dueList.map(d => d.idx);
+      if (!due.length && (unseen.length === 0 || seen.length === 0)) {
+        return Array.from({ length: DATA.length }, (_, i) => i);
+      }
+      return due.concat(unseen, seen);
+    }
+
+    // --- Sound Setting ---
+    function loadSoundSetting() {
+      try {
+        const saved = localStorage.getItem(KEY_SOUND);
+        if (saved !== null) {
+          soundEnabled = saved === 'on';
+        }
+      } catch (e) {
+        soundEnabled = true;
+      }
+      soundToggle.classList.toggle('on', soundEnabled);
+      soundToggle.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+      soundLabel.textContent = soundEnabled
+        ? (currentLang === 'en' ? '♪ Page sound on' : (currentLang === 'ja' ? '♪ ページ音 オン' : '♪ 종이 소리 켜짐 · Page sound on'))
+        : (currentLang === 'en' ? '♪ Page sound off' : (currentLang === 'ja' ? '♪ ページ音 オフ' : '♪ 종이 소리 꺼짐 · Page sound off'));
+    }
+
+    // --- Render Card ---
+    function renderCard(resetFlip = true) {
+      const cfg = getDeckConfig();
+      if (!DATA.length || !order.length) {
+        isFlipped = false;
+        cardFlipper.style.transform = '';
+        cardFlipper.classList.remove('flipped');
+
+        const title = currentLang === 'en' ? cfg.emptyTitleEn : (currentLang === 'ja' ? (cfg.emptyTitleJa || cfg.emptyTitleEn) : cfg.emptyTitleKo);
+        const desc = currentLang === 'en' ? cfg.emptyDescEn : (currentLang === 'ja' ? (cfg.emptyDescJa || cfg.emptyDescEn) : cfg.emptyDescKo);
+
+        frontExpr.textContent = title;
+        frontExpr.style.fontSize = '24px';
+        if (frontReading) frontReading.classList.remove('visible');
+        tagSeen.classList.remove('visible');
+        frontHint.textContent = desc;
+
+        backExpr.textContent = title;
+        if (backReading) backReading.classList.remove('visible');
+        backMeanEn.textContent = cfg.emptyDescEn;
+        backMeanKo.textContent = cfg.emptyDescKo;
+        backWhy.textContent = '';
+        backExample.textContent = '';
+
+        cardPos.textContent = '0 / 0';
+        primaryBtnKr.textContent = t('comingSoonKr');
+        primaryBtnEn.textContent = t('comingSoonSub');
+        primaryBtn.setAttribute('disabled', 'true');
+        primaryBtn.style.opacity = '0.45';
+        primaryBtn.style.pointerEvents = 'none';
+        btnPrev.style.opacity = '0.35';
+        btnNext.style.opacity = '0.35';
+        btnSpeakFront.style.display = 'none';
+        btnSpeakExample.style.display = 'none';
+        return;
+      }
+
+      primaryBtn.removeAttribute('disabled');
+      primaryBtn.style.opacity = '';
+      primaryBtn.style.pointerEvents = '';
+      btnPrev.style.opacity = '';
+      btnNext.style.opacity = '';
+      btnSpeakFront.style.display = '';
+      btnSpeakExample.style.display = '';
+      frontExpr.style.fontSize = '';
+
+      if (resetFlip) isFlipped = false;
+      cardFlipper.style.transform = '';
+      cardFlipper.classList.toggle('flipped', isFlipped);
+
+      const dataIdx = order[pos];
+      const item = DATA[dataIdx];
+
+      // Reset inline styles & apply Japanese line-break / length-adaptive sizing
+      frontExpr.style.fontSize = '';
+      frontExpr.removeAttribute('data-pkl-fs-base');
+      const isJaItem = cfg.id === 'ja' || /[぀-ヿ一-龯]/.test(item.e || '');
+      const exprLen = (item.e || '').length;
+      frontExpr.classList.toggle('is-ja', isJaItem);
+      frontExpr.classList.toggle('len-md', isJaItem && exprLen >= 13 && exprLen < 22);
+      frontExpr.classList.toggle('len-lg', isJaItem && exprLen >= 22);
+      frontExpr.textContent = item.e;
+      backExpr.textContent = item.e;
+
+      // Restore normal frontHint text (clear any leftover empty-deck message)
+      if (frontHint) {
+        frontHint.textContent = getFrontHintText(currentLang);
+      }
+      if (item.r) {
+        if (frontReading) {
+          frontReading.textContent = item.r;
+          frontReading.classList.add('visible');
+        }
+        if (backReading) {
+          backReading.textContent = item.r;
+          backReading.classList.add('visible');
+        }
+      } else {
+        if (frontReading) frontReading.classList.remove('visible');
+        if (backReading) backReading.classList.remove('visible');
+      }
+
+      backMeanEn.textContent = item.m || '';
+      backMeanKo.textContent = item.k || '';
+      backWhy.textContent = item.w || '';
+      backExample.textContent = item.x || '';
+
+      tagSeen.classList.toggle('visible', seenArray.includes(getItemId(item, dataIdx)));
+
+      cardPos.textContent = `${pos + 1} / ${DATA.length}`;
+      updatePrimary();
+
+      // Step 24 rule: cards flipped to see back are marked seen
+      if (isFlipped) {
+        markSeen(dataIdx);
+      }
+      if (typeof prefetchCardAudio === 'function') {
+        prefetchCardAudio(pos);
+      }
+    }
+
+    function updatePrimary() {
+      if (!isFlipped) {
+        if (currentLang === 'ja') {
+          primaryBtnKr.textContent = '意味を見る';
+          primaryBtnEn.textContent = 'Flip';
+        } else if (currentLang === 'en') {
+          primaryBtnKr.textContent = 'Show Meaning';
+          primaryBtnEn.textContent = 'Flip';
+        } else {
+          primaryBtnKr.textContent = '뜻 보기';
+          primaryBtnEn.textContent = 'Flip';
+        }
+      } else {
+        if (currentLang === 'ja') {
+          primaryBtnKr.textContent = '次へ';
+          primaryBtnEn.textContent = 'Next →';
+        } else if (currentLang === 'en') {
+          primaryBtnKr.textContent = 'Next Card';
+          primaryBtnEn.textContent = 'Next →';
+        } else {
+          primaryBtnKr.textContent = '다음 카드';
+          primaryBtnEn.textContent = 'Next →';
+        }
+      }
+    }
+
+    function flipCard() {
+      if (!DATA.length || !order.length) return;
+      stopSpeaking();
+      isFlipped = !isFlipped;
+      cardFlipper.style.transform = '';
+      cardFlipper.classList.toggle('flipped', isFlipped);
+      updatePrimary();
+      if (isFlipped) {
+        markSeen(order[pos]);
+      }
+    }
+
+    function navigate(delta, playSound = 1) {
+      if (!DATA.length || !order.length) return;
+      stopSpeaking();
+      const oldPos = pos;
+      pos = (pos + delta + order.length) % order.length;
+      renderCard(true);
+      if (playSound && soundEnabled) {
+        playPageTurn(delta);
+      }
+    }
+
+    // --- Stats Update ---
+    function updateStats() {
+      statSeen.textContent = `${seenArray.length} / ${DATA.length} ${t('seenUnit')}`;
+      const dueCount = getDueCount();
+      statKnow.textContent = dueCount > 0
+        ? `${knownSet.size} ${t('knownUnit')} · ${t('dueUnit')} ${dueCount}`
+        : `${knownSet.size} ${t('knownUnit')}`;
+      if (statQuiz) {
+        if (quizHistory && quizHistory.length > 0 && typeof quizHistory[0].score === 'number') {
+          statQuiz.textContent = `${t('quizLabel')}: ${quizHistory[0].score} / ${quizHistory[0].total || 10}`;
+        } else {
+          statQuiz.textContent = t('quizNotStarted');
+        }
+      }
+    }
+
+    // --- Swipe Navigation (Pointer Events + WAAPI) ---
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let isDragging = false;
+    let isHorizontalSwipe = false;
+    const SWIPE_THRESHOLD = 52;
+
+    const cardScene = document.getElementById('cardScene');
+
+    cardScene.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      isDragging = true;
+      isHorizontalSwipe = false;
+    });
+
+    cardScene.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - pointerStartX;
+      const dy = e.clientY - pointerStartY;
+
+      if (!isHorizontalSwipe) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+          isHorizontalSwipe = true;
+        } else if (Math.abs(dy) > 10) {
+          isDragging = false;
+          return;
+        }
+      }
+
+      if (isHorizontalSwipe) {
+        cardFlipper.style.transform = isFlipped
+          ? `rotateY(180deg) translate3d(${dx * 0.4}px, 0, 0)`
+          : `translate3d(${dx * 0.4}px, 0, 0)`;
+      }
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      const dx = e.clientX - pointerStartX;
+
+      if (isHorizontalSwipe && Math.abs(dx) > SWIPE_THRESHOLD) {
+        const dir = dx < 0 ? 1 : -1;
+        cardFlipper.style.transform = '';
+        navigate(dir, 1);
+      } else {
+        // Spring back
+        cardFlipper.animate([
+          { transform: cardFlipper.style.transform },
+          { transform: isFlipped ? 'rotateY(180deg)' : 'none' }
+        ], {
+          duration: 180,
+          easing: 'ease-out'
+        }).onfinish = () => {
+          cardFlipper.style.transform = isFlipped ? 'rotateY(180deg)' : '';
+        };
+      }
+      isHorizontalSwipe = false;
+    }
+
+    cardScene.addEventListener('pointerup', endDrag);
+    cardScene.addEventListener('pointercancel', endDrag);
+
+    // Click on card flipper (differentiate from drag and ignore .no-flip isolated zones)
+    cardFlipper.addEventListener('click', (e) => {
+      if (e.target.closest('.no-flip')) return;
+      if (Math.abs(e.clientX - pointerStartX) < 8) {
+        flipCard();
+      }
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        navigate(1, 1);
+      } else if (e.key === 'ArrowLeft') {
+        navigate(-1, 1);
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    // Button interactions
+    primaryBtn.addEventListener('click', () => {
+      if (!isFlipped) {
+        flipCard();
+      } else {
+        navigate(1, 1);
+      }
+    });
+
+    btnPrev.addEventListener('click', () => navigate(-1, 1));
+    btnNext.addEventListener('click', () => navigate(1, 1));
+
+    // --- Share Button (Copy warm invite + URL to clipboard) ---
+    const shareBtn = document.getElementById('shareBtn');
+    const shareToast = document.getElementById('shareToast');
+    let toastTimer = null;
+
+    function showShareToast(msg) {
+      if (!shareToast) return;
+      shareToast.textContent = msg;
+      shareToast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        shareToast.classList.remove('show');
+      }, 2600);
+    }
+
+    // Generic status toast (PDF export and other non-share notices reuse the share toast)
+    function showToast(msg) {
+      showShareToast(msg);
+    }
+
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async () => {
+        const copied = await copyTextSafe(t('shareInvite'));
+        if (copied) {
+          showShareToast(t('shareCopied'));
+        } else {
+          showShareToast(t('shareFailed'));
+        }
+      });
+    }
+
+    // --- More Menu ---
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = moreMenu.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreBtn) {
+        moreMenu.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    menuCards.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      openFlashcardView();
+      renderCard(false);
+    });
+
+    // Common SpeechSynthesis (Listen) helper
+    const btnSpeakFront = document.getElementById('btnSpeakFront');
+    const btnSpeakExample = document.getElementById('btnSpeakExample');
+    const listenFrontLabel = document.getElementById('listenFrontLabel');
+    const listenExLabel = document.getElementById('listenExLabel');
+    let activeSpeakBtn = null;
+
+    let activeAudio = null;
+
+    function stopSpeaking() {
+      if (activeAudio) {
+        try {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        } catch (_) {}
+        activeAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove('speaking');
+        activeSpeakBtn = null;
+      }
+    }
+
+    function pickBestEnglishVoice() {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!enVoices.length) return null;
+      const score = (v) => {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        let s = 0;
+        if (lang.startsWith('en-us')) s += 40;
+        if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+        if (name.includes('enhanced') || name.includes('siri') || name.includes('google us english')) s += 35;
+        if (name.includes('ava') || name.includes('allison') || name.includes('samantha') || name.includes('daniel')) s += 20;
+        if (v.localService === false) s += 10;
+        return s;
+      };
+      enVoices.sort((a, b) => score(b) - score(a));
+      return enVoices[0];
+    }
+
+    function pickBestJapaneseVoice() {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const jaVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      if (!jaVoices.length) return null;
+      const score = (v) => {
+        const name = (v.name || '').toLowerCase();
+        let s = 0;
+        if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+        if (name.includes('kyoko') || name.includes('otoya') || name.includes('siri') || name.includes('haruka')) s += 30;
+        if (v.localService === false) s += 10;
+        return s;
+      };
+      jaVoices.sort((a, b) => score(b) - score(a));
+      return jaVoices[0];
+    }
+
+    function speakFallbackTTS(rawText, btnEl) {
+      if (!('speechSynthesis' in window)) {
+        if (btnEl) btnEl.classList.remove('speaking');
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+        return;
+      }
+      let text = String(rawText || '').replace(/[“”"]/g, '').trim();
+      if (currentDeck === 'en' && text === '86') text = 'eighty-six';
+      if (!text) return;
+
+      const cfg = getDeckConfig();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = cfg.ttsLang;
+      if (cfg.id === 'ja') {
+        utter.rate = 0.95;
+        const bestVoice = pickBestJapaneseVoice();
+        if (bestVoice) utter.voice = bestVoice;
+      } else {
+        utter.rate = 0.94;
+        const bestVoice = pickBestEnglishVoice();
+        if (bestVoice) utter.voice = bestVoice;
+      }
+
+      utter.onend = () => {
+        if (btnEl) btnEl.classList.remove('speaking');
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+      };
+      utter.onerror = () => {
+        if (btnEl) btnEl.classList.remove('speaking');
+        if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+      };
+      setTimeout(() => {
+        window.speechSynthesis.speak(utter);
+      }, 20);
+    }
+
+    const AUDIO_DB_NAME = 'dee-audio-db-v1';
+    const AUDIO_STORE_NAME = 'audioBlobs';
+    const audioBlobCache = new Map();
+    const audioPendingCache = new Map();
+    const failedAudioKeys = new Set();
+    let audioDbPromise = null;
+
+    function openAudioDB() {
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      if (audioDbPromise) return audioDbPromise;
+      audioDbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(AUDIO_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+              db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+      return audioDbPromise;
+    }
+
+    function idbGetAudio(db, key) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function idbPutAudio(db, key, blob) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).put({ key, blob, size: blob.size, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function loadAudioIntoCache(key) {
+      if (!key) return null;
+      const cfg = getDeckConfig();
+      const idbKey = cfg.idbKeyPrefix + key;
+      const cacheKey = cfg.id + ':' + key;
+      if (failedAudioKeys.has(cacheKey)) return null;
+      if (audioBlobCache.has(cacheKey)) return audioBlobCache.get(cacheKey);
+      if (audioPendingCache.has(cacheKey)) return audioPendingCache.get(cacheKey);
+
+      const url = cfg.audioPrefix + key + '.mp3';
+      const task = (async () => {
+        try {
+          const db = await openAudioDB();
+          let blob = db ? await idbGetAudio(db, idbKey) : null;
+          if (!blob) {
+            const resp = await fetch(url);
+            if (!resp || !resp.ok) {
+              failedAudioKeys.add(cacheKey);
+              return null;
+            }
+            blob = await resp.blob();
+            if (db && blob) {
+              await idbPutAudio(db, idbKey, blob);
+            }
+          }
+          const blobUrl = URL.createObjectURL(blob);
+          audioBlobCache.set(cacheKey, blobUrl);
+          return blobUrl;
+        } catch (_) {
+          failedAudioKeys.add(cacheKey);
+          return null;
+        } finally {
+          audioPendingCache.delete(cacheKey);
+        }
+      })();
+      audioPendingCache.set(cacheKey, task);
+      return task;
+    }
+
+    function prefetchCardAudio(posIdx) {
+      if (!order.length) return;
+      const targets = [posIdx];
+      if (posIdx + 1 < order.length) targets.push(posIdx + 1);
+      targets.forEach((p) => {
+        const it = DATA[order[p]];
+        const prefix = (it && it.id) ? String(it.id) : String(order[p] + 1).padStart(2, '0');
+        loadAudioIntoCache(prefix + '-e');
+        loadAudioIntoCache(prefix + '-ex');
+      });
+    }
+
+    function speakEnglish(rawText, btnEl, audioKey) {
+      if (btnEl && activeSpeakBtn === btnEl && btnEl.classList.contains('speaking')) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+      if (btnEl) {
+        btnEl.classList.add('speaking');
+        activeSpeakBtn = btnEl;
+      }
+      const cfg = getDeckConfig();
+      const cacheKey = cfg.id + ':' + audioKey;
+      if (audioKey && !failedAudioKeys.has(cacheKey)) {
+        try {
+          const cachedSrc = audioBlobCache.get(cacheKey);
+          const src = cachedSrc || (cfg.audioPrefix + audioKey + '.mp3');
+          if (!cachedSrc) {
+            loadAudioIntoCache(audioKey);
+          }
+          const audio = new Audio(src);
+          activeAudio = audio;
+          let fellBack = false;
+          const triggerFallback = () => {
+            if (fellBack || activeAudio !== audio) return;
+            fellBack = true;
+            activeAudio = null;
+            speakFallbackTTS(rawText, btnEl);
+          };
+          audio.onended = () => {
+            if (activeAudio === audio) activeAudio = null;
+            if (btnEl) btnEl.classList.remove('speaking');
+            if (activeSpeakBtn === btnEl) activeSpeakBtn = null;
+          };
+          audio.onerror = triggerFallback;
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(triggerFallback);
+          }
+          return;
+        } catch (_) {}
+      }
+      speakFallbackTTS(rawText, btnEl);
+    }
+
+    function currentAudioPrefix() {
+      const item = DATA[order[pos]];
+      return (item && item.id) ? String(item.id) : String(order[pos] + 1).padStart(2, '0');
+    }
+
+    listenBtn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!DATA.length || !order.length) return;
+      const item = DATA[order[pos]];
+      if (!item) return;
+      speakEnglish(item.e, null, currentAudioPrefix() + '-e');
+    });
+
+    btnSpeakFront.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!DATA.length || !order.length) return;
+      const item = DATA[order[pos]];
+      if (!item) return;
+      speakEnglish(item.e, btnSpeakFront, currentAudioPrefix() + '-e');
+    });
+
+    btnSpeakExample.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!DATA.length || !order.length) return;
+      const item = DATA[order[pos]];
+      if (!item) return;
+      speakEnglish(item.x, btnSpeakExample, currentAudioPrefix() + '-ex');
+    });
+
+    const btnCopyExample = document.getElementById('btnCopyExample');
+    let copyExTimer = null;
+    if (btnCopyExample) {
+      btnCopyExample.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!DATA.length || !order.length) return;
+        const item = DATA[order[pos]];
+        if (!item || !item.x) return;
+        const cleanEx = String(item.x).replace(/^[“"]|[”"]$/g, '').trim();
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(cleanEx);
+            ok = true;
+          } catch (err) {}
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = cleanEx;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (err) {}
+        }
+        if (ok) {
+          btnCopyExample.classList.add('copied');
+          btnCopyExample.textContent = '✓';
+          if (copyExTimer) clearTimeout(copyExTimer);
+          copyExTimer = setTimeout(() => {
+            btnCopyExample.classList.remove('copied');
+            btnCopyExample.textContent = '📋';
+          }, 1400);
+          showShareToast(t('exampleCopied'));
+        } else {
+          showShareToast(t('shareFailed'));
+        }
+      });
+    }
+
+    // I know this / Still learning
+    markKnow.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!order.length) return;
+      const idx = order[pos];
+      knownSet.add(getItemId(DATA[idx], idx));
+      saveKnown();
+      recordLeitner(idx, true);
+    });
+
+    markLearn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!order.length) return;
+      const idx = order[pos];
+      knownSet.delete(getItemId(DATA[idx], idx));
+      saveKnown();
+      recordLeitner(idx, false);
+    });
+
+    // Shuffle (Fisher-Yates)
+    shuffleBtn.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!order.length) return;
+      const newOrder = [...order];
+      for (let i = newOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newOrder[i], newOrder[j]] = [newOrder[j], newOrder[i]];
+      }
+      order = newOrder;
+      pos = 0;
+      renderCard(true);
+    });
+
+    // Sound toggle
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try {
+        localStorage.setItem(KEY_SOUND, soundEnabled ? 'on' : 'off');
+      } catch (e) {}
+      loadSoundSetting();
+    });
+
+    // Reset seen
+    resetSeen.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!DATA.length) return;
+      seenArray = [];
+      try {
+        localStorage.removeItem(getSeenKey());
+      } catch (e) {}
+      order = Array.from({ length: DATA.length }, (_, i) => i);
+      pos = 0;
+      renderCard(true);
+      updateStats();
+    });
+
+    // --- Quiz (10 questions, weighted unseen) ---
+    let quizState = {};
+
+    function buildQuiz() {
+      const seenSet = new Set(seenArray);
+      const unseen = [];
+      const seen = [];
+      for (let i = 0; i < DATA.length; i++) {
+        if (seenSet.has(getItemId(DATA[i], i))) seen.push(i);
+        else unseen.push(i);
+      }
+
+      // Shuffle unseen and seen separately
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const candidateIndices = shuffleArr(unseen).concat(shuffleArr(seen)).slice(0, 10);
+      const finalIndices = shuffleArr(candidateIndices);
+
+      quizState = {
+        indices: finalIndices,
+        current: 0,
+        score: 0,
+        mistakes: []
+      };
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const idx = quizState.indices[quizState.current];
+      const target = DATA[idx];
+      const type = quizState.current % 2; // 0: expr -> mean, 1: mean -> expr
+
+      // 1 correct + 3 random distractors
+      const distractors = [];
+      const pool = Array.from({ length: DATA.length }, (_, i) => i).filter(i => i !== idx);
+      while (distractors.length < 3 && pool.length > 0) {
+        const r = Math.floor(Math.random() * pool.length);
+        distractors.push(pool.splice(r, 1)[0]);
+      }
+      const options = [idx, ...distractors].sort(() => Math.random() - 0.5);
+
+      const progressPct = ((quizState.current) / 10) * 100;
+
+      let html = `
+        <div class="quiz-progress"><div class="quiz-bar" style="width: ${progressPct}%;"></div></div>
+        <div class="quiz-q-label">${quizState.current + 1} / 10 · ${type === 0 ? t('quizQ0') : t('quizQ1')}</div>
+        <div class="quiz-question">${type === 0 ? target.e : target.m}</div>
+        <div class="quiz-options">
+      `;
+
+      options.forEach(optIdx => {
+        const optItem = DATA[optIdx];
+        const label = type === 0 ? optItem.m : optItem.e;
+        html += `<button type="button" class="opt-btn" data-idx="${optIdx}">${label}</button>`;
+      });
+
+      html += `
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button type="button" class="btn-primary" id="quizNextBtn" style="display:none; margin: 14px auto 0;">
+          ${quizState.current === 9 ? t('quizSeeScore') : t('quizNext')}
+        </button>
+      `;
+
+      quizBody.innerHTML = html;
+
+      const optBtns = quizBody.querySelectorAll('.opt-btn');
+      const feedback = document.getElementById('quizFeedback');
+      const nextBtn = document.getElementById('quizNextBtn');
+
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          optBtns.forEach(b => b.disabled = true);
+          const chosenIdx = parseInt(btn.dataset.idx, 10);
+          const isCorrect = chosenIdx === idx;
+          const meaningText = currentLang === 'en' ? target.m : target.k;
+
+          if (isCorrect) {
+            btn.classList.add('correct');
+            quizState.score++;
+            feedback.innerHTML = `<strong>${t('quizCorrect')}</strong><br>${target.e} — ${meaningText}<br>${target.w}`;
+          } else {
+            btn.classList.add('wrong');
+            const correctBtn = Array.from(optBtns).find(b => parseInt(b.dataset.idx, 10) === idx);
+            if (correctBtn) correctBtn.classList.add('correct');
+            quizState.mistakes.push(target);
+            feedback.innerHTML = `<strong>${t('quizWrong')}</strong> <b>${target.e}</b> — ${meaningText}<br>${target.w}`;
+          }
+          feedback.style.display = 'block';
+          nextBtn.style.display = 'flex';
+        });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        quizState.current++;
+        if (quizState.current < 10) {
+          renderQuizQuestion();
+        } else {
+          renderQuizEnd();
+        }
+      });
+    }
+
+    function renderQuizEnd() {
+      const score = quizState.score;
+      statQuiz.textContent = `${t('quizLabel')}: ${score} / 10`;
+      saveQuizResult(score, quizState.mistakes);
+
+      let message = '';
+      if (score === 10) {
+        message = t('quizMsg10');
+      } else if (score >= 8) {
+        message = t('quizMsg8');
+      } else if (score >= 5) {
+        message = t('quizMsg5');
+      } else {
+        message = t('quizMsg0');
+      }
+
+      let mistakesHtml = '';
+      if (quizState.mistakes.length > 0) {
+        mistakesHtml = `<h3>${t('quizReview')} (${quizState.mistakes.length}):</h3><ul>`;
+        quizState.mistakes.forEach(m => {
+          const mMean = currentLang === 'en' ? m.m : m.k;
+          mistakesHtml += `<li><b>${m.e}</b> — ${mMean}</li>`;
+        });
+        mistakesHtml += `</ul>`;
+      }
+
+      quizBody.innerHTML = `
+        <div style="text-align:center; padding: 18px 0;">
+          <div style="font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase;">${t('quizFinished')}</div>
+          <div style="font-size: 56px; font-weight: 800; color: var(--accent); margin: 12px 0;">${score} / 10</div>
+          <div style="font-size: 15px; line-height: 1.5; color: var(--ink); margin-bottom: 20px;">${message}</div>
+        </div>
+        ${mistakesHtml}
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+          <button type="button" class="btn-primary" id="btnPlayAgain">${t('quizPlayAgain')}</button>
+          <button type="button" class="opt-btn" style="text-align:center;" id="btnBackCards">${t('quizBackCards')}</button>
+        </div>
+      `;
+
+      document.getElementById('btnPlayAgain').addEventListener('click', buildQuiz);
+      document.getElementById('btnBackCards').addEventListener('click', () => {
+        quizSheet.classList.remove('open');
+      });
+    }
+
+    menuQuiz.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      if (!DATA.length) {
+        alert(currentLang === 'en' ? 'No expressions available for quiz yet.' : '표현이 등록된 후 퀴즈를 풀 수 있어요.');
+        return;
+      }
+      buildQuiz();
+      quizSheet.classList.add('open');
+    });
+
+    quizCloseBtn.addEventListener('click', () => quizSheet.classList.remove('open'));
+
+    // --- All List ---
+    function renderList() {
+      if (!DATA.length) {
+        listBody.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);font-weight:600;">${t('emptyList')}</div>`;
+        return;
+      }
+      let html = '';
+      DATA.forEach((item, idx) => {
+        const readingHtml = item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${item.r}</div>` : '';
+        html += `
+          <div class="list-item" data-idx="${idx}">
+            ${readingHtml}
+            <div class="li-expr">${idx + 1}. ${item.e}</div>
+            <div class="li-mean kr">${item.k}</div>
+          </div>
+        `;
+      });
+      listBody.innerHTML = html;
+      listBody.querySelectorAll('.list-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetDataIdx = parseInt(el.dataset.idx, 10);
+          const foundPos = order.indexOf(targetDataIdx);
+          if (foundPos !== -1) {
+            pos = foundPos;
+          }
+          listSheet.classList.remove('open');
+          renderCard(true);
+        });
+      });
+    }
+
+    menuList.addEventListener('click', () => {
+      moreMenu.classList.remove('open');
+      renderList();
+      listSheet.classList.add('open');
+    });
+
+    listCloseBtn.addEventListener('click', () => listSheet.classList.remove('open'));
+
+    // --- Pre-tokenized Search Index & Browse Dedicated View ---
+    function tokenizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/[“”".,!?;:()\-—/·]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    let SEARCH_INDEX = [];
+    function buildSearchIndex() {
+      SEARCH_INDEX = DATA.map((item, idx) => {
+        const kwRaw = BROWSE_KEYWORDS[idx];
+        const kw = Array.isArray(kwRaw) ? kwRaw.join(' ') : (kwRaw || '');
+        const tokens = Array.from(new Set([
+          ...tokenizeText(item.e),
+          ...tokenizeText(item.r),
+          ...tokenizeText(item.m),
+          ...tokenizeText(item.k),
+          ...tokenizeText(item.w),
+          ...tokenizeText(item.x),
+          ...tokenizeText(kw)
+        ]));
+        return {
+          idx,
+          item,
+          exprLower: item.e.toLowerCase().replace(/[’']/g, "'"),
+          koLower: item.k.toLowerCase(),
+          kwLower: kw.toLowerCase(),
+          tokens,
+          fullCorpus: tokens.join(' ')
+        };
+      });
+    }
+
+    function openBrowseView() {
+      moreMenu.classList.remove('open');
+      stopSpeaking();
+      flashcardView.style.display = 'none';
+      browseView.style.display = 'block';
+      browseInput.value = '';
+      searchBrowse('');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setTimeout(() => browseInput.focus(), 120);
+    }
+
+    function openFlashcardView() {
+      browseView.style.display = 'none';
+      flashcardView.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function searchBrowse(query) {
+      const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
+      let itemsToRender = [];
+
+      if (!q) {
+        browseCountLabel.textContent = currentLang === 'en'
+          ? `All ${DATA.length} expressions`
+          : `전체 ${DATA.length}개 · All ${DATA.length} expressions`;
+        itemsToRender = SEARCH_INDEX;
+      } else {
+        const qTokens = q.split(/\s+/).filter(Boolean);
+        const scored = [];
+        for (let i = 0; i < SEARCH_INDEX.length; i++) {
+          const entry = SEARCH_INDEX[i];
+          const allMatch = qTokens.every(tok =>
+            entry.tokens.some(t => t.includes(tok)) || entry.fullCorpus.includes(tok)
+          );
+          if (allMatch) {
+            let score = 0;
+            if (entry.exprLower.startsWith(q)) score += 40;
+            else if (entry.exprLower.includes(q)) score += 30;
+            if (entry.koLower.includes(q)) score += 25;
+            if (entry.kwLower.includes(q)) score += 20;
+            qTokens.forEach(tok => {
+              if (entry.tokens.some(t => t === tok)) score += 15;
+              else if (entry.tokens.some(t => t.startsWith(tok))) score += 10;
+            });
+            score += 5;
+            scored.push({ idx: entry.idx, item: entry.item, score });
+          }
+        }
+        scored.sort((a, b) => b.score - a.score);
+        itemsToRender = scored;
+
+        browseCountLabel.textContent = currentLang === 'en'
+          ? `${itemsToRender.length} expression${itemsToRender.length === 1 ? '' : 's'} found`
+          : `검색 결과 ${itemsToRender.length}개 · ${itemsToRender.length} found`;
+      }
+
+      if (!DATA.length) {
+        browseResults.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('emptyList')}</div>`;
+        return;
+      }
+      if (itemsToRender.length === 0) {
+        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('noResults')}</div>`;
+        return;
+      }
+
+      let html = '';
+      itemsToRender.forEach(res => {
+        const readingHtml = res.item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${res.item.r}</div>` : '';
+        html += `
+          <div class="browse-card" data-idx="${res.idx}">
+            <div class="bc-title">
+              <span class="bc-num">${res.idx + 1}</span>
+              <span class="bc-expr">${res.item.e}</span>
+            </div>
+            ${readingHtml}
+            <div class="bc-mean kr">${res.item.k}</div>
+          </div>
+        `;
+      });
+      browseResults.innerHTML = html;
+
+      browseResults.querySelectorAll('.browse-card').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetDataIdx = parseInt(el.dataset.idx, 10);
+          const foundPos = order.indexOf(targetDataIdx);
+          if (foundPos !== -1) pos = foundPos;
+          openFlashcardView();
+          renderCard(false);
+          if (!isFlipped) flipCard();
+        });
+      });
+    }
+
+    btnBackToCards.addEventListener('click', openFlashcardView);
+    menuBrowse.addEventListener('click', openBrowseView);
+    browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
+
+    // --- Zero-Dependency Client A4 PDF Generator (Multilingual + CJK Wrap) ---
+    downloadPdf.addEventListener('click', async () => {
+      moreMenu.classList.remove('open');
+      if (!DATA.length) {
+        showToast(t('pdfEmpty'));
+        return;
+      }
+      showToast(t('pdfGenerating'));
+
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const FONT_STACK = '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", sans-serif';
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1754;
+      const ctx = canvas.getContext('2d');
+
+      const itemsPerPage = 3;
+      const bodyPages = Math.ceil(DATA.length / itemsPerPage);
+      const tocPerPage = 36; // 2 columns x 18 rows
+      const tocPages = Math.ceil(DATA.length / tocPerPage);
+      const totalPages = 1 + tocPages + bodyPages;
+      const pageImages = [];
+      const deckTitleTpl = currentDeck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
+      const headerTitle = deckTitleTpl.replace('{n}', String(DATA.length));
+      const nowDate = new Date();
+      const todayStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+
+      // --- 1. Cover Page ---
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Top accent band
+      ctx.fillStyle = '#0b8f7a';
+      ctx.fillRect(0, 0, canvas.width, 28);
+
+      // Soft background card
+      ctx.fillStyle = '#f6faf9';
+      ctx.strokeStyle = '#d7ebe6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(80, 140, 1080, 1420, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      // Badge pill
+      ctx.fillStyle = '#e0f3ee';
+      ctx.beginPath();
+      ctx.roundRect(140, 230, 510, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = '#0b8f7a';
+      ctx.font = `bold 18px ${FONT_STACK}`;
+      ctx.fillText(t('pdfCoverBadge'), 168, 261);
+
+      // Cover main title
+      ctx.fillStyle = '#161a22';
+      ctx.font = `bold 56px ${FONT_STACK}`;
+      const coverTitleLines = wrapText(ctx, headerTitle, 140, 380, 960, 72, 3);
+
+      const descY = 380 + coverTitleLines * 72 + 24;
+      ctx.fillStyle = '#4b5563';
+      ctx.font = `500 26px ${FONT_STACK}`;
+      wrapText(ctx, currentDeck === 'ja' ? t('pdfCoverDescJa') : t('pdfCoverDescEn'), 140, descY, 940, 38, 3);
+
+      // Divider
+      ctx.strokeStyle = '#d7ebe6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(140, 1020);
+      ctx.lineTo(1100, 1020);
+      ctx.stroke();
+
+      // 3 Summary stat boxes
+      const stats = [
+        { label: t('pdfCoverCount'), val: `${DATA.length}` },
+        { label: t('pdfCoverPages'), val: `${totalPages}p` },
+        { label: t('pdfCoverDate'), val: todayStr }
+      ];
+      stats.forEach((st, idx) => {
+        const bx = 140 + idx * 330;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#dce7e4';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, 1080, 300, 150, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = `600 18px ${FONT_STACK}`;
+        ctx.fillText(st.label, bx + 28, 1126);
+
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = `bold 36px ${FONT_STACK}`;
+        ctx.fillText(st.val, bx + 28, 1184);
+      });
+
+      // Cover footer
+      ctx.fillStyle = '#6a7280';
+      ctx.font = `500 20px ${FONT_STACK}`;
+      ctx.fillText(t('pdfSubtitle'), 140, 1480);
+
+      pageImages.push(canvas.toDataURL('image/jpeg', 0.92));
+
+      // --- 2. Table of Contents Pages ---
+      for (let tp = 0; tp < tocPages; tp++) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = `bold 34px ${FONT_STACK}`;
+        ctx.fillText(t('pdfTocTitle'), 80, 96);
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = `500 20px ${FONT_STACK}`;
+        ctx.fillText(t('pdfTocSub'), 80, 132);
+
+        ctx.strokeStyle = '#e3e6eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 158);
+        ctx.lineTo(1160, 158);
+        ctx.stroke();
+
+        const tocStart = tp * tocPerPage;
+        const tocSlice = DATA.slice(tocStart, tocStart + tocPerPage);
+        const rowsPerCol = 18;
+
+        tocSlice.forEach((item, idx) => {
+          const globalIdx = tocStart + idx;
+          const col = Math.floor(idx / rowsPerCol);
+          const row = idx % rowsPerCol;
+          const colX = col === 0 ? 80 : 640;
+          const rowY = 216 + row * 78;
+          const colW = 520;
+          const targetPage = 1 + tocPages + Math.floor(globalIdx / itemsPerPage) + 1;
+
+          // Subtle row divider
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(colX, rowY + 18);
+          ctx.lineTo(colX + colW, rowY + 18);
+          ctx.stroke();
+
+          // Page number badge on right
+          const pgLabel = `p.${targetPage}`;
+          ctx.fillStyle = '#0b8f7a';
+          ctx.font = `bold 18px ${FONT_STACK}`;
+          const pgW = ctx.measureText(pgLabel).width;
+          ctx.fillText(pgLabel, colX + colW - pgW, rowY);
+
+          // Number + title (ellipsis if long)
+          ctx.fillStyle = '#161a22';
+          ctx.font = `600 19px ${FONT_STACK}`;
+          const maxLabelW = colW - pgW - 24;
+          let label = `${globalIdx + 1}. ${item.e || ''}`;
+          if (ctx.measureText(label).width > maxLabelW) {
+            while (label.length > 2 && ctx.measureText(label + '…').width > maxLabelW) {
+              label = label.slice(0, -1);
+            }
+            label += '…';
+          }
+          ctx.fillText(label, colX, rowY);
+        });
+
+        // Footer page number
+        const curPageNo = 1 + tp + 1;
+        ctx.fillStyle = '#9aa3b2';
+        ctx.font = `500 18px ${FONT_STACK}`;
+        const pageStr = t('pdfPageOf').replace('{p}', String(curPageNo)).replace('{total}', String(totalPages));
+        const pageW = ctx.measureText(pageStr).width;
+        ctx.fillText(pageStr, (canvas.width - pageW) / 2, 1706);
+
+        pageImages.push(canvas.toDataURL('image/jpeg', 0.92));
+      }
+
+      // --- 3. Body Card Pages ---
+      for (let p = 0; p < bodyPages; p++) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Header
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = `bold 34px ${FONT_STACK}`;
+        ctx.fillText(headerTitle, 80, 96);
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = `500 20px ${FONT_STACK}`;
+        ctx.fillText(t('pdfSubtitle'), 80, 132);
+
+        ctx.strokeStyle = '#e3e6eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 158);
+        ctx.lineTo(1160, 158);
+        ctx.stroke();
+
+        const startIdx = p * itemsPerPage;
+        const pageItems = DATA.slice(startIdx, startIdx + itemsPerPage);
+
+        let y = 195;
+        pageItems.forEach((item, i) => {
+          const num = startIdx + i + 1;
+          const cardH = 450;
+
+          // Card container box
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(80, y, 1080, cardH, 20);
+          ctx.fill();
+          ctx.stroke();
+
+          let curY = y + 48;
+
+          // Expression title (wrapped for long words / CJK)
+          ctx.fillStyle = '#161a22';
+          ctx.font = `bold 27px ${FONT_STACK}`;
+          const titleLines = wrapText(ctx, `${num}. ${item.e || ''}`, 110, curY, 1020, 34, 2);
+          curY += titleLines * 34 + 2;
+
+          // Optional reading (Japanese romaji / kana)
+          if (item.r) {
+            ctx.fillStyle = '#0b8f7a';
+            ctx.font = `600 18px ${FONT_STACK}`;
+            const rLines = wrapText(ctx, item.r, 110, curY, 1020, 24, 1);
+            curY += rLines * 24 + 4;
+          }
+
+          // Korean meaning
+          if (item.k) {
+            ctx.fillStyle = '#0b8f7a';
+            ctx.font = `bold 21px ${FONT_STACK}`;
+            const kLines = wrapText(ctx, item.k, 110, curY, 1020, 27, 2);
+            curY += kLines * 27 + 2;
+          }
+
+          // English meaning
+          if (item.m) {
+            ctx.fillStyle = '#3c4452';
+            ctx.font = `600 18px ${FONT_STACK}`;
+            const mLines = wrapText(ctx, `${t('pdfMeaningLabel')}: ${item.m}`, 110, curY, 1020, 24, 2);
+            curY += mLines * 24 + 8;
+          }
+
+          // Why Box
+          const whyH = 112;
+          ctx.fillStyle = '#eef5f3';
+          ctx.beginPath();
+          ctx.roundRect(110, curY, 1020, whyH, 12);
+          ctx.fill();
+
+          ctx.fillStyle = '#0b8f7a';
+          ctx.font = `bold 15px ${FONT_STACK}`;
+          ctx.fillText(t('pdfWhyLabel'), 128, curY + 26);
+
+          ctx.fillStyle = '#161a22';
+          ctx.font = `18px ${FONT_STACK}`;
+          wrapText(ctx, item.w || '', 128, curY + 54, 984, 25, 3);
+          curY += whyH + 22;
+
+          // Example (wrapped up to 3 lines for long EN/JA sentences)
+          ctx.fillStyle = '#6a7280';
+          ctx.font = `bold 15px ${FONT_STACK}`;
+          ctx.fillText(t('pdfExampleLabel'), 110, curY);
+          curY += 26;
+
+          ctx.fillStyle = '#161a22';
+          ctx.font = `italic 19px ${FONT_STACK}`;
+          wrapText(ctx, item.x || '', 110, curY, 1020, 26, 3);
+
+          y += cardH + 34;
+        });
+
+        // Footer & Page number
+        const curBodyPageNo = 1 + tocPages + p + 1;
+        ctx.fillStyle = '#9aa3b2';
+        ctx.font = `500 18px ${FONT_STACK}`;
+        const pageStr = t('pdfPageOf').replace('{p}', String(curBodyPageNo)).replace('{total}', String(totalPages));
+        const pageW = ctx.measureText(pageStr).width;
+        ctx.fillText(pageStr, (canvas.width - pageW) / 2, 1706);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        pageImages.push(dataUrl);
+      }
+
+      const pdfBlob = createPdfFromJpegDataUrls(pageImages, 1240, 1754);
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-express-${currentDeck}-${DATA.length}-${currentLang}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(t('pdfDone'));
+    });
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 0) {
+      const src = String(text || '').replace(/\r?\n/g, ' ').trim();
+      if (!src) return 0;
+      const tokens = src.split(/(\s+)/);
+      const lines = [];
+      let line = '';
+
+      function pushWrappedChars(word) {
+        for (const ch of Array.from(word)) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line.trimEnd());
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+      }
+
+      for (const tok of tokens) {
+        if (!tok) continue;
+        if (/^\s+$/.test(tok)) {
+          if (line && ctx.measureText(line + ' ').width <= maxWidth) {
+            line += ' ';
+          }
+          continue;
+        }
+        const testLine = line + tok;
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          line = testLine;
+        } else {
+          if (line.trim()) {
+            lines.push(line.trimEnd());
+            line = '';
+          }
+          if (ctx.measureText(tok).width > maxWidth) {
+            pushWrappedChars(tok);
+          } else {
+            line = tok;
+          }
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+
+      const limit = maxLines > 0 ? Math.min(lines.length, maxLines) : lines.length;
+      for (let i = 0; i < limit; i++) {
+        let out = lines[i];
+        if (maxLines > 0 && i === limit - 1 && lines.length > maxLines) {
+          while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+            out = out.slice(0, -1);
+          }
+          out += '…';
+        }
+        ctx.fillText(out, x, y + i * lineHeight);
+      }
+      return limit;
+    }
+
+    function createPdfFromJpegDataUrls(dataUrls, widthPt, heightPt) {
+      // Standard minimal PDF 1.4 structure
+      let pdfStr = '%PDF-1.4\n';
+      const offsets = [];
+
+      function addObj(content) {
+        offsets.push(pdfStr.length);
+        pdfStr += `${offsets.length} 0 obj\n${content}\nendobj\n`;
+        return offsets.length;
+      }
+
+      // 1: Catalog
+      // 2: Pages
+      const catalogObj = 1;
+      const pagesObj = 2;
+
+      const pageObjIds = [];
+      const imageObjIds = [];
+
+      // Pre-reserve
+      offsets.push(pdfStr.length);
+      pdfStr += '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+
+      offsets.push(pdfStr.length);
+      // Pages placeholder, will overwrite later
+      const pagesPlaceholderIdx = pdfStr.length;
+      pdfStr += '2 0 obj\n<< /Type /Pages /Count ' + dataUrls.length + ' /Kids [';
+      for (let i = 0; i < dataUrls.length; i++) {
+        pdfStr += `${5 + i * 3} 0 R `;
+      }
+      pdfStr += '] >>\nendobj\n';
+
+      dataUrls.forEach((dUrl, idx) => {
+        const base64Data = dUrl.split(',')[1];
+        const binary = atob(base64Data);
+        const imgLen = binary.length;
+
+        // Image XObject
+        const imgObjId = addObj(
+          `<< /Type /XObject /Subtype /Image /Width ${widthPt} /Height ${heightPt} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n` +
+          binary +
+          '\nendstream'
+        );
+
+        // Content stream to draw image full page
+        const contentStream = `q ${widthPt} 0 0 ${heightPt} 0 0 cm /Im${idx + 1} Do Q`;
+        const contentObjId = addObj(
+          `<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream`
+        );
+
+        // Page Object
+        addObj(
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${widthPt} ${heightPt}] /Contents ${contentObjId} 0 R /Resources << /XObject << /Im${idx + 1} ${imgObjId} 0 R >> >> >>`
+        );
+      });
+
+      const xrefOffset = pdfStr.length;
+      pdfStr += `xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`;
+      offsets.forEach(off => {
+        pdfStr += String(off).padStart(10, '0') + ' 00000 n \n';
+      });
+      pdfStr += `trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      // Convert binary string to Uint8Array
+      const len = pdfStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+      }
+      return new Blob([bytes], { type: 'application/pdf' });
+    }
+
+    function updateDynamicCounts() {
+      const cfg = getDeckConfig();
+      const total = DATA.length;
+      const brandLabelEl = document.getElementById('brandLabel');
+      const listTitleEl = document.getElementById('listTitle');
+      const menuListSpan = menuList ? menuList.querySelector('span') : null;
+      if (brandLabelEl) {
+        brandLabelEl.textContent = total > 0 ? `${total} ${cfg.name}` : `${cfg.name} (0)`;
+      }
+      if (currentLang === 'en') {
+        if (menuListSpan) menuListSpan.textContent = `All ${total}`;
+        if (listTitleEl) listTitleEl.textContent = `All ${total} ${cfg.fullNameEn}`;
+      } else if (currentLang === 'ja') {
+        if (menuListSpan) menuListSpan.textContent = `すべて ${total}件`;
+        if (listTitleEl) listTitleEl.textContent = `全${total}件 · ${cfg.fullNameEn}`;
+      } else {
+        if (menuListSpan) menuListSpan.textContent = `전체 ${total}개 · All ${total}`;
+        if (listTitleEl) listTitleEl.textContent = `전체 ${total}개 ${cfg.fullNameKo} · All ${total}`;
+      }
+      if (browseCountLabel) {
+        if (currentLang === 'en') browseCountLabel.textContent = `All ${total} expressions`;
+        else if (currentLang === 'ja') browseCountLabel.textContent = `全${total}件の表現`;
+        else browseCountLabel.textContent = `전체 ${total}개 · All ${total} expressions`;
+      }
+    }
+
+    function getFrontHintText(lang) {
+      if (lang === 'en') return 'Tap to flip / Swipe ← →';
+      if (lang === 'ja') return 'タップで意味表示 / 左右にスワイプ ← →';
+      return '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
+    }
+
+    // --- Language Toggle Logic (공통 순환 토글 한/En/日) ---
+    function setLanguage(lang, persist = true) {
+      if (lang !== 'ko' && lang !== 'en' && lang !== 'ja') lang = 'ko';
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      if (persist) {
+        try {
+          localStorage.setItem(KEY_LANG, lang);
+        } catch (e) {}
+      }
+      if (window.pklLangCtrl && window.pklLangCtrl.getLang() !== lang) {
+        window.pklLangCtrl.setLang(lang, false);
+      }
+      updateDynamicCounts();
+
+      // Update share button, all moreMenu items, quiz title & bottom stats
+      if (shareBtn) {
+        shareBtn.setAttribute('title', t('shareTitle'));
+        shareBtn.setAttribute('aria-label', t('shareAria'));
+      }
+      const setSpanText = (el, text) => {
+        if (!el) return;
+        const sp = el.querySelector('span');
+        if (sp) sp.textContent = text;
+        else el.textContent = text;
+      };
+      setSpanText(menuCards, t('menuCards'));
+      setSpanText(menuQuiz, t('menuQuiz'));
+      setSpanText(menuBrowse, t('menuBrowse'));
+      setSpanText(listenBtn, t('listenBtn'));
+      setSpanText(markKnow, t('markKnow'));
+      setSpanText(markLearn, t('markLearn'));
+      setSpanText(shuffleBtn, t('shuffleBtn'));
+      setSpanText(downloadPdf, t('downloadPdf'));
+      const resetSeenLabelEl = document.getElementById('resetSeenLabel');
+      if (resetSeenLabelEl) resetSeenLabelEl.textContent = t('resetSeen');
+      const quizTitleEl = document.getElementById('quizTitle');
+      if (quizTitleEl) quizTitleEl.textContent = t('quizTitle');
+      updateStats();
+
+      const deckSelectLabelEl = document.getElementById('deckSelectLabel');
+      const labelDeckEnEl = document.getElementById('labelDeckEn');
+      const labelDeckJaEl = document.getElementById('labelDeckJa');
+
+      if (lang === 'en') {
+        moreText.textContent = 'More';
+        frontHint.textContent = 'Tap to flip / Swipe ← →';
+        swipeHint.textContent = 'Swipe left/right ← →';
+        backWhyLabel.textContent = 'Why it means that';
+        backExampleLabel.textContent = 'Example';
+        listenFrontLabel.textContent = 'Listen';
+        listenExLabel.textContent = 'Listen';
+        btnBackToCards.textContent = '‹ Back to flashcards';
+        browseHeading.textContent = 'Browse';
+        browseDesc.innerHTML = 'Can\'t recall the exact expression? Search by related keywords or situation.<br />Ex: nervous, stuck, secret, comparison';
+        browseInput.placeholder = 'Search by keyword · Search';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
+      } else if (lang === 'ja') {
+        moreText.textContent = 'その他';
+        frontHint.textContent = 'タップで意味表示 / 左右にスワイプ ← →';
+        swipeHint.textContent = '左右にスワイプ ← →';
+        backWhyLabel.textContent = '意味・ニュアンス';
+        backExampleLabel.textContent = '例文';
+        listenFrontLabel.textContent = '再生';
+        listenExLabel.textContent = '再生';
+        btnBackToCards.textContent = '‹ カードに戻る';
+        browseHeading.textContent = '検索';
+        browseDesc.innerHTML = '思い浮かぶキーワードで表現を探せます。<br />例: 緊張 · 秘密 · nervous';
+        browseInput.placeholder = 'キーワードで検索';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = '英語';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = '日本語';
+      } else {
+        moreText.textContent = '더보기';
+        frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
+        swipeHint.textContent = '좌우로 쓸어 넘기기 · Swipe ← →';
+        backWhyLabel.textContent = 'Why it means that · 왜?';
+        backExampleLabel.textContent = 'Example · 예문';
+        listenFrontLabel.textContent = '듣기';
+        listenExLabel.textContent = '듣기';
+        btnBackToCards.textContent = '‹ 플래시카드로 돌아가기 · Back to flashcards';
+        browseHeading.textContent = '찾아보기';
+        browseDesc.innerHTML = '그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />예: 긴장 · 곤란 · 비밀 · nervous';
+        browseInput.placeholder = '연관 단어로 검색 · Search';
+        if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
+        if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
+        if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
+      }
+      const copyExEl = document.getElementById('btnCopyExample');
+      if (copyExEl) {
+        copyExEl.title = t('exampleCopyTitle');
+        copyExEl.setAttribute('aria-label', t('exampleCopyTitle'));
+      }
+      if (browseView && browseView.style.display !== 'none') {
+        searchBrowse(browseInput.value);
+      }
+      if (listSheet && listSheet.classList.contains('open')) {
+        renderList();
+      }
+      if (quizSheet && quizSheet.classList.contains('open') && DATA.length > 0) {
+        renderQuizQuestion();
+      }
+      loadSoundSetting();
+      renderCard(false);
+    }
+
+    // --- Initialization & Deck Switching ---
+    function readCachedExpressionsPayload() {
+      try {
+        const raw = localStorage.getItem(getDataCacheKey());
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function saveCachedExpressionsPayload(payload) {
+      try {
+        localStorage.setItem(getDataCacheKey(), JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function applyExpressionsItems(items, preservePosition) {
+      if (typeof failedAudioKeys !== 'undefined') failedAudioKeys.clear();
+      const prevItem = (preservePosition && DATA.length && order.length && DATA[order[pos]]) ? DATA[order[pos]] : null;
+      const prevId = prevItem ? (prevItem.id || prevItem.e) : null;
+      DATA = items;
+      BROWSE_KEYWORDS = items.map(it => it.keywords || []);
+      buildSearchIndex();
+      loadSeen();
+      loadKnown();
+      loadLeitner();
+      loadQuizHistory();
+      order = priorityOrder();
+      if (preservePosition && prevId) {
+        const foundPos = order.findIndex(idx => (DATA[idx].id || DATA[idx].e) === prevId);
+        pos = foundPos >= 0 ? foundPos : Math.min(pos, Math.max(0, order.length - 1));
+      } else {
+        pos = 0;
+      }
+      updateDynamicCounts();
+    }
+
+    async function fetchAndSyncExpressions(hasCached) {
+      try {
+        const cfg = getDeckConfig();
+        const resp = await fetch(cfg.dataFile, { cache: 'no-cache' });
+        if (!resp || !resp.ok) return null;
+        const payload = await resp.json();
+        if (payload && Array.isArray(payload.items)) {
+          const nextRaw = JSON.stringify(payload);
+          let prevRaw = null;
+          try { prevRaw = localStorage.getItem(getDataCacheKey()); } catch (_) {}
+          saveCachedExpressionsPayload(payload);
+          if (hasCached && prevRaw !== nextRaw) {
+            applyExpressionsItems(payload.items, true);
+            renderCard(true);
+            updateStats();
+            if (browseView && browseView.style.display !== 'none') {
+              searchBrowse(browseInput.value);
+            }
+            if (listSheet && listSheet.classList.contains('open')) {
+              renderList();
+            }
+          }
+          return payload.items;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function updateDeckUI(deck) {
+      document.documentElement.setAttribute('data-deck', deck);
+      if (deckBtnEn) deckBtnEn.classList.toggle('active', deck === 'en');
+      if (deckBtnJa) deckBtnJa.classList.toggle('active', deck === 'ja');
+      if (deckActiveBadge) {
+        deckActiveBadge.textContent = deck === 'ja' ? 'JA' : 'EN';
+      }
+    }
+
+    async function loadAndApplyDeck(deck) {
+      currentDeck = deck;
+      updateDeckUI(deck);
+      const cached = readCachedExpressionsPayload();
+      if (cached && Array.isArray(cached.items)) {
+        applyExpressionsItems(cached.items, false);
+        renderCard(true);
+        fetchAndSyncExpressions(true);
+      } else {
+        const freshItems = await fetchAndSyncExpressions(false);
+        if (freshItems) {
+          applyExpressionsItems(freshItems, false);
+        } else {
+          applyExpressionsItems([], false);
+        }
+        renderCard(true);
+      }
+      updateStats();
+    }
+
+    async function switchDeck(newDeck) {
+      if (newDeck === currentDeck) {
+        moreMenu.classList.remove('open');
+        return;
+      }
+      stopSpeaking();
+      moreMenu.classList.remove('open');
+      try {
+        localStorage.setItem(KEY_SELECTED_DECK, newDeck);
+      } catch (_) {}
+      try {
+        const url = new URL(window.location);
+        url.searchParams.set('deck', newDeck);
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
+      await loadAndApplyDeck(newDeck);
+      if (browseView && browseView.style.display !== 'none') {
+        searchBrowse(browseInput.value);
+      }
+      if (listSheet && listSheet.classList.contains('open')) {
+        renderList();
+      }
+    }
+
+    if (deckBtnEn) deckBtnEn.addEventListener('click', () => switchDeck('en'));
+    if (deckBtnJa) deckBtnJa.addEventListener('click', () => switchDeck('ja'));
+
+    async function initApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramDeck = (urlParams.get('deck') || '').toLowerCase();
+      let initDeck = 'en';
+      if (paramDeck === 'ja' || paramDeck === 'jp' || paramDeck === 'japanese') {
+        initDeck = 'ja';
+      } else if (paramDeck === 'en' || paramDeck === 'english') {
+        initDeck = 'en';
+      } else {
+        try {
+          const saved = localStorage.getItem(KEY_SELECTED_DECK);
+          if (saved === 'ja') initDeck = 'ja';
+        } catch (_) {}
+      }
+      currentDeck = initDeck;
+      updateDeckUI(initDeck);
+
+      await loadAndApplyDeck(initDeck);
+
+      // Check URL parameter (?lang=en / ?lang=ko / ?lang=ja), then saved preference, then browser language
+      const paramLang = (urlParams.get('lang') || '').toLowerCase();
+      let savedLang = null;
+      try { savedLang = localStorage.getItem(KEY_LANG); } catch (_) {}
+      if (paramLang === 'en' || paramLang === 'ko' || paramLang === 'ja') {
+        setLanguage(paramLang, true);
+      } else if (savedLang === 'en' || savedLang === 'ko' || savedLang === 'ja') {
+        setLanguage(savedLang, false);
+      } else {
+        const userLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        if (userLang.startsWith('ja')) setLanguage('ja', false);
+        else if (userLang.startsWith('en')) setLanguage('en', false);
+        else setLanguage('ko', false);
+      }
+
+      loadSoundSetting();
+      renderCard(true);
+      updateStats();
+    }
+
+    initApp();
+  </script>
+  <script src="assets/lang-cycle-toggle.js"></script>
+  <script src="assets/font-size-toggle.js"></script>
+  <script>
+    if (window.PickleLangToggle) {
+      window.pklLangCtrl = window.PickleLangToggle.mount('.topbar-actions', {
+        id: 'langCycleBtn',
+        insertBefore: '#shareBtn',
+        storageKey: 'english-expressions-practice:lang',
+        langs: ['ko', 'en', 'ja'],
+        initialLang: typeof currentLang !== 'undefined' ? currentLang : 'ko',
+        onChange: function (nextLang) {
+          if (typeof playTap === 'function') playTap();
+          if (typeof setLanguage === 'function') setLanguage(nextLang, true);
+        }
+      });
+    }
+    if (window.PickleFontSize) {
+      window.pklFontSizeCtrl = window.PickleFontSize.mount('.topbar-actions', {
+        insertBefore: '#langCycleBtn',
+        storageKey: 'dee:font-size-step',
+        exclude: ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
+        getLang: function () { return typeof currentLang !== 'undefined' ? currentLang : 'ko'; },
+        onChange: function () { if (typeof playTap === 'function') playTap(); }
+      });
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
