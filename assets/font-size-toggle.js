@@ -186,8 +186,8 @@
       }
       var lang = getLang();
       var txt = delta === 0
-        ? (lang === 'en' ? 'Font size: Default' : '글자 크기: 기본')
-        : (lang === 'en' ? 'Font size: +' + delta + 'px' : '글자 크기: +' + delta + 'px');
+        ? (lang === 'en' ? 'Font size: Default' : (lang === 'ja' ? '文字サイズ: 標準' : '글자 크기: 기본'))
+        : (lang === 'en' ? 'Font size: +' + delta + 'px' : (lang === 'ja' ? '文字サイズ: +' + delta + 'px' : '글자 크기: +' + delta + 'px'));
       badgeEl.textContent = txt;
       badgeEl.classList.add('show');
       clearTimeout(badgeTimer);
@@ -244,8 +244,8 @@
       }
       var lang = getLang();
       var labelText = delta === 0
-        ? (lang === 'en' ? 'Font size: Default (+0)' : '글자 크기: 기본 (+0)')
-        : (lang === 'en' ? 'Font size: +' + delta + 'px' : '글자 크기: +' + delta + 'px');
+        ? (lang === 'en' ? 'Font size: Default (+0)' : (lang === 'ja' ? '文字サイズ: 標準 (+0)' : '글자 크기: 기본 (+0)'))
+        : (lang === 'en' ? 'Font size: +' + delta + 'px' : (lang === 'ja' ? '文字サイズ: +' + delta + 'px' : '글자 크기: +' + delta + 'px'));
       btn.setAttribute('aria-label', labelText);
       btn.setAttribute('title', labelText);
     }
