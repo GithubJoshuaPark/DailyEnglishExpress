@@ -681,6 +681,50 @@
       font-weight: 500;
     }
 
+    .example-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .btn-copy-ex {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 143, 122, 0.24);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-copy-ex:active {
+      transform: scale(0.9);
+    }
+
+    .btn-copy-ex.copied {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-copy-ex {
+        background: rgba(20, 26, 36, 0.72);
+        border-color: rgba(62, 201, 174, 0.34);
+      }
+    }
+
     /* Common Bottom Dock Layout */
     .bottom-dock {
       margin-top: auto;
@@ -1249,6 +1293,9 @@
                   </button>
                 </div>
                 <div class="body-text" id="backExample">“You saw Minji yesterday? Okay, what's the T?”</div>
+                <div class="example-footer">
+                  <button type="button" class="btn-copy-ex no-flip" id="btnCopyExample" title="예문 복사" aria-label="예문 복사">📋</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1375,7 +1422,9 @@
         pdfExampleLabel: 'EXAMPLE · 예문',
         pdfPageOf: '페이지 {p} / {total}',
         pdfGenerating: 'PDF 생성 중이에요… 📄',
-        pdfDone: 'PDF 파일이 준비됐어요! 📄'
+        pdfDone: 'PDF 파일이 준비됐어요! 📄',
+        exampleCopyTitle: '예문 복사',
+        exampleCopied: '예문을 복사했어요! 📋'
       },
       en: {
         shareTitle: 'Share',
@@ -1424,7 +1473,9 @@
         pdfExampleLabel: 'EXAMPLE',
         pdfPageOf: 'Page {p} of {total}',
         pdfGenerating: 'Generating PDF… 📄',
-        pdfDone: 'PDF downloaded! 📄'
+        pdfDone: 'PDF downloaded! 📄',
+        exampleCopyTitle: 'Copy example',
+        exampleCopied: 'Example copied! 📋'
       },
       ja: {
         shareTitle: '共有',
@@ -1473,7 +1524,9 @@
         pdfExampleLabel: 'EXAMPLE · 例文',
         pdfPageOf: '{p} / {total} ページ',
         pdfGenerating: 'PDFを作成中… 📄',
-        pdfDone: 'PDFをダウンロードしました！ 📄'
+        pdfDone: 'PDFをダウンロードしました！ 📄',
+        exampleCopyTitle: '例文をコピー',
+        exampleCopied: '例文をコピーしました！ 📋'
       }
     };
 
@@ -2452,6 +2505,50 @@
       speakEnglish(item.x, btnSpeakExample, currentAudioPrefix() + '-ex');
     });
 
+    const btnCopyExample = document.getElementById('btnCopyExample');
+    let copyExTimer = null;
+    if (btnCopyExample) {
+      btnCopyExample.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!DATA.length || !order.length) return;
+        const item = DATA[order[pos]];
+        if (!item || !item.x) return;
+        const cleanEx = String(item.x).replace(/^[“"]|[”"]$/g, '').trim();
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(cleanEx);
+            ok = true;
+          } catch (err) {}
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = cleanEx;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (err) {}
+        }
+        if (ok) {
+          btnCopyExample.classList.add('copied');
+          btnCopyExample.textContent = '✓';
+          if (copyExTimer) clearTimeout(copyExTimer);
+          copyExTimer = setTimeout(() => {
+            btnCopyExample.classList.remove('copied');
+            btnCopyExample.textContent = '📋';
+          }, 1400);
+          showShareToast(t('exampleCopied'));
+        } else {
+          showShareToast(t('shareFailed'));
+        }
+      });
+    }
+
     // I know this / Still learning
     markKnow.addEventListener('click', () => {
       moreMenu.classList.remove('open');
@@ -3240,6 +3337,11 @@
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
+      }
+      const copyExEl = document.getElementById('btnCopyExample');
+      if (copyExEl) {
+        copyExEl.title = t('exampleCopyTitle');
+        copyExEl.setAttribute('aria-label', t('exampleCopyTitle'));
       }
       if (browseView && browseView.style.display !== 'none') {
         searchBrowse(browseInput.value);
