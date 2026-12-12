@@ -1365,7 +1365,17 @@
         quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
         quizReview: 'Review these',
         quizPlayAgain: 'Play again (다시 풀기)',
-        quizBackCards: 'Back to flashcards'
+        quizBackCards: 'Back to flashcards',
+        pdfEmpty: '다운로드할 표현이 아직 없어요.',
+        pdfTitleEn: 'Daily Express — {n}가지 영어 표현',
+        pdfTitleJa: 'Daily Express — {n}가지 일본어 표현',
+        pdfSubtitle: 'Daily Express · 실전 회화 플래시카드 노트',
+        pdfMeaningLabel: 'MEANING · 뜻',
+        pdfWhyLabel: 'WHY IT MEANS THAT · 왜?',
+        pdfExampleLabel: 'EXAMPLE · 예문',
+        pdfPageOf: '페이지 {p} / {total}',
+        pdfGenerating: 'PDF 생성 중이에요… 📄',
+        pdfDone: 'PDF 파일이 준비됐어요! 📄'
       },
       en: {
         shareTitle: 'Share',
@@ -1404,7 +1414,17 @@
         quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
         quizReview: 'Review these',
         quizPlayAgain: 'Play again',
-        quizBackCards: 'Back to flashcards'
+        quizBackCards: 'Back to flashcards',
+        pdfEmpty: 'No expressions to download yet.',
+        pdfTitleEn: 'Daily Express — {n} Everyday English Expressions',
+        pdfTitleJa: 'Daily Express — {n} Everyday Japanese Expressions',
+        pdfSubtitle: 'Daily Express · Practical Flashcard Reference',
+        pdfMeaningLabel: 'MEANING',
+        pdfWhyLabel: 'WHY IT MEANS THAT',
+        pdfExampleLabel: 'EXAMPLE',
+        pdfPageOf: 'Page {p} of {total}',
+        pdfGenerating: 'Generating PDF… 📄',
+        pdfDone: 'PDF downloaded! 📄'
       },
       ja: {
         shareTitle: '共有',
@@ -1443,7 +1463,17 @@
         quizMsg0: '大丈夫、練習あるのみです！カードを確認して再挑戦しましょう。',
         quizReview: '復習リスト',
         quizPlayAgain: 'もう一度解く',
-        quizBackCards: 'カードに戻る'
+        quizBackCards: 'カードに戻る',
+        pdfEmpty: 'ダウンロードできる表現がまだありません。',
+        pdfTitleEn: 'Daily Express — 英語表現 {n}選',
+        pdfTitleJa: 'Daily Express — 日本語表現 {n}選',
+        pdfSubtitle: 'Daily Express · 実践フレーズ帳',
+        pdfMeaningLabel: 'MEANING · 意味',
+        pdfWhyLabel: 'WHY IT MEANS THAT · 解説',
+        pdfExampleLabel: 'EXAMPLE · 例文',
+        pdfPageOf: '{p} / {total} ページ',
+        pdfGenerating: 'PDFを作成中… 📄',
+        pdfDone: 'PDFをダウンロードしました！ 📄'
       }
     };
 
@@ -2810,15 +2840,20 @@
     menuBrowse.addEventListener('click', openBrowseView);
     browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
 
-    // --- Zero-Dependency Client A4 PDF Generator (Step 17) ---
+    // --- Zero-Dependency Client A4 PDF Generator (Multilingual + CJK Wrap) ---
     downloadPdf.addEventListener('click', async () => {
       moreMenu.classList.remove('open');
       if (!DATA.length) {
-        alert(currentLang === 'en' ? 'No expressions to download yet.' : '다운로드할 표현이 등록되지 않았습니다.');
+        showToast(t('pdfEmpty'));
         return;
       }
+      showToast(t('pdfGenerating'));
 
-      // Create an offscreen A4 canvas (1240 x 1754 at 150 DPI)
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const FONT_STACK = '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", sans-serif';
       const canvas = document.createElement('canvas');
       canvas.width = 1240;
       canvas.height = 1754;
@@ -2827,6 +2862,8 @@
       const itemsPerPage = 3;
       const totalPages = Math.ceil(DATA.length / itemsPerPage);
       const pageImages = [];
+      const deckTitleTpl = currentDeck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
+      const headerTitle = deckTitleTpl.replace('{n}', String(DATA.length));
 
       for (let p = 0; p < totalPages; p++) {
         ctx.fillStyle = '#ffffff';
@@ -2834,110 +2871,175 @@
 
         // Header
         ctx.fillStyle = '#0b8f7a';
-        ctx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`Daily Express — ${DATA.length} Everyday English Idioms`, 80, 100);
+        ctx.font = `bold 34px ${FONT_STACK}`;
+        ctx.fillText(headerTitle, 80, 96);
 
         ctx.fillStyle = '#6a7280';
-        ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Learn with Maxx · Practical Flashcard Reference', 80, 135);
+        ctx.font = `500 20px ${FONT_STACK}`;
+        ctx.fillText(t('pdfSubtitle'), 80, 132);
 
         ctx.strokeStyle = '#e3e6eb';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(80, 160);
-        ctx.lineTo(1160, 160);
+        ctx.moveTo(80, 158);
+        ctx.lineTo(1160, 158);
         ctx.stroke();
 
-        // 3 items per page
         const startIdx = p * itemsPerPage;
         const pageItems = DATA.slice(startIdx, startIdx + itemsPerPage);
 
-        let y = 220;
+        let y = 195;
         pageItems.forEach((item, i) => {
           const num = startIdx + i + 1;
+          const cardH = 450;
 
           // Card container box
           ctx.fillStyle = '#f8fafc';
           ctx.strokeStyle = '#e2e8f0';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(80, y, 1080, 420, 20);
+          ctx.roundRect(80, y, 1080, cardH, 20);
           ctx.fill();
           ctx.stroke();
 
-          // Title & Korean
+          let curY = y + 48;
+
+          // Expression title (wrapped for long words / CJK)
           ctx.fillStyle = '#161a22';
-          ctx.font = 'bold 32px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(`${num}. ${item.e}`, 110, y + 55);
+          ctx.font = `bold 27px ${FONT_STACK}`;
+          const titleLines = wrapText(ctx, `${num}. ${item.e || ''}`, 110, curY, 1020, 34, 2);
+          curY += titleLines * 34 + 2;
 
-          ctx.fillStyle = '#0b8f7a';
-          ctx.font = 'bold 24px "Noto Sans KR", sans-serif';
-          ctx.fillText(item.k, 110, y + 100);
+          // Optional reading (Japanese romaji / kana)
+          if (item.r) {
+            ctx.fillStyle = '#0b8f7a';
+            ctx.font = `600 18px ${FONT_STACK}`;
+            const rLines = wrapText(ctx, item.r, 110, curY, 1020, 24, 1);
+            curY += rLines * 24 + 4;
+          }
 
-          ctx.fillStyle = '#3c4452';
-          ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(`Meaning: ${item.m}`, 110, y + 145);
+          // Korean meaning
+          if (item.k) {
+            ctx.fillStyle = '#0b8f7a';
+            ctx.font = `bold 21px ${FONT_STACK}`;
+            const kLines = wrapText(ctx, item.k, 110, curY, 1020, 27, 2);
+            curY += kLines * 27 + 2;
+          }
+
+          // English meaning
+          if (item.m) {
+            ctx.fillStyle = '#3c4452';
+            ctx.font = `600 18px ${FONT_STACK}`;
+            const mLines = wrapText(ctx, `${t('pdfMeaningLabel')}: ${item.m}`, 110, curY, 1020, 24, 2);
+            curY += mLines * 24 + 8;
+          }
 
           // Why Box
+          const whyH = 112;
           ctx.fillStyle = '#eef5f3';
           ctx.beginPath();
-          ctx.roundRect(110, y + 175, 1020, 110, 12);
+          ctx.roundRect(110, curY, 1020, whyH, 12);
           ctx.fill();
 
           ctx.fillStyle = '#0b8f7a';
-          ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText('WHY IT MEANS THAT', 130, y + 205);
+          ctx.font = `bold 15px ${FONT_STACK}`;
+          ctx.fillText(t('pdfWhyLabel'), 128, curY + 26);
 
           ctx.fillStyle = '#161a22';
-          ctx.font = '19px "Plus Jakarta Sans", "Noto Sans KR", sans-serif';
-          wrapText(ctx, item.w, 130, y + 240, 980, 28);
+          ctx.font = `18px ${FONT_STACK}`;
+          wrapText(ctx, item.w || '', 128, curY + 54, 984, 25, 3);
+          curY += whyH + 22;
 
-          // Example
+          // Example (wrapped up to 3 lines for long EN/JA sentences)
           ctx.fillStyle = '#6a7280';
-          ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText('EXAMPLE', 110, y + 330);
+          ctx.font = `bold 15px ${FONT_STACK}`;
+          ctx.fillText(t('pdfExampleLabel'), 110, curY);
+          curY += 26;
 
           ctx.fillStyle = '#161a22';
-          ctx.font = 'italic 20px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(item.x, 110, y + 365);
+          ctx.font = `italic 19px ${FONT_STACK}`;
+          wrapText(ctx, item.x || '', 110, curY, 1020, 26, 3);
 
-          y += 460;
+          y += cardH + 34;
         });
 
         // Footer & Page number
         ctx.fillStyle = '#9aa3b2';
-        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`Page ${p + 1} of ${totalPages}`, 580, 1700);
+        ctx.font = `500 18px ${FONT_STACK}`;
+        const pageStr = t('pdfPageOf').replace('{p}', String(p + 1)).replace('{total}', String(totalPages));
+        const pageW = ctx.measureText(pageStr).width;
+        ctx.fillText(pageStr, (canvas.width - pageW) / 2, 1706);
 
         const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
         pageImages.push(dataUrl);
       }
 
-      // Build valid PDF 1.4 binary blob with custom xref table
       const pdfBlob = createPdfFromJpegDataUrls(pageImages, 1240, 1754);
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${DATA.length}-everyday-expressions.pdf`;
+      a.download = `daily-express-${currentDeck}-${DATA.length}-${currentLang}.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(t('pdfDone'));
     });
 
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 0) {
+      const src = String(text || '').replace(/\r?\n/g, ' ').trim();
+      if (!src) return 0;
+      const tokens = src.split(/(\s+)/);
+      const lines = [];
       let line = '';
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line, x, y);
-          line = words[n] + ' ';
-          y += lineHeight;
-        } else {
-          line = testLine;
+
+      function pushWrappedChars(word) {
+        for (const ch of Array.from(word)) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line.trimEnd());
+            line = ch;
+          } else {
+            line = test;
+          }
         }
       }
-      ctx.fillText(line, x, y);
+
+      for (const tok of tokens) {
+        if (!tok) continue;
+        if (/^\s+$/.test(tok)) {
+          if (line && ctx.measureText(line + ' ').width <= maxWidth) {
+            line += ' ';
+          }
+          continue;
+        }
+        const testLine = line + tok;
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          line = testLine;
+        } else {
+          if (line.trim()) {
+            lines.push(line.trimEnd());
+            line = '';
+          }
+          if (ctx.measureText(tok).width > maxWidth) {
+            pushWrappedChars(tok);
+          } else {
+            line = tok;
+          }
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+
+      const limit = maxLines > 0 ? Math.min(lines.length, maxLines) : lines.length;
+      for (let i = 0; i < limit; i++) {
+        let out = lines[i];
+        if (maxLines > 0 && i === limit - 1 && lines.length > maxLines) {
+          while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+            out = out.slice(0, -1);
+          }
+          out += '…';
+        }
+        ctx.fillText(out, x, y + i * lineHeight);
+      }
+      return limit;
     }
 
     function createPdfFromJpegDataUrls(dataUrls, widthPt, heightPt) {
