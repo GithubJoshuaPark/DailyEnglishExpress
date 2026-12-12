@@ -1322,7 +1322,132 @@
     let BROWSE_KEYWORDS = [];
 
     // State
-    let currentLang = 'ko'; // 'ko' or 'en'
+    let currentLang = 'ko'; // 'ko' | 'en' | 'ja'
+
+    const UI_I18N = {
+      ko: {
+        shareTitle: '공유하기',
+        shareAria: '공유 링크 복사',
+        shareInvite: '요즘 짬짬이 보기 좋은 다국어 표현 카드예요 ☕️\n하루 한두 개씩 가볍게 넘겨보고 원어민 발음으로 바로 들어볼 수 있어서, 이동할 때나 잠깐 쉬는 시간에 딱 좋더라고요.\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/',
+        shareCopied: '초대 문구와 링크를 복사했어요! 바로 붙여넣기 하세요 💚',
+        shareFailed: '복사에 실패했어요. 주소를 직접 복사해 주세요.',
+        menuCards: '플래시카드 · Flashcards',
+        menuQuiz: '퀴즈 · Quiz',
+        menuBrowse: '찾아보기 · Browse',
+        listenBtn: '▶ 듣기 · Listen',
+        markKnow: '✓ 알아요 · I know this',
+        markLearn: '아직 배우는 중 · Still learning',
+        shuffleBtn: '⇄ 섞기 · Shuffle',
+        downloadPdf: '↓ 자료 다운받기 (PDF)',
+        resetSeen: '본 기록 초기화 · Reset seen',
+        seenUnit: 'seen',
+        knownUnit: 'known',
+        quizNotStarted: 'Quiz: not started',
+        quizLabel: 'Quiz',
+        comingSoonKr: '준비 중',
+        comingSoonSub: 'Coming Soon',
+        emptyList: '등록된 표현이 없습니다.',
+        noResults: '검색 결과가 없어요.',
+        quizTitle: 'Quick Quiz',
+        quizQ0: 'What does this mean?',
+        quizQ1: 'Which expression means this?',
+        quizNext: 'Next question →',
+        quizSeeScore: 'See my score →',
+        quizCorrect: 'Correct! 잘했어요.',
+        quizWrong: 'Not quite.',
+        quizFinished: 'Quiz finished',
+        quizMsg10: 'Perfect — 10 out of 10! 완벽해요. These are yours now.',
+        quizMsg8: "Great work! Almost there — review the ones below once and they'll stick.",
+        quizMsg5: 'Good start. Flip through the cards below, then try again.',
+        quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
+        quizReview: 'Review these',
+        quizPlayAgain: 'Play again (다시 풀기)',
+        quizBackCards: 'Back to flashcards'
+      },
+      en: {
+        shareTitle: 'Share',
+        shareAria: 'Copy share link',
+        shareInvite: "Here's a cozy little Daily Express flashcard app I've been enjoying ☕️\nFlip through everyday expressions, listen to native audio, and quiz yourself in seconds!\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/",
+        shareCopied: 'Copied warm invite & link! Ready to paste 💚',
+        shareFailed: 'Copy failed. Please copy the URL.',
+        menuCards: 'Flashcards',
+        menuQuiz: 'Quiz',
+        menuBrowse: 'Browse',
+        listenBtn: '▶ Listen',
+        markKnow: '✓ I know this',
+        markLearn: 'Still learning',
+        shuffleBtn: '⇄ Shuffle',
+        downloadPdf: '↓ Download PDF',
+        resetSeen: 'Reset seen',
+        seenUnit: 'seen',
+        knownUnit: 'known',
+        quizNotStarted: 'Quiz: not started',
+        quizLabel: 'Quiz',
+        comingSoonKr: 'Coming',
+        comingSoonSub: 'Soon',
+        emptyList: 'No expressions yet.',
+        noResults: 'No matching expressions found.',
+        quizTitle: 'Quick Quiz',
+        quizQ0: 'What does this mean?',
+        quizQ1: 'Which expression means this?',
+        quizNext: 'Next question →',
+        quizSeeScore: 'See my score →',
+        quizCorrect: 'Correct!',
+        quizWrong: 'Not quite.',
+        quizFinished: 'Quiz finished',
+        quizMsg10: 'Perfect — 10 out of 10! These are yours now.',
+        quizMsg8: "Great work! Almost there — review the ones below once and they'll stick.",
+        quizMsg5: 'Good start. Flip through the cards below, then try again.',
+        quizMsg0: "No worries — that's what practice is for. Look at these cards, then play again.",
+        quizReview: 'Review these',
+        quizPlayAgain: 'Play again',
+        quizBackCards: 'Back to flashcards'
+      },
+      ja: {
+        shareTitle: '共有',
+        shareAria: '共有リンクをコピー',
+        shareInvite: 'すきま時間にぴったりな表現フラッシュカードアプリです ☕️\nネイティブ音声を聞きながらサクッと復習できるので、移動中にもおすすめですよ。\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/',
+        shareCopied: '紹介メッセージとリンクをコピーしました 💚',
+        shareFailed: 'コピーに失敗しました。URLを直接コピーしてください。',
+        menuCards: 'フラッシュカード',
+        menuQuiz: 'クイズ',
+        menuBrowse: '検索',
+        listenBtn: '▶ 再生',
+        markKnow: '✓ 覚えた',
+        markLearn: 'まだ練習中',
+        shuffleBtn: '⇄ シャッフル',
+        downloadPdf: '↓ 資料ダウンロード (PDF)',
+        resetSeen: '学習履歴をリセット',
+        seenUnit: '閲覧',
+        knownUnit: '習得',
+        quizNotStarted: 'クイズ: 未受験',
+        quizLabel: 'クイズ',
+        comingSoonKr: '準備中',
+        comingSoonSub: 'Coming Soon',
+        emptyList: '登録された表現がありません。',
+        noResults: '一致する表現が見つかりません。',
+        quizTitle: 'クイッククイズ',
+        quizQ0: 'この表現の意味は？',
+        quizQ1: 'この意味に合う表現は？',
+        quizNext: '次の問題 →',
+        quizSeeScore: '結果を見る →',
+        quizCorrect: '正解！よくできました。',
+        quizWrong: 'おしい！',
+        quizFinished: 'クイズ終了',
+        quizMsg10: '満点！10問全問正解です。完璧ですね！',
+        quizMsg8: '素晴らしいです！間違えた表現だけ軽く復習しましょう。',
+        quizMsg5: 'いいスタートです。カードを見直してもう一度挑戦しましょう。',
+        quizMsg0: '大丈夫、練習あるのみです！カードを確認して再挑戦しましょう。',
+        quizReview: '復習リスト',
+        quizPlayAgain: 'もう一度解く',
+        quizBackCards: 'カードに戻る'
+      }
+    };
+
+    function t(key) {
+      const pack = UI_I18N[currentLang] || UI_I18N.ko;
+      return pack[key] !== undefined ? pack[key] : (UI_I18N.ko[key] || '');
+    }
     let order = []; // index order of DATA items
     let pos = 0; // current index in order
     let isFlipped = false;
@@ -1351,8 +1476,10 @@
           ttsLang: 'ja-JP',
           emptyTitleKo: '🇯🇵 준비 중인 일본어 덱이에요',
           emptyTitleEn: '🇯🇵 Japanese Deck Coming Soon',
+          emptyTitleJa: '🇯🇵 準備中の日本語デッキです',
           emptyDescKo: '곧 일본어 일상 표현이 업데이트될 예정이에요.',
-          emptyDescEn: 'Japanese everyday expressions will be added soon.'
+          emptyDescEn: 'Japanese everyday expressions will be added soon.',
+          emptyDescJa: 'まもなく日本語の日常表現が追加されます。'
         };
       }
       return {
@@ -1372,8 +1499,10 @@
         ttsLang: 'en-US',
         emptyTitleKo: '등록된 표현이 없습니다',
         emptyTitleEn: 'No Expressions Available',
+        emptyTitleJa: '登録された表現がありません',
         emptyDescKo: '표현 데이터를 불러오지 못했습니다.',
-        emptyDescEn: 'Could not load expressions.'
+        emptyDescEn: 'Could not load expressions.',
+        emptyDescJa: '表現データを読み込めませんでした。'
       };
     }
 
@@ -1611,22 +1740,22 @@
             if (quizHistory.length > 0 && statQuiz) {
               const last = quizHistory[0];
               if (last && typeof last.score === 'number') {
-                statQuiz.textContent = `Quiz: ${last.score} / ${last.total || 10}`;
+                statQuiz.textContent = `${t('quizLabel')}: ${last.score} / ${last.total || 10}`;
               }
             } else if (statQuiz) {
-              statQuiz.textContent = 'Quiz: not started';
+              statQuiz.textContent = t('quizNotStarted');
             }
           } else {
             quizHistory = [];
-            if (statQuiz) statQuiz.textContent = 'Quiz: not started';
+            if (statQuiz) statQuiz.textContent = t('quizNotStarted');
           }
         } else {
           quizHistory = [];
-          if (statQuiz) statQuiz.textContent = 'Quiz: not started';
+          if (statQuiz) statQuiz.textContent = t('quizNotStarted');
         }
       } catch (e) {
         quizHistory = [];
-        if (statQuiz) statQuiz.textContent = 'Quiz: not started';
+        if (statQuiz) statQuiz.textContent = t('quizNotStarted');
       }
     }
 
@@ -1685,8 +1814,8 @@
         cardFlipper.style.transform = '';
         cardFlipper.classList.remove('flipped');
 
-        const title = currentLang === 'en' ? cfg.emptyTitleEn : cfg.emptyTitleKo;
-        const desc = currentLang === 'en' ? cfg.emptyDescEn : cfg.emptyDescKo;
+        const title = currentLang === 'en' ? cfg.emptyTitleEn : (currentLang === 'ja' ? (cfg.emptyTitleJa || cfg.emptyTitleEn) : cfg.emptyTitleKo);
+        const desc = currentLang === 'en' ? cfg.emptyDescEn : (currentLang === 'ja' ? (cfg.emptyDescJa || cfg.emptyDescEn) : cfg.emptyDescKo);
 
         frontExpr.textContent = title;
         frontExpr.style.fontSize = '24px';
@@ -1702,8 +1831,8 @@
         backExample.textContent = '';
 
         cardPos.textContent = '0 / 0';
-        primaryBtnKr.textContent = '준비 중';
-        primaryBtnEn.textContent = 'Coming Soon';
+        primaryBtnKr.textContent = t('comingSoonKr');
+        primaryBtnEn.textContent = t('comingSoonSub');
         primaryBtn.setAttribute('disabled', 'true');
         primaryBtn.style.opacity = '0.45';
         primaryBtn.style.pointerEvents = 'none';
@@ -1783,6 +1912,9 @@
         if (currentLang === 'ja') {
           primaryBtnKr.textContent = '意味を見る';
           primaryBtnEn.textContent = 'Flip';
+        } else if (currentLang === 'en') {
+          primaryBtnKr.textContent = 'Show Meaning';
+          primaryBtnEn.textContent = 'Flip';
         } else {
           primaryBtnKr.textContent = '뜻 보기';
           primaryBtnEn.textContent = 'Flip';
@@ -1790,6 +1922,9 @@
       } else {
         if (currentLang === 'ja') {
           primaryBtnKr.textContent = '次へ';
+          primaryBtnEn.textContent = 'Next →';
+        } else if (currentLang === 'en') {
+          primaryBtnKr.textContent = 'Next Card';
           primaryBtnEn.textContent = 'Next →';
         } else {
           primaryBtnKr.textContent = '다음 카드';
@@ -1823,8 +1958,15 @@
 
     // --- Stats Update ---
     function updateStats() {
-      statSeen.textContent = `${seenArray.length} / ${DATA.length} seen`;
-      statKnow.textContent = `${knownSet.size} known`;
+      statSeen.textContent = `${seenArray.length} / ${DATA.length} ${t('seenUnit')}`;
+      statKnow.textContent = `${knownSet.size} ${t('knownUnit')}`;
+      if (statQuiz) {
+        if (quizHistory && quizHistory.length > 0 && typeof quizHistory[0].score === 'number') {
+          statQuiz.textContent = `${t('quizLabel')}: ${quizHistory[0].score} / ${quizHistory[0].total || 10}`;
+        } else {
+          statQuiz.textContent = t('quizNotStarted');
+        }
+      }
     }
 
     // --- Swipe Navigation (Pointer Events + WAAPI) ---
@@ -1966,15 +2108,11 @@
 
     if (shareBtn) {
       shareBtn.addEventListener('click', async () => {
-        const isKo = currentLang !== 'en';
-        const inviteText = isKo
-          ? "요즘 짬짬이 보기 좋은 영어 표현 카드예요 ☕️\n하루 한두 개씩 가볍게 넘겨보고 원어민 발음으로 바로 들어볼 수 있어서, 이동할 때나 잠깐 쉬는 시간에 딱 좋더라고요.\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/"
-          : "Here's a cozy little English idiom flashcard app I've been enjoying ☕️\nFlip through everyday expressions, listen to native audio, and quiz yourself in seconds!\n\nhttps://githubjoshuapark.github.io/DailyEnglishExpress/";
-        const copied = await copyTextSafe(inviteText);
+        const copied = await copyTextSafe(t('shareInvite'));
         if (copied) {
-          showShareToast(isKo ? '초대 문구와 링크를 복사했어요! 바로 붙여넣기 하세요 💚' : 'Copied warm invite & link! Ready to paste 💚');
+          showShareToast(t('shareCopied'));
         } else {
-          showShareToast(isKo ? '복사에 실패했어요. 주소를 직접 복사해 주세요.' : 'Copy failed. Please copy the URL.');
+          showShareToast(t('shareFailed'));
         }
       });
     }
@@ -2382,7 +2520,7 @@
 
       let html = `
         <div class="quiz-progress"><div class="quiz-bar" style="width: ${progressPct}%;"></div></div>
-        <div class="quiz-q-label">${quizState.current + 1} / 10 · ${type === 0 ? 'What does this mean?' : 'Which expression means this?'}</div>
+        <div class="quiz-q-label">${quizState.current + 1} / 10 · ${type === 0 ? t('quizQ0') : t('quizQ1')}</div>
         <div class="quiz-question">${type === 0 ? target.e : target.m}</div>
         <div class="quiz-options">
       `;
@@ -2397,7 +2535,7 @@
         </div>
         <div class="quiz-feedback" id="quizFeedback"></div>
         <button type="button" class="btn-primary" id="quizNextBtn" style="display:none; margin: 14px auto 0;">
-          ${quizState.current === 9 ? 'See my score →' : 'Next question →'}
+          ${quizState.current === 9 ? t('quizSeeScore') : t('quizNext')}
         </button>
       `;
 
@@ -2412,17 +2550,18 @@
           optBtns.forEach(b => b.disabled = true);
           const chosenIdx = parseInt(btn.dataset.idx, 10);
           const isCorrect = chosenIdx === idx;
+          const meaningText = currentLang === 'en' ? target.m : target.k;
 
           if (isCorrect) {
             btn.classList.add('correct');
             quizState.score++;
-            feedback.innerHTML = `<strong>Correct! 잘했어요.</strong><br>${target.e} — ${target.k}<br>${target.w}`;
+            feedback.innerHTML = `<strong>${t('quizCorrect')}</strong><br>${target.e} — ${meaningText}<br>${target.w}`;
           } else {
             btn.classList.add('wrong');
             const correctBtn = Array.from(optBtns).find(b => parseInt(b.dataset.idx, 10) === idx);
             if (correctBtn) correctBtn.classList.add('correct');
             quizState.mistakes.push(target);
-            feedback.innerHTML = `<strong>Not quite.</strong> <b>${target.e}</b> — ${target.k}<br>${target.w}`;
+            feedback.innerHTML = `<strong>${t('quizWrong')}</strong> <b>${target.e}</b> — ${meaningText}<br>${target.w}`;
           }
           feedback.style.display = 'block';
           nextBtn.style.display = 'flex';
@@ -2441,39 +2580,40 @@
 
     function renderQuizEnd() {
       const score = quizState.score;
-      statQuiz.textContent = `Quiz: ${score} / 10`;
+      statQuiz.textContent = `${t('quizLabel')}: ${score} / 10`;
       saveQuizResult(score, quizState.mistakes);
 
       let message = '';
       if (score === 10) {
-        message = 'Perfect — 10 out of 10! 완벽해요. These are yours now.';
+        message = t('quizMsg10');
       } else if (score >= 8) {
-        message = "Great work! Almost there — review the ones below once and they'll stick.";
+        message = t('quizMsg8');
       } else if (score >= 5) {
-        message = 'Good start. Flip through the cards below, then try again.';
+        message = t('quizMsg5');
       } else {
-        message = "No worries — that's what practice is for. Look at these cards, then play again.";
+        message = t('quizMsg0');
       }
 
       let mistakesHtml = '';
       if (quizState.mistakes.length > 0) {
-        mistakesHtml = `<h3>Review these (${quizState.mistakes.length}):</h3><ul>`;
+        mistakesHtml = `<h3>${t('quizReview')} (${quizState.mistakes.length}):</h3><ul>`;
         quizState.mistakes.forEach(m => {
-          mistakesHtml += `<li><b>${m.e}</b> — ${m.k}</li>`;
+          const mMean = currentLang === 'en' ? m.m : m.k;
+          mistakesHtml += `<li><b>${m.e}</b> — ${mMean}</li>`;
         });
         mistakesHtml += `</ul>`;
       }
 
       quizBody.innerHTML = `
         <div style="text-align:center; padding: 18px 0;">
-          <div style="font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase;">Quiz finished</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase;">${t('quizFinished')}</div>
           <div style="font-size: 56px; font-weight: 800; color: var(--accent); margin: 12px 0;">${score} / 10</div>
           <div style="font-size: 15px; line-height: 1.5; color: var(--ink); margin-bottom: 20px;">${message}</div>
         </div>
         ${mistakesHtml}
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
-          <button type="button" class="btn-primary" id="btnPlayAgain">Play again (다시 풀기)</button>
-          <button type="button" class="opt-btn" style="text-align:center;" id="btnBackCards">Back to flashcards</button>
+          <button type="button" class="btn-primary" id="btnPlayAgain">${t('quizPlayAgain')}</button>
+          <button type="button" class="opt-btn" style="text-align:center;" id="btnBackCards">${t('quizBackCards')}</button>
         </div>
       `;
 
@@ -2498,7 +2638,7 @@
     // --- All List ---
     function renderList() {
       if (!DATA.length) {
-        listBody.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);font-weight:600;">${currentLang === 'en' ? 'No expressions yet.' : '등록된 표현이 없습니다.'}</div>`;
+        listBody.innerHTML = `<div style="padding:48px 20px;text-align:center;color:var(--muted);font-weight:600;">${t('emptyList')}</div>`;
         return;
       }
       let html = '';
@@ -2627,11 +2767,11 @@
       }
 
       if (!DATA.length) {
-        browseResults.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${currentLang === 'en' ? 'No expressions yet.' : '등록된 표현이 없습니다.'}</div>`;
+        browseResults.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('emptyList')}</div>`;
         return;
       }
       if (itemsToRender.length === 0) {
-        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${currentLang === 'en' ? 'No matching expressions found.' : '검색 결과가 없어요.'}</div>`;
+        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('noResults')}</div>`;
         return;
       }
 
@@ -2916,6 +3056,31 @@
       }
       updateDynamicCounts();
 
+      // Update share button, all moreMenu items, quiz title & bottom stats
+      if (shareBtn) {
+        shareBtn.setAttribute('title', t('shareTitle'));
+        shareBtn.setAttribute('aria-label', t('shareAria'));
+      }
+      const setSpanText = (el, text) => {
+        if (!el) return;
+        const sp = el.querySelector('span');
+        if (sp) sp.textContent = text;
+        else el.textContent = text;
+      };
+      setSpanText(menuCards, t('menuCards'));
+      setSpanText(menuQuiz, t('menuQuiz'));
+      setSpanText(menuBrowse, t('menuBrowse'));
+      setSpanText(listenBtn, t('listenBtn'));
+      setSpanText(markKnow, t('markKnow'));
+      setSpanText(markLearn, t('markLearn'));
+      setSpanText(shuffleBtn, t('shuffleBtn'));
+      setSpanText(downloadPdf, t('downloadPdf'));
+      const resetSeenLabelEl = document.getElementById('resetSeenLabel');
+      if (resetSeenLabelEl) resetSeenLabelEl.textContent = t('resetSeen');
+      const quizTitleEl = document.getElementById('quizTitle');
+      if (quizTitleEl) quizTitleEl.textContent = t('quizTitle');
+      updateStats();
+
       const deckSelectLabelEl = document.getElementById('deckSelectLabel');
       const labelDeckEnEl = document.getElementById('labelDeckEn');
       const labelDeckJaEl = document.getElementById('labelDeckJa');
@@ -2971,6 +3136,9 @@
       }
       if (listSheet && listSheet.classList.contains('open')) {
         renderList();
+      }
+      if (quizSheet && quizSheet.classList.contains('open') && DATA.length > 0) {
+        renderQuizQuestion();
       }
       loadSoundSetting();
       renderCard(false);
@@ -3042,6 +3210,7 @@
     }
 
     function updateDeckUI(deck) {
+      document.documentElement.setAttribute('data-deck', deck);
       if (deckBtnEn) deckBtnEn.classList.toggle('active', deck === 'en');
       if (deckBtnJa) deckBtnJa.classList.toggle('active', deck === 'ja');
       if (deckActiveBadge) {
