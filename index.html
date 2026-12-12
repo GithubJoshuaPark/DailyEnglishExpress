@@ -1432,7 +1432,10 @@
         pdfCoverPages: '전체 분량',
         pdfCoverDate: '생성 날짜',
         pdfTocTitle: '목차 · Contents',
-        pdfTocSub: '표현을 찾고 오른쪽 페이지 번호로 바로 이동해 보세요.'
+        pdfTocSub: '표현을 찾고 오른쪽 페이지 번호로 바로 이동해 보세요.',
+        leitnerKnownToast: 'Box {box} · {days}일 뒤 다시 복습해요! 🧠',
+        leitnerLearnToast: 'Box 1 · 오늘 다시 복습 목록에 넣었어요! 🔁',
+        dueUnit: '복습'
       },
       en: {
         shareTitle: 'Share',
@@ -1491,7 +1494,10 @@
         pdfCoverPages: 'Total Pages',
         pdfCoverDate: 'Generated',
         pdfTocTitle: 'Table of Contents',
-        pdfTocSub: 'Browse all expressions and jump straight to the matching page.'
+        pdfTocSub: 'Browse all expressions and jump straight to the matching page.',
+        leitnerKnownToast: 'Box {box} · Next review in {days}d! 🧠',
+        leitnerLearnToast: 'Box 1 · Queued for today’s review! 🔁',
+        dueUnit: 'due'
       },
       ja: {
         shareTitle: '共有',
@@ -1550,7 +1556,10 @@
         pdfCoverPages: '総ページ数',
         pdfCoverDate: '作成日',
         pdfTocTitle: '目次 · Contents',
-        pdfTocSub: '表現の一覧と右側のページ番号からすぐに見つけられます。'
+        pdfTocSub: '表現の一覧と右側のページ番号からすぐに見つけられます。',
+        leitnerKnownToast: 'Box {box} · {days}日後に復習します！ 🧠',
+        leitnerLearnToast: 'Box 1 · 今日の復習リストに追加しました！ 🔁',
+        dueUnit: '復習'
       }
     };
 
@@ -1564,6 +1573,8 @@
     let knownSet = new Set(); // localStorage persisted indices
     let seenArray = []; // localStorage persisted indices
     let quizHistory = []; // localStorage persisted quiz results
+    let leitnerMap = {}; // localStorage persisted Leitner box & nextDue per item.id
+    const LEITNER_DAYS = [0, 1, 3, 7, 14];
     let soundEnabled = true;
     let currentDeck = 'en';
 
@@ -1581,6 +1592,7 @@
           seenKey: 'english-expressions-practice:ja:seen',
           knownKey: 'english-expressions-practice:ja:known',
           quizKey: 'english-expressions-practice:ja:quiz-history',
+          leitnerKey: 'english-expressions-practice:ja:leitner',
           audioPrefix: 'audio/ja/',
           idbKeyPrefix: 'ja:',
           ttsLang: 'ja-JP',
@@ -1604,6 +1616,7 @@
         seenKey: 'english-expressions-practice:seen',
         knownKey: 'english-expressions-practice:known',
         quizKey: 'english-expressions-practice:quiz-history',
+        leitnerKey: 'english-expressions-practice:en:leitner',
         audioPrefix: 'audio/',
         idbKeyPrefix: '',
         ttsLang: 'en-US',
@@ -1619,6 +1632,7 @@
     function getSeenKey() { return getDeckConfig().seenKey; }
     function getKnownKey() { return getDeckConfig().knownKey; }
     function getQuizKey() { return getDeckConfig().quizKey; }
+    function getLeitnerKey() { return getDeckConfig().leitnerKey; }
     function getDataCacheKey() { return getDeckConfig().cacheKey; }
 
     // LocalStorage keys
@@ -1840,6 +1854,59 @@
       updateStats();
     }
 
+    function loadLeitner() {
+      try {
+        const raw = localStorage.getItem(getLeitnerKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          leitnerMap = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } else {
+          leitnerMap = {};
+        }
+      } catch (e) {
+        leitnerMap = {};
+      }
+    }
+
+    function saveLeitner() {
+      try {
+        localStorage.setItem(getLeitnerKey(), JSON.stringify(leitnerMap));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function recordLeitner(dataIndex, isKnown) {
+      if (dataIndex < 0 || dataIndex >= DATA.length) return;
+      const id = getItemId(DATA[dataIndex], dataIndex);
+      const now = Date.now();
+      const prev = leitnerMap[id] && typeof leitnerMap[id] === 'object' ? leitnerMap[id] : null;
+      const curBox = prev && typeof prev.box === 'number' ? prev.box : 0;
+      if (isKnown) {
+        const nextBox = curBox === 0 ? 1 : Math.min(4, curBox + 1);
+        const days = LEITNER_DAYS[nextBox] || 1;
+        leitnerMap[id] = { box: nextBox, nextDue: now + days * 86400000 };
+        saveLeitner();
+        showToast(t('leitnerKnownToast').replace('{box}', String(nextBox)).replace('{days}', String(days)));
+      } else {
+        leitnerMap[id] = { box: 1, nextDue: now };
+        saveLeitner();
+        showToast(t('leitnerLearnToast'));
+      }
+    }
+
+    function getDueCount() {
+      const now = Date.now();
+      let count = 0;
+      for (let i = 0; i < DATA.length; i++) {
+        const id = getItemId(DATA[i], i);
+        const entry = leitnerMap[id];
+        if (entry && typeof entry.nextDue === 'number' && entry.nextDue <= now) {
+          count++;
+        }
+      }
+      return count;
+    }
+
     function loadQuizHistory() {
       try {
         const raw = localStorage.getItem(getQuizKey());
@@ -1883,20 +1950,28 @@
     }
 
     function priorityOrder() {
+      const now = Date.now();
       const seenSet = new Set(seenArray);
+      const dueList = [];
       const unseen = [];
       const seen = [];
       for (let i = 0; i < DATA.length; i++) {
-        if (seenSet.has(getItemId(DATA[i], i))) {
+        const id = getItemId(DATA[i], i);
+        const entry = leitnerMap[id];
+        if (entry && typeof entry.nextDue === 'number' && entry.nextDue <= now) {
+          dueList.push({ idx: i, due: entry.nextDue });
+        } else if (seenSet.has(id)) {
           seen.push(i);
         } else {
           unseen.push(i);
         }
       }
-      if (unseen.length === 0 || seen.length === 0) {
+      dueList.sort((a, b) => a.due - b.due);
+      const due = dueList.map(d => d.idx);
+      if (!due.length && (unseen.length === 0 || seen.length === 0)) {
         return Array.from({ length: DATA.length }, (_, i) => i);
       }
-      return unseen.concat(seen);
+      return due.concat(unseen, seen);
     }
 
     // --- Sound Setting ---
@@ -2069,7 +2144,10 @@
     // --- Stats Update ---
     function updateStats() {
       statSeen.textContent = `${seenArray.length} / ${DATA.length} ${t('seenUnit')}`;
-      statKnow.textContent = `${knownSet.size} ${t('knownUnit')}`;
+      const dueCount = getDueCount();
+      statKnow.textContent = dueCount > 0
+        ? `${knownSet.size} ${t('knownUnit')} · ${t('dueUnit')} ${dueCount}`
+        : `${knownSet.size} ${t('knownUnit')}`;
       if (statQuiz) {
         if (quizHistory && quizHistory.length > 0 && typeof quizHistory[0].score === 'number') {
           statQuiz.textContent = `${t('quizLabel')}: ${quizHistory[0].score} / ${quizHistory[0].total || 10}`;
@@ -2580,6 +2658,7 @@
       const idx = order[pos];
       knownSet.add(getItemId(DATA[idx], idx));
       saveKnown();
+      recordLeitner(idx, true);
     });
 
     markLearn.addEventListener('click', () => {
@@ -2588,6 +2667,7 @@
       const idx = order[pos];
       knownSet.delete(getItemId(DATA[idx], idx));
       saveKnown();
+      recordLeitner(idx, false);
     });
 
     // Shuffle (Fisher-Yates)
@@ -3562,6 +3642,7 @@
       buildSearchIndex();
       loadSeen();
       loadKnown();
+      loadLeitner();
       loadQuizHistory();
       order = priorityOrder();
       if (preservePosition && prevId) {

@@ -59,3 +59,12 @@ english-expressions-practice/
 │   └── ARCHITECTURE_AND_UPGRADE.md
 └── README.md                    # Project documentation
 ```
+
+## Run & Deploy
+
+- **Local preview**: `python3 -m http.server 8000` inside `english-expressions-practice/`, then open `http://localhost:8000/`
+- **Rebuild `index.html`**: `python3 build.py`
+- **Audio regeneration**: `python3 generate_audio.py --deck en|ja`
+- **Deploy**: Upload updated files to `main` of https://github.com/GithubJoshuaPark/DailyEnglishExpress (GitHub Pages root)
+- **Live URL**: https://githubjoshuapark.github.io/DailyEnglishExpress/
+
