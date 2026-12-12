@@ -2668,7 +2668,7 @@
 
     async function fetchAndSyncExpressions(hasCached) {
       try {
-        const resp = await fetch('data/expressions.json', { cache: 'no-cache' });
+        const resp = await fetch('data/eng_expressions.json', { cache: 'no-cache' });
         if (!resp || !resp.ok) return null;
         const payload = await resp.json();
         if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
