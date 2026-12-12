@@ -2993,7 +2993,8 @@
       const pageImages = [];
       const deckTitleTpl = currentDeck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
       const headerTitle = deckTitleTpl.replace('{n}', String(DATA.length));
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowDate = new Date();
+      const todayStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
 
       // --- 1. Cover Page ---
       ctx.fillStyle = '#ffffff';
