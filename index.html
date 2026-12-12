@@ -1424,7 +1424,15 @@
         pdfGenerating: 'PDF 생성 중이에요… 📄',
         pdfDone: 'PDF 파일이 준비됐어요! 📄',
         exampleCopyTitle: '예문 복사',
-        exampleCopied: '예문을 복사했어요! 📋'
+        exampleCopied: '예문을 복사했어요! 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: '일상 회화에서 자주 쓰이는 핵심 영어 표현과 예문을 한 권에 담았어요.',
+        pdfCoverDescJa: '일상 회화와 원어민 관용구·필수 문형을 로마자 읽기와 함께 정리했어요.',
+        pdfCoverCount: '수록 표현',
+        pdfCoverPages: '전체 분량',
+        pdfCoverDate: '생성 날짜',
+        pdfTocTitle: '목차 · Contents',
+        pdfTocSub: '표현을 찾고 오른쪽 페이지 번호로 바로 이동해 보세요.'
       },
       en: {
         shareTitle: 'Share',
@@ -1475,7 +1483,15 @@
         pdfGenerating: 'Generating PDF… 📄',
         pdfDone: 'PDF downloaded! 📄',
         exampleCopyTitle: 'Copy example',
-        exampleCopied: 'Example copied! 📋'
+        exampleCopied: 'Example copied! 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: 'Curated everyday English expressions with meanings, nuances, and natural examples.',
+        pdfCoverDescJa: 'Practical Japanese expressions, idioms, and daily patterns with romaji readings.',
+        pdfCoverCount: 'Expressions',
+        pdfCoverPages: 'Total Pages',
+        pdfCoverDate: 'Generated',
+        pdfTocTitle: 'Table of Contents',
+        pdfTocSub: 'Browse all expressions and jump straight to the matching page.'
       },
       ja: {
         shareTitle: '共有',
@@ -1526,7 +1542,15 @@
         pdfGenerating: 'PDFを作成中… 📄',
         pdfDone: 'PDFをダウンロードしました！ 📄',
         exampleCopyTitle: '例文をコピー',
-        exampleCopied: '例文をコピーしました！ 📋'
+        exampleCopied: '例文をコピーしました！ 📋',
+        pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
+        pdfCoverDescEn: '日常会話でよく使う英語表現・イディオムを例文付きでまとめました。',
+        pdfCoverDescJa: '日常会話・慣用句・基本文型をローマ字読み付きで整理したフレーズ帳です。',
+        pdfCoverCount: '収録表現',
+        pdfCoverPages: '総ページ数',
+        pdfCoverDate: '作成日',
+        pdfTocTitle: '目次 · Contents',
+        pdfTocSub: '表現の一覧と右側のページ番号からすぐに見つけられます。'
       }
     };
 
@@ -2962,12 +2986,166 @@
       const ctx = canvas.getContext('2d');
 
       const itemsPerPage = 3;
-      const totalPages = Math.ceil(DATA.length / itemsPerPage);
+      const bodyPages = Math.ceil(DATA.length / itemsPerPage);
+      const tocPerPage = 36; // 2 columns x 18 rows
+      const tocPages = Math.ceil(DATA.length / tocPerPage);
+      const totalPages = 1 + tocPages + bodyPages;
       const pageImages = [];
       const deckTitleTpl = currentDeck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
       const headerTitle = deckTitleTpl.replace('{n}', String(DATA.length));
+      const todayStr = new Date().toISOString().slice(0, 10);
 
-      for (let p = 0; p < totalPages; p++) {
+      // --- 1. Cover Page ---
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Top accent band
+      ctx.fillStyle = '#0b8f7a';
+      ctx.fillRect(0, 0, canvas.width, 28);
+
+      // Soft background card
+      ctx.fillStyle = '#f6faf9';
+      ctx.strokeStyle = '#d7ebe6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(80, 140, 1080, 1420, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      // Badge pill
+      ctx.fillStyle = '#e0f3ee';
+      ctx.beginPath();
+      ctx.roundRect(140, 230, 510, 48, 24);
+      ctx.fill();
+      ctx.fillStyle = '#0b8f7a';
+      ctx.font = `bold 18px ${FONT_STACK}`;
+      ctx.fillText(t('pdfCoverBadge'), 168, 261);
+
+      // Cover main title
+      ctx.fillStyle = '#161a22';
+      ctx.font = `bold 56px ${FONT_STACK}`;
+      const coverTitleLines = wrapText(ctx, headerTitle, 140, 380, 960, 72, 3);
+
+      const descY = 380 + coverTitleLines * 72 + 24;
+      ctx.fillStyle = '#4b5563';
+      ctx.font = `500 26px ${FONT_STACK}`;
+      wrapText(ctx, currentDeck === 'ja' ? t('pdfCoverDescJa') : t('pdfCoverDescEn'), 140, descY, 940, 38, 3);
+
+      // Divider
+      ctx.strokeStyle = '#d7ebe6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(140, 1020);
+      ctx.lineTo(1100, 1020);
+      ctx.stroke();
+
+      // 3 Summary stat boxes
+      const stats = [
+        { label: t('pdfCoverCount'), val: `${DATA.length}` },
+        { label: t('pdfCoverPages'), val: `${totalPages}p` },
+        { label: t('pdfCoverDate'), val: todayStr }
+      ];
+      stats.forEach((st, idx) => {
+        const bx = 140 + idx * 330;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#dce7e4';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, 1080, 300, 150, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = `600 18px ${FONT_STACK}`;
+        ctx.fillText(st.label, bx + 28, 1126);
+
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = `bold 36px ${FONT_STACK}`;
+        ctx.fillText(st.val, bx + 28, 1184);
+      });
+
+      // Cover footer
+      ctx.fillStyle = '#6a7280';
+      ctx.font = `500 20px ${FONT_STACK}`;
+      ctx.fillText(t('pdfSubtitle'), 140, 1480);
+
+      pageImages.push(canvas.toDataURL('image/jpeg', 0.92));
+
+      // --- 2. Table of Contents Pages ---
+      for (let tp = 0; tp < tocPages; tp++) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0b8f7a';
+        ctx.font = `bold 34px ${FONT_STACK}`;
+        ctx.fillText(t('pdfTocTitle'), 80, 96);
+
+        ctx.fillStyle = '#6a7280';
+        ctx.font = `500 20px ${FONT_STACK}`;
+        ctx.fillText(t('pdfTocSub'), 80, 132);
+
+        ctx.strokeStyle = '#e3e6eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 158);
+        ctx.lineTo(1160, 158);
+        ctx.stroke();
+
+        const tocStart = tp * tocPerPage;
+        const tocSlice = DATA.slice(tocStart, tocStart + tocPerPage);
+        const rowsPerCol = 18;
+
+        tocSlice.forEach((item, idx) => {
+          const globalIdx = tocStart + idx;
+          const col = Math.floor(idx / rowsPerCol);
+          const row = idx % rowsPerCol;
+          const colX = col === 0 ? 80 : 640;
+          const rowY = 216 + row * 78;
+          const colW = 520;
+          const targetPage = 1 + tocPages + Math.floor(globalIdx / itemsPerPage) + 1;
+
+          // Subtle row divider
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(colX, rowY + 18);
+          ctx.lineTo(colX + colW, rowY + 18);
+          ctx.stroke();
+
+          // Page number badge on right
+          const pgLabel = `p.${targetPage}`;
+          ctx.fillStyle = '#0b8f7a';
+          ctx.font = `bold 18px ${FONT_STACK}`;
+          const pgW = ctx.measureText(pgLabel).width;
+          ctx.fillText(pgLabel, colX + colW - pgW, rowY);
+
+          // Number + title (ellipsis if long)
+          ctx.fillStyle = '#161a22';
+          ctx.font = `600 19px ${FONT_STACK}`;
+          const maxLabelW = colW - pgW - 24;
+          let label = `${globalIdx + 1}. ${item.e || ''}`;
+          if (ctx.measureText(label).width > maxLabelW) {
+            while (label.length > 2 && ctx.measureText(label + '…').width > maxLabelW) {
+              label = label.slice(0, -1);
+            }
+            label += '…';
+          }
+          ctx.fillText(label, colX, rowY);
+        });
+
+        // Footer page number
+        const curPageNo = 1 + tp + 1;
+        ctx.fillStyle = '#9aa3b2';
+        ctx.font = `500 18px ${FONT_STACK}`;
+        const pageStr = t('pdfPageOf').replace('{p}', String(curPageNo)).replace('{total}', String(totalPages));
+        const pageW = ctx.measureText(pageStr).width;
+        ctx.fillText(pageStr, (canvas.width - pageW) / 2, 1706);
+
+        pageImages.push(canvas.toDataURL('image/jpeg', 0.92));
+      }
+
+      // --- 3. Body Card Pages ---
+      for (let p = 0; p < bodyPages; p++) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -3066,9 +3244,10 @@
         });
 
         // Footer & Page number
+        const curBodyPageNo = 1 + tocPages + p + 1;
         ctx.fillStyle = '#9aa3b2';
         ctx.font = `500 18px ${FONT_STACK}`;
-        const pageStr = t('pdfPageOf').replace('{p}', String(p + 1)).replace('{total}', String(totalPages));
+        const pageStr = t('pdfPageOf').replace('{p}', String(curBodyPageNo)).replace('{total}', String(totalPages));
         const pageW = ctx.measureText(pageStr).width;
         ctx.fillText(pageStr, (canvas.width - pageW) / 2, 1706);
 
