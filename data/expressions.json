@@ -522,6 +522,33 @@
       "w": "As clear as pure crystal glass — zero confusion, zero doubt about what is meant.",
       "x": "“Thanks for the diagram — now the whole architecture is crystal clear.”",
       "keywords": "clear obvious understand exact 명확 확실 분명 이해 투명 깔끔"
+    },
+    {
+      "id": "59",
+      "e": "A square person",
+      "m": "Someone who is boring, dull, and old-fashioned.",
+      "k": "고지식하고 재미없는 사람",
+      "w": "Square here means stuck in rigid rules and routines, not flexible or fun — the opposite of cool or hip.",
+      "x": "“My boss never joins the team dinner — he's a bit of a square person.”",
+      "keywords": "square boring dull old-fashioned 고지식 따분 재미없음 꽉막힌"
+    },
+    {
+      "id": "60",
+      "e": "Share strong camaraderie",
+      "m": "Have a strong friendship, mutual trust, and team spirit.",
+      "k": "끈끈한 동료애·팀워크를 나누다",
+      "w": "From French camarade (comrade). It's the warm bond teammates or coworkers build after going through tough times together.",
+      "x": "“Even after a tough project, our team shares strong camaraderie.”",
+      "keywords": "camaraderie friendship team spirit 동료애 우정 팀워크 전우애 끈끈"
+    },
+    {
+      "id": "61",
+      "e": "Living in a fishbowl",
+      "m": "Feeling like everyone is watching and judging you all the time.",
+      "k": "모두가 지켜보고 평가하는 기분 / 어항 속 물고기 신세",
+      "w": "A glass fishbowl has no privacy — anyone walking by can see everything inside. Great for describing life under constant scrutiny.",
+      "x": "“Working at a small office can feel like living in a fishbowl.”",
+      "keywords": "fishbowl watching judging privacy 감시 시선 눈치 어항 속 부담"
     }
   ]
 }
