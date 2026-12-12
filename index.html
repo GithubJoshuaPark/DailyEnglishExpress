@@ -2115,6 +2115,11 @@
       }, 2600);
     }
 
+    // Generic status toast (PDF export and other non-share notices reuse the share toast)
+    function showToast(msg) {
+      showShareToast(msg);
+    }
+
     async function copyTextSafe(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
