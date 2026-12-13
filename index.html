@@ -791,6 +791,18 @@
       filter: brightness(0.94);
     }
 
+    /* Keep a long label (En, or Aa +6px) inside the primary button without clipping */
+    .pb-fit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
     .btn-dock-sub {
       height: 50px;
       padding: 0 12px;
@@ -1384,7 +1396,7 @@
         <div class="dock-row">
           <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
           <button type="button" class="btn-primary" id="primaryBtn">
-            <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
+            <span class="pb-fit" id="primaryBtnFit"><span class="kr" id="primaryBtnKr">뜻 보기</span><span id="primaryBtnSep" aria-hidden="true"> · </span><span id="primaryBtnEn">Flip</span></span>
           </button>
           <button type="button" class="btn-dock-sub" id="dockListenBtn" aria-label="듣기">
             <svg class="speaker-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1758,6 +1770,7 @@
     const primaryBtn = document.getElementById('primaryBtn');
     const primaryBtnKr = document.getElementById('primaryBtnKr');
     const primaryBtnEn = document.getElementById('primaryBtnEn');
+    const primaryBtnSep = document.getElementById('primaryBtnSep');
     const dockListenBtn = document.getElementById('dockListenBtn');
     const dockListenLabel = document.getElementById('dockListenLabel');
     const dockCopyBtn = document.getElementById('dockCopyBtn');
@@ -2121,6 +2134,7 @@
         cardPos.textContent = '0 / 0';
         primaryBtnKr.textContent = t('comingSoonKr');
         primaryBtnEn.textContent = t('comingSoonSub');
+        if (primaryBtnSep) primaryBtnSep.textContent = ' · ';
         primaryBtn.setAttribute('disabled', 'true');
         primaryBtn.style.opacity = '0.45';
         primaryBtn.style.pointerEvents = 'none';
@@ -2218,11 +2232,11 @@
     function updatePrimary() {
       if (!isFlipped) {
         if (currentLang === 'ja') {
-          primaryBtnKr.textContent = '意味を見る';
+          primaryBtnKr.textContent = '意味';
           primaryBtnEn.textContent = 'Flip';
         } else if (currentLang === 'en') {
-          primaryBtnKr.textContent = 'Show Meaning';
-          primaryBtnEn.textContent = 'Flip';
+          primaryBtnKr.textContent = 'Meaning';
+          primaryBtnEn.textContent = '';
         } else {
           primaryBtnKr.textContent = '뜻 보기';
           primaryBtnEn.textContent = 'Flip';
@@ -2233,12 +2247,34 @@
           primaryBtnEn.textContent = 'Next →';
         } else if (currentLang === 'en') {
           primaryBtnKr.textContent = 'Next Card';
-          primaryBtnEn.textContent = 'Next →';
+          primaryBtnEn.textContent = '';
         } else {
-          primaryBtnKr.textContent = '다음 카드';
+          primaryBtnKr.textContent = '다음';
           primaryBtnEn.textContent = 'Next →';
         }
       }
+      if (primaryBtnSep) primaryBtnSep.textContent = (currentLang === 'en') ? '' : ' · ';
+      if (typeof fitPrimaryLabel === 'function') fitPrimaryLabel();
+    }
+
+    function fitPrimaryLabel() {
+      const fit = document.getElementById('primaryBtnFit');
+      if (!fit || !primaryBtn) return;
+      fit.style.transform = '';
+      const avail = primaryBtn.clientWidth - 20;
+      const need = fit.scrollWidth;
+      if (!avail || !need) return;
+      if (need > avail) {
+        const s = Math.max(0.7, (avail / need) * 0.985);
+        fit.style.transform = 'scale(' + s.toFixed(3) + ')';
+      }
+    }
+
+    window.addEventListener('resize', fitPrimaryLabel);
+    document.addEventListener('DOMContentLoaded', fitPrimaryLabel);
+    if (window.ResizeObserver) {
+      const pbFitObserver = new ResizeObserver(() => fitPrimaryLabel());
+      [primaryBtnKr, primaryBtnEn].forEach((el) => { if (el) pbFitObserver.observe(el); });
     }
 
     function flipCard() {
