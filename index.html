@@ -738,11 +738,11 @@
     .dock-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
     }
 
     .btn-arrow {
-      width: 48px;
+      width: 42px;
       height: 50px;
       flex-shrink: 0;
       border-radius: 16px;
@@ -765,21 +765,23 @@
 
     .btn-primary {
       width: 100%;
+      min-width: 0;
       flex: 1;
       height: 50px;
-      padding: 0 16px;
+      padding: 0 10px;
       border-radius: 16px;
       border: 0;
       background: var(--accent);
       color: var(--on-accent);
       font-family: inherit;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
+      white-space: nowrap;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 5px;
       box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
       transition: transform 0.1s ease, filter 0.15s ease;
     }
@@ -787,6 +789,81 @@
     .btn-primary:active {
       transform: scale(0.98);
       filter: brightness(0.94);
+    }
+
+    .btn-dock-sub {
+      height: 50px;
+      padding: 0 12px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-dock-sub:active {
+      transform: scale(0.95);
+      background: var(--surface2);
+    }
+
+    .btn-dock-sub.speaking {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(11, 143, 122, 0.08);
+    }
+
+    .btn-dock-sub.speaking .wave-1,
+    .btn-dock-sub.speaking .wave-2 {
+      animation: speakPulse 0.9s ease-in-out infinite;
+    }
+
+    .btn-dock-sub.speaking .wave-2 {
+      animation-delay: 0.2s;
+    }
+
+    .btn-dock-copy {
+      width: 48px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-dock-copy:active {
+      transform: scale(0.93);
+      background: var(--surface2);
+    }
+
+    .btn-dock-copy.copied {
+      border-color: var(--accent);
+      background: rgba(11, 143, 122, 0.12);
+      color: var(--accent);
     }
 
     .dock-meta {
@@ -1309,6 +1386,20 @@
           <button type="button" class="btn-primary" id="primaryBtn">
             <span class="kr" id="primaryBtnKr">뜻 보기</span> · <span id="primaryBtnEn">Flip</span>
           </button>
+          <button type="button" class="btn-dock-sub" id="dockListenBtn" aria-label="듣기">
+            <svg class="speaker-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="dockListenLabel">듣기</span>
+          </button>
+          <button type="button" class="btn-dock-copy" id="dockCopyBtn" title="복사" aria-label="복사">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2.5" ry="2.5"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
           <button type="button" class="btn-arrow" id="btnNext" aria-label="다음 카드 (Next Card)">›</button>
         </div>
         <div class="dock-meta">
@@ -1425,6 +1516,9 @@
         pdfDone: 'PDF 파일이 준비됐어요! 📄',
         exampleCopyTitle: '예문 복사',
         exampleCopied: '예문을 복사했어요! 📋',
+        exprCopyTitle: '표현 복사',
+        exprCopied: '표현을 복사했어요! 📋',
+        dockListen: '듣기',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: '일상 회화에서 자주 쓰이는 핵심 영어 표현과 예문을 한 권에 담았어요.',
         pdfCoverDescJa: '일상 회화와 원어민 관용구·필수 문형을 로마자 읽기와 함께 정리했어요.',
@@ -1487,6 +1581,9 @@
         pdfDone: 'PDF downloaded! 📄',
         exampleCopyTitle: 'Copy example',
         exampleCopied: 'Example copied! 📋',
+        exprCopyTitle: 'Copy expression',
+        exprCopied: 'Expression copied! 📋',
+        dockListen: 'Listen',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: 'Curated everyday English expressions with meanings, nuances, and natural examples.',
         pdfCoverDescJa: 'Practical Japanese expressions, idioms, and daily patterns with romaji readings.',
@@ -1549,6 +1646,9 @@
         pdfDone: 'PDFをダウンロードしました！ 📄',
         exampleCopyTitle: '例文をコピー',
         exampleCopied: '例文をコピーしました！ 📋',
+        exprCopyTitle: '表現をコピー',
+        exprCopied: '表現をコピーしました！ 📋',
+        dockListen: '再生',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: '日常会話でよく使う英語表現・イディオムを例文付きでまとめました。',
         pdfCoverDescJa: '日常会話・慣用句・基本文型をローマ字読み付きで整理したフレーズ帳です。',
@@ -1658,6 +1758,9 @@
     const primaryBtn = document.getElementById('primaryBtn');
     const primaryBtnKr = document.getElementById('primaryBtnKr');
     const primaryBtnEn = document.getElementById('primaryBtnEn');
+    const dockListenBtn = document.getElementById('dockListenBtn');
+    const dockListenLabel = document.getElementById('dockListenLabel');
+    const dockCopyBtn = document.getElementById('dockCopyBtn');
     const btnPrev = document.getElementById('btnPrev');
     const btnNext = document.getElementById('btnNext');
 
@@ -2023,6 +2126,16 @@
         primaryBtn.style.pointerEvents = 'none';
         btnPrev.style.opacity = '0.35';
         btnNext.style.opacity = '0.35';
+        if (dockListenBtn) {
+          dockListenBtn.setAttribute('disabled', 'true');
+          dockListenBtn.style.opacity = '0.35';
+          dockListenBtn.style.pointerEvents = 'none';
+        }
+        if (dockCopyBtn) {
+          dockCopyBtn.setAttribute('disabled', 'true');
+          dockCopyBtn.style.opacity = '0.35';
+          dockCopyBtn.style.pointerEvents = 'none';
+        }
         btnSpeakFront.style.display = 'none';
         btnSpeakExample.style.display = 'none';
         return;
@@ -2033,6 +2146,16 @@
       primaryBtn.style.pointerEvents = '';
       btnPrev.style.opacity = '';
       btnNext.style.opacity = '';
+      if (dockListenBtn) {
+        dockListenBtn.removeAttribute('disabled');
+        dockListenBtn.style.opacity = '';
+        dockListenBtn.style.pointerEvents = '';
+      }
+      if (dockCopyBtn) {
+        dockCopyBtn.removeAttribute('disabled');
+        dockCopyBtn.style.opacity = '';
+        dockCopyBtn.style.pointerEvents = '';
+      }
       btnSpeakFront.style.display = '';
       btnSpeakExample.style.display = '';
       frontExpr.style.fontSize = '';
@@ -2606,6 +2729,47 @@
       if (!item) return;
       speakEnglish(item.x, btnSpeakExample, currentAudioPrefix() + '-ex');
     });
+
+    if (dockListenBtn) {
+      dockListenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!DATA.length || !order.length) return;
+        const item = DATA[order[pos]];
+        if (!item) return;
+        if (!isFlipped) {
+          speakEnglish(item.e, dockListenBtn, currentAudioPrefix() + '-e');
+        } else {
+          speakEnglish(item.x, dockListenBtn, currentAudioPrefix() + '-ex');
+        }
+      });
+    }
+
+    if (dockCopyBtn) {
+      const copyIconSvg = dockCopyBtn.innerHTML;
+      let dockCopyTimer = null;
+      dockCopyBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!DATA.length || !order.length) return;
+        const item = DATA[order[pos]];
+        if (!item) return;
+        const rawText = !isFlipped ? item.e : item.x;
+        if (!rawText) return;
+        const cleanText = String(rawText).replace(/^[“"]|[”"]$/g, '').trim();
+        const ok = await copyTextSafe(cleanText);
+        if (ok) {
+          dockCopyBtn.classList.add('copied');
+          dockCopyBtn.textContent = '✓';
+          if (dockCopyTimer) clearTimeout(dockCopyTimer);
+          dockCopyTimer = setTimeout(() => {
+            dockCopyBtn.classList.remove('copied');
+            dockCopyBtn.innerHTML = copyIconSvg;
+          }, 1400);
+          showShareToast(t(!isFlipped ? 'exprCopied' : 'exampleCopied'));
+        } else {
+          showShareToast(t('shareFailed'));
+        }
+      });
+    }
 
     const btnCopyExample = document.getElementById('btnCopyExample');
     let copyExTimer = null;
@@ -3597,6 +3761,13 @@
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
+      }
+      if (dockListenLabel) dockListenLabel.textContent = t('dockListen');
+      if (dockListenBtn) dockListenBtn.setAttribute('aria-label', t('dockListen'));
+      if (dockCopyBtn) {
+        const copyTitle = t(!isFlipped ? 'exprCopyTitle' : 'exampleCopyTitle');
+        dockCopyBtn.title = copyTitle;
+        dockCopyBtn.setAttribute('aria-label', copyTitle);
       }
       const copyExEl = document.getElementById('btnCopyExample');
       if (copyExEl) {
