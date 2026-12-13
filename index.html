@@ -804,22 +804,19 @@
     }
 
     .btn-dock-sub {
+      width: 50px;
       height: 50px;
-      padding: 0 12px;
+      padding: 0;
       flex-shrink: 0;
       border-radius: 16px;
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 700;
-      white-space: nowrap;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
@@ -847,7 +844,7 @@
     }
 
     .btn-dock-copy {
-      width: 48px;
+      width: 50px;
       height: 50px;
       flex-shrink: 0;
       border-radius: 16px;
@@ -1396,15 +1393,14 @@
         <div class="dock-row">
           <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
           <button type="button" class="btn-primary" id="primaryBtn">
-            <span class="pb-fit" id="primaryBtnFit"><span class="kr" id="primaryBtnKr">뜻 보기</span><span id="primaryBtnSep" aria-hidden="true"> · </span><span id="primaryBtnEn">Flip</span></span>
+            <span class="pb-fit" id="primaryBtnFit"><span class="kr" id="primaryBtnKr">👀 뜻 보기</span><span id="primaryBtnSep" aria-hidden="true"></span><span id="primaryBtnEn"></span></span>
           </button>
-          <button type="button" class="btn-dock-sub" id="dockListenBtn" aria-label="듣기">
-            <svg class="speaker-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="btn-dock-sub" id="dockListenBtn" aria-label="듣기" title="듣기">
+            <svg class="speaker-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
               <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
             </svg>
-            <span id="dockListenLabel">듣기</span>
           </button>
           <button type="button" class="btn-dock-copy" id="dockCopyBtn" title="복사" aria-label="복사">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2232,28 +2228,23 @@
     function updatePrimary() {
       if (!isFlipped) {
         if (currentLang === 'ja') {
-          primaryBtnKr.textContent = '意味';
-          primaryBtnEn.textContent = 'Flip';
+          primaryBtnKr.textContent = '👀 意味を見る';
         } else if (currentLang === 'en') {
-          primaryBtnKr.textContent = 'Meaning';
-          primaryBtnEn.textContent = '';
+          primaryBtnKr.textContent = '👀 Meaning';
         } else {
-          primaryBtnKr.textContent = '뜻 보기';
-          primaryBtnEn.textContent = 'Flip';
+          primaryBtnKr.textContent = '👀 뜻 보기';
         }
       } else {
         if (currentLang === 'ja') {
-          primaryBtnKr.textContent = '次へ';
-          primaryBtnEn.textContent = 'Next →';
+          primaryBtnKr.textContent = '次へ ➡️';
         } else if (currentLang === 'en') {
-          primaryBtnKr.textContent = 'Next Card';
-          primaryBtnEn.textContent = '';
+          primaryBtnKr.textContent = 'Next ➡️';
         } else {
-          primaryBtnKr.textContent = '다음';
-          primaryBtnEn.textContent = 'Next →';
+          primaryBtnKr.textContent = '다음 ➡️';
         }
       }
-      if (primaryBtnSep) primaryBtnSep.textContent = (currentLang === 'en') ? '' : ' · ';
+      if (primaryBtnEn) primaryBtnEn.textContent = '';
+      if (primaryBtnSep) primaryBtnSep.textContent = '';
       if (typeof fitPrimaryLabel === 'function') fitPrimaryLabel();
     }
 
@@ -3798,8 +3789,10 @@
         if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
       }
-      if (dockListenLabel) dockListenLabel.textContent = t('dockListen');
-      if (dockListenBtn) dockListenBtn.setAttribute('aria-label', t('dockListen'));
+      if (dockListenBtn) {
+        dockListenBtn.setAttribute('aria-label', t('dockListen'));
+        dockListenBtn.title = t('dockListen');
+      }
       if (dockCopyBtn) {
         const copyTitle = t(!isFlipped ? 'exprCopyTitle' : 'exampleCopyTitle');
         dockCopyBtn.title = copyTitle;
