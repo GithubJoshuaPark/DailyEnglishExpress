@@ -729,6 +729,132 @@
       "w": "Much stronger than 'annoying' — something morally or emotionally repulsive.",
       "x": "“Cleaning the clogged drain was an odious chore, but someone had to do it.”",
       "keywords": "odious hateful disgusting awful 혐오 극혐 끔찍 역겨운"
+    },
+    {
+      "id": "82",
+      "e": "Don't rain on my parade",
+      "m": "Don't spoil my excitement or ruin my happy moment.",
+      "k": "내 기분 망치지 마, 찬물 끼얹지 마",
+      "w": "Imagine a bright outdoor parade suddenly hit by rain — it ruins the whole celebration.",
+      "x": "“I just got promoted! Please don't rain on my parade with negative comments.”",
+      "keywords": "rain parade spoil ruin mood 찬물 기분망치다 초치다 축하 방해"
+    },
+    {
+      "id": "83",
+      "e": "Out of the blue",
+      "m": "Completely unexpectedly, without any warning.",
+      "k": "갑자기, 뜬금없이, 마른하늘에 날벼락처럼",
+      "w": "Short for 'a bolt out of the blue' — lightning striking suddenly from a clear blue sky.",
+      "x": "“An old college friend called me out of the blue after ten years.”",
+      "keywords": "out of the blue sudden unexpected surprise 갑자기 뜬금없이 예고없이"
+    },
+    {
+      "id": "84",
+      "e": "Beef",
+      "m": "A grudge, argument, or ongoing conflict between people.",
+      "k": "갈등, 앙금, 불화 (시비)",
+      "w": "In slang, 'having beef' with someone means you have a problem or unresolved tension with them.",
+      "x": "“We settled our beef last week, so everything is cool between us now.”",
+      "keywords": "beef grudge conflict argument fight 갈등 앙금 불화 시비 싸움"
+    },
+    {
+      "id": "85",
+      "e": "Bite the bullet",
+      "m": "Force yourself to do something difficult or unpleasant that you have been avoiding.",
+      "k": "이를 악물고 견디다, 큰맘 먹고 해치우다",
+      "w": "From old battlefield surgery — soldiers bit on a lead bullet to endure pain when anesthesia wasn't available.",
+      "x": "“I hate going to the dentist, but I just have to bite the bullet and go.”",
+      "keywords": "bite bullet endure tough brave 이를악물다 참다 결심 큰맘먹다"
+    },
+    {
+      "id": "86",
+      "e": "Shape up or ship out",
+      "m": "Improve your behavior or performance immediately, or leave.",
+      "k": "정신 차리고 제대로 하든가, 아니면 나가든가",
+      "w": "A blunt ultimatum: get into proper shape (fix your attitude) or get on the ship and leave.",
+      "x": "“The coach told the lazy players to shape up or ship out.”",
+      "keywords": "shape up ship out improve leave ultimatum 정신차려 분발 경고 퇴출"
+    },
+    {
+      "id": "87",
+      "e": "A bird in the hand is worth two in the bush",
+      "m": "What you already have for sure is worth more than bigger promises that are uncertain.",
+      "k": "손안의 새 한 마리가 숲속의 두 마리보다 낫다 (확실한 것이 최고)",
+      "w": "Better to keep the bird you've actually caught than risk losing it chasing two others in the bushes.",
+      "x": "“Take the guaranteed job offer — a bird in the hand is worth two in the bush.”",
+      "keywords": "bird hand bush certain risk sure 확실 안전 욕심 현재만족 속담"
+    },
+    {
+      "id": "88",
+      "e": "Wishy-washy",
+      "m": "Indecisive, weak, or lacking clear opinions and commitment.",
+      "k": "우유부단한, 흐지부지한, 이랬다저랬다 하는",
+      "w": "Sounds watery and diluted — like weak tea or soup with no strong flavor or backbone.",
+      "x": "“Stop being so wishy-washy and just pick where we're eating tonight.”",
+      "keywords": "wishy-washy indecisive vague weak 우유부단 애매 흐지부지 결단력없는"
+    },
+    {
+      "id": "89",
+      "e": "Watch your six",
+      "m": "Watch your back; stay alert to danger or trouble coming from behind.",
+      "k": "뒤 조심해, 주변을 잘 살펴",
+      "w": "In military clock-face directions, 12 o'clock is straight ahead and 6 o'clock is directly behind you.",
+      "x": "“It's getting late around here — stay sharp and watch your six.”",
+      "keywords": "watch six back careful alert 뒤조심 경계 조심 방어"
+    },
+    {
+      "id": "90",
+      "e": "Nothing comes from nothing",
+      "m": "You cannot achieve results without putting in effort or starting somewhere.",
+      "k": "아무것도 안 하면 아무 일도 일어나지 않는다, 공짜는 없다",
+      "w": "A classic reminder from philosophy and everyday life: zero input gives zero output.",
+      "x": "“Practice ten minutes a day — remember, nothing comes from nothing.”",
+      "keywords": "nothing effort result work 공짜없다 노력 결과 실천 동기부여"
+    },
+    {
+      "id": "91",
+      "e": "Step on the gas",
+      "m": "Speed up, hurry, or put in extra effort to get things moving faster.",
+      "k": "속도를 내다, 액셀을 밟다, 서두르다",
+      "w": "Literally pressing the gas pedal in a car — used both for driving faster and working faster.",
+      "x": "“The deadline is tomorrow morning, so we really need to step on the gas.”",
+      "keywords": "step gas hurry speed up fast 서두르다 가속 빨리 액셀 마감"
+    },
+    {
+      "id": "92",
+      "e": "No cuts, no buts, no coconuts",
+      "m": "No cutting in line and no excuses — wait your turn.",
+      "k": "새치기 금지, 변명도 금지!",
+      "w": "A playful rhyming catchphrase kids and adults use when someone tries to cut in line ('no cuts') and argue ('no buts').",
+      "x": "“Hey, the back of the line is over there — no cuts, no buts, no coconuts!”",
+      "keywords": "no cuts no buts coconuts line wait 새치기 줄서기 변명금지 장난"
+    },
+    {
+      "id": "93",
+      "e": "Satisfied but not satiated",
+      "m": "Happy with what you got, yet still wanting a little more rather than feeling completely full.",
+      "k": "만족은 했지만 아직 완전히 채워지진 않은",
+      "w": "Satisfied = pleased enough; satiated = completely full to the point you don't want another bite.",
+      "x": "“That first slice of cake was delicious — I'm satisfied, but definitely not satiated.”",
+      "keywords": "satisfied satiated full enough more 만족 배부른 아쉬운 더원하는"
+    },
+    {
+      "id": "94",
+      "e": "What's your poison?",
+      "m": "What would you like to drink? (Or playfully, what's your pick?)",
+      "k": "뭐 마실래? (재치 있게) 뭘로 고를래?",
+      "w": "A playful bar/party line treating alcohol as a 'poison' — friendly and lighthearted, not literal.",
+      "x": "“Welcome to the party! Grab a seat — what's your poison?”",
+      "keywords": "poison drink choose bar party 술 음료 선택 주문 뭐마실래"
+    },
+    {
+      "id": "95",
+      "e": "What am I, chopped liver?",
+      "m": "Am I invisible or unimportant here? Why are you ignoring me?",
+      "k": "나는 뭐 찬밥 신세야? 난 안 보여?",
+      "w": "Chopped liver was an ordinary side dish, not the main star — so you joke that you're being overlooked.",
+      "x": "“You greeted everyone else at the table — what am I, chopped liver?”",
+      "keywords": "chopped liver ignored invisible overlooked 찬밥 무시 소외 서운"
     }
   ]
 }
