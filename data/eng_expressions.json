@@ -855,6 +855,159 @@
       "w": "Chopped liver was an ordinary side dish, not the main star — so you joke that you're being overlooked.",
       "x": "“You greeted everyone else at the table — what am I, chopped liver?”",
       "keywords": "chopped liver ignored invisible overlooked 찬밥 무시 소외 서운"
+    },
+    {
+      "id": "96",
+      "e": "Buy a pig in a poke",
+      "m": "To buy or accept something without inspecting or checking it first.",
+      "k": "보지도 않고 덥석 사다 · 깜깜이 거래를 하다",
+      "w": "A 'poke' is an old word for a sack — buying a pig tied inside a bag meant you might end up with a cat instead.",
+      "x": "“Always test-drive a used car so you don't buy a pig in a poke.”",
+      "keywords": "buy pig poke inspect check used car 깜깜이 확인안하고 사다 속다"
+    },
+    {
+      "id": "97",
+      "e": "Bye Felicia!",
+      "m": "A dismissive, sassy goodbye to someone who is complaining or leaving.",
+      "k": "잘 가라, 신경 안 써! (쿨하고 시큰둥한 작별 인사)",
+      "w": "Popularized by the 1995 film 'Friday', it brushes off someone seeking attention or drama as they walk out.",
+      "x": "“If you're going to complain the whole trip, you can stay home — bye Felicia!”",
+      "keywords": "bye felicia dismissive goodbye sassy 쿨한작별 잘가 신경안써"
+    },
+    {
+      "id": "98",
+      "e": "Negative Nancy",
+      "m": "Someone who is always pessimistic, complaining, or expecting the worst.",
+      "k": "매사에 부정적인 사람 · 투덜이",
+      "w": "Alliteration ('N' + 'N') gives a catchy nickname for the person who dampens everyone's mood with constant doubt.",
+      "x": "“Don't be such a Negative Nancy — give the new plan a fair chance!”",
+      "keywords": "negative nancy pessimistic complain mood 부정적 비관 투덜이"
+    },
+    {
+      "id": "99",
+      "e": "Go to the John",
+      "m": "To use the restroom or bathroom (casual American slang).",
+      "k": "화장실에 가다 (미국식 캐주얼 표현)",
+      "w": "Named after Sir John Harington, who invented the flush toilet in the 16th century.",
+      "x": "“Hold my coffee for a second — I need to go to the John.”",
+      "keywords": "john bathroom restroom toilet casual 화장실 볼일"
+    },
+    {
+      "id": "100",
+      "e": "Sleep like a log",
+      "m": "To sleep very deeply and soundly without waking up.",
+      "k": "통나무처럼 곯아떨어지다 · 세상 모르고 푹 자다",
+      "w": "A heavy wooden log lies completely still and unmoved — just like someone in a deep, unbroken sleep.",
+      "x": "“After hiking ten miles yesterday, I slept like a log all night.”",
+      "keywords": "sleep log deeply soundly rest 숙면 푹자다 곯아떨어지다"
+    },
+    {
+      "id": "101",
+      "e": "I smell a rat",
+      "m": "To suspect that something is wrong, dishonest, or a trick.",
+      "k": "뭔가 낌새가 이상해 · 냄새가 나는데 (수상함 감지)",
+      "w": "Just as a cat or dog senses a hidden rat before seeing it, you sense hidden deception behind the scenes.",
+      "x": "“He's being way too generous all of a sudden — I smell a rat.”",
+      "keywords": "smell rat suspect dishonest trick 낌새 수상 의심 냄새"
+    },
+    {
+      "id": "102",
+      "e": "Put two and two together",
+      "m": "To figure out the truth by connecting obvious clues or facts.",
+      "k": "앞뒤 정황을 맞춰 보고 눈치채다 · 짚어내다",
+      "w": "Simple addition stands for combining two clear pieces of evidence to reach the unmistakable conclusion.",
+      "x": "“When I saw both of their cars outside the café, I put two and two together.”",
+      "keywords": "put two together figure out clues connect 눈치채다 추리 정황"
+    },
+    {
+      "id": "103",
+      "e": "At the end of your rope",
+      "m": "To have no patience, energy, or options left to deal with a situation.",
+      "k": "인내심이 바닥나다 · 벼랑 끝에 몰리다",
+      "w": "Picture a tied animal or climber reaching the very last inch of rope with nowhere left to go.",
+      "x": "“After three sleepless nights with a crying baby, I'm at the end of my rope.”",
+      "keywords": "end rope patience energy exhausted limit 한계 인내심 바닥"
+    },
+    {
+      "id": "104",
+      "e": "Have second thoughts",
+      "m": "To begin doubting a decision you already made.",
+      "k": "다시 생각해 보게 되다 · 결정이 망설여지다",
+      "w": "Your 'first thought' was saying yes; a 'second thought' creeps in afterward and makes you reconsider.",
+      "x": "“I signed the lease yesterday, but now I'm having second thoughts.”",
+      "keywords": "second thoughts doubt reconsider decision 망설임 재고 후회 고민"
+    },
+    {
+      "id": "105",
+      "e": "Be a couch potato",
+      "m": "To spend a lot of time sitting or lying on the sofa watching screens.",
+      "k": "소파에 붙어 사는 집돌이·집순이 (게으름 피우다)",
+      "w": "Compares a person lounging motionless on the couch to a potato sitting lazily in one spot.",
+      "x": "“I worked hard all week, so this Sunday I'm going to be a total couch potato.”",
+      "keywords": "couch potato lazy tv sofa inactive 집돌이 집순이 소파 뒹굴"
+    },
+    {
+      "id": "106",
+      "e": "Under the weather",
+      "m": "Feeling slightly sick, unwell, or low on energy.",
+      "k": "몸이 좀 으슬으슬하고 안 좋다 · 컨디션이 별로다",
+      "w": "Sailors who got seasick in rough weather were sent below deck — literally 'under' the weather.",
+      "x": "“I'm feeling a bit under the weather today, so I'll join the meeting online.”",
+      "keywords": "under weather sick unwell tired 컨디션 몸살 아픔 피곤"
+    },
+    {
+      "id": "107",
+      "e": "Have your hands full",
+      "m": "To be completely busy and occupied with a lot of work or responsibilities.",
+      "k": "눈코 뜰 새 없이 바쁘다 · 손이 모자라다",
+      "w": "When both hands are already carrying heavy things, you literally can't take on one more item.",
+      "x": "“With two toddlers and a new puppy, she really has her hands full.”",
+      "keywords": "hands full busy occupied responsibilities 바쁨 정신없음 일많음"
+    },
+    {
+      "id": "108",
+      "e": "Tighten your belt",
+      "m": "To spend less money and live more frugally during a tight period.",
+      "k": "허리띠를 졸라매다 · 지출을 줄이다",
+      "w": "Literally pulling a belt tighter when money or food is scarce — a classic metaphor for cutting expenses.",
+      "x": "“With rent going up next month, we'll need to tighten our belts.”",
+      "keywords": "tighten belt save money frugal budget 절약 허리띠 지출감소"
+    },
+    {
+      "id": "109",
+      "e": "Beauty is in the eye of the beholder",
+      "m": "Different people have different opinions about what is beautiful or attractive.",
+      "k": "제 눈에 안경이다 · 아름다움은 보는 사람 나름이다",
+      "w": "Beauty isn't an objective measurement — it exists in how the viewer ('beholder') sees it.",
+      "x": "“You may think that painting is strange, but beauty is in the eye of the beholder.”",
+      "keywords": "beauty eye beholder opinion taste 제눈에안경 취향 주관"
+    },
+    {
+      "id": "110",
+      "e": "Be worth your salt",
+      "m": "To be competent, capable, and deserving of your pay or reputation.",
+      "k": "제 몫을 톡톡히 하다 · 밥값을 하다",
+      "w": "In ancient times, Roman soldiers were paid an allowance for salt ('salarium', origin of 'salary').",
+      "x": "“Any developer worth their salt knows how to read error logs carefully.”",
+      "keywords": "worth salt competent capable salary 실력 밥값 제몫 유능"
+    },
+    {
+      "id": "111",
+      "e": "In hot water",
+      "m": "In serious trouble or facing someone's anger because of a mistake.",
+      "k": "곤경에 처하다 · 진땀을 빼다 (혼날 위기)",
+      "w": "Being dropped into boiling water is an instant image of an uncomfortable, urgent predicament.",
+      "x": "“He landed in hot water with the client after missing the deadline.”",
+      "keywords": "hot water trouble mistake problem 곤경 위기 진땀 혼나다"
+    },
+    {
+      "id": "112",
+      "e": "Jump to conclusions",
+      "m": "To form a judgment or opinion too quickly without knowing all the facts.",
+      "k": "성급하게 결론을 내리다 · 섣불리 단정 짓다",
+      "w": "Instead of walking step-by-step through the evidence, you 'leap' straight to the final verdict.",
+      "x": "“Let's hear her side of the story before we jump to conclusions.”",
+      "keywords": "jump conclusions judge quickly assumption 성급 단정 오해 섣부른"
     }
   ]
 }
