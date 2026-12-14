@@ -498,6 +498,47 @@
       display: inline-block;
     }
 
+    /* Card Like Button (Front & Back) */
+    .btn-like {
+      position: absolute;
+      top: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface2);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 4;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-like-front { left: 18px; }
+    .btn-like-back { right: 18px; }
+    .btn-like:active { transform: scale(0.88); }
+    .btn-like.liked {
+      background: rgba(239, 68, 68, 0.11);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #ef4444;
+    }
+    @media (prefers-color-scheme: dark) {
+      .btn-like {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+      .btn-like.liked {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+    }
+
     .face-front .expr-main {
       font-size: clamp(34px, 8vw, 54px);
       font-weight: 800;
@@ -554,6 +595,7 @@
       line-height: 1.25;
       color: var(--ink);
       margin-bottom: 6px;
+      padding-right: 44px;
       word-break: normal;
       overflow-wrap: anywhere;
     }
@@ -1136,7 +1178,50 @@
 
     .search-box-wrap {
       margin-top: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
+    }
+
+    .browse-filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .browse-filter-chip {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .browse-filter-chip:active { transform: scale(0.96); }
+    .browse-filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .browse-filter-chip {
+        background: var(--surface2);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+      .browse-filter-chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0b1412;
+      }
+    }
+    .browse-card .bc-like {
+      margin-left: auto;
+      font-size: 14px;
+      flex-shrink: 0;
     }
 
     .search-input-roomy {
@@ -1340,6 +1425,7 @@
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
           <!-- Front -->
           <div class="face face-front" id="cardFront">
+            <button type="button" class="btn-like btn-like-front no-flip" id="btnLikeFront" aria-label="좋아요" aria-pressed="false">🤍</button>
             <span class="tag-seen" id="tagSeen">SEEN</span>
             <div class="expr-reading" id="frontReading"></div>
             <div class="expr-main" id="frontExpr">What's the T?</div>
@@ -1357,6 +1443,7 @@
           </div>
           <!-- Back -->
           <div class="face face-back" id="cardBack">
+            <button type="button" class="btn-like btn-like-back no-flip" id="btnLikeBack" aria-label="좋아요" aria-pressed="false">🤍</button>
             <div>
               <div class="expr-title" id="backExpr">What's the T?</div>
               <div class="expr-reading-back" id="backReading"></div>
@@ -1430,6 +1517,10 @@
       </p>
       <div class="search-box-wrap">
         <input type="text" class="search-input-roomy" id="browseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
+      </div>
+      <div class="browse-filter-row" id="browseFilterRow">
+        <button type="button" class="browse-filter-chip active" id="filterAllBtn" data-filter="all">전체</button>
+        <button type="button" class="browse-filter-chip" id="filterLikedBtn" data-filter="liked">❤️ 좋아요 (0)</button>
       </div>
       <div class="browse-count-label" id="browseCountLabel">
         전체 · All expressions
@@ -1526,6 +1617,11 @@
         exampleCopied: '예문을 복사했어요! 📋',
         exprCopyTitle: '표현 복사',
         exprCopied: '표현을 복사했어요! 📋',
+        likeAdded: '좋아요에 추가했어요 ❤️',
+        likeRemoved: '좋아요를 해제했어요',
+        browseFilterAll: '전체',
+        browseFilterLiked: '❤️ 좋아요 ({n})',
+        noLikedResults: '아직 좋아요한 표현이 없어요. 카드의 🤍 버튼을 눌러 보세요!',
         dockListen: '듣기',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: '일상 회화에서 자주 쓰이는 핵심 영어 표현과 예문을 한 권에 담았어요.',
@@ -1591,6 +1687,11 @@
         exampleCopied: 'Example copied! 📋',
         exprCopyTitle: 'Copy expression',
         exprCopied: 'Expression copied! 📋',
+        likeAdded: 'Added to Favorites ❤️',
+        likeRemoved: 'Removed from Favorites',
+        browseFilterAll: 'All',
+        browseFilterLiked: '❤️ Favorites ({n})',
+        noLikedResults: 'No favorites yet. Tap 🤍 on any card to save it!',
         dockListen: 'Listen',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: 'Curated everyday English expressions with meanings, nuances, and natural examples.',
@@ -1656,6 +1757,11 @@
         exampleCopied: '例文をコピーしました！ 📋',
         exprCopyTitle: '表現をコピー',
         exprCopied: '表現をコピーしました！ 📋',
+        likeAdded: 'お気に入りに追加しました ❤️',
+        likeRemoved: 'お気に入りを解除しました',
+        browseFilterAll: 'すべて',
+        browseFilterLiked: '❤️ お気に入り ({n})',
+        noLikedResults: 'まだお気に入りがありません。カードの 🤍 を押してみてください！',
         dockListen: '再生',
         pdfCoverBadge: 'DAILY EXPRESS · MULTILINGUAL EDITION',
         pdfCoverDescEn: '日常会話でよく使う英語表現・イディオムを例文付きでまとめました。',
@@ -1701,6 +1807,7 @@
           knownKey: 'english-expressions-practice:ja:known',
           quizKey: 'english-expressions-practice:ja:quiz-history',
           leitnerKey: 'english-expressions-practice:ja:leitner',
+          likesKey: 'english-expressions-practice:ja:likes',
           audioPrefix: 'audio/ja/',
           idbKeyPrefix: 'ja:',
           ttsLang: 'ja-JP',
@@ -1725,6 +1832,7 @@
         knownKey: 'english-expressions-practice:known',
         quizKey: 'english-expressions-practice:quiz-history',
         leitnerKey: 'english-expressions-practice:en:leitner',
+        likesKey: 'english-expressions-practice:en:likes',
         audioPrefix: 'audio/',
         idbKeyPrefix: '',
         ttsLang: 'en-US',
@@ -1741,6 +1849,7 @@
     function getKnownKey() { return getDeckConfig().knownKey; }
     function getQuizKey() { return getDeckConfig().quizKey; }
     function getLeitnerKey() { return getDeckConfig().leitnerKey; }
+    function getLikesKey() { return getDeckConfig().likesKey; }
     function getDataCacheKey() { return getDeckConfig().cacheKey; }
 
     // LocalStorage keys
@@ -1801,6 +1910,10 @@
     const browseInput = document.getElementById('browseInput');
     const browseCountLabel = document.getElementById('browseCountLabel');
     const browseResults = document.getElementById('browseResults');
+    const filterAllBtn = document.getElementById('filterAllBtn');
+    const filterLikedBtn = document.getElementById('filterLikedBtn');
+    const btnLikeFront = document.getElementById('btnLikeFront');
+    const btnLikeBack = document.getElementById('btnLikeBack');
     const quizSheet = document.getElementById('quizSheet');
     const quizBody = document.getElementById('quizBody');
     const quizCloseBtn = document.getElementById('quizCloseBtn');
@@ -1905,6 +2018,83 @@
       }
       return { list: out, migrated };
     }
+
+    // --- LocalStorage Likes Management (per-deck item.id) ---
+    let likedSet = new Set();
+    let browseFilter = 'all';
+
+    function loadLikes() {
+      try {
+        const raw = localStorage.getItem(getLikesKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        const res = normalizeIdList(parsed);
+        likedSet = new Set(res.list);
+      } catch (_) {
+        likedSet = new Set();
+      }
+      updateBrowseFilterUI();
+    }
+
+    function saveLikes() {
+      try {
+        localStorage.setItem(getLikesKey(), JSON.stringify(Array.from(likedSet)));
+      } catch (_) {}
+    }
+
+    function updateLikeButtons(item) {
+      const isLiked = !!(item && likedSet.has(getItemId(item, order[pos] || 0)));
+      [btnLikeFront, btnLikeBack].forEach(btn => {
+        if (!btn) return;
+        btn.style.display = item ? 'inline-flex' : 'none';
+        btn.classList.toggle('liked', isLiked);
+        btn.textContent = isLiked ? '❤️' : '🤍';
+        btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+      });
+    }
+
+    function updateBrowseFilterUI() {
+      if (filterAllBtn) {
+        filterAllBtn.textContent = t('browseFilterAll');
+        filterAllBtn.classList.toggle('active', browseFilter === 'all');
+      }
+      if (filterLikedBtn) {
+        filterLikedBtn.textContent = t('browseFilterLiked').replace('{n}', String(likedSet.size));
+        filterLikedBtn.classList.toggle('active', browseFilter === 'liked');
+      }
+    }
+
+    function toggleCurrentLike(e) {
+      if (e) e.stopPropagation();
+      if (!DATA.length || !order.length) return;
+      const dataIdx = order[pos];
+      const item = DATA[dataIdx];
+      if (!item) return;
+      const id = getItemId(item, dataIdx);
+      const willLike = !likedSet.has(id);
+      if (willLike) likedSet.add(id);
+      else likedSet.delete(id);
+      saveLikes();
+      updateLikeButtons(item);
+      updateBrowseFilterUI();
+      if (typeof playTap === 'function') playTap();
+      showShareToast(t(willLike ? 'likeAdded' : 'likeRemoved'));
+      if (browseView && browseView.style.display !== 'none') {
+        searchBrowse(browseInput.value);
+      }
+    }
+
+    if (btnLikeFront) btnLikeFront.addEventListener('click', toggleCurrentLike);
+    if (btnLikeBack) btnLikeBack.addEventListener('click', toggleCurrentLike);
+    if (filterAllBtn) filterAllBtn.addEventListener('click', () => {
+      browseFilter = 'all';
+      updateBrowseFilterUI();
+      searchBrowse(browseInput.value);
+    });
+    if (filterLikedBtn) filterLikedBtn.addEventListener('click', () => {
+      browseFilter = 'liked';
+      updateBrowseFilterUI();
+      searchBrowse(browseInput.value);
+    });
 
     function loadSeen() {
       try {
@@ -2148,6 +2338,7 @@
         }
         btnSpeakFront.style.display = 'none';
         btnSpeakExample.style.display = 'none';
+        updateLikeButtons(null);
         return;
       }
 
@@ -2187,6 +2378,7 @@
       frontExpr.classList.toggle('len-lg', isJaItem && exprLen >= 22);
       frontExpr.textContent = item.e;
       backExpr.textContent = item.e;
+      updateLikeButtons(item);
 
       // Restore normal frontHint text (clear any leftover empty-deck message)
       if (frontHint) {
@@ -3158,19 +3350,25 @@
     }
 
     function searchBrowse(query) {
+      updateBrowseFilterUI();
       const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
+      const baseIndex = browseFilter === 'liked'
+        ? SEARCH_INDEX.filter(entry => likedSet.has(getItemId(entry.item, entry.idx)))
+        : SEARCH_INDEX;
       let itemsToRender = [];
 
       if (!q) {
         browseCountLabel.textContent = currentLang === 'en'
-          ? `All ${DATA.length} expressions`
-          : `전체 ${DATA.length}개 · All ${DATA.length} expressions`;
-        itemsToRender = SEARCH_INDEX;
+          ? `${browseFilter === 'liked' ? 'Favorites' : 'All'} ${baseIndex.length} expression${baseIndex.length === 1 ? '' : 's'}`
+          : (browseFilter === 'liked'
+            ? `❤️ 좋아요 ${baseIndex.length}개 · Favorites`
+            : `전체 ${baseIndex.length}개 · All ${baseIndex.length} expressions`);
+        itemsToRender = baseIndex;
       } else {
         const qTokens = q.split(/\s+/).filter(Boolean);
         const scored = [];
-        for (let i = 0; i < SEARCH_INDEX.length; i++) {
-          const entry = SEARCH_INDEX[i];
+        for (let i = 0; i < baseIndex.length; i++) {
+          const entry = baseIndex[i];
           const allMatch = qTokens.every(tok =>
             entry.tokens.some(t => t.includes(tok)) || entry.fullCorpus.includes(tok)
           );
@@ -3201,18 +3399,21 @@
         return;
       }
       if (itemsToRender.length === 0) {
-        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('noResults')}</div>`;
+        const emptyMsg = (browseFilter === 'liked' && !q) ? t('noLikedResults') : t('noResults');
+        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${emptyMsg}</div>`;
         return;
       }
 
       let html = '';
       itemsToRender.forEach(res => {
         const readingHtml = res.item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${res.item.r}</div>` : '';
+        const likeBadge = likedSet.has(getItemId(res.item, res.idx)) ? `<span class="bc-like" aria-label="Liked">❤️</span>` : '';
         html += `
           <div class="browse-card" data-idx="${res.idx}">
             <div class="bc-title">
               <span class="bc-num">${res.idx + 1}</span>
               <span class="bc-expr">${res.item.e}</span>
+              ${likeBadge}
             </div>
             ${readingHtml}
             <div class="bc-mean kr">${res.item.k}</div>
@@ -3805,6 +4006,8 @@
       }
       if (browseView && browseView.style.display !== 'none') {
         searchBrowse(browseInput.value);
+      } else {
+        updateBrowseFilterUI();
       }
       if (listSheet && listSheet.classList.contains('open')) {
         renderList();
@@ -3843,6 +4046,7 @@
       loadSeen();
       loadKnown();
       loadLeitner();
+      loadLikes();
       loadQuizHistory();
       order = priorityOrder();
       if (preservePosition && prevId) {
