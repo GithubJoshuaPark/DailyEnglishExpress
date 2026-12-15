@@ -940,6 +940,97 @@
     }
 
     /* Modals / Sheets (Quiz, All, Browse) */
+    .hud-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 10px;
+      flex-shrink: 0;
+    }
+    .hud-search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .hud-search-ico {
+      position: absolute;
+      left: 11px;
+      font-size: 13px;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .hud-search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 28px 0 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hud-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    .hud-search-clear {
+      position: absolute;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .hud-search-clear.visible { display: inline-flex; }
+    .hud-filter-chip {
+      appearance: none;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .hud-filter-chip:active { transform: scale(0.95); }
+    .hud-filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .hud-search-input, .hud-filter-chip {
+        background: var(--surface2);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+      .hud-filter-chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0b1412;
+      }
+    }
+
     .sheet-overlay {
       position: fixed;
       top: 0;
@@ -953,10 +1044,27 @@
       justify-content: center;
       backdrop-filter: blur(4px);
     }
+    #browseSheetOverlay { z-index: 120; }
 
     .sheet-overlay.open {
       display: flex;
       animation: fadeIn 0.2s ease;
+    }
+    .sheet-overlay.closing {
+      display: flex;
+      animation: fadeOut 0.2s ease forwards;
+    }
+    .sheet-overlay.closing .sheet {
+      animation: slideDown 0.22s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(0); }
+      to { transform: translateY(100%); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
 
     .sheet {
@@ -1421,6 +1529,15 @@
 
     <!-- Flashcard View -->
     <div id="flashcardView">
+      <div class="hud-search-row" id="hudSearchRow">
+        <div class="hud-search-box">
+          <span class="hud-search-ico" aria-hidden="true">🔍</span>
+          <input type="text" class="hud-search-input" id="hudSearchInput" placeholder="표현·뜻 검색" autocomplete="off" autocapitalize="none" />
+          <button type="button" class="hud-search-clear" id="hudSearchClear" aria-label="검색 지우기">✕</button>
+        </div>
+        <button type="button" class="hud-filter-chip active" id="hudFilterAll">전체</button>
+        <button type="button" class="hud-filter-chip" id="hudFilterLiked">❤️ 0</button>
+      </div>
       <main class="card-scene stagger-in" id="cardScene">
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
           <!-- Front -->
@@ -1526,6 +1643,27 @@
         전체 · All expressions
       </div>
       <div class="browse-card-list" id="browseResults"></div>
+    </div>
+  </div>
+
+  <!-- Browse Bottom Sheet (Triggered from HUD 2nd row) -->
+  <div class="sheet-overlay" id="browseSheetOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="browseSheetTitle">
+      <div class="sheet-header">
+        <div class="sheet-title" id="browseSheetTitle">찾아보기</div>
+        <button type="button" class="btn-close" id="browseSheetCloseBtn">✕</button>
+      </div>
+      <div class="search-box-wrap" style="margin-top:0;">
+        <input type="text" class="search-input-roomy" id="sheetBrowseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
+      </div>
+      <div class="browse-filter-row" id="sheetBrowseFilterRow">
+        <button type="button" class="browse-filter-chip active" id="sheetFilterAllBtn" data-filter="all">전체</button>
+        <button type="button" class="browse-filter-chip" id="sheetFilterLikedBtn" data-filter="liked">❤️ 좋아요 (0)</button>
+      </div>
+      <div class="browse-count-label" id="sheetBrowseCountLabel">전체 · All expressions</div>
+      <div class="sheet-body" style="padding: 0 2px;">
+        <div class="browse-card-list" id="sheetBrowseResults"></div>
+      </div>
     </div>
   </div>
 
@@ -1912,6 +2050,18 @@
     const browseResults = document.getElementById('browseResults');
     const filterAllBtn = document.getElementById('filterAllBtn');
     const filterLikedBtn = document.getElementById('filterLikedBtn');
+    const hudSearchInput = document.getElementById('hudSearchInput');
+    const hudSearchClear = document.getElementById('hudSearchClear');
+    const hudFilterAll = document.getElementById('hudFilterAll');
+    const hudFilterLiked = document.getElementById('hudFilterLiked');
+    const browseSheetOverlay = document.getElementById('browseSheetOverlay');
+    const browseSheetTitle = document.getElementById('browseSheetTitle');
+    const browseSheetCloseBtn = document.getElementById('browseSheetCloseBtn');
+    const sheetBrowseInput = document.getElementById('sheetBrowseInput');
+    const sheetFilterAllBtn = document.getElementById('sheetFilterAllBtn');
+    const sheetFilterLikedBtn = document.getElementById('sheetFilterLikedBtn');
+    const sheetBrowseCountLabel = document.getElementById('sheetBrowseCountLabel');
+    const sheetBrowseResults = document.getElementById('sheetBrowseResults');
     const btnLikeFront = document.getElementById('btnLikeFront');
     const btnLikeBack = document.getElementById('btnLikeBack');
     const quizSheet = document.getElementById('quizSheet');
@@ -2061,6 +2211,22 @@
         filterLikedBtn.textContent = t('browseFilterLiked').replace('{n}', String(likedSet.size));
         filterLikedBtn.classList.toggle('active', browseFilter === 'liked');
       }
+      if (sheetFilterAllBtn) {
+        sheetFilterAllBtn.textContent = t('browseFilterAll');
+        sheetFilterAllBtn.classList.toggle('active', browseFilter === 'all');
+      }
+      if (sheetFilterLikedBtn) {
+        sheetFilterLikedBtn.textContent = t('browseFilterLiked').replace('{n}', String(likedSet.size));
+        sheetFilterLikedBtn.classList.toggle('active', browseFilter === 'liked');
+      }
+      if (hudFilterAll) {
+        hudFilterAll.textContent = t('browseFilterAll');
+        hudFilterAll.classList.toggle('active', browseFilter === 'all');
+      }
+      if (hudFilterLiked) {
+        hudFilterLiked.textContent = `❤️ ${likedSet.size}`;
+        hudFilterLiked.classList.toggle('active', browseFilter === 'liked');
+      }
     }
 
     function toggleCurrentLike(e) {
@@ -2081,6 +2247,9 @@
       if (browseView && browseView.style.display !== 'none') {
         searchBrowse(browseInput.value);
       }
+      if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {
+        searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
+      }
     }
 
     if (btnLikeFront) btnLikeFront.addEventListener('click', toggleCurrentLike);
@@ -2094,6 +2263,16 @@
       browseFilter = 'liked';
       updateBrowseFilterUI();
       searchBrowse(browseInput.value);
+    });
+    if (sheetFilterAllBtn) sheetFilterAllBtn.addEventListener('click', () => {
+      browseFilter = 'all';
+      updateBrowseFilterUI();
+      searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
+    });
+    if (sheetFilterLikedBtn) sheetFilterLikedBtn.addEventListener('click', () => {
+      browseFilter = 'liked';
+      updateBrowseFilterUI();
+      searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
     });
 
     function loadSeen() {
@@ -3349,7 +3528,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function searchBrowse(query) {
+    function renderBrowseInto(query, targetResultsEl, targetCountEl, onCardSelect) {
       updateBrowseFilterUI();
       const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
       const baseIndex = browseFilter === 'liked'
@@ -3358,7 +3537,7 @@
       let itemsToRender = [];
 
       if (!q) {
-        browseCountLabel.textContent = currentLang === 'en'
+        targetCountEl.textContent = currentLang === 'en'
           ? `${browseFilter === 'liked' ? 'Favorites' : 'All'} ${baseIndex.length} expression${baseIndex.length === 1 ? '' : 's'}`
           : (browseFilter === 'liked'
             ? `❤️ 좋아요 ${baseIndex.length}개 · Favorites`
@@ -3389,18 +3568,18 @@
         scored.sort((a, b) => b.score - a.score);
         itemsToRender = scored;
 
-        browseCountLabel.textContent = currentLang === 'en'
+        targetCountEl.textContent = currentLang === 'en'
           ? `${itemsToRender.length} expression${itemsToRender.length === 1 ? '' : 's'} found`
           : `검색 결과 ${itemsToRender.length}개 · ${itemsToRender.length} found`;
       }
 
       if (!DATA.length) {
-        browseResults.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('emptyList')}</div>`;
+        targetResultsEl.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('emptyList')}</div>`;
         return;
       }
       if (itemsToRender.length === 0) {
         const emptyMsg = (browseFilter === 'liked' && !q) ? t('noLikedResults') : t('noResults');
-        browseResults.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${emptyMsg}</div>`;
+        targetResultsEl.innerHTML = `<div style="padding: 32px 20px; text-align:center; color:var(--muted); font-weight:600;">${emptyMsg}</div>`;
         return;
       }
 
@@ -3420,17 +3599,109 @@
           </div>
         `;
       });
-      browseResults.innerHTML = html;
+      targetResultsEl.innerHTML = html;
 
-      browseResults.querySelectorAll('.browse-card').forEach(el => {
+      targetResultsEl.querySelectorAll('.browse-card').forEach(el => {
         el.addEventListener('click', () => {
           const targetDataIdx = parseInt(el.dataset.idx, 10);
-          const foundPos = order.indexOf(targetDataIdx);
-          if (foundPos !== -1) pos = foundPos;
-          openFlashcardView();
-          renderCard(false);
-          if (!isFlipped) flipCard();
+          onCardSelect(targetDataIdx);
         });
+      });
+    }
+
+    function searchBrowse(query) {
+      renderBrowseInto(query, browseResults, browseCountLabel, (targetDataIdx) => {
+        const foundPos = order.indexOf(targetDataIdx);
+        if (foundPos !== -1) pos = foundPos;
+        openFlashcardView();
+        renderCard(false);
+        if (!isFlipped) flipCard();
+      });
+    }
+
+    function searchBrowseInSheet(query) {
+      if (!sheetBrowseResults || !sheetBrowseCountLabel) return;
+      renderBrowseInto(query, sheetBrowseResults, sheetBrowseCountLabel, (targetDataIdx) => {
+        const foundPos = order.indexOf(targetDataIdx);
+        if (foundPos !== -1) pos = foundPos;
+        closeBrowseSheet();
+        renderCard(true);
+      });
+    }
+
+    function openBrowseSheet(initialQuery) {
+      if (!browseSheetOverlay) return;
+      stopSpeaking();
+      browseSheetOverlay.classList.remove('closing');
+      browseSheetOverlay.classList.add('open');
+      if (sheetBrowseInput && typeof initialQuery === 'string') {
+        sheetBrowseInput.value = initialQuery;
+      }
+      searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
+    }
+
+    function closeBrowseSheet() {
+      if (!browseSheetOverlay || !browseSheetOverlay.classList.contains('open')) return;
+      browseSheetOverlay.classList.add('closing');
+      setTimeout(() => {
+        browseSheetOverlay.classList.remove('open', 'closing');
+      }, 210);
+    }
+
+    if (hudSearchInput) {
+      hudSearchInput.addEventListener('input', (e) => {
+        const val = e.target.value || '';
+        if (hudSearchClear) hudSearchClear.classList.toggle('visible', val.length > 0);
+        if (sheetBrowseInput) sheetBrowseInput.value = val;
+        if (val.trim().length > 0) {
+          openBrowseSheet(val);
+        } else if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {
+          searchBrowseInSheet('');
+        }
+      });
+      hudSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          openBrowseSheet(hudSearchInput.value || '');
+        }
+      });
+    }
+    if (hudSearchClear) {
+      hudSearchClear.addEventListener('click', () => {
+        if (hudSearchInput) hudSearchInput.value = '';
+        hudSearchClear.classList.remove('visible');
+        if (sheetBrowseInput) sheetBrowseInput.value = '';
+        if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {
+          searchBrowseInSheet('');
+        }
+      });
+    }
+    if (hudFilterAll) {
+      hudFilterAll.addEventListener('click', () => {
+        browseFilter = 'all';
+        updateBrowseFilterUI();
+        openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
+      });
+    }
+    if (hudFilterLiked) {
+      hudFilterLiked.addEventListener('click', () => {
+        browseFilter = 'liked';
+        updateBrowseFilterUI();
+        openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
+      });
+    }
+    if (sheetBrowseInput) {
+      sheetBrowseInput.addEventListener('input', (e) => {
+        const val = e.target.value || '';
+        if (hudSearchInput) hudSearchInput.value = val;
+        if (hudSearchClear) hudSearchClear.classList.toggle('visible', val.length > 0);
+        searchBrowseInSheet(val);
+      });
+    }
+    if (browseSheetCloseBtn) browseSheetCloseBtn.addEventListener('click', closeBrowseSheet);
+    if (browseSheetOverlay) {
+      browseSheetOverlay.addEventListener('click', (e) => {
+        if (e.target === browseSheetOverlay) closeBrowseSheet();
       });
     }
 
@@ -3956,6 +4227,9 @@
         browseHeading.textContent = 'Browse';
         browseDesc.innerHTML = 'Can\'t recall the exact expression? Search by related keywords or situation.<br />Ex: nervous, stuck, secret, comparison';
         browseInput.placeholder = 'Search by keyword · Search';
+        if (browseSheetTitle) browseSheetTitle.textContent = 'Browse';
+        if (sheetBrowseInput) sheetBrowseInput.placeholder = 'Search by keyword · Search';
+        if (hudSearchInput) hudSearchInput.placeholder = 'Search expressions';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
         if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
@@ -3971,6 +4245,9 @@
         browseHeading.textContent = '検索';
         browseDesc.innerHTML = '思い浮かぶキーワードで表現を探せます。<br />例: 緊張 · 秘密 · nervous';
         browseInput.placeholder = 'キーワードで検索';
+        if (browseSheetTitle) browseSheetTitle.textContent = '検索';
+        if (sheetBrowseInput) sheetBrowseInput.placeholder = 'キーワードで検索';
+        if (hudSearchInput) hudSearchInput.placeholder = '表現・意味を検索';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '英語';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '日本語';
@@ -3986,6 +4263,9 @@
         browseHeading.textContent = '찾아보기';
         browseDesc.innerHTML = '그게 뭐였더라... 아리까리할 때, 기억나는 연관 단어로 찾아보세요.<br />예: 긴장 · 곤란 · 비밀 · nervous';
         browseInput.placeholder = '연관 단어로 검색 · Search';
+        if (browseSheetTitle) browseSheetTitle.textContent = '찾아보기';
+        if (sheetBrowseInput) sheetBrowseInput.placeholder = '연관 단어로 검색 · Search';
+        if (hudSearchInput) hudSearchInput.placeholder = '표현·뜻 검색';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
@@ -4008,6 +4288,9 @@
         searchBrowse(browseInput.value);
       } else {
         updateBrowseFilterUI();
+      }
+      if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {
+        searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
       }
       if (listSheet && listSheet.classList.contains('open')) {
         renderList();
@@ -4203,7 +4486,7 @@
       window.pklFontSizeCtrl = window.PickleFontSize.mount('.topbar-actions', {
         insertBefore: '#langCycleBtn',
         storageKey: 'dee:font-size-step',
-        exclude: ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
+        exclude: ['.topbar', '.hud-search-row', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
         getLang: function () { return typeof currentLang !== 'undefined' ? currentLang : 'ko'; },
         onChange: function () { if (typeof playTap === 'function') playTap(); }
       });
