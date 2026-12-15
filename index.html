@@ -107,10 +107,12 @@
       touch-action: manipulation;
     }
 
+    html {
+      background: var(--bg);
+    }
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
       color: var(--ink);
       font-family: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -118,6 +120,35 @@
       touch-action: manipulation;
       overflow-x: hidden;
       min-height: 100dvh;
+    }
+    body {
+      background: transparent;
+      position: relative;
+    }
+    .bg-thumb-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: url('assets/og-thumbnail.png?v=2') center center / cover no-repeat;
+    }
+    .bg-glass-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      background: rgba(246, 247, 249, 0.72);
+      transition: background 0.22s ease;
+    }
+    html[data-theme="dark"] .bg-glass-layer {
+      background: rgba(15, 18, 24, 0.80);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .bg-glass-layer {
+        background: rgba(15, 18, 24, 0.80);
+      }
     }
 
     button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .btn-share {
@@ -491,7 +522,9 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.86);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(140%);
       border-radius: 28px;
       padding: 24px 22px;
       box-shadow: var(--shadow);
@@ -603,6 +636,9 @@
     }
     .btn-shuffle {
       color: var(--accent);
+    }
+    html[data-theme="dark"] .face {
+      background: rgba(23, 28, 36, 0.84);
     }
     html[data-theme="dark"] .face::before {
       background: rgba(255, 255, 255, 0.035);
@@ -1539,6 +1575,8 @@
   </style>
 </head>
 <body>
+  <div class="bg-thumb-layer" aria-hidden="true"></div>
+  <div class="bg-glass-layer" aria-hidden="true"></div>
   <div class="wrap">
     <!-- Top bar -->
     <header class="topbar stagger-in">
