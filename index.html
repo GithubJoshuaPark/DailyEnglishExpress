@@ -1149,8 +1149,13 @@
 
     .sheet-body {
       overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
       flex: 1;
+      min-width: 0;
+      width: 100%;
       padding-right: 4px;
       padding-bottom: 24px;
     }
@@ -1407,6 +1412,10 @@
       flex-direction: column;
       gap: 12px;
       padding-bottom: 40px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
     }
 
     .browse-card {
@@ -1415,9 +1424,12 @@
       border-radius: 16px;
       padding: 16px 18px;
       cursor: pointer;
-      touch-action: manipulation;
+      touch-action: pan-y;
       -webkit-user-select: none;
       user-select: none;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
       display: flex;
       flex-direction: column;
@@ -1444,6 +1456,13 @@
       display: flex;
       align-items: baseline;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .browse-card .bc-expr {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .browse-card .bc-num {
@@ -1460,6 +1479,9 @@
       color: var(--accent);
       line-height: 1.4;
       margin-top: 2px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     /* Reduced motion override */
