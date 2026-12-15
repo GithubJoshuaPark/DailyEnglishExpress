@@ -51,7 +51,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #0f1218;
         --surface: #171c24;
         --surface2: #1e242f;
@@ -66,6 +66,40 @@
         --shadow: 0 16px 40px rgba(0, 0, 0, .4);
       }
     }
+    html[data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #171c24;
+      --surface2: #1e242f;
+      --ink: #eef1f6;
+      --muted: #9aa3b2;
+      --line: #2a313d;
+      --accent: #3ec9ae;
+      --accent-soft: #17352f;
+      --on-accent: #0b201b;
+      --bad: #ff8a7a;
+      --bad-soft: #3d2226;
+      --shadow: 0 16px 40px rgba(0, 0, 0, .4);
+    }
+    .btn-theme {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-theme:active { transform: scale(0.92); }
 
     * {
       box-sizing: border-box;
@@ -550,22 +584,21 @@
       border-color: rgba(15, 118, 110, 0.38);
       color: var(--accent);
     }
-    @media (prefers-color-scheme: dark) {
-      .face::before {
-        background: rgba(255, 255, 255, 0.035);
-      }
-      .card-action-btn, .btn-like {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.14);
-      }
-      .btn-like.liked {
-        background: rgba(239, 68, 68, 0.18);
-        border-color: rgba(239, 68, 68, 0.45);
-      }
-      .btn-know.known {
-        background: rgba(20, 184, 166, 0.18);
-        border-color: rgba(20, 184, 166, 0.45);
-      }
+    html[data-theme="dark"] .face::before {
+      background: rgba(255, 255, 255, 0.035);
+    }
+    html[data-theme="dark"] .card-action-btn,
+    html[data-theme="dark"] .btn-like {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    html[data-theme="dark"] .btn-like.liked {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    html[data-theme="dark"] .btn-know.known {
+      background: rgba(20, 184, 166, 0.18);
+      border-color: rgba(20, 184, 166, 0.45);
     }
 
     .face-front .expr-main {
@@ -726,14 +759,12 @@
       margin-top: 2px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .example-box {
-        border-color: rgba(62, 201, 174, 0.28);
-        border-left-color: var(--accent);
-      }
-      .btn-listen {
-        border-color: rgba(62, 201, 174, 0.32);
-      }
+    html[data-theme="dark"] .example-box {
+      border-color: rgba(62, 201, 174, 0.28);
+      border-left-color: var(--accent);
+    }
+    html[data-theme="dark"] .btn-listen {
+      border-color: rgba(62, 201, 174, 0.32);
     }
 
     .example-header {
@@ -791,11 +822,9 @@
       transform: scale(1.06);
     }
 
-    @media (prefers-color-scheme: dark) {
-      .btn-copy-ex {
-        background: rgba(20, 26, 36, 0.72);
-        border-color: rgba(62, 201, 174, 0.34);
-      }
+    html[data-theme="dark"] .btn-copy-ex {
+      background: rgba(20, 26, 36, 0.72);
+      border-color: rgba(62, 201, 174, 0.34);
     }
 
     /* Common Bottom Dock Layout */
@@ -1050,16 +1079,15 @@
       border-color: var(--accent);
       color: #fff;
     }
-    @media (prefers-color-scheme: dark) {
-      .hud-search-input, .hud-filter-chip {
-        background: var(--surface2);
-        border-color: rgba(255, 255, 255, 0.1);
-      }
-      .hud-filter-chip.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #0b1412;
-      }
+    html[data-theme="dark"] .hud-search-input,
+    html[data-theme="dark"] .hud-filter-chip {
+      background: var(--surface2);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html[data-theme="dark"] .hud-filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1412;
     }
 
     .sheet-overlay {
@@ -1351,16 +1379,14 @@
       border-color: var(--accent);
       color: #fff;
     }
-    @media (prefers-color-scheme: dark) {
-      .browse-filter-chip {
-        background: var(--surface2);
-        border-color: rgba(255, 255, 255, 0.1);
-      }
-      .browse-filter-chip.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #0b1412;
-      }
+    html[data-theme="dark"] .browse-filter-chip {
+      background: var(--surface2);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html[data-theme="dark"] .browse-filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1412;
     }
     .browse-card .bc-like {
       margin-left: auto;
@@ -1384,10 +1410,8 @@
       -webkit-appearance: none;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .search-input-roomy {
-        background: var(--surface2);
-      }
+    html[data-theme="dark"] .search-input-roomy {
+      background: var(--surface2);
     }
 
     .search-input-roomy:focus {
@@ -1436,11 +1460,9 @@
       gap: 4px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .browse-card {
-        background: var(--surface2);
-        border-color: rgba(255, 255, 255, 0.08);
-      }
+    html[data-theme="dark"] .browse-card {
+      background: var(--surface2);
+      border-color: rgba(255, 255, 255, 0.08);
     }
 
     .browse-card:active {
@@ -1505,6 +1527,9 @@
       </div>
       <div class="topbar-actions">
         <!-- Language Switcher mounted by PickleLangToggle (한/En/日) -->
+
+        <!-- Theme Toggle Button (Light/Dark) -->
+        <button type="button" class="btn-theme" id="themeToggleBtn" aria-label="화이트/블랙 테마 전환" title="테마 전환">☀️</button>
 
         <!-- Share Button -->
         <button type="button" class="btn-share" id="shareBtn" aria-label="공유 링크 복사" title="공유하기">
@@ -2070,6 +2095,38 @@
     const btnNext = document.getElementById('btnNext');
 
     // Menu Elements
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const KEY_THEME = 'english-expressions-practice:theme';
+    function applyTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      if (themeToggleBtn) {
+        themeToggleBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+        themeToggleBtn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0f1218' : '#f6f7f9');
+    }
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(KEY_THEME); } catch (_) {}
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
+    })();
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(KEY_THEME, next); } catch (_) {}
+        if (typeof playTap === 'function') playTap();
+      });
+    }
+
     const moreBtn = document.getElementById('moreBtn');
     const moreMenu = document.getElementById('moreMenu');
     const menuCards = document.getElementById('menuCards');
