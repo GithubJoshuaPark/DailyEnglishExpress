@@ -1116,6 +1116,87 @@
       "w": "Comes from the final total at the bottom of a financial statement; in conversation, it cuts straight to what really matters.",
       "x": "“Bottom line, we need to focus on quality before adding more features.”",
       "keywords": "bottom line conclusion takeaway 결론 핵심 요점 최종"
+    },
+    {
+      "id": "125",
+      "e": "A while ago",
+      "m": "Some time in the past, usually not very recent, without specifying an exact date.",
+      "k": "얼마 전에 · 꽤 전에",
+      "w": "A relaxed, everyday way to place an event in the past without needing to remember whether it was weeks or months ago.",
+      "x": "“I read that book a while ago, and I still remember the ending.”",
+      "keywords": "a while ago past time 얼마전 예전 과거 시간"
+    },
+    {
+      "id": "126",
+      "e": "The other day",
+      "m": "A few days ago; recently.",
+      "k": "며칠 전에 · 요전에",
+      "w": "Refers to a specific recent day—usually within the last week or two—when you don't need to name Tuesday or Wednesday.",
+      "x": "“I ran into an old friend from college the other day.”",
+      "keywords": "the other day recently few days ago 며칠전 요전 최근"
+    },
+    {
+      "id": "127",
+      "e": "Back then",
+      "m": "At that particular time in the past that you are talking about.",
+      "k": "그 당시에는 · 그때는",
+      "w": "Transports the listener straight back to an earlier era, job, or stage of life you just mentioned.",
+      "x": "“We didn't have smartphones back then, so we used paper maps.”",
+      "keywords": "back then past memories 그당시 그때 예전 시절"
+    },
+    {
+      "id": "128",
+      "e": "For a while",
+      "m": "For a noticeable period of time, neither super brief nor permanent.",
+      "k": "한동안 · 당분간 · 잠시 동안",
+      "w": "Works for both past stretches ('I lived there for a while') and near-future plans ('I'll stay here for a while').",
+      "x": "“Let's rest here for a while before we keep walking.”",
+      "keywords": "for a while duration period 한동안 당분간 잠시 동안"
+    },
+    {
+      "id": "129",
+      "e": "Sooner or later",
+      "m": "Eventually; at some point in the future, even if you don't know when.",
+      "k": "조만간 · 언젠가는 · 결국에는",
+      "w": "Carries a sense of inevitability—whether it takes days or months, it is bound to happen.",
+      "x": "“If you keep practicing every morning, you'll feel comfortable sooner or later.”",
+      "keywords": "sooner or later eventually future 조만간 언젠가 결국"
+    },
+    {
+      "id": "130",
+      "e": "In a bit",
+      "m": "In a short while; very soon.",
+      "k": "잠시 후에 · 곧 · 이따가",
+      "w": "Friendly and natural for wrapping up a quick chat or letting someone know you'll be right back.",
+      "x": "“I'll grab a cup of coffee and join the meeting in a bit.”",
+      "keywords": "in a bit soon shortly 잠시후 곧 이따가"
+    },
+    {
+      "id": "131",
+      "e": "So far",
+      "m": "Up until now; from the beginning up to the present moment.",
+      "k": "지금까지 · 여태까지",
+      "w": "Great for progress updates at work or in daily life, leaving room for what still comes next.",
+      "x": "“So far, we've finished three steps of the project without any issues.”",
+      "keywords": "so far until now progress 지금까지 여태 현재"
+    },
+    {
+      "id": "132",
+      "e": "At first",
+      "m": "In the beginning; before things changed or became clearer.",
+      "k": "처음에는 · 애초에는",
+      "w": "Almost always sets up a contrast between how something seemed at the start and how it turned out later.",
+      "x": "“At first, the new tool felt unfamiliar, but now it saves me a lot of time.”",
+      "keywords": "at first beginning start 처음 시작 초기 변화"
+    },
+    {
+      "id": "133",
+      "e": "In the end",
+      "m": "Finally; after everything has happened or been considered.",
+      "k": "결국에는 · 마침내",
+      "w": "Brings a story or decision to its final outcome after all the twists, effort, or debate.",
+      "x": "“We tried several designs, and in the end, the simplest one worked best.”",
+      "keywords": "in the end finally outcome 결국 마침내 최종 결과"
     }
   ]
 }
