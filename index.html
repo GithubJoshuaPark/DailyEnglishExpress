@@ -2795,11 +2795,11 @@
         }
       } else {
         if (currentLang === 'ja') {
-          primaryBtnKr.textContent = '次へ ➡️';
+          primaryBtnKr.textContent = '次へ';
         } else if (currentLang === 'en') {
-          primaryBtnKr.textContent = 'Next ➡️';
+          primaryBtnKr.textContent = 'Next';
         } else {
-          primaryBtnKr.textContent = '다음 ➡️';
+          primaryBtnKr.textContent = '다음';
         }
       }
       if (primaryBtnEn) primaryBtnEn.textContent = '';
@@ -4768,6 +4768,7 @@
   </script>
   <script src="assets/lang-cycle-toggle.js"></script>
   <script src="assets/font-size-toggle.js"></script>
+  <script src="assets/prj-btn-style.js"></script>
   <script>
     if (window.PickleLangToggle) {
       window.pklLangCtrl = window.PickleLangToggle.mount('.topbar-actions', {
@@ -4789,6 +4790,13 @@
         exclude: ['.topbar', '.hud-search-row', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
         getLang: function () { return typeof currentLang !== 'undefined' ? currentLang : 'ko'; },
         onChange: function () { if (typeof playTap === 'function') playTap(); }
+      });
+    }
+    if (window.PrjBtnStyle) {
+      window.PrjBtnStyle.init({
+        selector: 'button',
+        primarySelector: '.btn-primary',
+        soundEnabled: function () { return typeof soundEnabled === 'boolean' ? soundEnabled : true; }
       });
     }
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
