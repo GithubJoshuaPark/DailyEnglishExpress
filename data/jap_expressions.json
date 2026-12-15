@@ -290,6 +290,86 @@
       "w": "[おすし先生] い형용사 ちいさい(작다)로 명사 みかん(귤)을 꾸며 주는 따라 말하기 연습 문장이에요.",
       "x": "これは甘くてちいさいみかんです。",
       "keywords": "형용사 작다 귤 미깡 따라말하기 chiisai mikan small mandarin"
+    },
+    {
+      "id": "30",
+      "e": "あらう（洗う）",
+      "r": "arau",
+      "m": "To wash",
+      "k": "씻다",
+      "w": "[Sushiman Japanese] 요리 전 손을 씻거나 야채·쌀을 물에 씻을 때 쓰는 기본 동사예요.",
+      "x": "料理の前に、よく手をあらいます。",
+      "keywords": "요리 씻다 세척 손 야채 아라우 arau wash cooking"
+    },
+    {
+      "id": "31",
+      "e": "きる（切る）",
+      "r": "kiru",
+      "m": "To cut",
+      "k": "자르다 / 썰다",
+      "w": "[Sushiman Japanese] 칼로 채소나 고기, 생선을 썰고 자를 때 쓰는 요리 동사예요.",
+      "x": "野菜を小さくきってください。",
+      "keywords": "요리 자르다 썰다 칼 채소 키루 kiru cut slice"
+    },
+    {
+      "id": "32",
+      "e": "まぜる（混ぜる）",
+      "r": "mazeru",
+      "m": "To mix",
+      "k": "섞다 / 비비다",
+      "w": "[Sushiman Japanese] 여러 재료나 양념을 골고루 섞거나 저을 때 쓰는 동사예요.",
+      "x": "卵と砂糖をよくまぜます。",
+      "keywords": "요리 섞다 비비다 반죽 양념 마제루 mazeru mix stir"
+    },
+    {
+      "id": "33",
+      "e": "やく（焼く）",
+      "r": "yaku",
+      "m": "To grill / bake",
+      "k": "굽다",
+      "w": "[Sushiman Japanese] 고기·생선을 불에 굽거나 빵·쿠키를 오븐에 구울 때 폭넓게 써요.",
+      "x": "フライパンで魚をやきます。",
+      "keywords": "요리 굽다 구이 생선 고기 야쿠 yaku grill bake"
+    },
+    {
+      "id": "34",
+      "e": "のせる（乗せる）",
+      "r": "noseru",
+      "m": "To put on top",
+      "k": "올리다 / 얹다",
+      "w": "[Sushiman Japanese] 밥이나 접시 위에 토핑·재료를 올려놓을 때 쓰는 동사예요.",
+      "x": "ご飯の上に刺身をのせます。",
+      "keywords": "요리 올리다 얹다 토핑 밥 노세루 noseru top put"
+    },
+    {
+      "id": "35",
+      "e": "つける（付ける・漬ける）",
+      "r": "tsukeru",
+      "m": "To dip",
+      "k": "찍다 / 담그다",
+      "w": "[Sushiman Japanese] 스시나 튀김을 간장·소스에 살짝 찍어 먹을 때 꼭 쓰는 동사예요.",
+      "x": "お寿司に醤油をつけて食べます。",
+      "keywords": "요리 찍다 간장 소스 스시 츠케루 tsukeru dip sauce"
+    },
+    {
+      "id": "36",
+      "e": "まく（巻く）",
+      "r": "maku",
+      "m": "To roll",
+      "k": "말다",
+      "w": "[Sushiman Japanese] 김밥·마키(巻き)처럼 김이나 달걀로 돌돌 말 때 쓰는 동사예요.",
+      "x": "海苔でご飯をきれいにまきます。",
+      "keywords": "요리 말다 김밥 마키 초밥 마쿠 maku roll maki"
+    },
+    {
+      "id": "37",
+      "e": "にぎる（握る）",
+      "r": "nigiru",
+      "m": "To press (by hand)",
+      "k": "쥐다 / 주무르다",
+      "w": "[Sushiman Japanese] 니기리(握り) 스시처럼 손으로 밥을 꾹 쥐어 모양을 잡을 때 써요.",
+      "x": "職人が手で寿司をにぎります。",
+      "keywords": "요리 쥐다 니기리 스시 초밥 니기루 nigiru press sushi"
     }
   ]
 }
