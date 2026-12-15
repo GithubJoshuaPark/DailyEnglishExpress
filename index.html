@@ -473,6 +473,10 @@
     .card-flipper.flipped {
       transform: rotateY(180deg);
     }
+    .card-flipper:not(.flipped) .face-back,
+    .card-flipper.flipped .face-front {
+      pointer-events: none;
+    }
 
     .card-flipper.btn-pressed {
       transform: scale(0.985);
