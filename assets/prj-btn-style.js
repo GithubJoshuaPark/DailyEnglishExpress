@@ -1,5 +1,5 @@
 /*!
- * PrjBtnStyle — Shared Glassmorphism + Water-Skipping Ripple + Sol(G5) Tone
+ * PrjBtnStyle — Clear Glassmorphism + Tactile Key-Feel + 3-Skip Water Ripple + Sol(G5) Tone
  * Usage:
  *   PrjBtnStyle.init({
  *     selector: 'button',
@@ -27,65 +27,106 @@
     style.textContent = [
       '.prj-btn {',
       '  overflow: hidden;',
-      '  -webkit-backdrop-filter: blur(12px) saturate(160%);',
-      '  backdrop-filter: blur(12px) saturate(160%);',
-      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 4px 14px rgba(15, 23, 42, 0.06);',
-      '  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;',
+      '  -webkit-backdrop-filter: blur(16px) saturate(185%);',
+      '  backdrop-filter: blur(16px) saturate(185%);',
+      '  box-shadow:',
+      '    inset 0 1.5px 1px rgba(255, 255, 255, 0.88),',
+      '    inset 0 -1px 1px rgba(15, 23, 42, 0.06),',
+      '    0 6px 18px rgba(15, 23, 42, 0.08);',
+      '  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.16s ease, background 0.18s ease, border-color 0.18s ease;',
       '}',
       '.prj-btn:not(.prj-btn-primary):not(.active):not(.liked):not(.known):not(.btn-more):not(.deck-btn.active):not(.btn-listen):not(.menu-item) {',
-      '  background: rgba(255, 255, 255, 0.68);',
-      '  border-color: rgba(255, 255, 255, 0.72);',
+      '  background: linear-gradient(135deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.38) 100%);',
+      '  border-color: rgba(255, 255, 255, 0.78);',
       '}',
       '.prj-btn.prj-btn-primary {',
-      '  background: rgba(11, 143, 122, 0.88);',
-      '  border: 1px solid rgba(255, 255, 255, 0.28);',
-      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 22px rgba(11, 143, 122, 0.24);',
+      '  background: linear-gradient(135deg, rgba(16, 168, 144, 0.88) 0%, rgba(9, 132, 113, 0.78) 100%);',
+      '  border: 1px solid rgba(255, 255, 255, 0.38);',
+      '  box-shadow:',
+      '    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),',
+      '    inset 0 -2px 4px rgba(0, 45, 38, 0.18),',
+      '    0 8px 24px rgba(11, 143, 122, 0.28);',
       '}',
       '.prj-btn.active, .prj-btn.deck-btn.active {',
-      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px rgba(11, 143, 122, 0.20);',
+      '  box-shadow:',
+      '    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),',
+      '    0 5px 16px rgba(11, 143, 122, 0.22);',
       '}',
       'html[data-theme="dark"] .prj-btn {',
-      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.30);',
+      '  box-shadow:',
+      '    inset 0 1.5px 1px rgba(255, 255, 255, 0.24),',
+      '    inset 0 -1px 1px rgba(0, 0, 0, 0.32),',
+      '    0 6px 20px rgba(0, 0, 0, 0.36);',
       '}',
       'html[data-theme="dark"] .prj-btn:not(.prj-btn-primary):not(.active):not(.liked):not(.known):not(.btn-more):not(.deck-btn.active):not(.btn-listen):not(.menu-item) {',
-      '  background: rgba(30, 36, 47, 0.66);',
-      '  border-color: rgba(255, 255, 255, 0.14);',
+      '  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.09) 100%);',
+      '  border-color: rgba(255, 255, 255, 0.22);',
       '}',
       'html[data-theme="dark"] .prj-btn.prj-btn-primary {',
-      '  background: rgba(62, 201, 174, 0.88);',
-      '  border: 1px solid rgba(255, 255, 255, 0.24);',
-      '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px rgba(62, 201, 174, 0.22);',
+      '  background: linear-gradient(135deg, rgba(72, 214, 186, 0.88) 0%, rgba(44, 176, 150, 0.78) 100%);',
+      '  border: 1px solid rgba(255, 255, 255, 0.34);',
+      '  box-shadow:',
+      '    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),',
+      '    inset 0 -2px 4px rgba(0, 38, 32, 0.22),',
+      '    0 8px 24px rgba(62, 201, 174, 0.26);',
       '}',
       '@media (prefers-color-scheme: dark) {',
       '  :root:not([data-theme="light"]) .prj-btn {',
-      '    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.30);',
+      '    box-shadow:',
+      '      inset 0 1.5px 1px rgba(255, 255, 255, 0.24),',
+      '      inset 0 -1px 1px rgba(0, 0, 0, 0.32),',
+      '      0 6px 20px rgba(0, 0, 0, 0.36);',
       '  }',
       '  :root:not([data-theme="light"]) .prj-btn:not(.prj-btn-primary):not(.active):not(.liked):not(.known):not(.btn-more):not(.deck-btn.active):not(.btn-listen):not(.menu-item) {',
-      '    background: rgba(30, 36, 47, 0.66);',
-      '    border-color: rgba(255, 255, 255, 0.14);',
+      '    background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.09) 100%);',
+      '    border-color: rgba(255, 255, 255, 0.22);',
       '  }',
       '}',
-      '.prj-btn:active {',
-      '  transform: scale(0.95);',
+      '.prj-btn:active, .prj-btn.prj-pressed {',
+      '  transform: translateY(1.5px) scale(0.92);',
+      '  box-shadow:',
+      '    inset 0 1px 2px rgba(15, 23, 42, 0.16),',
+      '    0 2px 6px rgba(15, 23, 42, 0.08);',
       '}',
-      '.prj-btn.hud-search-clear:active {',
-      '  transform: translateY(-50%) scale(0.92);',
+      'html[data-theme="dark"] .prj-btn:active, html[data-theme="dark"] .prj-btn.prj-pressed {',
+      '  box-shadow:',
+      '    inset 0 1px 2px rgba(0, 0, 0, 0.42),',
+      '    0 2px 8px rgba(0, 0, 0, 0.28);',
+      '}',
+      '.prj-btn.hud-search-clear:active, .prj-btn.hud-search-clear.prj-pressed {',
+      '  transform: translateY(calc(-50% + 1px)) scale(0.90);',
       '}',
       '.prj-water-ring {',
       '  position: absolute;',
       '  border-radius: 50%;',
       '  pointer-events: none;',
-      '  z-index: 2;',
-      '  border: 1.5px solid rgba(255, 255, 255, 0.72);',
-      '  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(11, 143, 122, 0.12) 55%, rgba(255, 255, 255, 0) 75%);',
+      '  z-index: 3;',
+      '  border: 2.5px solid rgba(255, 255, 255, 0.94);',
+      '  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(11, 143, 122, 0.22) 52%, rgba(255, 255, 255, 0) 76%);',
+      '  box-shadow: 0 0 10px rgba(11, 143, 122, 0.35);',
       '  will-change: transform, opacity;',
       '}',
       '.prj-water-ring-2 {',
-      '  border: 1px solid rgba(11, 143, 122, 0.45);',
+      '  border: 2px solid rgba(11, 143, 122, 0.72);',
+      '  background: radial-gradient(circle, rgba(11, 143, 122, 0.16) 0%, transparent 72%);',
+      '  box-shadow: 0 0 8px rgba(11, 143, 122, 0.28);',
+      '}',
+      '.prj-water-ring-3 {',
+      '  border: 1.5px solid rgba(255, 255, 255, 0.68);',
       '  background: transparent;',
+      '  box-shadow: none;',
+      '}',
+      'html[data-theme="dark"] .prj-water-ring {',
+      '  border-color: rgba(255, 255, 255, 0.90);',
+      '  background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(62, 201, 174, 0.28) 52%, rgba(255, 255, 255, 0) 76%);',
+      '  box-shadow: 0 0 12px rgba(62, 201, 174, 0.45);',
       '}',
       'html[data-theme="dark"] .prj-water-ring-2 {',
-      '  border-color: rgba(62, 201, 174, 0.55);',
+      '  border-color: rgba(62, 201, 174, 0.85);',
+      '  background: radial-gradient(circle, rgba(62, 201, 174, 0.20) 0%, transparent 72%);',
+      '}',
+      'html[data-theme="dark"] .prj-water-ring-3 {',
+      '  border-color: rgba(255, 255, 255, 0.62);',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -122,7 +163,6 @@
     ensureRunning(ctx, function (c) {
       try {
         var t0 = c.currentTime;
-        // Sol (G5 = 783.99 Hz) + soft G6 harmonic (1567.98 Hz)
         var osc1 = c.createOscillator();
         var osc2 = c.createOscillator();
         var gain1 = c.createGain();
@@ -134,12 +174,12 @@
         osc2.frequency.setValueAtTime(1567.98, t0);
 
         gain1.gain.setValueAtTime(0.0001, t0);
-        gain1.gain.exponentialRampToValueAtTime(0.11, t0 + 0.008);
-        gain1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+        gain1.gain.exponentialRampToValueAtTime(0.12, t0 + 0.008);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
 
         gain2.gain.setValueAtTime(0.0001, t0);
-        gain2.gain.exponentialRampToValueAtTime(0.032, t0 + 0.006);
-        gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+        gain2.gain.exponentialRampToValueAtTime(0.036, t0 + 0.006);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
 
         osc1.connect(gain1);
         gain1.connect(c.destination);
@@ -147,11 +187,19 @@
         gain2.connect(c.destination);
 
         osc1.start(t0);
-        osc1.stop(t0 + 0.14);
+        osc1.stop(t0 + 0.15);
         osc2.start(t0);
-        osc2.stop(t0 + 0.09);
+        osc2.stop(t0 + 0.10);
       } catch (_) {}
     });
+  }
+
+  function triggerKeyFeel(btn) {
+    if (!btn || !btn.isConnected) return;
+    btn.classList.add('prj-pressed');
+    setTimeout(function () {
+      btn.classList.remove('prj-pressed');
+    }, 115);
   }
 
   function spawnWaterSkip(btn, clientX, clientY) {
@@ -161,32 +209,40 @@
 
     var x = (typeof clientX === 'number' && clientX > 0) ? (clientX - rect.left) : (rect.width / 2);
     var y = (typeof clientY === 'number' && clientY > 0) ? (clientY - rect.top) : (rect.height / 2);
-    var maxDim = Math.max(rect.width, rect.height, 44);
-    var size = Math.round(maxDim * 1.45);
+    var maxDim = Math.max(rect.width, rect.height, 48);
+    var size = Math.round(maxDim * 1.55);
 
-    [0, 75].forEach(function (delay, idx) {
+    var skips = [
+      { cls: 'prj-water-ring', delay: 0, dur: 580, endScale: 1.15, startOp: 0.96 },
+      { cls: 'prj-water-ring prj-water-ring-2', delay: 90, dur: 700, endScale: 1.42, startOp: 0.85 },
+      { cls: 'prj-water-ring prj-water-ring-3', delay: 180, dur: 820, endScale: 1.68, startOp: 0.72 }
+    ];
+
+    skips.forEach(function (cfg) {
       var ring = document.createElement('span');
-      ring.className = idx === 0 ? 'prj-water-ring' : 'prj-water-ring prj-water-ring-2';
+      ring.className = cfg.cls;
       ring.style.width = size + 'px';
       ring.style.height = size + 'px';
       ring.style.left = x + 'px';
       ring.style.top = y + 'px';
-      ring.style.transform = 'translate3d(-50%, -50%, 0) scale(0.08)';
+      ring.style.transform = 'translate3d(-50%, -50%, 0) scale(0.06)';
+      ring.style.opacity = String(cfg.startOp);
       btn.appendChild(ring);
 
       if (typeof ring.animate === 'function') {
         var anim = ring.animate([
-          { transform: 'translate3d(-50%, -50%, 0) scale(0.08)', opacity: idx === 0 ? 0.85 : 0.65 },
-          { transform: 'translate3d(-50%, -50%, 0) scale(' + (idx === 0 ? 1.15 : 1.45) + ')', opacity: 0 }
+          { transform: 'translate3d(-50%, -50%, 0) scale(0.06)', opacity: cfg.startOp },
+          { transform: 'translate3d(-50%, -50%, 0) scale(' + (cfg.endScale * 0.55) + ')', opacity: cfg.startOp * 0.72, offset: 0.42 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(' + cfg.endScale + ')', opacity: 0 }
         ], {
-          duration: idx === 0 ? 440 : 580,
-          delay: delay,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          duration: cfg.dur,
+          delay: cfg.delay,
+          easing: 'cubic-bezier(0.18, 0.88, 0.32, 1)',
           fill: 'forwards'
         });
         anim.onfinish = function () { ring.remove(); };
       } else {
-        setTimeout(function () { ring.remove(); }, 620);
+        setTimeout(function () { ring.remove(); }, cfg.dur + cfg.delay + 50);
       }
     });
   }
@@ -208,6 +264,7 @@
     btn.addEventListener('pointerdown', function (e) {
       if (btn.disabled) return;
       lastPtrAt = Date.now();
+      triggerKeyFeel(btn);
       spawnWaterSkip(btn, e.clientX, e.clientY);
       if (typeof opts.soundEnabled === 'function' ? opts.soundEnabled() : !!opts.soundEnabled) {
         playSolTone();
@@ -217,6 +274,7 @@
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
       if (Date.now() - lastPtrAt < 350) return;
+      triggerKeyFeel(btn);
       spawnWaterSkip(btn);
       if (typeof opts.soundEnabled === 'function' ? opts.soundEnabled() : !!opts.soundEnabled) {
         playSolTone();
