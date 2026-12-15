@@ -14,6 +14,7 @@
   var DEFAULTS = {
     selector: 'button',
     primarySelector: '.btn-primary',
+    iconSelector: '.card-action-btn, .btn-like, .btn-share, .btn-theme, .btn-dock-sub, .btn-dock-copy, .btn-arrow, .btn-close',
     soundEnabled: function () { return true; }
   };
 
@@ -97,6 +98,23 @@
       '}',
       '.prj-btn.hud-search-clear:active, .prj-btn.hud-search-clear.prj-pressed {',
       '  transform: translateY(calc(-50% + 1px)) scale(0.90);',
+      '}',
+      '.prj-btn-icon {',
+      '  padding: 0;',
+      '  border-radius: 999px;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  line-height: 1;',
+      '}',
+      '.prj-btn-icon svg {',
+      '  width: 54%;',
+      '  height: 54%;',
+      '  min-width: 18px;',
+      '  min-height: 18px;',
+      '  display: block;',
+      '  flex-shrink: 0;',
+      '  transition: transform 0.18s ease, fill 0.18s ease, stroke 0.18s ease;',
       '}',
       '.prj-water-ring {',
       '  position: absolute;',
@@ -260,6 +278,9 @@
     btn.classList.add('prj-btn');
     if (opts.primarySelector && btn.matches(opts.primarySelector)) {
       btn.classList.add('prj-btn-primary');
+    }
+    if (opts.iconSelector && btn.matches(opts.iconSelector)) {
+      btn.classList.add('prj-btn-icon');
     }
 
     var lastPtrAt = 0;
