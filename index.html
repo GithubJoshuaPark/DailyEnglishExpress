@@ -558,6 +558,7 @@
     .card-action-btn, .btn-like {
       width: 36px;
       height: 36px;
+      padding: 0;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -565,23 +566,38 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
       line-height: 1;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
-      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .card-action-btn svg, .btn-like svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+      transition: transform 0.18s ease, fill 0.18s ease, stroke 0.18s ease;
     }
     .card-action-btn:active, .btn-like:active { transform: scale(0.88); }
     .btn-like.liked {
-      background: rgba(239, 68, 68, 0.11);
-      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
       color: #ef4444;
     }
+    .btn-like.liked svg path {
+      fill: #ef4444;
+      stroke: #ef4444;
+    }
     .btn-know.known {
-      background: var(--accent-soft);
-      border-color: rgba(15, 118, 110, 0.38);
+      background: rgba(11, 143, 122, 0.16);
+      border-color: rgba(11, 143, 122, 0.46);
+      color: var(--accent);
+    }
+    .btn-know.known svg circle {
+      fill: rgba(11, 143, 122, 0.18);
+    }
+    .btn-shuffle {
       color: var(--accent);
     }
     html[data-theme="dark"] .face::before {
@@ -1600,9 +1616,15 @@
           <!-- Front -->
           <div class="face face-front" id="cardFront">
             <div class="card-top-actions card-top-actions-front no-flip">
-              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeFront" aria-label="좋아요" aria-pressed="false">🤍</button>
-              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowFront" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">☑️</button>
-              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleFront" aria-label="섞기" title="카드 섞기">🔀</button>
+              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeFront" aria-label="좋아요" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowFront" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>
+              </button>
+              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleFront" aria-label="섞기" title="카드 섞기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
             </div>
             <span class="tag-seen" id="tagSeen">SEEN</span>
             <div class="expr-reading" id="frontReading"></div>
@@ -1622,9 +1644,15 @@
           <!-- Back -->
           <div class="face face-back" id="cardBack">
             <div class="card-top-actions card-top-actions-back no-flip">
-              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeBack" aria-label="좋아요" aria-pressed="false">🤍</button>
-              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowBack" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">☑️</button>
-              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleBack" aria-label="섞기" title="카드 섞기">🔀</button>
+              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeBack" aria-label="좋아요" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowBack" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>
+              </button>
+              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleBack" aria-label="섞기" title="카드 섞기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
             </div>
             <div>
               <div class="expr-title" id="backExpr">What's the T?</div>
@@ -2339,14 +2367,12 @@
         if (!btn) return;
         btn.style.display = item ? 'inline-flex' : 'none';
         btn.classList.toggle('liked', isLiked);
-        btn.textContent = isLiked ? '❤️' : '🤍';
         btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
       });
       [btnKnowFront, btnKnowBack].forEach(btn => {
         if (!btn) return;
         btn.style.display = item ? 'inline-flex' : 'none';
         btn.classList.toggle('known', isKnown);
-        btn.textContent = isKnown ? '✅' : '☑️';
         btn.setAttribute('aria-pressed', isKnown ? 'true' : 'false');
       });
       [btnShuffleFront, btnShuffleBack].forEach(btn => {
