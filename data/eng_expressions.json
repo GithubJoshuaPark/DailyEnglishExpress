@@ -1008,6 +1008,114 @@
       "w": "Instead of walking step-by-step through the evidence, you 'leap' straight to the final verdict.",
       "x": "“Let's hear her side of the story before we jump to conclusions.”",
       "keywords": "jump conclusions judge quickly assumption 성급 단정 오해 섣부른"
+    },
+    {
+      "id": "113",
+      "e": "For what it's worth",
+      "m": "Used to offer a piece of information or an opinion that may or may not be helpful, without sounding pushy.",
+      "k": "참고로 말하면 · 도움이 될진 모르겠지만",
+      "w": "Softens your advice by saying 'take this for whatever value it has to you,' making you sound considerate in meetings or casual chats.",
+      "x": "“For what it's worth, I think your presentation was really clear.”",
+      "keywords": "for what it's worth opinion advice 참고 조언 의견 말하자면"
+    },
+    {
+      "id": "114",
+      "e": "Come to think of it",
+      "m": "Used when you suddenly remember or realize something while speaking.",
+      "k": "생각해 보니까 · 그러고 보니",
+      "w": "Shows a live realization mid-conversation, like a lightbulb turning on right as you talk.",
+      "x": "“Come to think of it, I haven't heard back from the client yet.”",
+      "keywords": "come to think of it realize remember 생각 문득 그러고보니 기억"
+    },
+    {
+      "id": "115",
+      "e": "Now that you mention it",
+      "m": "Used when someone else's remark reminds you of something or makes you notice a detail you overlooked.",
+      "k": "듣고 보니 · 네가 말하니까 생각나는데",
+      "w": "Acknowledges the other person's point smoothly and connects your own memory or observation to what they just said.",
+      "x": "“Now that you mention it, the office does feel a bit colder today.”",
+      "keywords": "now that you mention it remind agree 듣고보니 말하니 생각 공감"
+    },
+    {
+      "id": "116",
+      "e": "That being said",
+      "m": "Used to introduce a contrasting point, caveat, or exception after stating something positive or true.",
+      "k": "그렇긴 하지만 · 그럼에도 불구하고",
+      "w": "A polished, natural bridge—common in both meetings and casual talk—to pivot without dismissing what came before.",
+      "x": "“The timeline is tight. That being said, I still think we can hit the deadline.”",
+      "keywords": "that being said however contrast 그렇지만 그럼에도 반면 전환"
+    },
+    {
+      "id": "117",
+      "e": "If anything",
+      "m": "Used to suggest that the truth may even lean in the opposite or stronger direction than what was just said.",
+      "k": "오히려 · 차라리 (오히려 그 반대)",
+      "w": "Gently corrects an assumption or sharpens your point by saying 'if there's any difference at all, it's actually this way.'",
+      "x": "“I'm not tired—if anything, I feel more energized after the walk.”",
+      "keywords": "if anything rather actually 오히려 차라리 반대 강조"
+    },
+    {
+      "id": "118",
+      "e": "Anyway",
+      "m": "Used to return to the main topic after a digression, or to wrap up and move on to something else.",
+      "k": "그건 그렇고 · 어쨌든 (화제 전환)",
+      "w": "The simplest, most natural reset button in spoken English to steer a rambling chat back on track.",
+      "x": "“Anyway, let's get back to what we were planning for Friday.”",
+      "keywords": "anyway transition topic move on 어쨌든 그건그렇고 화제 전환"
+    },
+    {
+      "id": "119",
+      "e": "Either way",
+      "m": "Used to say that the result or your decision stays the same regardless of which option happens.",
+      "k": "어쨌든 · 어느 쪽이든",
+      "w": "Shows flexibility or finality by pointing out that both paths lead to the same outcome.",
+      "x": "“We can meet online or in person—either way works for me.”",
+      "keywords": "either way both regardless 어느쪽 어쨌든 상관없다 결론"
+    },
+    {
+      "id": "120",
+      "e": "Speaking of which",
+      "m": "Used to bring up a new point that connects directly to something just mentioned.",
+      "k": "그 얘기 나온 김에 · 말이 나왔으니 말인데",
+      "w": "Keeps conversation flowing effortlessly by latching onto the last keyword someone said.",
+      "x": "“We're almost out of coffee. Speaking of which, did anyone order more beans?”",
+      "keywords": "speaking of which topic connect 얘기 나온김에 관련 연결"
+    },
+    {
+      "id": "121",
+      "e": "Long story short",
+      "m": "Used before giving a brief summary of a complicated or long event, skipping the minor details.",
+      "k": "간단히 말하면 · 요약하자면",
+      "w": "Signals to listeners that you're respecting their time by jumping straight to the punchline.",
+      "x": "“Long story short, we fixed the bug ten minutes before the demo.”",
+      "keywords": "long story short summary brief 간단히 요약 결론 줄여서"
+    },
+    {
+      "id": "122",
+      "e": "Not gonna lie",
+      "m": "Used in casual speech to admit an honest feeling or reaction, especially something slightly surprising.",
+      "k": "솔직히 · 거짓말 안 하고 진짜로",
+      "w": "Casual, candid, and super common in everyday conversation when you want to sound genuine (often abbreviated as NGL in texts).",
+      "x": "“Not gonna lie, I was a little nervous before the presentation.”",
+      "keywords": "not gonna lie tbh honest 솔직히 진짜 거짓말 진심"
+    },
+    {
+      "id": "123",
+      "e": "So here's the thing",
+      "m": "Used to draw attention right before explaining the real issue, key point, or twist in a situation.",
+      "k": "그래서 말인데 · 사실은 말이야 (핵심 꺼내기)",
+      "w": "Sets the stage and gets people leaning in before you deliver the important part of your update.",
+      "x": "“So here's the thing—the vendor can't ship the parts until next Tuesday.”",
+      "keywords": "so here's the thing point explain 그래서말인데 사실 핵심 요점"
+    },
+    {
+      "id": "124",
+      "e": "Bottom line",
+      "m": "Used to state the most important conclusion, practical takeaway, or final decision.",
+      "k": "결론은 · 핵심은 (요점 정리)",
+      "w": "Comes from the final total at the bottom of a financial statement; in conversation, it cuts straight to what really matters.",
+      "x": "“Bottom line, we need to focus on quality before adding more features.”",
+      "keywords": "bottom line conclusion takeaway 결론 핵심 요점 최종"
     }
   ]
 }
