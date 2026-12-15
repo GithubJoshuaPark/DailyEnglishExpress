@@ -1542,11 +1542,11 @@
       <div class="hud-search-row" id="hudSearchRow">
         <div class="hud-search-box">
           <span class="hud-search-ico" aria-hidden="true">🔍</span>
-          <input type="text" class="hud-search-input" id="hudSearchInput" placeholder="표현·뜻 검색" autocomplete="off" autocapitalize="none" />
+          <input type="text" class="hud-search-input" id="hudSearchInput" placeholder="표현·뜻·초성 검색" autocomplete="off" autocapitalize="none" />
           <button type="button" class="hud-search-clear" id="hudSearchClear" aria-label="검색 지우기">✕</button>
         </div>
-        <button type="button" class="hud-filter-chip active" id="hudFilterAll">전체</button>
-        <button type="button" class="hud-filter-chip" id="hudFilterLiked">❤️ 0</button>
+        <button type="button" class="hud-filter-chip active" id="hudDeckCycleBtn" title="조회 언어 순환 (ALL / EN / JP)">🌐 ALL</button>
+        <button type="button" class="hud-filter-chip" id="hudFilterLiked" title="좋아요 필터">❤️ 0</button>
       </div>
       <main class="card-scene stagger-in" id="cardScene">
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
@@ -1675,6 +1675,7 @@
         <input type="text" class="search-input-roomy" id="sheetBrowseInput" placeholder="연관 단어로 검색 · Search" autocomplete="off" autocapitalize="none" />
       </div>
       <div class="browse-filter-row" id="sheetBrowseFilterRow">
+        <button type="button" class="browse-filter-chip active" id="sheetDeckCycleBtn" title="조회 언어 순환">🌐 ALL</button>
         <button type="button" class="browse-filter-chip active" id="sheetFilterAllBtn" data-filter="all">전체</button>
         <button type="button" class="browse-filter-chip" id="sheetFilterLikedBtn" data-filter="liked">❤️ 좋아요 (0)</button>
       </div>
@@ -2079,12 +2080,13 @@
     const filterLikedBtn = document.getElementById('filterLikedBtn');
     const hudSearchInput = document.getElementById('hudSearchInput');
     const hudSearchClear = document.getElementById('hudSearchClear');
-    const hudFilterAll = document.getElementById('hudFilterAll');
+    const hudDeckCycleBtn = document.getElementById('hudDeckCycleBtn');
     const hudFilterLiked = document.getElementById('hudFilterLiked');
     const browseSheetOverlay = document.getElementById('browseSheetOverlay');
     const browseSheetTitle = document.getElementById('browseSheetTitle');
     const browseSheetCloseBtn = document.getElementById('browseSheetCloseBtn');
     const sheetBrowseInput = document.getElementById('sheetBrowseInput');
+    const sheetDeckCycleBtn = document.getElementById('sheetDeckCycleBtn');
     const sheetFilterAllBtn = document.getElementById('sheetFilterAllBtn');
     const sheetFilterLikedBtn = document.getElementById('sheetFilterLikedBtn');
     const sheetBrowseCountLabel = document.getElementById('sheetBrowseCountLabel');
@@ -2203,6 +2205,35 @@
     // --- LocalStorage Likes Management (per-deck item.id) ---
     let likedSet = new Set();
     let browseFilter = 'all';
+    let browseDeckScope = 'all'; // 'all' | 'en' | 'ja'
+    const DECK_CYCLE_ORDER = ['all', 'en', 'ja'];
+    const DECK_CYCLE_LABELS = { all: '🌐 ALL', en: '🇺🇸 EN', ja: '🇯🇵 JP' };
+    const DECK_ITEMS_CACHE = { en: [], ja: [] };
+    const DECK_LIKES_CACHE = { en: new Set(), ja: new Set() };
+
+    function getDeckLikesSet(deck) {
+      if (deck === currentDeck) return likedSet;
+      return DECK_LIKES_CACHE[deck] || new Set();
+    }
+
+    function syncAllDeckLikesFromStorage() {
+      ['en', 'ja'].forEach(d => {
+        try {
+          const key = getDeckConfig(d).likesKey;
+          const raw = localStorage.getItem(key);
+          const arr = raw ? JSON.parse(raw) : [];
+          DECK_LIKES_CACHE[d] = new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch (_) {
+          DECK_LIKES_CACHE[d] = new Set();
+        }
+      });
+    }
+
+    function cycleBrowseDeckScope() {
+      const curIdx = DECK_CYCLE_ORDER.indexOf(browseDeckScope);
+      browseDeckScope = DECK_CYCLE_ORDER[(curIdx + 1) % DECK_CYCLE_ORDER.length];
+      updateBrowseFilterUI();
+    }
 
     function loadLikes() {
       try {
@@ -2295,9 +2326,13 @@
         sheetFilterLikedBtn.textContent = t('browseFilterLiked').replace('{n}', String(likedSet.size));
         sheetFilterLikedBtn.classList.toggle('active', browseFilter === 'liked');
       }
-      if (hudFilterAll) {
-        hudFilterAll.textContent = t('browseFilterAll');
-        hudFilterAll.classList.toggle('active', browseFilter === 'all');
+      if (hudDeckCycleBtn) {
+        hudDeckCycleBtn.textContent = DECK_CYCLE_LABELS[browseDeckScope] || '🌐 ALL';
+        hudDeckCycleBtn.classList.toggle('active', true);
+      }
+      if (sheetDeckCycleBtn) {
+        sheetDeckCycleBtn.textContent = DECK_CYCLE_LABELS[browseDeckScope] || '🌐 ALL';
+        sheetDeckCycleBtn.classList.toggle('active', true);
       }
       if (hudFilterLiked) {
         hudFilterLiked.textContent = `❤️ ${likedSet.size}`;
@@ -3544,20 +3579,68 @@
 
     listCloseBtn.addEventListener('click', () => listSheet.classList.remove('open'));
 
-    // --- Pre-tokenized Search Index & Browse Dedicated View ---
-    function tokenizeText(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/[’']/g, "'")
-        .replace(/[“”".,!?;:()\-—/·]/g, ' ')
-        .split(/\s+/)
-        .filter(Boolean);
+    // --- Pre-tokenized Search Index & Language-Agnostic Token Query ---
+    const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    function getKoreanChosung(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          out += CHOSUNG_LIST[Math.floor((code - 0xAC00) / 588)];
+        } else if (/[ㄱ-ㅎ]/.test(str[i])) {
+          out += str[i];
+        }
+      }
+      return out;
     }
 
-    let SEARCH_INDEX = [];
-    function buildSearchIndex() {
-      SEARCH_INDEX = DATA.map((item, idx) => {
-        const kwRaw = BROWSE_KEYWORDS[idx];
+    function isChosungQuery(q) {
+      return /^[ㄱ-ㅎ]+$/.test(q);
+    }
+
+    function stripKoSuffix(tok) {
+      const m = tok.match(/^([가-힣]{1,}?)(?:은|는|이|가|을|를|에|에서|으로|로|와|과|도|만|까지|부터|처럼|하다|한다|했다|해요|어요|아요|입니다|습니다|니다|다|요|고|며|서)$/);
+      return m && m[1].length >= 1 ? m[1] : '';
+    }
+
+    function stripEnStem(tok) {
+      if (tok.length <= 4) return '';
+      if (tok.endsWith('ing')) return tok.slice(0, -3);
+      if (tok.endsWith('ied')) return tok.slice(0, -3) + 'y';
+      if (tok.endsWith('ed')) return tok.slice(0, -2);
+      if (tok.endsWith('es')) return tok.slice(0, -2);
+      if (tok.endsWith('s') && !tok.endsWith('ss')) return tok.slice(0, -1);
+      return '';
+    }
+
+    function tokenizeText(str) {
+      const base = String(str || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/[“”".,!?;:()\-—/·（）「」『』【】、。・〜！？\[\]]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+      const expanded = [];
+      for (let i = 0; i < base.length; i++) {
+        const tok = base[i];
+        expanded.push(tok);
+        const koRoot = stripKoSuffix(tok);
+        if (koRoot && koRoot !== tok) expanded.push(koRoot);
+        const enRoot = stripEnStem(tok);
+        if (enRoot && enRoot !== tok) expanded.push(enRoot);
+        if (tok.length >= 2 && /[\u3040-\u30ff\u4e00-\u9faf가-힣]/.test(tok)) {
+          for (let j = 0; j < tok.length - 1; j++) {
+            expanded.push(tok.slice(j, j + 2));
+          }
+        }
+      }
+      return expanded;
+    }
+
+    function buildIndexForDeck(deck, items) {
+      const flag = deck === 'ja' ? '🇯🇵' : '🇺🇸';
+      return (items || []).map((item, idx) => {
+        const kwRaw = item.keywords || (deck === currentDeck ? BROWSE_KEYWORDS[idx] : '');
         const kw = Array.isArray(kwRaw) ? kwRaw.join(' ') : (kwRaw || '');
         const tokens = Array.from(new Set([
           ...tokenizeText(item.e),
@@ -3568,16 +3651,63 @@
           ...tokenizeText(item.x),
           ...tokenizeText(kw)
         ]));
+        const koChosung = [
+          getKoreanChosung(item.k || ''),
+          getKoreanChosung(kw)
+        ].filter(Boolean).join(' ');
         return {
+          deck,
+          deckFlag: flag,
           idx,
+          id: getItemId(item, idx),
           item,
-          exprLower: item.e.toLowerCase().replace(/[’']/g, "'"),
-          koLower: item.k.toLowerCase(),
+          exprLower: (item.e || '').toLowerCase().replace(/[’']/g, "'"),
+          koLower: (item.k || '').toLowerCase(),
           kwLower: kw.toLowerCase(),
+          chosung: koChosung,
           tokens,
           fullCorpus: tokens.join(' ')
         };
       });
+    }
+
+    let SEARCH_INDEX = [];
+    let ALL_SEARCH_INDEX = [];
+    function buildSearchIndex() {
+      DECK_ITEMS_CACHE[currentDeck] = DATA;
+      SEARCH_INDEX = buildIndexForDeck(currentDeck, DATA);
+      ALL_SEARCH_INDEX = [
+        ...buildIndexForDeck('en', DECK_ITEMS_CACHE.en),
+        ...buildIndexForDeck('ja', DECK_ITEMS_CACHE.ja)
+      ];
+    }
+
+    async function preloadOtherDeckForSearch() {
+      const otherDeck = currentDeck === 'en' ? 'ja' : 'en';
+      if (DECK_ITEMS_CACHE[otherDeck] && DECK_ITEMS_CACHE[otherDeck].length) return;
+      const cfg = getDeckConfig(otherDeck);
+      try {
+        const raw = localStorage.getItem(cfg.cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+            DECK_ITEMS_CACHE[otherDeck] = parsed.items;
+            buildSearchIndex();
+          }
+        }
+      } catch (_) {}
+      try {
+        const resp = await fetch(`${cfg.dataFile}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const payload = await resp.json();
+        if (payload && Array.isArray(payload.items)) {
+          DECK_ITEMS_CACHE[otherDeck] = payload.items;
+          try {
+            localStorage.setItem(cfg.cacheKey, JSON.stringify({ version: payload.version || '1.0', items: payload.items }));
+          } catch (_) {}
+          buildSearchIndex();
+        }
+      } catch (_) {}
     }
 
     function openBrowseView() {
@@ -3597,12 +3727,16 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function renderBrowseInto(query, targetResultsEl, targetCountEl, onCardSelect) {
+    function renderBrowseInto(query, targetResultsEl, targetCountEl, onCardSelect, useAllDecks = false) {
       updateBrowseFilterUI();
+      syncAllDeckLikesFromStorage();
       const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
-      const baseIndex = browseFilter === 'liked'
-        ? SEARCH_INDEX.filter(entry => likedSet.has(getItemId(entry.item, entry.idx)))
+      const sourcePool = useAllDecks
+        ? (browseDeckScope === 'all' ? ALL_SEARCH_INDEX : ALL_SEARCH_INDEX.filter(e => e.deck === browseDeckScope))
         : SEARCH_INDEX;
+      const baseIndex = browseFilter === 'liked'
+        ? sourcePool.filter(entry => getDeckLikesSet(entry.deck).has(entry.id))
+        : sourcePool;
       let itemsToRender = [];
 
       if (!q) {
@@ -3613,25 +3747,38 @@
             : `전체 ${baseIndex.length}개 · All ${baseIndex.length} expressions`);
         itemsToRender = baseIndex;
       } else {
-        const qTokens = q.split(/\s+/).filter(Boolean);
+        const rawTokens = q.split(/\s+/).filter(Boolean);
+        const qTokens = rawTokens.map(tok => {
+          const koR = stripKoSuffix(tok);
+          const enR = stripEnStem(tok);
+          return koR || enR || tok;
+        });
         const scored = [];
         for (let i = 0; i < baseIndex.length; i++) {
           const entry = baseIndex[i];
-          const allMatch = qTokens.every(tok =>
-            entry.tokens.some(t => t.includes(tok)) || entry.fullCorpus.includes(tok)
-          );
+          const allMatch = qTokens.every((tok, tIdx) => {
+            const rawTok = rawTokens[tIdx];
+            if (isChosungQuery(rawTok)) {
+              return entry.chosung.includes(rawTok);
+            }
+            return entry.tokens.some(t => t.includes(tok))
+              || entry.fullCorpus.includes(tok)
+              || (rawTok !== tok && entry.fullCorpus.includes(rawTok));
+          });
           if (allMatch) {
             let score = 0;
             if (entry.exprLower.startsWith(q)) score += 40;
             else if (entry.exprLower.includes(q)) score += 30;
             if (entry.koLower.includes(q)) score += 25;
             if (entry.kwLower.includes(q)) score += 20;
-            qTokens.forEach(tok => {
-              if (entry.tokens.some(t => t === tok)) score += 15;
+            qTokens.forEach((tok, tIdx) => {
+              const rawTok = rawTokens[tIdx];
+              if (isChosungQuery(rawTok) && entry.chosung.includes(rawTok)) score += 18;
+              else if (entry.tokens.some(t => t === tok)) score += 15;
               else if (entry.tokens.some(t => t.startsWith(tok))) score += 10;
             });
             score += 5;
-            scored.push({ idx: entry.idx, item: entry.item, score });
+            scored.push({ deck: entry.deck, deckFlag: entry.deckFlag, idx: entry.idx, id: entry.id, item: entry.item, score });
           }
         }
         scored.sort((a, b) => b.score - a.score);
@@ -3642,7 +3789,7 @@
           : `검색 결과 ${itemsToRender.length}개 · ${itemsToRender.length} found`;
       }
 
-      if (!DATA.length) {
+      if (!baseIndex.length && !ALL_SEARCH_INDEX.length) {
         targetResultsEl.innerHTML = `<div style="padding: 48px 20px; text-align:center; color:var(--muted); font-weight:600;">${t('emptyList')}</div>`;
         return;
       }
@@ -3655,11 +3802,12 @@
       let html = '';
       itemsToRender.forEach(res => {
         const readingHtml = res.item.r ? `<div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:2px;">${res.item.r}</div>` : '';
-        const likeBadge = likedSet.has(getItemId(res.item, res.idx)) ? `<span class="bc-like" aria-label="Liked">❤️</span>` : '';
+        const likeBadge = getDeckLikesSet(res.deck).has(res.id) ? `<span class="bc-like" aria-label="Liked">❤️</span>` : '';
+        const deckPill = useAllDecks && browseDeckScope === 'all' ? `<span style="font-size:12px;margin-right:4px;">${res.deckFlag}</span>` : '';
         html += `
-          <div class="browse-card" data-idx="${res.idx}">
+          <div class="browse-card" data-idx="${res.idx}" data-deck="${res.deck}">
             <div class="bc-title">
-              <span class="bc-num">${res.idx + 1}</span>
+              ${deckPill}<span class="bc-num">${res.idx + 1}</span>
               <span class="bc-expr">${res.item.e}</span>
               ${likeBadge}
             </div>
@@ -3673,7 +3821,8 @@
       targetResultsEl.querySelectorAll('.browse-card').forEach(el => {
         el.addEventListener('click', () => {
           const targetDataIdx = parseInt(el.dataset.idx, 10);
-          onCardSelect(targetDataIdx);
+          const targetDeck = el.dataset.deck || currentDeck;
+          onCardSelect(targetDataIdx, targetDeck);
         });
       });
     }
@@ -3685,17 +3834,20 @@
         openFlashcardView();
         renderCard(false);
         if (!isFlipped) flipCard();
-      });
+      }, false);
     }
 
     function searchBrowseInSheet(query) {
       if (!sheetBrowseResults || !sheetBrowseCountLabel) return;
-      renderBrowseInto(query, sheetBrowseResults, sheetBrowseCountLabel, (targetDataIdx) => {
+      renderBrowseInto(query, sheetBrowseResults, sheetBrowseCountLabel, async (targetDataIdx, targetDeck) => {
+        closeBrowseSheet();
+        if (targetDeck && targetDeck !== currentDeck) {
+          await switchDeck(targetDeck);
+        }
         const foundPos = order.indexOf(targetDataIdx);
         if (foundPos !== -1) pos = foundPos;
-        closeBrowseSheet();
         renderCard(true);
-      });
+      }, true);
     }
 
     function openBrowseSheet(initialQuery) {
@@ -3745,16 +3897,21 @@
         }
       });
     }
-    if (hudFilterAll) {
-      hudFilterAll.addEventListener('click', () => {
-        browseFilter = 'all';
-        updateBrowseFilterUI();
+    if (hudDeckCycleBtn) {
+      hudDeckCycleBtn.addEventListener('click', () => {
+        cycleBrowseDeckScope();
         openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
+      });
+    }
+    if (sheetDeckCycleBtn) {
+      sheetDeckCycleBtn.addEventListener('click', () => {
+        cycleBrowseDeckScope();
+        searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
       });
     }
     if (hudFilterLiked) {
       hudFilterLiked.addEventListener('click', () => {
-        browseFilter = 'liked';
+        browseFilter = browseFilter === 'liked' ? 'all' : 'liked';
         updateBrowseFilterUI();
         openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
       });
@@ -4298,7 +4455,7 @@
         browseInput.placeholder = 'Search by keyword · Search';
         if (browseSheetTitle) browseSheetTitle.textContent = 'Browse';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'Search by keyword · Search';
-        if (hudSearchInput) hudSearchInput.placeholder = 'Search expressions';
+        if (hudSearchInput) hudSearchInput.placeholder = 'Search / initials';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
         if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
@@ -4316,7 +4473,7 @@
         browseInput.placeholder = 'キーワードで検索';
         if (browseSheetTitle) browseSheetTitle.textContent = '検索';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'キーワードで検索';
-        if (hudSearchInput) hudSearchInput.placeholder = '表現・意味を検索';
+        if (hudSearchInput) hudSearchInput.placeholder = '表現・意味・検索';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '英語';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '日本語';
@@ -4334,7 +4491,7 @@
         browseInput.placeholder = '연관 단어로 검색 · Search';
         if (browseSheetTitle) browseSheetTitle.textContent = '찾아보기';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = '연관 단어로 검색 · Search';
-        if (hudSearchInput) hudSearchInput.placeholder = '표현·뜻 검색';
+        if (hudSearchInput) hudSearchInput.placeholder = '표현·뜻·초성 검색';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
         if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
         if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
@@ -4512,6 +4669,7 @@
       updateDeckUI(initDeck);
 
       await loadAndApplyDeck(initDeck);
+      preloadOtherDeckForSearch();
 
       // Check URL parameter (?lang=en / ?lang=ko / ?lang=ja), then saved preference, then browser language
       const paramLang = (urlParams.get('lang') || '').toLowerCase();
