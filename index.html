@@ -498,44 +498,73 @@
       display: inline-block;
     }
 
-    /* Card Like Button (Front & Back) */
-    .btn-like {
+    /* Card Top Header Band & Action Bar (Like, Know, Shuffle - Front & Back) */
+    .face::before {
+      content: "";
       position: absolute;
-      top: 16px;
-      width: 38px;
-      height: 38px;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(15, 118, 110, 0.05);
+      border-bottom: 1px solid var(--line);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .card-top-actions {
+      position: absolute;
+      top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 4;
+    }
+    .card-top-actions-front { left: 16px; }
+    .card-top-actions-back { right: 16px; }
+    .card-action-btn, .btn-like {
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: var(--surface2);
+      background: var(--surface);
       color: var(--muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
       cursor: pointer;
-      z-index: 4;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
       transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s ease, border-color 0.18s ease;
     }
-    .btn-like-front { left: 18px; }
-    .btn-like-back { right: 18px; }
-    .btn-like:active { transform: scale(0.88); }
+    .card-action-btn:active, .btn-like:active { transform: scale(0.88); }
     .btn-like.liked {
       background: rgba(239, 68, 68, 0.11);
       border-color: rgba(239, 68, 68, 0.35);
       color: #ef4444;
     }
+    .btn-know.known {
+      background: var(--accent-soft);
+      border-color: rgba(15, 118, 110, 0.38);
+      color: var(--accent);
+    }
     @media (prefers-color-scheme: dark) {
-      .btn-like {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(255, 255, 255, 0.12);
+      .face::before {
+        background: rgba(255, 255, 255, 0.035);
+      }
+      .card-action-btn, .btn-like {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.14);
       }
       .btn-like.liked {
         background: rgba(239, 68, 68, 0.18);
         border-color: rgba(239, 68, 68, 0.45);
+      }
+      .btn-know.known {
+        background: rgba(20, 184, 166, 0.18);
+        border-color: rgba(20, 184, 166, 0.45);
       }
     }
 
@@ -1484,31 +1513,10 @@
               </button>
             </div>
           </div>
-          <button type="button" class="menu-item" id="menuCards">
-            <span>플래시카드 · Flashcards</span>
-          </button>
           <button type="button" class="menu-item" id="menuQuiz">
             <span>퀴즈 · Quiz</span>
           </button>
-          <button type="button" class="menu-item" id="menuList">
-            <span>전체 · All</span>
-          </button>
-          <button type="button" class="menu-item" id="menuBrowse">
-            <span>찾아보기 · Browse</span>
-          </button>
           <div class="menu-divider"></div>
-          <button type="button" class="menu-item" id="listenBtn">
-            <span>▶ 듣기 · Listen</span>
-          </button>
-          <button type="button" class="menu-item" id="markKnow">
-            <span>✓ 알아요 · I know this</span>
-          </button>
-          <button type="button" class="menu-item" id="markLearn">
-            <span>아직 배우는 중 · Still learning</span>
-          </button>
-          <button type="button" class="menu-item" id="shuffleBtn">
-            <span>⇄ 섞기 · Shuffle</span>
-          </button>
           <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
             <span id="soundLabel">♪ 종이 소리 켜짐 · Page sound on</span>
           </button>
@@ -1542,7 +1550,11 @@
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
           <!-- Front -->
           <div class="face face-front" id="cardFront">
-            <button type="button" class="btn-like btn-like-front no-flip" id="btnLikeFront" aria-label="좋아요" aria-pressed="false">🤍</button>
+            <div class="card-top-actions card-top-actions-front no-flip">
+              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeFront" aria-label="좋아요" aria-pressed="false">🤍</button>
+              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowFront" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">☑️</button>
+              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleFront" aria-label="섞기" title="카드 섞기">🔀</button>
+            </div>
             <span class="tag-seen" id="tagSeen">SEEN</span>
             <div class="expr-reading" id="frontReading"></div>
             <div class="expr-main" id="frontExpr">What's the T?</div>
@@ -1560,7 +1572,11 @@
           </div>
           <!-- Back -->
           <div class="face face-back" id="cardBack">
-            <button type="button" class="btn-like btn-like-back no-flip" id="btnLikeBack" aria-label="좋아요" aria-pressed="false">🤍</button>
+            <div class="card-top-actions card-top-actions-back no-flip">
+              <button type="button" class="card-action-btn btn-like no-flip" id="btnLikeBack" aria-label="좋아요" aria-pressed="false">🤍</button>
+              <button type="button" class="card-action-btn btn-know no-flip" id="btnKnowBack" aria-label="알아요" aria-pressed="false" title="알아요 / 배우는 중">☑️</button>
+              <button type="button" class="card-action-btn btn-shuffle no-flip" id="btnShuffleBack" aria-label="섞기" title="카드 섞기">🔀</button>
+            </div>
             <div>
               <div class="expr-title" id="backExpr">What's the T?</div>
               <div class="expr-reading-back" id="backReading"></div>
@@ -1757,6 +1773,9 @@
         exprCopied: '표현을 복사했어요! 📋',
         likeAdded: '좋아요에 추가했어요 ❤️',
         likeRemoved: '좋아요를 해제했어요',
+        knownAdded: '알아요로 표시했어요 ✅',
+        knownRemoved: '아직 배우는 중으로 돌렸어요',
+        shuffledToast: '카드를 무작위로 섞었어요 🔀',
         browseFilterAll: '전체',
         browseFilterLiked: '❤️ 좋아요 ({n})',
         noLikedResults: '아직 좋아요한 표현이 없어요. 카드의 🤍 버튼을 눌러 보세요!',
@@ -1827,6 +1846,9 @@
         exprCopied: 'Expression copied! 📋',
         likeAdded: 'Added to Favorites ❤️',
         likeRemoved: 'Removed from Favorites',
+        knownAdded: 'Marked as known ✅',
+        knownRemoved: 'Moved back to learning',
+        shuffledToast: 'Cards shuffled 🔀',
         browseFilterAll: 'All',
         browseFilterLiked: '❤️ Favorites ({n})',
         noLikedResults: 'No favorites yet. Tap 🤍 on any card to save it!',
@@ -1897,6 +1919,9 @@
         exprCopied: '表現をコピーしました！ 📋',
         likeAdded: 'お気に入りに追加しました ❤️',
         likeRemoved: 'お気に入りを解除しました',
+        knownAdded: '覚えたに設定しました ✅',
+        knownRemoved: '練習中に戻しました',
+        shuffledToast: 'カードをシャッフルしました 🔀',
         browseFilterAll: 'すべて',
         browseFilterLiked: '❤️ お気に入り ({n})',
         noLikedResults: 'まだお気に入りがありません。カードの 🤍 を押してみてください！',
@@ -2064,6 +2089,10 @@
     const sheetBrowseResults = document.getElementById('sheetBrowseResults');
     const btnLikeFront = document.getElementById('btnLikeFront');
     const btnLikeBack = document.getElementById('btnLikeBack');
+    const btnKnowFront = document.getElementById('btnKnowFront');
+    const btnKnowBack = document.getElementById('btnKnowBack');
+    const btnShuffleFront = document.getElementById('btnShuffleFront');
+    const btnShuffleBack = document.getElementById('btnShuffleBack');
     const quizSheet = document.getElementById('quizSheet');
     const quizBody = document.getElementById('quizBody');
     const quizCloseBtn = document.getElementById('quizCloseBtn');
@@ -2192,7 +2221,9 @@
     }
 
     function updateLikeButtons(item) {
-      const isLiked = !!(item && likedSet.has(getItemId(item, order[pos] || 0)));
+      const itemId = item ? getItemId(item, order[pos] || 0) : null;
+      const isLiked = !!(itemId && likedSet.has(itemId));
+      const isKnown = !!(itemId && knownSet.has(itemId));
       [btnLikeFront, btnLikeBack].forEach(btn => {
         if (!btn) return;
         btn.style.display = item ? 'inline-flex' : 'none';
@@ -2200,6 +2231,49 @@
         btn.textContent = isLiked ? '❤️' : '🤍';
         btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
       });
+      [btnKnowFront, btnKnowBack].forEach(btn => {
+        if (!btn) return;
+        btn.style.display = item ? 'inline-flex' : 'none';
+        btn.classList.toggle('known', isKnown);
+        btn.textContent = isKnown ? '✅' : '☑️';
+        btn.setAttribute('aria-pressed', isKnown ? 'true' : 'false');
+      });
+      [btnShuffleFront, btnShuffleBack].forEach(btn => {
+        if (!btn) return;
+        btn.style.display = item ? 'inline-flex' : 'none';
+      });
+    }
+
+    function toggleCurrentKnow(e) {
+      if (e) e.stopPropagation();
+      if (!order.length) return;
+      const idx = order[pos];
+      const item = DATA[idx];
+      if (!item) return;
+      const id = getItemId(item, idx);
+      const willKnow = !knownSet.has(id);
+      if (willKnow) knownSet.add(id);
+      else knownSet.delete(id);
+      saveKnown();
+      recordLeitner(idx, willKnow);
+      updateLikeButtons(item);
+      if (typeof playTap === 'function') playTap();
+      showShareToast(t(willKnow ? 'knownAdded' : 'knownRemoved'));
+    }
+
+    function shuffleDeckCards(e) {
+      if (e) e.stopPropagation();
+      if (!order.length) return;
+      const newOrder = [...order];
+      for (let i = newOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newOrder[i], newOrder[j]] = [newOrder[j], newOrder[i]];
+      }
+      order = newOrder;
+      pos = 0;
+      renderCard(true);
+      if (typeof playTap === 'function') playTap();
+      showShareToast(t('shuffledToast'));
     }
 
     function updateBrowseFilterUI() {
@@ -2254,6 +2328,10 @@
 
     if (btnLikeFront) btnLikeFront.addEventListener('click', toggleCurrentLike);
     if (btnLikeBack) btnLikeBack.addEventListener('click', toggleCurrentLike);
+    if (btnKnowFront) btnKnowFront.addEventListener('click', toggleCurrentKnow);
+    if (btnKnowBack) btnKnowBack.addEventListener('click', toggleCurrentKnow);
+    if (btnShuffleFront) btnShuffleFront.addEventListener('click', shuffleDeckCards);
+    if (btnShuffleBack) btnShuffleBack.addEventListener('click', shuffleDeckCards);
     if (filterAllBtn) filterAllBtn.addEventListener('click', () => {
       browseFilter = 'all';
       updateBrowseFilterUI();
@@ -2845,7 +2923,7 @@
       }
     });
 
-    menuCards.addEventListener('click', () => {
+    if (menuCards) menuCards.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       openFlashcardView();
       renderCard(false);
@@ -3104,7 +3182,7 @@
       return (item && item.id) ? String(item.id) : String(order[pos] + 1).padStart(2, '0');
     }
 
-    listenBtn.addEventListener('click', () => {
+    if (listenBtn) listenBtn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       if (!DATA.length || !order.length) return;
       const item = DATA[order[pos]];
@@ -3214,7 +3292,7 @@
     }
 
     // I know this / Still learning
-    markKnow.addEventListener('click', () => {
+    if (markKnow) markKnow.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       if (!order.length) return;
       const idx = order[pos];
@@ -3223,7 +3301,7 @@
       recordLeitner(idx, true);
     });
 
-    markLearn.addEventListener('click', () => {
+    if (markLearn) markLearn.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       if (!order.length) return;
       const idx = order[pos];
@@ -3233,18 +3311,7 @@
     });
 
     // Shuffle (Fisher-Yates)
-    shuffleBtn.addEventListener('click', () => {
-      moreMenu.classList.remove('open');
-      if (!order.length) return;
-      const newOrder = [...order];
-      for (let i = newOrder.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [newOrder[i], newOrder[j]] = [newOrder[j], newOrder[i]];
-      }
-      order = newOrder;
-      pos = 0;
-      renderCard(true);
-    });
+    if (shuffleBtn) shuffleBtn.addEventListener('click', shuffleDeckCards);
 
     // Sound toggle
     soundToggle.addEventListener('click', () => {
@@ -3467,7 +3534,7 @@
       });
     }
 
-    menuList.addEventListener('click', () => {
+    if (menuList) menuList.addEventListener('click', () => {
       moreMenu.classList.remove('open');
       renderList();
       listSheet.classList.add('open');
@@ -3705,9 +3772,9 @@
       });
     }
 
-    btnBackToCards.addEventListener('click', openFlashcardView);
-    menuBrowse.addEventListener('click', openBrowseView);
-    browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
+    if (btnBackToCards) btnBackToCards.addEventListener('click', openFlashcardView);
+    if (menuBrowse) menuBrowse.addEventListener('click', openBrowseView);
+    if (browseInput) browseInput.addEventListener('input', (e) => searchBrowse(e.target.value));
 
     // --- Zero-Dependency Client A4 PDF Generator (Multilingual + CJK Wrap) ---
     downloadPdf.addEventListener('click', async () => {
