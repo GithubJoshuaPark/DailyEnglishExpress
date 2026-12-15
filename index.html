@@ -1676,7 +1676,6 @@
       </div>
       <div class="browse-filter-row" id="sheetBrowseFilterRow">
         <button type="button" class="browse-filter-chip active" id="sheetDeckCycleBtn" title="조회 언어 순환">🌐 ALL</button>
-        <button type="button" class="browse-filter-chip active" id="sheetFilterAllBtn" data-filter="all">전체</button>
         <button type="button" class="browse-filter-chip" id="sheetFilterLikedBtn" data-filter="liked">❤️ 좋아요 (0)</button>
       </div>
       <div class="browse-count-label" id="sheetBrowseCountLabel">전체 · All expressions</div>
@@ -2379,13 +2378,8 @@
       updateBrowseFilterUI();
       searchBrowse(browseInput.value);
     });
-    if (sheetFilterAllBtn) sheetFilterAllBtn.addEventListener('click', () => {
-      browseFilter = 'all';
-      updateBrowseFilterUI();
-      searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
-    });
     if (sheetFilterLikedBtn) sheetFilterLikedBtn.addEventListener('click', () => {
-      browseFilter = 'liked';
+      browseFilter = browseFilter === 'liked' ? 'all' : 'liked';
       updateBrowseFilterUI();
       searchBrowseInSheet(sheetBrowseInput ? sheetBrowseInput.value : '');
     });
