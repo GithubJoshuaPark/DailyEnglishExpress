@@ -785,6 +785,204 @@
       display: block;
     }
 
+    /* Similar Expressions Top-3 (Step 3) */
+    .similar-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+    .similar-box.visible {
+      display: block;
+    }
+    .similar-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .similar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .similar-chip .sim-expr {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 195px;
+    }
+    .similar-chip .sim-score {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    /* WordCloud Tree Forest Overlay (Step 4) */
+    #wordCloudView {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 115;
+      flex-direction: column;
+      background: linear-gradient(165deg, rgba(238, 250, 245, 0.96) 0%, rgba(226, 244, 238, 0.94) 55%, rgba(242, 247, 252, 0.96) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+    html[data-theme="dark"] #wordCloudView {
+      background: linear-gradient(165deg, rgba(13, 24, 22, 0.96) 0%, rgba(15, 22, 30, 0.96) 60%, rgba(18, 24, 34, 0.97) 100%);
+    }
+    .wc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+    .wc-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wc-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .wc-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #wordCloudCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .wc-hint-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .wc-hint-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="dark"] .wc-hint-pill {
+      background: rgba(24, 32, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .wc-popover {
+      display: none;
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(52px + env(safe-area-inset-bottom));
+      max-width: 390px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 18px 40px rgba(11, 143, 122, 0.16), 0 4px 14px rgba(15, 23, 42, 0.10);
+      z-index: 4;
+      animation: wcPopIn 0.24s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+    }
+    .wc-popover.open {
+      display: block;
+    }
+    html[data-theme="dark"] .wc-popover {
+      background: rgba(23, 30, 40, 0.90);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+    @keyframes wcPopIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wc-pop-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .wc-pop-expr {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .wc-pop-reading {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .wc-pop-ko {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .wc-pop-en {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .wc-pop-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .wc-pop-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     /* Common Listen Button & Example Box (Touch-Flip Isolated) */
     .btn-listen {
       display: inline-flex;
@@ -1651,6 +1849,9 @@
           <button type="button" class="menu-item" id="menuQuiz">
             <span>퀴즈 · Quiz</span>
           </button>
+          <button type="button" class="menu-item" id="menuWordCloud">
+            <span>🌳 표현 숲 · WordCloud</span>
+          </button>
           <div class="menu-divider"></div>
           <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
             <span id="soundLabel">♪ 종이 소리 켜짐 · Page sound on</span>
@@ -1751,6 +1952,10 @@
                 </div>
               </div>
             </div>
+            <div class="similar-box no-flip" id="backSimilarBox">
+              <div class="sub-heading" id="backSimilarLabel">✨ 비슷한 표현 · Similar</div>
+              <div class="similar-chips" id="backSimilarChips"></div>
+            </div>
             <div class="card-source-footer" id="backSource"></div>
           </div>
         </div>
@@ -1808,6 +2013,38 @@
         전체 · All expressions
       </div>
       <div class="browse-card-list" id="browseResults"></div>
+    </div>
+  </div>
+
+  <!-- WordCloud Tree Forest Page (Step 4) -->
+  <div id="wordCloudView" role="dialog" aria-modal="true" aria-label="표현 숲 WordCloud">
+    <div class="wc-topbar">
+      <button type="button" class="prj-btn" id="wcBackBtn" style="padding:7px 12px;font-size:12.5px;border-radius:999px;">← 돌아가기</button>
+      <div class="wc-title" id="wcTitle">🌳 표현 숲</div>
+      <div class="wc-actions">
+        <button type="button" class="prj-btn" id="wcScopeBtn" style="padding:6px 10px;font-size:12px;border-radius:999px;">🌐 ALL</button>
+        <button type="button" class="prj-btn" id="wcRefreshBtn" title="다른 표현 보기" style="padding:6px 10px;font-size:12px;border-radius:999px;">🍃</button>
+      </div>
+    </div>
+    <div class="wc-stage" id="wcStage">
+      <canvas id="wordCloudCanvas"></canvas>
+      <div class="wc-popover" id="wcPopover">
+        <div class="wc-pop-head">
+          <div class="wc-pop-expr" id="wcPopExpr"></div>
+          <button type="button" class="btn-close" id="wcPopCloseBtn" aria-label="닫기" style="width:26px;height:26px;font-size:13px;">✕</button>
+        </div>
+        <div class="wc-pop-reading" id="wcPopReading"></div>
+        <div class="wc-pop-ko" id="wcPopKo"></div>
+        <div class="wc-pop-en" id="wcPopEn"></div>
+        <div class="wc-pop-links" id="wcPopLinks"></div>
+        <div class="wc-pop-actions">
+          <button type="button" class="prj-btn" id="wcPopListenBtn" style="padding:7px 12px;font-size:12.5px;border-radius:999px;">🔊 듣기</button>
+          <button type="button" class="prj-btn prj-btn-primary" id="wcPopGoBtn" style="padding:7px 14px;font-size:12.5px;border-radius:999px;">카드로 가기 →</button>
+        </div>
+      </div>
+      <div class="wc-hint-bar">
+        <div class="wc-hint-pill" id="wcHintPill">🌿 열매를 탭하면 비슷한 표현 연결 고리가 열려요</div>
+      </div>
     </div>
   </div>
 
@@ -2786,6 +3023,8 @@
           backSourceEmpty.textContent = '';
           backSourceEmpty.classList.remove('visible');
         }
+        const backSimilarEmpty = document.getElementById('backSimilarBox');
+        if (backSimilarEmpty) backSimilarEmpty.classList.remove('visible');
 
         cardPos.textContent = '0 / 0';
         primaryBtnKr.textContent = t('comingSoonKr');
@@ -2884,6 +3123,7 @@
           backSourceEl.classList.remove('visible');
         }
       }
+      renderSimilarChips(item);
 
       tagSeen.classList.toggle('visible', seenArray.includes(getItemId(item, dataIdx)));
 
@@ -3870,32 +4110,85 @@
       ];
     }
 
+    function findExpressionItem(trackId, itemId) {
+      const t = String(trackId || 'en');
+      const pool = (DECK_ITEMS_CACHE[t] && DECK_ITEMS_CACHE[t].length)
+        ? DECK_ITEMS_CACHE[t]
+        : (ALL_UNIFIED_ITEMS || []).filter(x => String(x.trackId || 'en') === t);
+      return pool.find(x => String(x.id) === String(itemId)) || null;
+    }
+
+    function renderSimilarChips(item) {
+      const box = document.getElementById('backSimilarBox');
+      const chipsEl = document.getElementById('backSimilarChips');
+      const labelEl = document.getElementById('backSimilarLabel');
+      if (!box || !chipsEl) return;
+      const sims = Array.isArray(item && item.cosSimilarity) ? item.cosSimilarity.slice(0, 3) : [];
+      if (!sims.length) {
+        chipsEl.innerHTML = '';
+        box.classList.remove('visible');
+        return;
+      }
+      if (labelEl) {
+        labelEl.textContent = currentLang === 'en'
+          ? '✨ Similar Expressions'
+          : (currentLang === 'ja' ? '✨ 似た表現 · Similar' : '✨ 비슷한 표현 · Similar');
+      }
+      chipsEl.innerHTML = '';
+      let rendered = 0;
+      sims.forEach((sim) => {
+        const tId = String(sim.trackId || 'en');
+        const target = findExpressionItem(tId, sim.id);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'prj-btn similar-chip no-flip';
+        const flag = tId === 'ja' ? '🇯🇵' : '🇺🇸';
+        const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
+        btn.innerHTML = `<span aria-hidden="true">${flag}</span><span class="sim-expr"></span><span class="sim-score">${pct}%</span>`;
+        btn.querySelector('.sim-expr').textContent = target.e;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          jumpToExpression(tId, target.id);
+        });
+        chipsEl.appendChild(btn);
+        rendered++;
+      });
+      box.classList.toggle('visible', rendered > 0);
+    }
+
+    async function jumpToExpression(trackId, itemId) {
+      const targetTrack = String(trackId || 'en');
+      const wcView = document.getElementById('wordCloudView');
+      if (wcView && wcView.style.display === 'flex') {
+        closeWordCloud();
+      }
+      if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {
+        closeBrowseSheet();
+      }
+      if (listSheet && listSheet.classList.contains('open')) {
+        listSheet.classList.remove('open');
+      }
+      if (targetTrack !== currentDeck) {
+        await switchDeck(targetTrack);
+      }
+      const idx = DATA.findIndex(it => String(it.id) === String(itemId));
+      if (idx >= 0) {
+        const foundPos = order.indexOf(idx);
+        pos = foundPos >= 0 ? foundPos : 0;
+      }
+      openFlashcardView();
+      renderCard(true);
+      updateStats();
+      if (typeof playTap === 'function') playTap();
+    }
+
     async function preloadOtherDeckForSearch() {
-      const otherDeck = currentDeck === 'en' ? 'ja' : 'en';
-      if (DECK_ITEMS_CACHE[otherDeck] && DECK_ITEMS_CACHE[otherDeck].length) return;
-      const cfg = getDeckConfig(otherDeck);
-      try {
-        const raw = localStorage.getItem(cfg.cacheKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
-            DECK_ITEMS_CACHE[otherDeck] = parsed.items;
-            buildSearchIndex();
-          }
-        }
-      } catch (_) {}
-      try {
-        const resp = await fetch(`${cfg.dataFile}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!resp.ok) return;
-        const payload = await resp.json();
-        if (payload && Array.isArray(payload.items)) {
-          DECK_ITEMS_CACHE[otherDeck] = payload.items;
-          try {
-            localStorage.setItem(cfg.cacheKey, JSON.stringify({ version: payload.version || '1.0', items: payload.items }));
-          } catch (_) {}
-          buildSearchIndex();
-        }
-      } catch (_) {}
+      if (ALL_UNIFIED_ITEMS && ALL_UNIFIED_ITEMS.length) {
+        buildSearchIndex();
+        return;
+      }
+      await fetchAndSyncExpressions(false);
     }
 
     function openBrowseView() {
@@ -4711,10 +5004,14 @@
       renderCard(false);
     }
 
-    // --- Initialization & Deck Switching ---
+    // --- Unified Expressions Loader (expressions.json + trackId) ---
+    const UNIFIED_DATA_FILE = 'data/expressions.json';
+    const UNIFIED_CACHE_KEY = 'daily-express:expressions-unified-v2';
+    let ALL_UNIFIED_ITEMS = [];
+
     function readCachedExpressionsPayload() {
       try {
-        const raw = localStorage.getItem(getDataCacheKey());
+        const raw = localStorage.getItem(UNIFIED_CACHE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.items)) return parsed;
@@ -4724,8 +5021,14 @@
 
     function saveCachedExpressionsPayload(payload) {
       try {
-        localStorage.setItem(getDataCacheKey(), JSON.stringify(payload));
+        localStorage.setItem(UNIFIED_CACHE_KEY, JSON.stringify(payload));
       } catch (_) {}
+    }
+
+    function splitUnifiedItems(allItems) {
+      ALL_UNIFIED_ITEMS = Array.isArray(allItems) ? allItems : [];
+      DECK_ITEMS_CACHE.en = ALL_UNIFIED_ITEMS.filter(it => String(it.trackId || 'en') === 'en');
+      DECK_ITEMS_CACHE.ja = ALL_UNIFIED_ITEMS.filter(it => String(it.trackId || 'en') === 'ja');
     }
 
     function applyExpressionsItems(items, preservePosition) {
@@ -4752,17 +5055,17 @@
 
     async function fetchAndSyncExpressions(hasCached) {
       try {
-        const cfg = getDeckConfig();
-        const resp = await fetch(cfg.dataFile, { cache: 'no-cache' });
+        const resp = await fetch(UNIFIED_DATA_FILE, { cache: 'no-cache' });
         if (!resp || !resp.ok) return null;
         const payload = await resp.json();
         if (payload && Array.isArray(payload.items)) {
           const nextRaw = JSON.stringify(payload);
           let prevRaw = null;
-          try { prevRaw = localStorage.getItem(getDataCacheKey()); } catch (_) {}
+          try { prevRaw = localStorage.getItem(UNIFIED_CACHE_KEY); } catch (_) {}
           saveCachedExpressionsPayload(payload);
+          splitUnifiedItems(payload.items);
           if (hasCached && prevRaw !== nextRaw) {
-            applyExpressionsItems(payload.items, true);
+            applyExpressionsItems(DECK_ITEMS_CACHE[currentDeck] || [], true);
             renderCard(true);
             updateStats();
             if (browseView && browseView.style.display !== 'none') {
@@ -4836,15 +5139,22 @@
     async function loadAndApplyDeck(deck) {
       currentDeck = deck;
       updateDeckUI(deck);
+      if (ALL_UNIFIED_ITEMS.length) {
+        applyExpressionsItems(DECK_ITEMS_CACHE[deck] || [], false);
+        renderCard(true);
+        updateStats();
+        return;
+      }
       const cached = readCachedExpressionsPayload();
       if (cached && Array.isArray(cached.items)) {
-        applyExpressionsItems(cached.items, false);
+        splitUnifiedItems(cached.items);
+        applyExpressionsItems(DECK_ITEMS_CACHE[deck] || [], false);
         renderCard(true);
         fetchAndSyncExpressions(true);
       } else {
         const freshItems = await fetchAndSyncExpressions(false);
         if (freshItems) {
-          applyExpressionsItems(freshItems, false);
+          applyExpressionsItems(DECK_ITEMS_CACHE[deck] || [], false);
         } else {
           applyExpressionsItems([], false);
         }
@@ -4852,6 +5162,378 @@
       }
       updateStats();
     }
+
+    // --- WordCloud Tree Forest Page (Step 4) ---
+    const menuWordCloud = document.getElementById('menuWordCloud');
+    const wordCloudView = document.getElementById('wordCloudView');
+    const wcBackBtn = document.getElementById('wcBackBtn');
+    const wcScopeBtn = document.getElementById('wcScopeBtn');
+    const wcRefreshBtn = document.getElementById('wcRefreshBtn');
+    const wcStage = document.getElementById('wcStage');
+    const wcCanvas = document.getElementById('wordCloudCanvas');
+    const wcPopover = document.getElementById('wcPopover');
+    const wcPopCloseBtn = document.getElementById('wcPopCloseBtn');
+    const wcPopExpr = document.getElementById('wcPopExpr');
+    const wcPopReading = document.getElementById('wcPopReading');
+    const wcPopKo = document.getElementById('wcPopKo');
+    const wcPopEn = document.getElementById('wcPopEn');
+    const wcPopLinks = document.getElementById('wcPopLinks');
+    const wcPopListenBtn = document.getElementById('wcPopListenBtn');
+    const wcPopGoBtn = document.getElementById('wcPopGoBtn');
+
+    let wcScope = 'all'; // 'all' | 'en' | 'ja'
+    let wcNodes = [];
+    let wcBranches = [];
+    let wcSelectedKey = null;
+    let wcRafId = null;
+    let wcOffsetSeed = 0;
+
+    function buildWordCloudScene() {
+      if (!wcCanvas || !wcStage) return;
+      const w = wcStage.clientWidth || 390;
+      const h = wcStage.clientHeight || 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      wcCanvas.width = Math.floor(w * dpr);
+      wcCanvas.height = Math.floor(h * dpr);
+      const pool = (ALL_UNIFIED_ITEMS || []).filter(it => wcScope === 'all' || String(it.trackId || 'en') === wcScope);
+      if (!pool.length) {
+        wcNodes = [];
+        wcBranches = [];
+        return;
+      }
+      // Pick up to 26 items (prioritizing items with cross-track or rich cosSimilarity + current card)
+      const curItem = DATA[order[pos]];
+      const curKey = curItem ? `${currentDeck}:${curItem.id}` : '';
+      const sorted = [...pool].sort((a, b) => {
+        const ka = `${a.trackId || 'en'}:${a.id}`;
+        const kb = `${b.trackId || 'en'}:${b.id}`;
+        if (ka === curKey) return -1;
+        if (kb === curKey) return 1;
+        const sa = (a.cosSimilarity && a.cosSimilarity.length) ? a.cosSimilarity[0].score : 0;
+        const sb = (b.cosSimilarity && b.cosSimilarity.length) ? b.cosSimilarity[0].score : 0;
+        return sb - sa;
+      });
+      const sliceCount = Math.min(24, sorted.length);
+      const startIdx = (wcOffsetSeed * 8) % Math.max(1, sorted.length);
+      const picked = [];
+      const seenKeys = new Set();
+      // Always include currently selected or top connected neighbors if any
+      for (let i = 0; i < sorted.length && picked.length < sliceCount; i++) {
+        const cand = sorted[(startIdx + i) % sorted.length];
+        const k = `${cand.trackId || 'en'}:${cand.id}`;
+        if (!seenKeys.has(k)) {
+          seenKeys.add(k);
+          picked.push(cand);
+        }
+      }
+      // Also pull in Top-2 neighbors of the first 4 picked nodes so edges connect visibly on the tree!
+      picked.slice(0, 5).forEach((p) => {
+        (p.cosSimilarity || []).slice(0, 2).forEach((sim) => {
+          if (picked.length >= 28) return;
+          if (wcScope !== 'all' && sim.trackId !== wcScope) return;
+          if (!seenKeys.has(sim.key)) {
+            const nb = findExpressionItem(sim.trackId, sim.id);
+            if (nb) {
+              seenKeys.add(sim.key);
+              picked.push(nb);
+            }
+          }
+        });
+      });
+
+      const trunkX = w * 0.5;
+      const trunkBaseY = h * 0.94;
+      const trunkTopY = h * 0.56;
+      const branchAngles = [-1.15, -0.78, -0.42, 0.0, 0.42, 0.78, 1.15];
+      wcBranches = branchAngles.map((ang, idx) => {
+        const len = Math.min(w, h) * (0.34 + (idx % 3) * 0.06);
+        const cx = trunkX + Math.sin(ang) * len * 0.55;
+        const cy = trunkTopY - Math.cos(ang) * len * 0.48;
+        const ex = trunkX + Math.sin(ang) * len;
+        const ey = trunkTopY - Math.cos(ang) * len * 0.95 - (idx % 2) * 24;
+        return { sx: trunkX, sy: trunkTopY, cx, cy, ex, ey, phase: idx * 0.9, thickness: 4.5 - Math.abs(ang) * 1.2 };
+      });
+
+      // Place nodes organically along canopy crown
+      const canopyTop = Math.max(46, h * 0.09);
+      const canopyBottom = trunkTopY + 18;
+      const cols = w < 420 ? 3 : 4;
+      const rows = Math.ceil(picked.length / cols);
+      const cellW = (w - 44) / cols;
+      const cellH = Math.max(44, (canopyBottom - canopyTop) / Math.max(1, rows));
+
+      wcNodes = picked.map((it, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const jitterX = ((idx * 37) % 21) - 10;
+        const jitterY = ((idx * 53) % 19) - 9;
+        const baseX = Math.max(58, Math.min(w - 58, 22 + cellW * (col + 0.5) + jitterX));
+        const baseY = Math.max(canopyTop + 16, Math.min(canopyBottom, canopyTop + cellH * (row + 0.45) + jitterY));
+        const tId = String(it.trackId || 'en');
+        const label = (it.e || '').length > 18 ? (it.e || '').slice(0, 17) + '…' : (it.e || '');
+        return {
+          key: `${tId}:${it.id}`,
+          item: it,
+          trackId: tId,
+          label,
+          baseX,
+          baseY,
+          x: baseX,
+          y: baseY,
+          w: Math.min(138, Math.max(66, label.length * 7.6 + 26)),
+          h: 30,
+          phase: idx * 0.55,
+          amp: 2.5 + (idx % 3) * 1.4
+        };
+      });
+    }
+
+    function drawWordCloudFrame(ts) {
+      if (!wcCanvas || !wcStage || !wordCloudView || wordCloudView.style.display !== 'flex') return;
+      const ctx = wcCanvas.getContext('2d');
+      if (!ctx) return;
+      const w = wcStage.clientWidth || 390;
+      const h = wcStage.clientHeight || 640;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const t = (ts || 0) * (reduceMotion ? 0.00035 : 0.0012);
+
+      // Update swaying node positions
+      wcNodes.forEach((nd) => {
+        const swayX = Math.sin(t + nd.phase) * nd.amp;
+        const swayY = Math.cos(t * 0.8 + nd.phase) * (nd.amp * 0.45);
+        nd.x = nd.baseX + swayX;
+        nd.y = nd.baseY + swayY;
+      });
+
+      // 1. Draw trunk & swaying organic branches
+      const trunkX = w * 0.5;
+      const trunkBaseY = h * 0.96;
+      const trunkTopY = h * 0.56;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = isDark ? 'rgba(130, 102, 76, 0.55)' : 'rgba(146, 108, 74, 0.42)';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(trunkX, trunkBaseY);
+      ctx.quadraticCurveTo(trunkX + Math.sin(t * 0.6) * 4, (trunkBaseY + trunkTopY) * 0.5, trunkX + Math.sin(t * 0.9) * 5, trunkTopY);
+      ctx.stroke();
+
+      wcBranches.forEach((br) => {
+        const wx = Math.sin(t + br.phase) * 7;
+        const wy = Math.cos(t * 0.85 + br.phase) * 3;
+        ctx.lineWidth = br.thickness;
+        ctx.strokeStyle = isDark ? 'rgba(92, 148, 122, 0.38)' : 'rgba(110, 142, 102, 0.34)';
+        ctx.beginPath();
+        ctx.moveTo(br.sx + Math.sin(t * 0.9) * 4, br.sy);
+        ctx.quadraticCurveTo(br.cx + wx * 0.5, br.cy + wy * 0.5, br.ex + wx, br.ey + wy);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 2. Highlight connected cosSimilarity edges if a node is selected
+      const selectedNode = wcNodes.find(n => n.key === wcSelectedKey) || null;
+      const connectedKeys = new Set();
+      if (selectedNode) {
+        const sims = selectedNode.item.cosSimilarity || [];
+        sims.forEach((sim) => {
+          const targetNode = wcNodes.find(n => n.key === sim.key);
+          if (targetNode) {
+            connectedKeys.add(targetNode.key);
+            ctx.save();
+            ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.85)' : 'rgba(11, 143, 122, 0.82)';
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            const mx = (selectedNode.x + targetNode.x) * 0.5;
+            const my = (selectedNode.y + targetNode.y) * 0.5 - 24;
+            ctx.moveTo(selectedNode.x, selectedNode.y);
+            ctx.quadraticCurveTo(mx, my, targetNode.x, targetNode.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      // 3. Draw squishy jelly pills (fruits/leaves)
+      wcNodes.forEach((nd) => {
+        const isSel = nd.key === wcSelectedKey;
+        const isConn = connectedKeys.has(nd.key);
+        const dimmed = selectedNode && !isSel && !isConn;
+        const scale = isSel ? 1.12 : (isConn ? 1.06 : 1.0);
+        const bw = nd.w * scale;
+        const bh = nd.h * scale;
+        const rx = nd.x - bw * 0.5;
+        const ry = nd.y - bh * 0.5;
+        const rad = bh * 0.5;
+
+        ctx.save();
+        ctx.globalAlpha = dimmed ? 0.36 : 1.0;
+
+        // Soft drop shadow
+        ctx.shadowColor = isSel
+          ? 'rgba(11, 143, 122, 0.38)'
+          : (isDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(15, 23, 42, 0.10)');
+        ctx.shadowBlur = isSel ? 16 : 8;
+        ctx.shadowOffsetY = isSel ? 5 : 3;
+
+        // Pill fill (EN = fresh mint/emerald, JA = warm peach/coral)
+        const grad = ctx.createLinearGradient(rx, ry, rx + bw, ry + bh);
+        if (isSel) {
+          grad.addColorStop(0, '#10b981');
+          grad.addColorStop(1, '#059669');
+        } else if (nd.trackId === 'ja') {
+          grad.addColorStop(0, isDark ? 'rgba(244, 114, 182, 0.32)' : 'rgba(255, 237, 232, 0.94)');
+          grad.addColorStop(1, isDark ? 'rgba(251, 146, 60, 0.24)' : 'rgba(255, 224, 214, 0.92)');
+        } else {
+          grad.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.28)' : 'rgba(232, 252, 245, 0.94)');
+          grad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.20)' : 'rgba(214, 245, 236, 0.92)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, bw, bh, rad);
+        ctx.fill();
+
+        // Glossy rim
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.lineWidth = isSel || isConn ? 2 : 1.2;
+        ctx.strokeStyle = isSel
+          ? '#a7f3d0'
+          : (isConn ? '#10b981' : (isDark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.92)'));
+        ctx.stroke();
+
+        // Label text
+        ctx.fillStyle = isSel ? '#ffffff' : (isDark ? '#f1f5f9' : '#111827');
+        ctx.font = `${isSel ? 700 : 600} 11.5px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(nd.label, nd.x, nd.y + 0.5);
+        ctx.restore();
+      });
+
+      wcRafId = requestAnimationFrame(drawWordCloudFrame);
+    }
+
+    function showWordCloudPopover(node) {
+      if (!node || !wcPopover) return;
+      const it = node.item;
+      const flag = node.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
+      wcPopExpr.textContent = `${flag} ${it.e}`;
+      if (it.r) {
+        wcPopReading.textContent = it.r;
+        wcPopReading.style.display = 'block';
+      } else {
+        wcPopReading.style.display = 'none';
+      }
+      wcPopKo.textContent = it.k || '';
+      wcPopEn.textContent = it.m || '';
+      wcPopLinks.innerHTML = '';
+      (it.cosSimilarity || []).slice(0, 3).forEach((sim) => {
+        const target = findExpressionItem(sim.trackId, sim.id);
+        if (!target) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'prj-btn similar-chip';
+        btn.style.padding = '4px 8px';
+        btn.style.fontSize = '11px';
+        const f = sim.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
+        const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
+        btn.textContent = `${f} ${target.e} · ${pct}%`;
+        btn.addEventListener('click', () => {
+          const existing = wcNodes.find(n => n.key === sim.key);
+          if (existing) {
+            wcSelectedKey = existing.key;
+            showWordCloudPopover(existing);
+          } else {
+            jumpToExpression(sim.trackId, sim.id);
+          }
+        });
+        wcPopLinks.appendChild(btn);
+      });
+      wcPopover.classList.add('open');
+      if (typeof playTap === 'function') playTap();
+    }
+
+    function openWordCloud() {
+      moreMenu.classList.remove('open');
+      stopSpeaking();
+      wcSelectedKey = null;
+      if (wcPopover) wcPopover.classList.remove('open');
+      wordCloudView.style.display = 'flex';
+      buildWordCloudScene();
+      if (wcRafId) cancelAnimationFrame(wcRafId);
+      wcRafId = requestAnimationFrame(drawWordCloudFrame);
+    }
+
+    function closeWordCloud() {
+      if (wcRafId) {
+        cancelAnimationFrame(wcRafId);
+        wcRafId = null;
+      }
+      if (wcPopover) wcPopover.classList.remove('open');
+      wordCloudView.style.display = 'none';
+    }
+
+    if (menuWordCloud) menuWordCloud.addEventListener('click', openWordCloud);
+    if (wcBackBtn) wcBackBtn.addEventListener('click', closeWordCloud);
+    if (wcPopCloseBtn) wcPopCloseBtn.addEventListener('click', () => {
+      wcSelectedKey = null;
+      if (wcPopover) wcPopover.classList.remove('open');
+    });
+    if (wcScopeBtn) wcScopeBtn.addEventListener('click', () => {
+      const orderScopes = ['all', 'en', 'ja'];
+      wcScope = orderScopes[(orderScopes.indexOf(wcScope) + 1) % orderScopes.length];
+      wcScopeBtn.textContent = wcScope === 'en' ? '🇺🇸 EN' : (wcScope === 'ja' ? '🇯🇵 JP' : '🌐 ALL');
+      wcSelectedKey = null;
+      if (wcPopover) wcPopover.classList.remove('open');
+      buildWordCloudScene();
+    });
+    if (wcRefreshBtn) wcRefreshBtn.addEventListener('click', () => {
+      wcOffsetSeed += 1;
+      wcSelectedKey = null;
+      if (wcPopover) wcPopover.classList.remove('open');
+      buildWordCloudScene();
+    });
+    if (wcCanvas) wcCanvas.addEventListener('click', (ev) => {
+      const rect = wcCanvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      let hit = null;
+      for (let i = wcNodes.length - 1; i >= 0; i--) {
+        const nd = wcNodes[i];
+        if (Math.abs(x - nd.x) <= nd.w * 0.56 && Math.abs(y - nd.y) <= nd.h * 0.72) {
+          hit = nd;
+          break;
+        }
+      }
+      if (hit) {
+        wcSelectedKey = hit.key;
+        showWordCloudPopover(hit);
+      } else {
+        wcSelectedKey = null;
+        if (wcPopover) wcPopover.classList.remove('open');
+      }
+    });
+    if (wcPopListenBtn) wcPopListenBtn.addEventListener('click', () => {
+      const node = wcNodes.find(n => n.key === wcSelectedKey);
+      if (!node) return;
+      const audioPrefix = node.trackId === 'ja' ? 'audio/ja/' : 'audio/';
+      const audio = new Audio(`${audioPrefix}${node.item.id}-e.mp3`);
+      audio.play().catch(() => {});
+    });
+    if (wcPopGoBtn) wcPopGoBtn.addEventListener('click', () => {
+      const node = wcNodes.find(n => n.key === wcSelectedKey);
+      if (!node) return;
+      jumpToExpression(node.trackId, node.item.id);
+    });
+    window.addEventListener('resize', () => {
+      if (wordCloudView && wordCloudView.style.display === 'flex') buildWordCloudScene();
+    });
 
     async function switchDeck(newDeck) {
       if (newDeck === currentDeck) {

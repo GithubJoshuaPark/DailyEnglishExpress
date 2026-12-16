@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-express-sw-v8';
+const CACHE_NAME = 'daily-express-sw-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,7 @@ const CORE_ASSETS = [
   './assets/lang-cycle-toggle.js',
   './assets/prj-btn-style.js',
   './assets/og-thumbnail.png',
-  './data/eng_expressions.json',
-  './data/jap_expressions.json',
+  './data/expressions.json',
   './icon-192.png'
 ];
 
