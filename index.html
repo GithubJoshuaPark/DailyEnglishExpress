@@ -1061,6 +1061,12 @@
       flex-wrap: wrap;
       gap: 5px;
       margin-bottom: 10px;
+      max-height: 60px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-right: 2px;
     }
     .wc-pop-actions {
       display: flex;
@@ -5343,7 +5349,7 @@
     let wcRafId = null;
     let wcOffsetSeed = 0;
 
-    function buildWordCloudScene() {
+    function buildWordCloudScene(focusItem = null) {
       if (!wcCanvas || !wcStage) return;
       const w = wcStage.clientWidth || 390;
       const h = wcStage.clientHeight || 640;
@@ -5356,9 +5362,8 @@
         wcBranches = [];
         return;
       }
-      // Pick up to 26 items (prioritizing items with cross-track or rich cosSimilarity + current card)
-      const curItem = DATA[order[pos]];
-      const curKey = curItem ? `${currentDeck}:${curItem.id}` : '';
+      const curItem = focusItem || DATA[order[pos]];
+      const curKey = curItem ? `${String(curItem.trackId || currentDeck)}:${curItem.id}` : '';
       const sorted = [...pool].sort((a, b) => {
         const ka = `${a.trackId || 'en'}:${a.id}`;
         const kb = `${b.trackId || 'en'}:${b.id}`;
@@ -5368,11 +5373,25 @@
         const sb = (b.cosSimilarity && b.cosSimilarity.length) ? b.cosSimilarity[0].score : 0;
         return sb - sa;
       });
-      const sliceCount = Math.min(21, sorted.length);
-      const startIdx = (wcOffsetSeed * 8) % Math.max(1, sorted.length);
       const picked = [];
       const seenKeys = new Set();
-      // Always include currently selected or top connected neighbors if any
+      if (focusItem) {
+        const fk = `${String(focusItem.trackId || 'en')}:${focusItem.id}`;
+        seenKeys.add(fk);
+        picked.push(focusItem);
+        (focusItem.cosSimilarity || []).slice(0, 5).forEach((sim) => {
+          if (wcScope !== 'all' && sim.trackId !== wcScope) return;
+          if (!seenKeys.has(sim.key)) {
+            const nb = findExpressionItem(sim.trackId, sim.id);
+            if (nb) {
+              seenKeys.add(sim.key);
+              picked.push(nb);
+            }
+          }
+        });
+      }
+      const sliceCount = Math.min(21, sorted.length);
+      const startIdx = focusItem ? 0 : (wcOffsetSeed * 8) % Math.max(1, sorted.length);
       for (let i = 0; i < sorted.length && picked.length < sliceCount; i++) {
         const cand = sorted[(startIdx + i) % sorted.length];
         const k = `${cand.trackId || 'en'}:${cand.id}`;
@@ -5381,7 +5400,6 @@
           picked.push(cand);
         }
       }
-      // Also pull in Top-2 neighbors of the first 4 picked nodes so edges connect visibly on the tree!
       picked.slice(0, 5).forEach((p) => {
         (p.cosSimilarity || []).slice(0, 2).forEach((sim) => {
           if (picked.length >= 24) return;
@@ -5612,7 +5630,7 @@
       wcPopKo.textContent = it.k || '';
       wcPopEn.textContent = it.m || '';
       wcPopLinks.innerHTML = '';
-      (it.cosSimilarity || []).slice(0, 3).forEach((sim) => {
+      (it.cosSimilarity || []).slice(0, 5).forEach((sim) => {
         const target = findExpressionItem(sim.trackId, sim.id);
         if (!target) return;
         const btn = document.createElement('button');
@@ -5624,12 +5642,18 @@
         const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
         btn.textContent = `${f} ${target.e} · ${pct}%`;
         btn.addEventListener('click', () => {
-          const existing = wcNodes.find(n => n.key === sim.key);
+          let existing = wcNodes.find(n => n.key === sim.key);
+          if (!existing) {
+            if (wcScope !== 'all' && sim.trackId !== wcScope) {
+              wcScope = 'all';
+              if (wcScopeBtn) wcScopeBtn.textContent = '🌐 ALL';
+            }
+            buildWordCloudScene(target);
+            existing = wcNodes.find(n => n.key === sim.key);
+          }
           if (existing) {
             wcSelectedKey = existing.key;
             showWordCloudPopover(existing);
-          } else {
-            jumpToExpression(sim.trackId, sim.id);
           }
         });
         wcPopLinks.appendChild(btn);
