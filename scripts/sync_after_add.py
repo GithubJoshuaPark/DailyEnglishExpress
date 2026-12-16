@@ -19,16 +19,16 @@ WORKSPACE = ROOT.parent
 
 def run_step(label: str, cmd: list[str]) -> None:
     print(f"\n==> [{label}] {' '.join(cmd)}")
-    subprocess.run(cmd, cwd=WORKSPACE, check=True)
+    subprocess.run(cmd, cwd=ROOT, check=True)
 
 
 def main() -> int:
     py = sys.executable
-    run_step("1/4 교차 언어 코사인 유사도 Top-5 계산 및 적용", [py, "english-expressions-practice/scripts/cosSimilarityCalcAndApply.py"])
-    run_step("2/4 영어 신경망 MP3 생성", [py, "english-expressions-practice/generate_audio.py", "--deck", "en"])
-    run_step("2/4 일본어 신경망 MP3 생성", [py, "english-expressions-practice/generate_audio.py", "--deck", "ja"])
-    run_step("3/4 덱·MP3·토큰 검증", [py, "english-expressions-practice/scripts/validate_deck.py"])
-    run_step("4/4 index.html 재빌드", [py, "english-expressions-practice/build.py"])
+    run_step("1/4 교차 언어 코사인 유사도 Top-5 계산 및 적용", [py, "scripts/cosSimilarityCalcAndApply.py"])
+    run_step("2/4 영어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "en"])
+    run_step("2/4 일본어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "ja"])
+    run_step("3/4 덱·MP3·토큰 검증", [py, "scripts/validate_deck.py"])
+    run_step("4/4 index.html 재빌드", [py, "build.py"])
     print("\nALL DONE: 자료 추가 후처리 파이프라인(유사도 Top-5·음성·검증·빌드) 완료")
     return 0
 
