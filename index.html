@@ -4769,7 +4769,7 @@
 
     function syncSelectStudyLangToggleBtns(deck, lang) {
       const activeOpt = STUDY_LANG_OPTIONS.find((item) => item.deck === deck) || STUDY_LANG_OPTIONS[0];
-      const l = lang || uiLang || 'ko';
+      const l = lang || currentLang || 'ko';
       const langLabel = activeOpt.labels[l] || activeOpt.labels.ko;
       const ariaSwitch = l === 'en' ? 'Switch study language' : (l === 'ja' ? '学習言語を切り替え' : '학습 언어 전환');
       studyLangToggleBtns.forEach((btn) => {
@@ -4793,7 +4793,7 @@
 
     function updateDeckUI(deck) {
       document.documentElement.setAttribute('data-deck', deck);
-      syncSelectStudyLangToggleBtns(deck, uiLang);
+      syncSelectStudyLangToggleBtns(deck, currentLang);
       if (deckActiveBadge) {
         deckActiveBadge.textContent = deck === 'ja' ? 'JA' : 'EN';
       }
