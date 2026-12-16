@@ -1088,6 +1088,71 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .wc-filterbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px 8px;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+    .wc-search-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    html[data-theme="dark"] .wc-search-box {
+      background: rgba(24, 32, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .wc-search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .wc-search-clear {
+      display: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .wc-zoom-pad {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 4;
+    }
+    .wc-zoom-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0 !important;
+      border-radius: 999px !important;
+      font-size: 14px !important;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .wc-stage {
       position: relative;
       flex: 1;
@@ -2198,7 +2263,7 @@
             <span>퀴즈 · Quiz</span>
           </button>
           <button type="button" class="menu-item" id="menuWordCloud">
-            <span>🌳 표현 숲 · WordCloud</span>
+            <span>🔮 표현 구체 · Sphere</span>
           </button>
           <div class="menu-divider"></div>
           <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
@@ -2372,18 +2437,30 @@
     </div>
   </div>
 
-  <!-- WordCloud Tree Forest Page (Step 4) -->
-  <div id="wordCloudView" role="dialog" aria-modal="true" aria-label="표현 숲 WordCloud">
+  <!-- WordCloud 3D Translucent Sphere Page -->
+  <div id="wordCloudView" role="dialog" aria-modal="true" aria-label="표현 구체 3D Sphere">
     <div class="wc-topbar">
       <button type="button" class="prj-btn" id="wcBackBtn" style="padding:7px 12px;font-size:12.5px;border-radius:999px;">← 돌아가기</button>
-      <div class="wc-title" id="wcTitle">🌳 표현 숲</div>
+      <div class="wc-title" id="wcTitle">🔮 표현 구체</div>
       <div class="wc-actions">
-        <button type="button" class="prj-btn" id="wcScopeBtn" style="padding:6px 10px;font-size:12px;border-radius:999px;">🌐 ALL</button>
-        <button type="button" class="prj-btn" id="wcRefreshBtn" title="다른 표현 보기" style="padding:6px 10px;font-size:12px;border-radius:999px;">🍃</button>
+        <button type="button" class="prj-btn" id="wcScopeBtn" style="padding:6px 10px;font-size:11.5px;border-radius:999px;">🌐 ALL</button>
+        <button type="button" class="prj-btn" id="wcRefreshBtn" title="시점 초기화" style="padding:6px 9px;font-size:12px;border-radius:999px;">⟲</button>
       </div>
+    </div>
+    <div class="wc-filterbar">
+      <div class="wc-search-box">
+        <span aria-hidden="true" style="font-size:12px;opacity:0.7;">🔍</span>
+        <input type="text" class="wc-search-input" id="wcSearchInput" placeholder="표현·뜻 검색 → 구체 자동 회전" autocomplete="off" autocapitalize="none" />
+        <button type="button" class="wc-search-clear" id="wcSearchClear" aria-label="검색 지우기">✕</button>
+      </div>
+      <button type="button" class="prj-btn" id="wcStatusBtn" style="padding:6px 10px;font-size:11.5px;border-radius:999px;flex-shrink:0;">전체</button>
     </div>
     <div class="wc-stage" id="wcStage">
       <canvas id="wordCloudCanvas"></canvas>
+      <div class="wc-zoom-pad">
+        <button type="button" class="prj-btn wc-zoom-btn" id="wcZoomInBtn" aria-label="확대">+</button>
+        <button type="button" class="prj-btn wc-zoom-btn" id="wcZoomOutBtn" aria-label="축소">−</button>
+      </div>
       <div class="wc-popover" id="wcPopover">
         <div class="wc-pop-head">
           <div class="wc-pop-expr" id="wcPopExpr"></div>
@@ -2399,7 +2476,7 @@
         </div>
       </div>
       <div class="wc-hint-bar">
-        <div class="wc-hint-pill" id="wcHintPill">🌿 열매를 탭하면 비슷한 표현 연결 고리가 열려요</div>
+        <div class="wc-hint-pill" id="wcHintPill">🌹장미·🌸벚꽃(미학습) · 🍎사과·🍊감(본 것) · 드래그 회전 · 핀치 줌</div>
       </div>
     </div>
   </div>
@@ -5649,12 +5726,17 @@
       updateStats();
     }
 
-    // --- WordCloud Tree Forest Page (Step 4) ---
+    // --- WordCloud 3D Translucent Glass Sphere (1000+ Ready · Flower/Fruit Nodes) ---
     const menuWordCloud = document.getElementById('menuWordCloud');
     const wordCloudView = document.getElementById('wordCloudView');
     const wcBackBtn = document.getElementById('wcBackBtn');
     const wcScopeBtn = document.getElementById('wcScopeBtn');
+    const wcStatusBtn = document.getElementById('wcStatusBtn');
     const wcRefreshBtn = document.getElementById('wcRefreshBtn');
+    const wcSearchInput = document.getElementById('wcSearchInput');
+    const wcSearchClear = document.getElementById('wcSearchClear');
+    const wcZoomInBtn = document.getElementById('wcZoomInBtn');
+    const wcZoomOutBtn = document.getElementById('wcZoomOutBtn');
     const wcStage = document.getElementById('wcStage');
     const wcCanvas = document.getElementById('wordCloudCanvas');
     const wcPopover = document.getElementById('wcPopover');
@@ -5667,12 +5749,142 @@
     const wcPopListenBtn = document.getElementById('wcPopListenBtn');
     const wcPopGoBtn = document.getElementById('wcPopGoBtn');
 
-    let wcScope = 'all'; // 'all' | 'en' | 'ja'
+    let wcScope = 'all';   // 'all' | 'en' | 'ja'
+    let wcStatus = 'all';  // 'all' | 'unseen' | 'seen'
     let wcNodes = [];
-    let wcBranches = [];
     let wcSelectedKey = null;
     let wcRafId = null;
-    let wcOffsetSeed = 0;
+
+    // 3D Sphere camera & physics state
+    let wcYaw = 0.35;
+    let wcPitch = -0.18;
+    let wcVelYaw = 0.0022;
+    let wcVelPitch = 0;
+    let wcZoom = 1.0;
+    let wcTargetZoom = 1.0;
+    let wcTargetYaw = null;
+    let wcTargetPitch = null;
+    let wcDragging = false;
+    let wcMoved = false;
+    let wcLastX = 0;
+    let wcLastY = 0;
+    let wcPinchDist = 0;
+    let wcTouchStartZoom = 1.0;
+
+    function getSeenSetForTrack(trackId) {
+      if (trackId === currentDeck) {
+        return new Set(seenArray.map(String));
+      }
+      try {
+        const cfg = DECK_CONFIG[trackId];
+        if (cfg && cfg.seenKey) {
+          const raw = localStorage.getItem(cfg.seenKey);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return new Set(arr.map(String));
+          }
+        }
+      } catch (_) {}
+      return new Set();
+    }
+
+    function isNodeSeen(trackId, itemId) {
+      return getSeenSetForTrack(trackId).has(String(itemId));
+    }
+
+    // Draw custom crisp Flower (Rose / Sakura) or Fruit (Apple / Persimmon) vector glyph
+    function drawSphereNodeGlyph(ctx, x, y, r, trackId, isSeen, alpha) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.12, Math.min(1, alpha));
+      ctx.translate(x, y);
+      if (!isSeen) {
+        if (trackId === 'ja') {
+          // 🌸 Cherry Blossom (Sakura): 5 soft pink petals + golden center
+          for (let p = 0; p < 5; p++) {
+            ctx.save();
+            ctx.rotate((p * Math.PI * 2) / 5 - Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-r * 0.55, -r * 0.45, -r * 0.42, -r * 1.05, 0, -r * 0.88);
+            ctx.bezierCurveTo(r * 0.42, -r * 1.05, r * 0.55, -r * 0.45, 0, 0);
+            ctx.fillStyle = p % 2 === 0 ? '#f9a8d4' : '#fbcfe8';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(219, 39, 119, 0.35)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        } else {
+          // 🌹 Rose: layered crimson petals + emerald sepal leaves
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.48, r * 0.46, r * 0.36, r * 0.16, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(r * 0.48, r * 0.46, r * 0.36, r * 0.16, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(-r * 0.12, -r * 0.08, r * 0.54, 0, Math.PI * 2);
+          ctx.fillStyle = '#fb7185';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(r * 0.06, r * 0.04, r * 0.30, 0, Math.PI * 2);
+          ctx.fillStyle = '#be123c';
+          ctx.fill();
+        }
+      } else {
+        if (trackId === 'ja') {
+          // 🍊 Persimmon (감): warm orange-red rounded fruit + 4-leaf green calyx (꼭지)
+          const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 0.88);
+          grad.addColorStop(0, '#fdba74');
+          grad.addColorStop(0.45, '#f97316');
+          grad.addColorStop(1, '#c2410c');
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.08, r * 0.84, r * 0.74, 0, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          // Green 4-point calyx leaf on top
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.52);
+          ctx.lineTo(-r * 0.44, -r * 0.72);
+          ctx.lineTo(-r * 0.14, -r * 0.42);
+          ctx.lineTo(0, -r * 0.84);
+          ctx.lineTo(r * 0.14, -r * 0.42);
+          ctx.lineTo(r * 0.44, -r * 0.72);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // 🍎 Apple: glossy red apple + stem + green leaf
+          const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.22, r * 0.1, 0, 0, r * 0.88);
+          grad.addColorStop(0, '#fca5a5');
+          grad.addColorStop(0.35, '#ef4444');
+          grad.addColorStop(1, '#b91c1c');
+          ctx.beginPath();
+          ctx.arc(-r * 0.22, r * 0.08, r * 0.62, 0, Math.PI * 2);
+          ctx.arc(r * 0.22, r * 0.08, r * 0.62, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = Math.max(1.2, r * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.42);
+          ctx.lineTo(r * 0.08, -r * 0.86);
+          ctx.stroke();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.ellipse(r * 0.34, -r * 0.66, r * 0.32, r * 0.16, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
 
     function buildWordCloudScene(focusItem = null) {
       if (!wcCanvas || !wcStage) return;
@@ -5681,261 +5893,287 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       wcCanvas.width = Math.floor(w * dpr);
       wcCanvas.height = Math.floor(h * dpr);
-      const pool = (ALL_UNIFIED_ITEMS || []).filter(it => wcScope === 'all' || String(it.trackId || 'en') === wcScope);
+
+      const enSeen = getSeenSetForTrack('en');
+      const jaSeen = getSeenSetForTrack('ja');
+      const pool = (ALL_UNIFIED_ITEMS || []).filter((it) => {
+        const tid = String(it.trackId || 'en');
+        if (wcScope !== 'all' && tid !== wcScope) return false;
+        const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+        if (wcStatus === 'seen' && !seen) return false;
+        if (wcStatus === 'unseen' && seen) return false;
+        return true;
+      });
       if (!pool.length) {
         wcNodes = [];
-        wcBranches = [];
         return;
       }
-      const curItem = focusItem || DATA[order[pos]];
-      const curKey = curItem ? `${String(curItem.trackId || currentDeck)}:${curItem.id}` : '';
-      const sorted = [...pool].sort((a, b) => {
-        const ka = `${a.trackId || 'en'}:${a.id}`;
-        const kb = `${b.trackId || 'en'}:${b.id}`;
-        if (ka === curKey) return -1;
-        if (kb === curKey) return 1;
-        const sa = (a.cosSimilarity && a.cosSimilarity.length) ? a.cosSimilarity[0].score : 0;
-        const sb = (b.cosSimilarity && b.cosSimilarity.length) ? b.cosSimilarity[0].score : 0;
-        return sb - sa;
-      });
-      const picked = [];
-      const seenKeys = new Set();
-      if (focusItem) {
-        const fk = `${String(focusItem.trackId || 'en')}:${focusItem.id}`;
-        seenKeys.add(fk);
-        picked.push(focusItem);
-        (focusItem.cosSimilarity || []).slice(0, 5).forEach((sim) => {
-          if (wcScope !== 'all' && sim.trackId !== wcScope) return;
-          if (!seenKeys.has(sim.key)) {
-            const nb = findExpressionItem(sim.trackId, sim.id);
-            if (nb) {
-              seenKeys.add(sim.key);
-              picked.push(nb);
-            }
-          }
-        });
-      }
-      const sliceCount = Math.min(21, sorted.length);
-      const startIdx = focusItem ? 0 : (wcOffsetSeed * 8) % Math.max(1, sorted.length);
-      for (let i = 0; i < sorted.length && picked.length < sliceCount; i++) {
-        const cand = sorted[(startIdx + i) % sorted.length];
-        const k = `${cand.trackId || 'en'}:${cand.id}`;
-        if (!seenKeys.has(k)) {
-          seenKeys.add(k);
-          picked.push(cand);
-        }
-      }
-      picked.slice(0, 5).forEach((p) => {
-        (p.cosSimilarity || []).slice(0, 2).forEach((sim) => {
-          if (picked.length >= 24) return;
-          if (wcScope !== 'all' && sim.trackId !== wcScope) return;
-          if (!seenKeys.has(sim.key)) {
-            const nb = findExpressionItem(sim.trackId, sim.id);
-            if (nb) {
-              seenKeys.add(sim.key);
-              picked.push(nb);
-            }
-          }
-        });
-      });
 
-      const trunkX = w * 0.5;
-      const trunkBaseY = h * 0.94;
-      const trunkTopY = h * 0.62;
-      const branchAngles = [-1.15, -0.78, -0.42, 0.0, 0.42, 0.78, 1.15];
-      wcBranches = branchAngles.map((ang, idx) => {
-        const len = Math.min(w, h) * (0.34 + (idx % 3) * 0.06);
-        const cx = trunkX + Math.sin(ang) * len * 0.55;
-        const cy = trunkTopY - Math.cos(ang) * len * 0.48;
-        const ex = trunkX + Math.sin(ang) * len;
-        const ey = trunkTopY - Math.cos(ang) * len * 0.95 - (idx % 2) * 24;
-        return { sx: trunkX, sy: trunkTopY, cx, cy, ex, ey, phase: idx * 0.9, thickness: 4.5 - Math.abs(ang) * 1.2 };
-      });
-
-      // Place nodes organically along canopy crown
-      const canopyTop = Math.max(46, h * 0.09);
-      const canopyBottom = trunkTopY + 18;
-      const cols = w < 420 ? 3 : 4;
-      const rows = Math.ceil(picked.length / cols);
-      const cellW = (w - 44) / cols;
-      const cellH = Math.max(46, (canopyBottom - canopyTop) / Math.max(1, rows));
-
-      // Measure label widths so CJK labels stay inside their jelly pills
-      const measurer = document.createElement('canvas').getContext('2d');
-      const WC_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Pretendard", sans-serif';
-      const WC_MAX_PILL = 110;
-      const WC_PAD = 26;
-      const measureWith = (s, size) => {
-        if (!measurer) return s.length * size * 0.62;
-        measurer.font = `600 ${size}px ${WC_FONT_FAMILY}`;
-        return measurer.measureText(s).width;
-      };
-      const shaped = picked.map((it) => {
-        const tId = String(it.trackId || 'en');
-        let label = (it.e || '').trim();
-        let size = 11.5;
-        while (size > 9.5 && measureWith(label, size) + WC_PAD > WC_MAX_PILL) size -= 0.5;
-        if (measureWith(label, size) + WC_PAD > WC_MAX_PILL) {
-          let cut = label;
-          while (cut.length > 1 && measureWith(cut + '…', size) + WC_PAD > WC_MAX_PILL) cut = cut.slice(0, -1);
-          label = cut + '…';
-        }
+      // Fibonacci Sphere uniform placement (handles 100 to 2,000+ expressions evenly!)
+      const n = pool.length;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      wcNodes = pool.map((it, idx) => {
+        const tid = String(it.trackId || 'en');
+        const key = `${tid}:${it.id}`;
+        const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+        const y = n === 1 ? 0 : 1 - (idx / (n - 1)) * 2;
+        const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * idx;
+        const x = Math.cos(theta) * radiusAtY;
+        const z = Math.sin(theta) * radiusAtY;
+        const raw = it.e || '';
+        const label = raw.length > 20 ? raw.slice(0, 18) + '…' : raw;
         return {
-          key: `${tId}:${it.id}`,
+          key,
+          trackId: tid,
           item: it,
-          trackId: tId,
+          seen,
           label,
-          fontSize: size,
-          w: Math.min(WC_MAX_PILL, Math.max(66, Math.round(measureWith(label, size) + WC_PAD))),
-          h: 30
+          sx: x,
+          sy: y,
+          sz: z,
+          px: 0,
+          py: 0,
+          pz: 0,
+          scale: 1,
+          hitR: 22
         };
       });
 
-      wcNodes = shaped.map((nd, idx) => {
-        const col = idx % cols;
-        const row = Math.floor(idx / cols);
-        const jitterX = ((idx * 37) % 13) - 6;
-        const jitterY = ((idx * 53) % 13) - 6;
-        const halfW = nd.w * 0.56 + 4;
-        const baseX = Math.max(halfW, Math.min(w - halfW, 22 + cellW * (col + 0.5) + jitterX));
-        const baseY = Math.max(canopyTop + 16, Math.min(canopyBottom, canopyTop + cellH * (row + 0.45) + jitterY));
-        return Object.assign({}, nd, {
-          baseX,
-          baseY,
-          x: baseX,
-          y: baseY,
-          phase: idx * 0.55,
-          amp: 2.5 + (idx % 3) * 1.4
-        });
-      });
+      if (focusItem) {
+        const fk = `${String(focusItem.trackId || 'en')}:${focusItem.id}`;
+        const fNode = wcNodes.find(nd => nd.key === fk);
+        if (fNode) rotateSphereToNode(fNode, true);
+      }
     }
 
-    function drawWordCloudFrame(ts) {
+    function rotateSphereToNode(node, zoomIn = true) {
+      if (!node) return;
+      // Rotate unit vector (sx, sy, sz) to front-center (0, 0, +1)
+      // First Yaw around Y: x' = sx*cos(yaw) + sz*sin(yaw) = 0 -> tan(yaw) = -sx/sz
+      // z' = -sx*sin(yaw) + sz*cos(yaw) > 0
+      const targetYaw = Math.atan2(-node.sx, node.sz);
+      const zAfterYaw = -node.sx * Math.sin(targetYaw) + node.sz * Math.cos(targetYaw);
+      // Then Pitch around X: y'' = sy*cos(pitch) - z'*sin(pitch) = 0 -> tan(pitch) = sy/z'
+      const targetPitch = Math.atan2(node.sy, zAfterYaw);
+      wcTargetYaw = targetYaw;
+      wcTargetPitch = Math.max(-1.25, Math.min(1.25, targetPitch));
+      wcVelYaw = 0;
+      wcVelPitch = 0;
+      if (zoomIn) wcTargetZoom = Math.max(wcZoom, 1.32);
+    }
+
+    function projectSpherePoint(x, y, z, cx, cy, R) {
+      const cyaw = Math.cos(wcYaw), syaw = Math.sin(wcYaw);
+      const cpitch = Math.cos(wcPitch), spitch = Math.sin(wcPitch);
+      // Yaw around Y
+      const x1 = x * cyaw + z * syaw;
+      const z1 = -x * syaw + z * cyaw;
+      // Pitch around X
+      const y2 = y * cpitch - z1 * spitch;
+      const z2 = y * spitch + z1 * cpitch;
+      const persp = 2.6 / (2.6 - z2 * 0.55);
+      return {
+        px: cx + x1 * R * persp,
+        py: cy + y2 * R * persp,
+        pz: z2,
+        persp
+      };
+    }
+
+    function drawWordCloudFrame() {
       if (!wcCanvas || !wcStage || !wordCloudView || wordCloudView.style.display !== 'flex') return;
       const ctx = wcCanvas.getContext('2d');
       if (!ctx) return;
       const w = wcStage.clientWidth || 390;
       const h = wcStage.clientHeight || 640;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (wcCanvas.width !== Math.floor(w * dpr) || wcCanvas.height !== Math.floor(h * dpr)) {
+        wcCanvas.width = Math.floor(w * dpr);
+        wcCanvas.height = Math.floor(h * dpr);
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const t = (ts || 0) * (reduceMotion ? 0.00035 : 0.0012);
+      // Update camera physics
+      if (wcTargetYaw !== null && wcTargetPitch !== null) {
+        // Shortest angular delta for yaw
+        let dyaw = wcTargetYaw - wcYaw;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        const dpitch = wcTargetPitch - wcPitch;
+        wcYaw += dyaw * 0.14;
+        wcPitch += dpitch * 0.14;
+        if (Math.abs(dyaw) < 0.004 && Math.abs(dpitch) < 0.004) {
+          wcYaw = wcTargetYaw;
+          wcPitch = wcTargetPitch;
+          wcTargetYaw = null;
+          wcTargetPitch = null;
+        }
+      } else if (!wcDragging) {
+        wcYaw += wcVelYaw;
+        wcPitch = Math.max(-1.25, Math.min(1.25, wcPitch + wcVelPitch));
+        wcVelYaw *= 0.94;
+        wcVelPitch *= 0.92;
+        if (!wcSelectedKey && Math.abs(wcVelYaw) < 0.0012) {
+          wcYaw += 0.0014;
+        }
+      }
+      wcZoom += (wcTargetZoom - wcZoom) * 0.16;
 
-      // Update swaying node positions
-      wcNodes.forEach((nd) => {
-        const swayX = Math.sin(t + nd.phase) * nd.amp;
-        const swayY = Math.cos(t * 0.8 + nd.phase) * (nd.amp * 0.45);
-        nd.x = nd.baseX + swayX;
-        nd.y = nd.baseY + swayY;
-      });
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-      // 1. Draw trunk & swaying organic branches
-      const trunkX = w * 0.5;
-      const trunkBaseY = h * 0.96;
-      const trunkTopY = h * 0.62;
+      const cx = w * 0.5;
+      const cy = wcSelectedKey ? h * 0.36 : h * 0.47;
+      const baseR = Math.min(w, h) * 0.40 * wcZoom;
+
+      // 1. Draw Translucent 3D Glass Sphere Backdrop
       ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = isDark ? 'rgba(130, 102, 76, 0.55)' : 'rgba(146, 108, 74, 0.42)';
-      ctx.lineWidth = 14;
+      const sphereGrad = ctx.createRadialGradient(
+        cx - baseR * 0.32, cy - baseR * 0.32, baseR * 0.08,
+        cx, cy, baseR * 1.04
+      );
+      if (isDark) {
+        sphereGrad.addColorStop(0, 'rgba(45, 212, 191, 0.18)');
+        sphereGrad.addColorStop(0.55, 'rgba(15, 118, 110, 0.09)');
+        sphereGrad.addColorStop(1, 'rgba(15, 23, 42, 0.34)');
+      } else {
+        sphereGrad.addColorStop(0, 'rgba(255, 255, 255, 0.68)');
+        sphereGrad.addColorStop(0.55, 'rgba(15, 118, 110, 0.08)');
+        sphereGrad.addColorStop(1, 'rgba(15, 118, 110, 0.16)');
+      }
       ctx.beginPath();
-      ctx.moveTo(trunkX, trunkBaseY);
-      ctx.quadraticCurveTo(trunkX + Math.sin(t * 0.6) * 4, (trunkBaseY + trunkTopY) * 0.5, trunkX + Math.sin(t * 0.9) * 5, trunkTopY);
+      ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+      ctx.fillStyle = sphereGrad;
+      ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(94, 234, 212, 0.24)' : 'rgba(15, 118, 110, 0.22)';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      wcBranches.forEach((br) => {
-        const wx = Math.sin(t + br.phase) * 7;
-        const wy = Math.cos(t * 0.85 + br.phase) * 3;
-        ctx.lineWidth = br.thickness;
-        ctx.strokeStyle = isDark ? 'rgba(92, 148, 122, 0.38)' : 'rgba(110, 142, 102, 0.34)';
+      // Subtle latitude / longitude grid rings for 3D depth cue
+      ctx.strokeStyle = isDark ? 'rgba(94, 234, 212, 0.08)' : 'rgba(15, 118, 110, 0.08)';
+      ctx.lineWidth = 0.8;
+      for (let m = 0; m < 3; m++) {
+        const ang = (m * Math.PI) / 3;
         ctx.beginPath();
-        ctx.moveTo(br.sx + Math.sin(t * 0.9) * 4, br.sy);
-        ctx.quadraticCurveTo(br.cx + wx * 0.5, br.cy + wy * 0.5, br.ex + wx, br.ey + wy);
+        for (let s = 0; s <= 40; s++) {
+          const t = (s / 40) * Math.PI * 2;
+          const pt = projectSpherePoint(Math.cos(t) * Math.cos(ang), Math.sin(t), Math.cos(t) * Math.sin(ang), cx, cy, baseR * 0.99);
+          if (s === 0) ctx.moveTo(pt.px, pt.py);
+          else ctx.lineTo(pt.px, pt.py);
+        }
         ctx.stroke();
-      });
+      }
       ctx.restore();
 
-      // 2. Highlight connected cosSimilarity edges if a node is selected
-      const selectedNode = wcNodes.find(n => n.key === wcSelectedKey) || null;
+      // 2. Project all sphere nodes
+      const selNode = wcSelectedKey ? wcNodes.find(n => n.key === wcSelectedKey) : null;
       const connectedKeys = new Set();
-      if (selectedNode) {
-        const sims = selectedNode.item.cosSimilarity || [];
-        sims.forEach((sim) => {
-          const targetNode = wcNodes.find(n => n.key === sim.key);
-          if (targetNode) {
-            connectedKeys.add(targetNode.key);
-            ctx.save();
-            ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.85)' : 'rgba(11, 143, 122, 0.82)';
-            ctx.lineWidth = 2.6;
-            ctx.setLineDash([6, 4]);
-            ctx.beginPath();
-            const mx = (selectedNode.x + targetNode.x) * 0.5;
-            const my = (selectedNode.y + targetNode.y) * 0.5 - 24;
-            ctx.moveTo(selectedNode.x, selectedNode.y);
-            ctx.quadraticCurveTo(mx, my, targetNode.x, targetNode.y);
-            ctx.stroke();
-            ctx.restore();
-          }
+      if (selNode && Array.isArray(selNode.item.cosSimilarity)) {
+        selNode.item.cosSimilarity.slice(0, 5).forEach(s => connectedKeys.add(s.key));
+      }
+
+      wcNodes.forEach((nd) => {
+        const p = projectSpherePoint(nd.sx, nd.sy, nd.sz, cx, cy, baseR * 0.90);
+        nd.px = p.px;
+        nd.py = p.py;
+        nd.pz = p.pz;
+        nd.scale = p.persp;
+      });
+
+      // 3. Draw curved glowing connection arcs between selected node & Top-5 neighbors
+      if (selNode) {
+        (selNode.item.cosSimilarity || []).slice(0, 5).forEach((sim) => {
+          const nb = wcNodes.find(n => n.key === sim.key);
+          if (!nb) return;
+          ctx.save();
+          // Midpoint lifted slightly outward along sphere normal for graceful 3D arc
+          const mx = (selNode.sx + nb.sx) * 0.5;
+          const my = (selNode.sy + nb.sy) * 0.5;
+          const mz = (selNode.sz + nb.sz) * 0.5;
+          const mLen = Math.hypot(mx, my, mz) || 1;
+          const arcMid = projectSpherePoint((mx / mLen) * 1.16, (my / mLen) * 1.16, (mz / mLen) * 1.16, cx, cy, baseR * 0.90);
+          ctx.beginPath();
+          ctx.moveTo(selNode.px, selNode.py);
+          ctx.quadraticCurveTo(arcMid.px, arcMid.py, nb.px, nb.py);
+          ctx.strokeStyle = isDark ? 'rgba(94, 234, 212, 0.78)' : 'rgba(11, 143, 122, 0.78)';
+          ctx.lineWidth = 2.1;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.restore();
         });
       }
 
-      // 3. Draw squishy jelly pills (fruits/leaves)
-      wcNodes.forEach((nd) => {
+      // 4. Painter's algorithm z-sort (back to front)
+      const sortedNodes = [...wcNodes].sort((a, b) => a.pz - b.pz);
+      const placedLabels = [];
+      const maxLabels = Math.min(34, Math.round(18 * wcZoom));
+
+      sortedNodes.forEach((nd) => {
         const isSel = nd.key === wcSelectedKey;
         const isConn = connectedKeys.has(nd.key);
-        const dimmed = selectedNode && !isSel && !isConn;
-        const scale = isSel ? 1.12 : (isConn ? 1.06 : 1.0);
-        const bw = nd.w * scale;
-        const bh = nd.h * scale;
-        const rx = nd.x - bw * 0.5;
-        const ry = nd.y - bh * 0.5;
-        const rad = bh * 0.5;
+        const depthAlpha = 0.20 + ((nd.pz + 1) * 0.5) * 0.80;
+        const alpha = wcSelectedKey && !isSel && !isConn ? depthAlpha * 0.34 : depthAlpha;
+        const glyphR = (isSel ? 13 : (isConn ? 10.5 : 8.2)) * Math.max(0.75, Math.min(1.25, nd.scale * 0.92));
+        nd.hitR = Math.max(18, glyphR + 10);
 
-        ctx.save();
-        ctx.globalAlpha = dimmed ? 0.36 : 1.0;
-
-        // Soft drop shadow
-        ctx.shadowColor = isSel
-          ? 'rgba(11, 143, 122, 0.38)'
-          : (isDark ? 'rgba(0, 0, 0, 0.42)' : 'rgba(15, 23, 42, 0.10)');
-        ctx.shadowBlur = isSel ? 16 : 8;
-        ctx.shadowOffsetY = isSel ? 5 : 3;
-
-        // Pill fill (EN = fresh mint/emerald, JA = warm peach/coral)
-        const grad = ctx.createLinearGradient(rx, ry, rx + bw, ry + bh);
-        if (isSel) {
-          grad.addColorStop(0, '#10b981');
-          grad.addColorStop(1, '#059669');
-        } else if (nd.trackId === 'ja') {
-          grad.addColorStop(0, isDark ? 'rgba(244, 114, 182, 0.32)' : 'rgba(255, 237, 232, 0.94)');
-          grad.addColorStop(1, isDark ? 'rgba(251, 146, 60, 0.24)' : 'rgba(255, 224, 214, 0.92)');
-        } else {
-          grad.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.28)' : 'rgba(232, 252, 245, 0.94)');
-          grad.addColorStop(1, isDark ? 'rgba(56, 189, 248, 0.20)' : 'rgba(214, 245, 236, 0.92)');
+        // Selection or neighbor glow ring
+        if (isSel || isConn) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(nd.px, nd.py, glyphR + (isSel ? 5 : 3), 0, Math.PI * 2);
+          ctx.fillStyle = isSel
+            ? (isDark ? 'rgba(45, 212, 191, 0.32)' : 'rgba(11, 143, 122, 0.22)')
+            : (isDark ? 'rgba(94, 234, 212, 0.16)' : 'rgba(11, 143, 122, 0.12)');
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#5eead4' : '#0b8f7a';
+          ctx.lineWidth = isSel ? 2.0 : 1.2;
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect(rx, ry, bw, bh, rad);
-        ctx.fill();
 
-        // Glossy rim
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.lineWidth = isSel || isConn ? 2 : 1.2;
-        ctx.strokeStyle = isSel
-          ? '#a7f3d0'
-          : (isConn ? '#10b981' : (isDark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.92)'));
-        ctx.stroke();
+        drawSphereNodeGlyph(ctx, nd.px, nd.py, glyphR, nd.trackId, nd.seen, alpha);
 
-        // Label text
-        ctx.fillStyle = isSel ? '#ffffff' : (isDark ? '#f1f5f9' : '#111827');
-        ctx.font = `${isSel ? 700 : 600} ${nd.fontSize || 11.5}px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(nd.label, nd.x, nd.y + 0.5);
-        ctx.restore();
+        // LOD Label: always show for selected/connected, or front-facing non-overlapping nodes
+        const showCandidate = isSel || isConn || (nd.pz > 0.18 && placedLabels.length < maxLabels);
+        if (showCandidate) {
+          ctx.save();
+          const fontSize = isSel ? 12 : (isConn ? 11 : 10);
+          ctx.font = `${isSel ? 700 : 600} ${fontSize}px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif`;
+          const tw = ctx.measureText(nd.label).width;
+          const pw = tw + 14;
+          const ph = fontSize + 8;
+          const lx = nd.px;
+          const ly = nd.py + glyphR + ph * 0.5 + 3;
+          const overlaps = !isSel && !isConn && placedLabels.some((b) =>
+            Math.abs(lx - b.x) < (pw + b.w) * 0.52 && Math.abs(ly - b.y) < (ph + b.h) * 0.56
+          );
+          if (!overlaps) {
+            placedLabels.push({ x: lx, y: ly, w: pw, h: ph });
+            ctx.globalAlpha = isSel || isConn ? 1 : Math.min(0.92, depthAlpha);
+            ctx.beginPath();
+            ctx.roundRect(lx - pw * 0.5, ly - ph * 0.5, pw, ph, ph * 0.5);
+            if (isSel) {
+              ctx.fillStyle = '#0b8f7a';
+            } else if (isDark) {
+              ctx.fillStyle = isConn ? 'rgba(13, 148, 136, 0.42)' : 'rgba(22, 30, 40, 0.76)';
+            } else {
+              ctx.fillStyle = isConn ? 'rgba(231, 244, 241, 0.95)' : 'rgba(255, 255, 255, 0.84)';
+            }
+            ctx.fill();
+            ctx.strokeStyle = isSel
+              ? '#0b8f7a'
+              : (isConn ? 'rgba(11, 143, 122, 0.65)' : (isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)'));
+            ctx.lineWidth = isSel ? 1.4 : 0.8;
+            ctx.stroke();
+            ctx.fillStyle = isSel ? '#ffffff' : (isDark ? '#f1f5f9' : '#111827');
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(nd.label, lx, ly + 0.5);
+          }
+          ctx.restore();
+        }
       });
 
       wcRafId = requestAnimationFrame(drawWordCloudFrame);
@@ -5945,7 +6183,8 @@
       if (!node || !wcPopover) return;
       const it = node.item;
       const flag = node.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
-      wcPopExpr.textContent = `${flag} ${it.e}`;
+      const statusBadge = node.seen ? (node.trackId === 'ja' ? '🍊 본 것' : '🍎 본 것') : (node.trackId === 'ja' ? '🌸 미학습' : '🌹 미학습');
+      wcPopExpr.textContent = `${flag} ${it.e} · ${statusBadge}`;
       if (it.r) {
         wcPopReading.textContent = it.r;
         wcPopReading.style.display = 'block';
@@ -5959,9 +6198,9 @@
       (it.cosSimilarity || []).slice(0, 5).forEach((sim) => {
         const target = findExpressionItem(sim.trackId, sim.id);
         if (!target) return;
-        const flag = sim.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
+        const f = sim.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
         const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
-        wcRows.push({ sim, target, flag, label: target.e, pct });
+        wcRows.push({ sim, target, flag: f, label: target.e, pct });
       });
       buildWheelPicker(wcPopLinks, wcRows, (row) => {
         const { sim, target } = row;
@@ -5971,11 +6210,16 @@
             wcScope = 'all';
             if (wcScopeBtn) wcScopeBtn.textContent = '🌐 ALL';
           }
+          if (wcStatus !== 'all') {
+            wcStatus = 'all';
+            if (wcStatusBtn) wcStatusBtn.textContent = '전체';
+          }
           buildWordCloudScene(target);
           existing = wcNodes.find(n => n.key === sim.key);
         }
         if (existing) {
           wcSelectedKey = existing.key;
+          rotateSphereToNode(existing, true);
           showWordCloudPopover(existing);
         }
       });
@@ -5987,6 +6231,10 @@
       moreMenu.classList.remove('open');
       stopSpeaking();
       wcSelectedKey = null;
+      wcZoom = 1.0;
+      wcTargetZoom = 1.0;
+      wcTargetYaw = null;
+      wcTargetPitch = null;
       if (wcPopover) wcPopover.classList.remove('open');
       wordCloudView.style.display = 'flex';
       buildWordCloudScene();
@@ -6007,6 +6255,7 @@
     if (wcBackBtn) wcBackBtn.addEventListener('click', closeWordCloud);
     if (wcPopCloseBtn) wcPopCloseBtn.addEventListener('click', () => {
       wcSelectedKey = null;
+      wcTargetZoom = 1.0;
       if (wcPopover) wcPopover.classList.remove('open');
     });
     if (wcScopeBtn) wcScopeBtn.addEventListener('click', () => {
@@ -6017,32 +6266,135 @@
       if (wcPopover) wcPopover.classList.remove('open');
       buildWordCloudScene();
     });
-    if (wcRefreshBtn) wcRefreshBtn.addEventListener('click', () => {
-      wcOffsetSeed += 1;
+    if (wcStatusBtn) wcStatusBtn.addEventListener('click', () => {
+      const orderSt = ['all', 'unseen', 'seen'];
+      wcStatus = orderSt[(orderSt.indexOf(wcStatus) + 1) % orderSt.length];
+      wcStatusBtn.textContent = wcStatus === 'unseen' ? '🌹🌸 미학습' : (wcStatus === 'seen' ? '🍎🍊 본 것' : '전체');
       wcSelectedKey = null;
       if (wcPopover) wcPopover.classList.remove('open');
       buildWordCloudScene();
     });
-    if (wcCanvas) wcCanvas.addEventListener('click', (ev) => {
-      const rect = wcCanvas.getBoundingClientRect();
-      const x = ev.clientX - rect.left;
-      const y = ev.clientY - rect.top;
-      let hit = null;
-      for (let i = wcNodes.length - 1; i >= 0; i--) {
-        const nd = wcNodes[i];
-        if (Math.abs(x - nd.x) <= nd.w * 0.56 && Math.abs(y - nd.y) <= nd.h * 0.72) {
-          hit = nd;
-          break;
-        }
-      }
-      if (hit) {
-        wcSelectedKey = hit.key;
-        showWordCloudPopover(hit);
-      } else {
-        wcSelectedKey = null;
-        if (wcPopover) wcPopover.classList.remove('open');
-      }
+    if (wcRefreshBtn) wcRefreshBtn.addEventListener('click', () => {
+      wcSelectedKey = null;
+      wcTargetZoom = 1.0;
+      wcTargetYaw = null;
+      wcTargetPitch = null;
+      wcYaw = 0.35;
+      wcPitch = -0.18;
+      if (wcPopover) wcPopover.classList.remove('open');
     });
+    if (wcZoomInBtn) wcZoomInBtn.addEventListener('click', () => {
+      wcTargetZoom = Math.min(2.4, wcTargetZoom + 0.25);
+    });
+    if (wcZoomOutBtn) wcZoomOutBtn.addEventListener('click', () => {
+      wcTargetZoom = Math.max(0.75, wcTargetZoom - 0.25);
+    });
+
+    // Search inside 3D Sphere -> rotate directly to matching node
+    if (wcSearchInput) {
+      wcSearchInput.addEventListener('input', () => {
+        const q = (wcSearchInput.value || '').trim().toLowerCase();
+        if (wcSearchClear) wcSearchClear.style.display = q ? 'inline-block' : 'none';
+        if (!q) return;
+        let best = null;
+        for (const nd of wcNodes) {
+          const e = (nd.item.e || '').toLowerCase();
+          const k = (nd.item.k || '').toLowerCase();
+          const m = (nd.item.m || '').toLowerCase();
+          if (e.includes(q) || k.includes(q) || m.includes(q)) {
+            best = nd;
+            break;
+          }
+        }
+        if (best) {
+          wcSelectedKey = best.key;
+          rotateSphereToNode(best, true);
+          showWordCloudPopover(best);
+        }
+      });
+    }
+    if (wcSearchClear) {
+      wcSearchClear.addEventListener('click', () => {
+        if (wcSearchInput) wcSearchInput.value = '';
+        wcSearchClear.style.display = 'none';
+      });
+    }
+
+    // Drag rotation + pinch zoom + tap node selection
+    if (wcCanvas) {
+      wcCanvas.addEventListener('pointerdown', (ev) => {
+        wcDragging = true;
+        wcMoved = false;
+        wcTargetYaw = null;
+        wcTargetPitch = null;
+        wcLastX = ev.clientX;
+        wcLastY = ev.clientY;
+        try { wcCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+      wcCanvas.addEventListener('pointermove', (ev) => {
+        if (!wcDragging) return;
+        const dx = ev.clientX - wcLastX;
+        const dy = ev.clientY - wcLastY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) wcMoved = true;
+        wcLastX = ev.clientX;
+        wcLastY = ev.clientY;
+        wcVelYaw = dx * 0.008;
+        wcVelPitch = dy * 0.008;
+        wcYaw += wcVelYaw;
+        wcPitch = Math.max(-1.25, Math.min(1.25, wcPitch + wcVelPitch));
+      });
+      wcCanvas.addEventListener('pointerup', (ev) => {
+        wcDragging = false;
+        if (wcMoved) return;
+        const rect = wcCanvas.getBoundingClientRect();
+        const x = ev.clientX - rect.left;
+        const y = ev.clientY - rect.top;
+        // Hit test front-to-back
+        const frontToBack = [...wcNodes].sort((a, b) => b.pz - a.pz);
+        let hit = null;
+        for (const nd of frontToBack) {
+          if (nd.pz < -0.25) continue;
+          const dist = Math.hypot(x - nd.px, y - nd.py);
+          if (dist <= nd.hitR) {
+            hit = nd;
+            break;
+          }
+        }
+        if (hit) {
+          wcSelectedKey = hit.key;
+          rotateSphereToNode(hit, true);
+          showWordCloudPopover(hit);
+        } else {
+          wcSelectedKey = null;
+          wcTargetZoom = 1.0;
+          if (wcPopover) wcPopover.classList.remove('open');
+        }
+      });
+      wcCanvas.addEventListener('touchstart', (ev) => {
+        if (ev.touches.length === 2) {
+          wcPinchDist = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          wcTouchStartZoom = wcTargetZoom;
+          wcMoved = true;
+        }
+      }, { passive: true });
+      wcCanvas.addEventListener('touchmove', (ev) => {
+        if (ev.touches.length === 2 && wcPinchDist > 0) {
+          const d = Math.hypot(
+            ev.touches[0].clientX - ev.touches[1].clientX,
+            ev.touches[0].clientY - ev.touches[1].clientY
+          );
+          wcTargetZoom = Math.max(0.75, Math.min(2.4, wcTouchStartZoom * (d / wcPinchDist)));
+        }
+      }, { passive: true });
+      wcCanvas.addEventListener('wheel', (ev) => {
+        ev.preventDefault();
+        wcTargetZoom = Math.max(0.75, Math.min(2.4, wcTargetZoom - ev.deltaY * 0.0012));
+      }, { passive: false });
+    }
+
     if (wcPopListenBtn) wcPopListenBtn.addEventListener('click', () => {
       const node = wcNodes.find(n => n.key === wcSelectedKey);
       if (!node) return;
