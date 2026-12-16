@@ -573,13 +573,13 @@
 
     .face-front .tag-seen {
       position: absolute;
-      top: 18px;
-      right: 20px;
-      font-size: 11px;
+      top: 8px;
+      right: 14px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
       display: none;
     }
@@ -595,7 +595,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 60px;
+      height: 36px;
       background: rgba(15, 118, 110, 0.05);
       border-bottom: 1px solid var(--line);
       pointer-events: none;
@@ -607,7 +607,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 48px;
+      height: 30px;
       background: rgba(15, 118, 110, 0.05);
       border-top: 1px solid var(--line);
       pointer-events: none;
@@ -615,10 +615,10 @@
     }
     .card-bottom-bar {
       position: absolute;
-      bottom: 8px;
-      left: 16px;
-      right: 16px;
-      height: 32px;
+      bottom: 4px;
+      left: 14px;
+      right: 14px;
+      height: 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -628,11 +628,12 @@
     .btn-card-back {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      height: 30px;
-      padding: 0 11px;
+      gap: 3px;
+      height: 22px !important;
+      min-height: 22px !important;
+      padding: 0 8px !important;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 10.5px !important;
       font-weight: 700;
       color: var(--ink);
       cursor: pointer;
@@ -644,18 +645,20 @@
     }
     .card-top-actions {
       position: absolute;
-      top: 12px;
+      top: 5px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       z-index: 4;
     }
-    .card-top-actions-front { left: 16px; }
-    .card-top-actions-back { right: 16px; }
+    .card-top-actions-front { left: 14px; }
+    .card-top-actions-back { right: 14px; }
     .card-action-btn, .btn-like {
-      width: 36px;
-      height: 36px;
-      padding: 0;
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      min-height: 26px !important;
+      padding: 0 !important;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
@@ -671,8 +674,10 @@
       transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
     .card-action-btn svg, .btn-like svg {
-      width: 19px;
-      height: 19px;
+      width: 14px !important;
+      height: 14px !important;
+      min-width: 14px !important;
+      min-height: 14px !important;
       display: block;
       transition: transform 0.18s ease, fill 0.18s ease, stroke 0.18s ease;
     }
@@ -766,7 +771,8 @@
       transform: rotateY(180deg);
       text-align: left;
       justify-content: flex-start;
-      padding-bottom: 58px;
+      padding-top: 12px;
+      padding-bottom: 34px;
     }
 
     .face-back .expr-title {
@@ -774,8 +780,8 @@
       font-weight: 800;
       line-height: 1.25;
       color: var(--ink);
-      /* 상단 60px 액션 밴드(좋아요·알아요·섞기) 아래로 제목을 내려 겹침 방지 */
-      margin-top: 38px;
+      /* 상단 36px 액션 밴드(좋아요·알아요·섞기) 아래로 제목을 내려 겹침 방지 */
+      margin-top: 28px;
       margin-bottom: 6px;
       padding-right: 0;
       word-break: normal;
@@ -848,18 +854,18 @@
     }
 
     /* Adaptive fit: tighten spacing / type only on cards whose back content overflows */
-    .face-back.fit-1 .expr-title { margin-top: 38px; margin-bottom: 4px; }
+    .face-back.fit-1 .expr-title { margin-top: 28px; margin-bottom: 4px; }
     .face-back.fit-1 .mean-ko { margin-bottom: 10px; }
     .face-back.fit-1 .sub-heading { margin-bottom: 3px; }
     .face-back.fit-1 .body-text { margin-bottom: 8px; }
     .face-back.fit-1 .example-box { padding: 9px 11px; }
     .face-back.fit-1 .similar-box { margin-top: 6px; padding-top: 6px; }
-    .face-back.fit-2 .expr-title { font-size: 22px; margin-top: 38px; }
+    .face-back.fit-2 .expr-title { font-size: 22px; margin-top: 28px; }
     .face-back.fit-2 .mean-en { font-size: 17px; }
     .face-back.fit-2 .mean-ko { font-size: 16px; margin-bottom: 8px; }
     .face-back.fit-2 .body-text { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
     .face-back.fit-2 .example-box { padding: 8px 11px; }
-    .face-back.fit-3 .expr-title { font-size: 21px; margin-top: 38px; }
+    .face-back.fit-3 .expr-title { font-size: 21px; margin-top: 28px; }
     .face-back.fit-3 .mean-en { font-size: 16px; }
     .face-back.fit-3 .mean-ko { font-size: 15px; }
     .face-back.fit-3 .body-text { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
