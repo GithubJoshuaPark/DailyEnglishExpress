@@ -848,18 +848,18 @@
     }
 
     /* Adaptive fit: tighten spacing / type only on cards whose back content overflows */
-    .face-back.fit-1 .expr-title { margin-top: 33px; margin-bottom: 4px; }
-    .face-back.fit-1 .mean-ko { margin-bottom: 12px; }
+    .face-back.fit-1 .expr-title { margin-top: 38px; margin-bottom: 4px; }
+    .face-back.fit-1 .mean-ko { margin-bottom: 10px; }
     .face-back.fit-1 .sub-heading { margin-bottom: 3px; }
-    .face-back.fit-1 .body-text { margin-bottom: 10px; }
-    .face-back.fit-1 .example-box { padding: 10px 12px; }
-    .face-back.fit-1 .similar-box { margin-top: 8px; padding-top: 7px; }
-    .face-back.fit-2 .expr-title { font-size: 22px; margin-top: 32px; }
+    .face-back.fit-1 .body-text { margin-bottom: 8px; }
+    .face-back.fit-1 .example-box { padding: 9px 11px; }
+    .face-back.fit-1 .similar-box { margin-top: 6px; padding-top: 6px; }
+    .face-back.fit-2 .expr-title { font-size: 22px; margin-top: 38px; }
     .face-back.fit-2 .mean-en { font-size: 17px; }
-    .face-back.fit-2 .mean-ko { font-size: 16px; margin-bottom: 10px; }
-    .face-back.fit-2 .body-text { font-size: 14px; line-height: 1.5; margin-bottom: 9px; }
-    .face-back.fit-2 .example-box { padding: 9px 11px; }
-    .face-back.fit-3 .expr-title { font-size: 21px; }
+    .face-back.fit-2 .mean-ko { font-size: 16px; margin-bottom: 8px; }
+    .face-back.fit-2 .body-text { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+    .face-back.fit-2 .example-box { padding: 8px 11px; }
+    .face-back.fit-3 .expr-title { font-size: 21px; margin-top: 38px; }
     .face-back.fit-3 .mean-en { font-size: 16px; }
     .face-back.fit-3 .mean-ko { font-size: 15px; }
     .face-back.fit-3 .body-text { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
@@ -868,8 +868,8 @@
     /* Similar Expressions Top-3 (Step 3) */
     .similar-box {
       display: none;
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
       border-top: 1px dashed var(--line);
     }
     .similar-box.visible {
@@ -880,6 +880,12 @@
       flex-wrap: wrap;
       gap: 5px;
       margin-top: 5px;
+      max-height: 58px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding-right: 2px;
     }
     .similar-chip {
       display: inline-flex;
@@ -4271,7 +4277,7 @@
       const chipsEl = document.getElementById('backSimilarChips');
       const labelEl = document.getElementById('backSimilarLabel');
       if (!box || !chipsEl) return;
-      const sims = Array.isArray(item && item.cosSimilarity) ? item.cosSimilarity.slice(0, 3) : [];
+      const sims = Array.isArray(item && item.cosSimilarity) ? item.cosSimilarity.slice(0, 5) : [];
       if (!sims.length) {
         chipsEl.innerHTML = '';
         box.classList.remove('visible');
