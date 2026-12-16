@@ -601,6 +601,47 @@
       pointer-events: none;
       z-index: 1;
     }
+    .face::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: rgba(15, 118, 110, 0.05);
+      border-top: 1px solid var(--line);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .card-bottom-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 16px;
+      right: 16px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 4;
+    }
+    .btn-card-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-card-back.is-disabled {
+      opacity: 0.38;
+      pointer-events: none;
+    }
     .card-top-actions {
       position: absolute;
       top: 12px;
@@ -659,7 +700,8 @@
     html[data-theme="dark"] .face {
       background: rgba(23, 28, 36, 0.84);
     }
-    html[data-theme="dark"] .face::before {
+    html[data-theme="dark"] .face::before,
+    html[data-theme="dark"] .face::after {
       background: rgba(255, 255, 255, 0.035);
     }
     html[data-theme="dark"] .card-action-btn,
@@ -724,6 +766,7 @@
       transform: rotateY(180deg);
       text-align: left;
       justify-content: flex-start;
+      padding-bottom: 58px;
     }
 
     .face-back .expr-title {
@@ -771,15 +814,19 @@
 
     .card-source-footer {
       display: none;
-      margin-top: auto;
-      padding-top: 10px;
+      margin-top: 0;
+      padding-top: 0;
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.3;
       color: var(--muted);
       opacity: 0.72;
       text-align: right;
       letter-spacing: -0.01em;
-      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .card-source-footer.visible {
       display: block;
@@ -1944,6 +1991,9 @@
               </button>
             </div>
             <div class="hint" id="frontHint">탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →</div>
+            <div class="card-bottom-bar card-bottom-bar-front no-flip">
+              <button type="button" class="prj-btn btn-card-back no-flip is-disabled" id="btnCardBackFront" aria-label="이전 본 카드로 뒤로 가기">← <span class="card-back-label">뒤로</span></button>
+            </div>
           </div>
           <!-- Back -->
           <div class="face face-back" id="cardBack">
@@ -1991,7 +2041,10 @@
               <div class="sub-heading" id="backSimilarLabel">✨ 비슷한 표현 · Similar</div>
               <div class="similar-chips" id="backSimilarChips"></div>
             </div>
-            <div class="card-source-footer" id="backSource"></div>
+            <div class="card-bottom-bar card-bottom-bar-back no-flip">
+              <button type="button" class="prj-btn btn-card-back no-flip is-disabled" id="btnCardBackBack" aria-label="이전 본 카드로 뒤로 가기">← <span class="card-back-label">뒤로</span></button>
+              <div class="card-source-footer" id="backSource"></div>
+            </div>
           </div>
         </div>
       </main>
@@ -3159,6 +3212,7 @@
         }
       }
       renderSimilarChips(item);
+      updateCardBackButtons();
       updateBackScrollHint();
 
       tagSeen.classList.toggle('visible', seenArray.includes(getItemId(item, dataIdx)));
@@ -3230,9 +3284,51 @@
       }
     }
 
+    let cardHistory = [];
+    function updateCardBackButtons() {
+      const hasHist = cardHistory.length > 0;
+      const lbl = currentLang === 'en' ? 'Back' : (currentLang === 'ja' ? '戻る' : '뒤로');
+      ['btnCardBackFront', 'btnCardBackBack'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle('is-disabled', !hasHist);
+        btn.disabled = !hasHist;
+        const sp = btn.querySelector('.card-back-label');
+        if (sp) sp.textContent = lbl;
+      });
+    }
+
+    function pushCardHistory() {
+      if (!DATA.length || !order.length) return;
+      const cur = DATA[order[pos]];
+      if (!cur) return;
+      const entry = { trackId: currentDeck, id: String(cur.id) };
+      const last = cardHistory[cardHistory.length - 1];
+      if (last && last.trackId === entry.trackId && last.id === entry.id) return;
+      cardHistory.push(entry);
+      if (cardHistory.length > 40) cardHistory.shift();
+      updateCardBackButtons();
+    }
+
+    async function goBackCardHistory() {
+      if (!cardHistory.length) return;
+      const prev = cardHistory.pop();
+      updateCardBackButtons();
+      await jumpToExpression(prev.trackId, prev.id, false);
+    }
+
+    ['btnCardBackFront', 'btnCardBackBack'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        goBackCardHistory();
+      });
+    });
+
     function navigate(delta, playSound = 1) {
       if (!DATA.length || !order.length) return;
       stopSpeaking();
+      pushCardHistory();
       const oldPos = pos;
       pos = (pos + delta + order.length) % order.length;
       renderCard(true);
@@ -4209,8 +4305,9 @@
       box.classList.toggle('visible', rendered > 0);
     }
 
-    async function jumpToExpression(trackId, itemId) {
+    async function jumpToExpression(trackId, itemId, recordHistory = true) {
       const targetTrack = String(trackId || 'en');
+      if (recordHistory) pushCardHistory();
       const wcView = document.getElementById('wordCloudView');
       if (wcView && wcView.style.display === 'flex') {
         closeWordCloud();
