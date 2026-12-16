@@ -299,7 +299,8 @@
       "k": "씻다",
       "w": "[Sushiman Japanese] 요리 전 손을 씻거나 야채·쌀을 물에 씻을 때 쓰는 기본 동사예요.",
       "x": "料理の前に、よく手をあらいます。",
-      "keywords": "요리 씻다 세척 손 야채 아라우 arau wash cooking"
+      "keywords": "요리 씻다 세척 손 야채 아라우 arau wash cooking",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "31",
@@ -309,7 +310,8 @@
       "k": "자르다 / 썰다",
       "w": "[Sushiman Japanese] 칼로 채소나 고기, 생선을 썰고 자를 때 쓰는 요리 동사예요.",
       "x": "野菜を小さくきってください。",
-      "keywords": "요리 자르다 썰다 칼 채소 키루 kiru cut slice"
+      "keywords": "요리 자르다 썰다 칼 채소 키루 kiru cut slice",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "32",
@@ -319,7 +321,8 @@
       "k": "섞다 / 비비다",
       "w": "[Sushiman Japanese] 여러 재료나 양념을 골고루 섞거나 저을 때 쓰는 동사예요.",
       "x": "卵と砂糖をよくまぜます。",
-      "keywords": "요리 섞다 비비다 반죽 양념 마제루 mazeru mix stir"
+      "keywords": "요리 섞다 비비다 반죽 양념 마제루 mazeru mix stir",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "33",
@@ -329,7 +332,8 @@
       "k": "굽다",
       "w": "[Sushiman Japanese] 고기·생선을 불에 굽거나 빵·쿠키를 오븐에 구울 때 폭넓게 써요.",
       "x": "フライパンで魚をやきます。",
-      "keywords": "요리 굽다 구이 생선 고기 야쿠 yaku grill bake"
+      "keywords": "요리 굽다 구이 생선 고기 야쿠 yaku grill bake",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "34",
@@ -339,7 +343,8 @@
       "k": "올리다 / 얹다",
       "w": "[Sushiman Japanese] 밥이나 접시 위에 토핑·재료를 올려놓을 때 쓰는 동사예요.",
       "x": "ご飯の上に刺身をのせます。",
-      "keywords": "요리 올리다 얹다 토핑 밥 노세루 noseru top put"
+      "keywords": "요리 올리다 얹다 토핑 밥 노세루 noseru top put",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "35",
@@ -349,7 +354,8 @@
       "k": "찍다 / 담그다",
       "w": "[Sushiman Japanese] 스시나 튀김을 간장·소스에 살짝 찍어 먹을 때 꼭 쓰는 동사예요.",
       "x": "お寿司に醤油をつけて食べます。",
-      "keywords": "요리 찍다 간장 소스 스시 츠케루 tsukeru dip sauce"
+      "keywords": "요리 찍다 간장 소스 스시 츠케루 tsukeru dip sauce",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "36",
@@ -359,7 +365,8 @@
       "k": "말다",
       "w": "[Sushiman Japanese] 김밥·마키(巻き)처럼 김이나 달걀로 돌돌 말 때 쓰는 동사예요.",
       "x": "海苔でご飯をきれいにまきます。",
-      "keywords": "요리 말다 김밥 마키 초밥 마쿠 maku roll maki"
+      "keywords": "요리 말다 김밥 마키 초밥 마쿠 maku roll maki",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "37",
@@ -369,7 +376,8 @@
       "k": "쥐다 / 주무르다",
       "w": "[Sushiman Japanese] 니기리(握り) 스시처럼 손으로 밥을 꾹 쥐어 모양을 잡을 때 써요.",
       "x": "職人が手で寿司をにぎります。",
-      "keywords": "요리 쥐다 니기리 스시 초밥 니기루 nigiru press sushi"
+      "keywords": "요리 쥐다 니기리 스시 초밥 니기루 nigiru press sushi",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "38",
@@ -379,7 +387,8 @@
       "k": "추천 메뉴가 뭐예요?",
       "w": "[Sushiman Japanese] 스시집이나 식당에서 오늘 가장 신선하거나 자신 있는 메뉴를 정중하게 물을 때 쓰는 필수 표현이에요.",
       "x": "大将、今日のおすすめは何ですか？",
-      "keywords": "스시 초밥 식당 주문 추천 메뉴 오스스메 osusume recommend sushi"
+      "keywords": "스시 초밥 식당 주문 추천 메뉴 오스스메 osusume recommend sushi",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "39",
@@ -389,7 +398,8 @@
       "k": "주방장 추천(오마카세)으로 부탁드려요",
       "w": "[Sushiman Japanese] 고르기 어려울 때 셰프에게 믿고 맡기는 표현이에요. 寿司 뿐만 아니라 코스 요리에서도 자주 써요.",
       "x": "初めてなので、おまかせでお願いします。",
-      "keywords": "스시 초밥 식당 주문 오마카세 추천 셰프 omakase sushi order"
+      "keywords": "스시 초밥 식당 주문 오마카세 추천 셰프 omakase sushi order",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "40",
@@ -399,7 +409,8 @@
       "k": "와사비 빼고 주세요",
       "w": "[Sushiman Japanese] '~抜き(누키)'는 '빼고'라는 뜻이에요. 파 빼고(ねぎ抜き)나 얼음 빼고(氷抜き)처럼 응용하기도 좋아요.",
       "x": "すみません、この二貫はわさび抜きでお願いします。",
-      "keywords": "스시 초밥 주문 와사비 빼고 누키 wasabi nuki sushi order"
+      "keywords": "스시 초밥 주문 와사비 빼고 누키 wasabi nuki sushi order",
+      "source": "Sushiman Japanese · Reels"
     },
     {
       "id": "41",
@@ -409,7 +420,8 @@
       "k": "한 걸음 모자라다 · 아쉽게 미치지 못하다",
       "w": "[ローマ3:23] '受けられなくなっており(이르지 못하다)'에서 확장한 현대 일상 표현이에요. 목표나 우승에 아슬아슬하게 못 미칠 때 자주 써요.",
       "x": "全力を尽くしましたが、あと一歩及びませんでした。",
-      "keywords": "아쉽다 모자라다 부족 미달 ippo oyobanai fall short"
+      "keywords": "아쉽다 모자라다 부족 미달 ippo oyobanai fall short",
+      "source": "Daily Bible Touch 60 · ローマ 3:23"
     },
     {
       "id": "42",
@@ -419,7 +431,8 @@
       "k": "실수는 누구에게나 있는 법이에요",
       "w": "[ローマ3:23] 'すべての人は罪を犯した'를 현대 일상 대화로 바꾼 위로의 말이에요. 실수한 동료나 친구를 다독일 때 딱이에요.",
       "x": "そんなに落ち込まないで。失敗は誰にでもあるよ。",
-      "keywords": "실수 위로 누구에게나 shippai mistake everyone"
+      "keywords": "실수 위로 누구에게나 shippai mistake everyone",
+      "source": "Daily Bible Touch 60 · ローマ 3:23"
     }
   ]
 }
