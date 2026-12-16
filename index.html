@@ -769,6 +769,22 @@
       margin-bottom: 16px;
     }
 
+    .card-source-footer {
+      display: none;
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      opacity: 0.72;
+      text-align: right;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+    .card-source-footer.visible {
+      display: block;
+    }
+
     /* Common Listen Button & Example Box (Touch-Flip Isolated) */
     .btn-listen {
       display: inline-flex;
@@ -1735,6 +1751,7 @@
                 </div>
               </div>
             </div>
+            <div class="card-source-footer" id="backSource"></div>
           </div>
         </div>
       </main>
@@ -2764,6 +2781,11 @@
         backMeanKo.textContent = cfg.emptyDescKo;
         backWhy.textContent = '';
         backExample.textContent = '';
+        const backSourceEmpty = document.getElementById('backSource');
+        if (backSourceEmpty) {
+          backSourceEmpty.textContent = '';
+          backSourceEmpty.classList.remove('visible');
+        }
 
         cardPos.textContent = '0 / 0';
         primaryBtnKr.textContent = t('comingSoonKr');
@@ -2850,6 +2872,18 @@
       backMeanKo.textContent = item.k || '';
       backWhy.textContent = item.w || '';
       backExample.textContent = item.x || '';
+      const backSourceEl = document.getElementById('backSource');
+      if (backSourceEl) {
+        const srcText = (item.source || '').trim();
+        if (srcText) {
+          const srcPrefix = currentLang === 'en' ? 'Source' : (currentLang === 'ja' ? '出典' : '출처');
+          backSourceEl.textContent = `${srcPrefix} · ${srcText}`;
+          backSourceEl.classList.add('visible');
+        } else {
+          backSourceEl.textContent = '';
+          backSourceEl.classList.remove('visible');
+        }
+      }
 
       tagSeen.classList.toggle('visible', seenArray.includes(getItemId(item, dataIdx)));
 
