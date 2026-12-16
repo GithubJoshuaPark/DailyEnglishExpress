@@ -3320,15 +3320,10 @@
       backExample.textContent = item.x || '';
       const backSourceEl = document.getElementById('backSource');
       if (backSourceEl) {
-        const srcText = (item.source || '').trim();
-        if (srcText) {
-          const srcPrefix = currentLang === 'en' ? 'Source' : (currentLang === 'ja' ? '出典' : '출처');
-          backSourceEl.textContent = `${srcPrefix} · ${srcText}`;
-          backSourceEl.classList.add('visible');
-        } else {
-          backSourceEl.textContent = '';
-          backSourceEl.classList.remove('visible');
-        }
+        const srcText = (item.source || '').trim() || 'Daily Express · Core';
+        const srcPrefix = currentLang === 'en' ? 'Source' : (currentLang === 'ja' ? '出典' : '출처');
+        backSourceEl.textContent = `${srcPrefix} · ${srcText}`;
+        backSourceEl.classList.add('visible');
       }
       renderSimilarChips(item);
       updateCardBackButtons();
