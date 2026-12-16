@@ -135,6 +135,24 @@
   - 검색 시 해당 노드 정면 자동 회전·확대 + `cosSimilarity` Top-5 연결 아크 표시
   - 하단 안내 캡슐은 한 줄(`🌹🌸 미학습 · 🍎🍊 본 것 · 드래그·줌`) 유지
 
+### 3.6 YouTube 40초 홍보 영상 제작 규격 (`1920×1080 Full HD`)
+앱 UI 글자·한/영/일 폰트가 일그러지지 않도록 생성형 AI 비디오 대신 **실제 앱 3× 캡처 + HTML5/CSS 3D 결정론적 프레임 렌더링(30fps, 1,200프레임) + `ffmpeg` 합성** 방식을 사용합니다.
+
+1. **배경음악(BGM) 생성 프롬프트 & 페이드 믹싱**:
+   - **생성 프롬프트 (보컬 없는 인스트루멘탈)**:
+     `"Warm, dreamy, uplifting lo-fi acoustic and soft electric piano instrumental for a sleek mobile language-learning app promo. Gentle marimba chimes, warm Rhodes chords, light crisp groove, no vocals, instrumental only."`
+   - **오디오 후처리 (`ffmpeg`)**: 생성 트랙 앞 무음(`~2.25초`) 제거 후 부드러운 사인 곡선 페이드 인/아웃 적용
+     `afade=t=in:st=0:d=1.8:curve=qsin, afade=t=out:st=37.0:d=3.0:curve=qsin` (`volume=-1.2dB`, AAC 48kHz 스테레오, 정확히 `40.000초`)
+2. **실화면 3× 캡처 & 3D 아이폰 회전 연출**:
+   - Playwright(`390×844`, `device_scale_factor=3` → `1170×2532`)로 라이브 URL에서 5개 장면 캡처: ① 라이트 앞면 → ② 뒷면(3D 휠 피커·출처) → ③ 지식맵 전체 → ④ 지식맵 `Fall short` 검색(연결 아크·팝업) → ⑤ 다크 모드 카드
+   - 1920×1080 캔버스(`perspective: 1800px`, `preserve-3d`) 위에서 `rotateY`(-16°~+16°)·미세 `rotateX`(±4°)·부유(`±15px`)·대각선 유리 반사광을 `window.renderAt(t)`로 30fps 결정론적 렌더링 후 `ffmpeg` H.264(`-pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart`) 인코딩
+3. **장면별 몽글한 글라스 캡션 & 엔딩 타임라인 (총 40초)**:
+   - `0~8초`: `매일 1분, 한·영·일 핵심 표현을 한 장에` (배지: `Daily Express`)
+   - `8~18초`: `원어민 발음과 예문, 비슷한 표현까지 한눈에` (배지: `3D 휠 피커 · 신경망 음성`)
+   - `18~29초`: `배울수록 열매로 채워지는 나만의 3D 지식맵` (배지: `장미·벚꽃에서 사과·감으로`)
+   - `29~34초`: `라이트·다크 모드, 홈 화면 앱으로 바로 실행` (배지: `한 손에 쏙 들어오는 학습`)
+   - **`34~40초 엔딩`**: 아이폰 퇴장 → 화면 **정중앙**에 `icon-512.png` 앱 아이콘 + **`"손 안의 짜투리 학습"`** + `Daily Express` 등장 후 BGM 페이드 아웃과 동시 종료
+
 ---
 
 ## 4. 디렉터리 구조
