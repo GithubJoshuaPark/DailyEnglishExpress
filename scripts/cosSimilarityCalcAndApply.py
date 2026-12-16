@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""
+Daily Express 교차 언어 코사인 유사도 계산 및 적용 스크립트 (`scripts/cosSimilarityCalcAndApply.py`)
+- 외부 라이브러리 없이 순수 Python 표준 라이브러리만으로 동작 (단독 실행·재활용 가능)
+- 한국어 뜻(`k`)·핵심 키워드(`keywords`)·영문 뜻(`m`)·표현(`e`) 기반 TF-IDF 코사인 유사도 계산
+- 언어(`trackId`) 구분 없이 전체 표현 간 Top-K(기본 5개)를 계산해 `data/expressions.json`에 반영
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Iterable
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+DEFAULT_UNIFIED_PATH = DATA_DIR / "expressions.json"
+DEFAULT_EN_PATH = DATA_DIR / "eng_expressions.json"
+DEFAULT_JA_PATH = DATA_DIR / "jap_expressions.json"
+
+DEFAULT_STOPWORDS = frozenset({
+    "to", "a", "an", "the", "of", "in", "on", "at", "for", "with", "and", "or",
+    "is", "are", "be", "it", "this", "that", "you", "your", "something", "someone",
+    "하다", "되다", "있다", "없다", "이다", "하는", "때", "말", "표현", "뜻",
+})
+
+KO_SUFFIXES = (
+    "에서는", "에서도", "으로는", "으로도", "에게서", "한테서", "까지도", "마저도",
+    "입니다", "습니다", "했어요", "해요", "에서", "에게", "한테", "으로", "부터",
+    "까지", "처럼", "보다", "라고", "이라는", "에는", "에도", "이나", "거나",
+    "은", "는", "이", "가", "을", "를", "에", "의", "와", "과", "도", "로", "만", "요", "다",
+)
+
+DEFAULT_FIELD_WEIGHTS: dict[str, float] = {
+    "k": 2.5,
+    "keywords": 2.0,
+    "m": 2.0,
+    "e": 1.0,
+}
+
+
+def strip_ko_suffix(tok: str) -> str:
+    if len(tok) <= 2:
+        return tok
+    for suf in KO_SUFFIXES:
+        if len(tok) > len(suf) + 1 and tok.endswith(suf):
+            return tok[: -len(suf)]
+    return tok
+
+
+def extract_features(
+    item: dict,
+    field_weights: dict[str, float] | None = None,
+    stopwords: Iterable[str] = DEFAULT_STOPWORDS,
+) -> Counter[str]:
+    feats: Counter[str] = Counter()
+    weights = field_weights or DEFAULT_FIELD_WEIGHTS
+    sw = stopwords if isinstance(stopwords, (set, frozenset)) else set(stopwords)
+
+    def add_text(text: str, weight: float) -> None:
+        if not text:
+            return
+        cleaned = re.sub(r"[\[\]()\"'“”‘’.,!?·/:\n]+", " ", text.lower())
+        for raw_tok in cleaned.split():
+            tok = raw_tok.strip()
+            if not tok or tok in sw:
+                continue
+            if re.search(r"[가-힣]", tok):
+                stem = strip_ko_suffix(tok)
+                feats[f"w:{stem}"] += weight
+                if len(stem) >= 2:
+                    for i in range(len(stem) - 1):
+                        feats[f"bg:{stem[i:i+2]}"] += weight * 0.6
+            elif re.search(r"[a-z]", tok):
+                if len(tok) >= 2:
+                    feats[f"w:{tok}"] += weight
+            elif re.search(r"[\u3040-\u30ff\u4e00-\u9faf]", tok):
+                feats[f"w:{tok}"] += weight
+                for i in range(len(tok) - 1):
+                    feats[f"bg:{tok[i:i+2]}"] += weight * 0.6
+
+    for field, w in weights.items():
+        val = item.get(field, "")
+        if isinstance(val, list):
+            val = " ".join(str(x) for x in val)
+        add_text(str(val or ""), w)
+    return feats
+
+
+def compute_cosine_similarity(
+    items: list[dict],
+    top_k: int = 5,
+    min_score: float = 0.01,
+    track_field: str = "trackId",
+    id_field: str = "id",
+    out_field: str = "cosSimilarity",
+    field_weights: dict[str, float] | None = None,
+) -> list[dict]:
+    """모든 항목에 대해 교차 트랙 TF-IDF 코사인 유사도 Top-K를 계산해 반환한다."""
+    n = len(items)
+    if n == 0:
+        return []
+
+    raw_feats = [extract_features(it, field_weights=field_weights) for it in items]
+    df: Counter[str] = Counter()
+    for fc in raw_feats:
+        for term in fc:
+            df[term] += 1
+
+    vecs: list[dict[str, float]] = []
+    norms: list[float] = []
+    for fc in raw_feats:
+        vec: dict[str, float] = {}
+        sq_sum = 0.0
+        for term, tf in fc.items():
+            idf = math.log((n + 1) / (df[term] + 1)) + 1.0
+            val = tf * idf
+            vec[term] = val
+            sq_sum += val * val
+        vecs.append(vec)
+        norms.append(math.sqrt(sq_sum) if sq_sum > 0 else 1.0)
+
+    out_items: list[dict] = []
+    for i, it in enumerate(items):
+        vi = vecs[i]
+        ni = norms[i]
+        sims: list[tuple[float, int]] = []
+        for j in range(n):
+            if i == j:
+                continue
+            vj = vecs[j]
+            if len(vi) > len(vj):
+                dot = sum(vj[k] * vi[k] for k in vj if k in vi)
+            else:
+                dot = sum(vi[k] * vj[k] for k in vi if k in vj)
+            if dot <= 0:
+                continue
+            score = dot / (ni * norms[j])
+            if score > min_score:
+                sims.append((score, j))
+
+        sims.sort(key=lambda x: (-x[0], x[1]))
+        top_list = []
+        for score, j in sims[:top_k]:
+            target = items[j]
+            t_track = str(target.get(track_field, "en"))
+            t_id = str(target.get(id_field, ""))
+            top_list.append({
+                "key": f"{t_track}:{t_id}",
+                track_field: t_track,
+                id_field: t_id,
+                "score": round(score, 4),
+            })
+
+        new_item = dict(it)
+        if track_field in it or track_field == "trackId":
+            new_item[track_field] = str(it.get(track_field, "en"))
+        new_item[out_field] = top_list
+        out_items.append(new_item)
+
+    return out_items
+
+
+def load_source_items(input_path: Path) -> list[dict]:
+    if input_path.exists():
+        raw = json.loads(input_path.read_text(encoding="utf-8"))
+        items = raw.get("items", raw) if isinstance(raw, dict) else raw
+        if isinstance(items, list) and items:
+            return items
+
+    merged: list[dict] = []
+    for track_id, path in (("en", DEFAULT_EN_PATH), ("ja", DEFAULT_JA_PATH)):
+        if not path.exists():
+            continue
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        items = raw.get("items", raw) if isinstance(raw, dict) else raw
+        for it in items:
+            row = dict(it)
+            row["trackId"] = track_id
+            merged.append(row)
+    return merged
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Daily Express 교차 언어 cosSimilarity Top-K 계산 및 적용"
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=DEFAULT_UNIFIED_PATH,
+        help="입력 expressions JSON 경로 (기본: data/expressions.json)",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="출력 JSON 경로 (기본: --input 덮어쓰기)",
+    )
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=5,
+        help="항목당 저장할 유사 표현 개수 (기본: 5)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="파일을 쓰지 않고 통계만 출력",
+    )
+    args = parser.parse_args()
+
+    out_path = args.output or args.input
+    items = load_source_items(args.input)
+    if not items:
+        raise SystemExit("표현 데이터가 없습니다.")
+
+    updated = compute_cosine_similarity(items, top_k=args.top_k)
+    payload = {
+        "version": 2,
+        "schema": "unified-iso-639-1",
+        "items": updated,
+    }
+
+    if not args.dry_run:
+        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    tracks = Counter(it["trackId"] for it in updated)
+    cross_matches = sum(
+        1 for it in updated
+        if any(sim["trackId"] != it["trackId"] for sim in it.get("cosSimilarity", []))
+    )
+    mode = "DRY-RUN" if args.dry_run else "APPLIED"
+    print(
+        f"[{mode}] {out_path} "
+        f"({len(updated)} items: {dict(tracks)}, top_k={args.top_k}, cross-track matches={cross_matches})"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
