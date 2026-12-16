@@ -16,31 +16,31 @@
           "key": "en:02",
           "trackId": "en",
           "id": "02",
-          "score": 0.183
+          "score": 0.1835
         },
         {
           "key": "en:06",
           "trackId": "en",
           "id": "06",
-          "score": 0.0743
+          "score": 0.0745
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0606
+          "score": 0.0607
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.0522
+          "score": 0.0523
         },
         {
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.0499
+          "score": 0.0503
         }
       ],
       "source": "Daily Express · Core"
@@ -59,31 +59,31 @@
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.183
+          "score": 0.1835
         },
         {
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.0913
+          "score": 0.0916
         },
         {
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.0631
+          "score": 0.0633
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0551
+          "score": 0.0552
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.0474
+          "score": 0.0476
         }
       ],
       "source": "Daily Express · Core"
@@ -102,19 +102,19 @@
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0801
+          "score": 0.0802
         },
         {
           "key": "ja:42",
           "trackId": "ja",
           "id": "42",
-          "score": 0.0743
+          "score": 0.0745
         },
         {
           "key": "en:64",
           "trackId": "en",
           "id": "64",
-          "score": 0.052
+          "score": 0.0522
         },
         {
           "key": "en:87",
@@ -145,25 +145,25 @@
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.1277
+          "score": 0.1287
         },
         {
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.0756
+          "score": 0.076
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0726
+          "score": 0.0729
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.0443
+          "score": 0.0445
         },
         {
           "key": "en:121",
@@ -188,31 +188,31 @@
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.2482
+          "score": 0.2485
         },
         {
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.125
+          "score": 0.1254
         },
         {
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0896
+          "score": 0.0901
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0723
+          "score": 0.0725
         },
         {
           "key": "en:39",
           "trackId": "en",
           "id": "39",
-          "score": 0.0641
+          "score": 0.0643
         }
       ],
       "source": "Daily Express · Core"
@@ -237,19 +237,19 @@
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.0743
+          "score": 0.0745
         },
         {
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.049
+          "score": 0.0491
         },
         {
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.0207
+          "score": 0.0206
         },
         {
           "key": "en:115",
@@ -274,31 +274,31 @@
           "key": "en:132",
           "trackId": "en",
           "id": "132",
-          "score": 0.3208
+          "score": 0.3261
         },
         {
           "key": "en:45",
           "trackId": "en",
           "id": "45",
-          "score": 0.1597
+          "score": 0.1624
         },
         {
           "key": "ja:01",
           "trackId": "ja",
           "id": "01",
-          "score": 0.1348
+          "score": 0.1371
         },
         {
           "key": "en:104",
           "trackId": "en",
           "id": "104",
-          "score": 0.0946
+          "score": 0.0962
         },
         {
-          "key": "en:131",
-          "trackId": "en",
-          "id": "131",
-          "score": 0.0256
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.05
         }
       ],
       "source": "Daily Express · Core"
@@ -317,31 +317,31 @@
           "key": "ja:14",
           "trackId": "ja",
           "id": "14",
-          "score": 0.1902
+          "score": 0.1908
         },
         {
           "key": "en:108",
           "trackId": "en",
           "id": "108",
-          "score": 0.0824
+          "score": 0.0834
         },
         {
           "key": "en:64",
           "trackId": "en",
           "id": "64",
-          "score": 0.0512
+          "score": 0.0514
         },
         {
           "key": "en:126",
           "trackId": "en",
           "id": "126",
-          "score": 0.0454
+          "score": 0.0457
         },
         {
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.042
+          "score": 0.0421
         }
       ],
       "source": "Daily Express · Core"
@@ -360,7 +360,7 @@
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.0381
+          "score": 0.0382
         },
         {
           "key": "en:90",
@@ -372,19 +372,19 @@
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0302
+          "score": 0.0303
         },
         {
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.0237
+          "score": 0.0238
         },
         {
           "key": "en:38",
           "trackId": "en",
           "id": "38",
-          "score": 0.0227
+          "score": 0.0228
         }
       ],
       "source": "Daily Express · Core"
@@ -403,19 +403,19 @@
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.0583
+          "score": 0.0584
         },
         {
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.0492
+          "score": 0.0493
         },
         {
           "key": "en:104",
           "trackId": "en",
           "id": "104",
-          "score": 0.0475
+          "score": 0.0476
         },
         {
           "key": "en:87",
@@ -446,7 +446,7 @@
           "key": "en:90",
           "trackId": "en",
           "id": "90",
-          "score": 0.0815
+          "score": 0.0816
         },
         {
           "key": "en:119",
@@ -458,7 +458,7 @@
           "key": "en:116",
           "trackId": "en",
           "id": "116",
-          "score": 0.0661
+          "score": 0.0662
         },
         {
           "key": "en:120",
@@ -489,31 +489,31 @@
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.3767
+          "score": 0.3772
         },
         {
           "key": "ja:10",
           "trackId": "ja",
           "id": "10",
-          "score": 0.163
+          "score": 0.1632
         },
         {
           "key": "en:35",
           "trackId": "en",
           "id": "35",
-          "score": 0.1001
+          "score": 0.1005
         },
         {
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.0842
+          "score": 0.0843
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.078
+          "score": 0.0784
         }
       ],
       "source": "Daily Express · Core"
@@ -532,31 +532,31 @@
           "key": "en:30",
           "trackId": "en",
           "id": "30",
-          "score": 0.5982
+          "score": 0.5984
         },
         {
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.1527
+          "score": 0.153
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.1378
+          "score": 0.1382
         },
         {
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.0784
+          "score": 0.079
         },
         {
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.0773
+          "score": 0.0775
         }
       ],
       "source": "Daily Express · Core"
@@ -575,7 +575,7 @@
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.0439
+          "score": 0.044
         },
         {
           "key": "en:58",
@@ -612,31 +612,31 @@
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.3231
+          "score": 0.3234
         },
         {
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.1725
+          "score": 0.1728
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.1357
+          "score": 0.136
         },
         {
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.111
+          "score": 0.1111
         },
         {
           "key": "en:48",
           "trackId": "en",
           "id": "48",
-          "score": 0.1019
+          "score": 0.1021
         }
       ],
       "source": "Daily Express · Core"
@@ -655,31 +655,31 @@
           "key": "en:51",
           "trackId": "en",
           "id": "51",
-          "score": 0.2315
+          "score": 0.2323
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.2134
+          "score": 0.2135
         },
         {
           "key": "en:114",
           "trackId": "en",
           "id": "114",
-          "score": 0.1244
+          "score": 0.1247
         },
         {
           "key": "en:115",
           "trackId": "en",
           "id": "115",
-          "score": 0.1243
+          "score": 0.1245
         },
         {
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.1098
+          "score": 0.1101
         }
       ],
       "source": "Daily Express · Core"
@@ -698,7 +698,7 @@
           "key": "en:100",
           "trackId": "en",
           "id": "100",
-          "score": 0.0301
+          "score": 0.0302
         }
       ],
       "source": "Daily Express · Core"
@@ -717,25 +717,31 @@
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.09
+          "score": 0.0906
         },
         {
           "key": "en:91",
           "trackId": "en",
           "id": "91",
-          "score": 0.0382
+          "score": 0.0387
+        },
+        {
+          "key": "ja:50",
+          "trackId": "ja",
+          "id": "50",
+          "score": 0.0284
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0245
+          "score": 0.0246
         },
         {
           "key": "en:38",
           "trackId": "en",
           "id": "38",
-          "score": 0.0184
+          "score": 0.0185
         }
       ],
       "source": "Daily Express · Core"
@@ -754,19 +760,19 @@
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.0145
+          "score": 0.0146
         },
         {
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.0111
+          "score": 0.0112
         },
         {
           "key": "en:02",
           "trackId": "en",
           "id": "02",
-          "score": 0.0101
+          "score": 0.0102
         }
       ],
       "source": "Daily Express · Core"
@@ -785,31 +791,31 @@
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0646
+          "score": 0.0649
         },
         {
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.0388
+          "score": 0.0392
         },
         {
           "key": "en:51",
           "trackId": "en",
           "id": "51",
-          "score": 0.0374
+          "score": 0.0376
         },
         {
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.0298
+          "score": 0.0301
         },
         {
           "key": "en:02",
           "trackId": "en",
           "id": "02",
-          "score": 0.0271
+          "score": 0.0273
         }
       ],
       "source": "Daily Express · Core"
@@ -828,13 +834,13 @@
           "key": "en:73",
           "trackId": "en",
           "id": "73",
-          "score": 0.103
+          "score": 0.1031
         },
         {
           "key": "en:79",
           "trackId": "en",
           "id": "79",
-          "score": 0.0514
+          "score": 0.0515
         },
         {
           "key": "en:44",
@@ -846,13 +852,13 @@
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.0157
+          "score": 0.0158
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.0151
+          "score": 0.0152
         }
       ],
       "source": "Daily Express · Core"
@@ -871,31 +877,31 @@
           "key": "en:49",
           "trackId": "en",
           "id": "49",
-          "score": 0.1985
+          "score": 0.1988
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.1058
+          "score": 0.1059
         },
         {
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.0464
+          "score": 0.0465
         },
         {
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.0304
+          "score": 0.0305
         },
         {
           "key": "en:108",
           "trackId": "en",
           "id": "108",
-          "score": 0.0255
+          "score": 0.0257
         }
       ],
       "source": "Daily Express · Core"
@@ -911,34 +917,34 @@
       "trackId": "en",
       "cosSimilarity": [
         {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0482
+        },
+        {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.0208
+          "score": 0.021
         },
         {
           "key": "en:130",
           "trackId": "en",
           "id": "130",
-          "score": 0.0197
+          "score": 0.02
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0186
+          "score": 0.0188
         },
         {
           "key": "en:71",
           "trackId": "en",
           "id": "71",
-          "score": 0.0182
-        },
-        {
-          "key": "en:80",
-          "trackId": "en",
-          "id": "80",
-          "score": 0.0177
+          "score": 0.0185
         }
       ],
       "source": "Daily Express · Core"
@@ -957,31 +963,31 @@
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.0522
+          "score": 0.0524
         },
         {
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.0481
+          "score": 0.0482
         },
         {
           "key": "en:96",
           "trackId": "en",
           "id": "96",
-          "score": 0.0437
+          "score": 0.0438
         },
         {
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.0411
+          "score": 0.0413
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0335
+          "score": 0.0337
         }
       ],
       "source": "Daily Express · Core"
@@ -1000,31 +1006,31 @@
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.2612
+          "score": 0.2618
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.1353
+          "score": 0.1357
         },
         {
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.1079
+          "score": 0.1083
         },
         {
           "key": "en:57",
           "trackId": "en",
           "id": "57",
-          "score": 0.0832
+          "score": 0.0836
         },
         {
           "key": "en:66",
           "trackId": "en",
           "id": "66",
-          "score": 0.0763
+          "score": 0.0765
         }
       ],
       "source": "Daily Express · Core"
@@ -1043,7 +1049,7 @@
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0617
+          "score": 0.0618
         },
         {
           "key": "en:03",
@@ -1055,19 +1061,19 @@
           "key": "en:30",
           "trackId": "en",
           "id": "30",
-          "score": 0.0251
+          "score": 0.0252
         },
         {
           "key": "en:63",
           "trackId": "en",
           "id": "63",
-          "score": 0.024
+          "score": 0.0241
         },
         {
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.0229
+          "score": 0.023
         }
       ],
       "source": "Daily Express · Core"
@@ -1086,19 +1092,19 @@
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.1127
+          "score": 0.1129
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.0608
+          "score": 0.0609
         },
         {
           "key": "en:32",
           "trackId": "en",
           "id": "32",
-          "score": 0.0598
+          "score": 0.0599
         },
         {
           "key": "en:124",
@@ -1110,7 +1116,7 @@
           "key": "en:85",
           "trackId": "en",
           "id": "85",
-          "score": 0.0531
+          "score": 0.0533
         }
       ],
       "source": "Daily Express · Core"
@@ -1129,31 +1135,31 @@
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.1597
+          "score": 0.1599
         },
         {
           "key": "en:111",
           "trackId": "en",
           "id": "111",
-          "score": 0.1047
+          "score": 0.105
         },
         {
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.0712
+          "score": 0.0714
         },
         {
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.0441
+          "score": 0.0442
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.0357
+          "score": 0.0358
         }
       ],
       "source": "Daily Express · Core"
@@ -1172,31 +1178,31 @@
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.5062
+          "score": 0.5067
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.1726
+          "score": 0.173
         },
         {
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.1527
+          "score": 0.153
         },
         {
           "key": "en:30",
           "trackId": "en",
           "id": "30",
-          "score": 0.1382
+          "score": 0.1385
         },
         {
           "key": "en:85",
           "trackId": "en",
           "id": "85",
-          "score": 0.0485
+          "score": 0.0486
         }
       ],
       "source": "Daily Express · Core"
@@ -1215,25 +1221,25 @@
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.5982
+          "score": 0.5984
         },
         {
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.1382
+          "score": 0.1385
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.1084
+          "score": 0.1087
         },
         {
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.071
+          "score": 0.0711
         },
         {
           "key": "en:84",
@@ -1258,31 +1264,31 @@
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.5062
+          "score": 0.5067
         },
         {
           "key": "en:111",
           "trackId": "en",
           "id": "111",
-          "score": 0.2253
+          "score": 0.2256
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0964
+          "score": 0.0966
         },
         {
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.0773
+          "score": 0.0775
         },
         {
           "key": "en:28",
           "trackId": "en",
           "id": "28",
-          "score": 0.0712
+          "score": 0.0714
         }
       ],
       "source": "Daily Express · Core"
@@ -1301,13 +1307,13 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.1246
+          "score": 0.1248
         },
         {
           "key": "en:127",
           "trackId": "en",
           "id": "127",
-          "score": 0.1014
+          "score": 0.1015
         },
         {
           "key": "en:57",
@@ -1319,13 +1325,13 @@
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.0608
+          "score": 0.0613
         },
         {
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.0598
+          "score": 0.0599
         }
       ],
       "source": "Daily Express · Core"
@@ -1344,25 +1350,25 @@
           "key": "en:89",
           "trackId": "en",
           "id": "89",
-          "score": 0.089
+          "score": 0.0903
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.083
+          "score": 0.0832
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0715
+          "score": 0.0717
         },
         {
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.0581
+          "score": 0.0582
         },
         {
           "key": "en:104",
@@ -1387,31 +1393,31 @@
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.2008
+          "score": 0.201
         },
         {
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.1353
+          "score": 0.1357
         },
         {
           "key": "en:47",
           "trackId": "en",
           "id": "47",
-          "score": 0.0972
+          "score": 0.0974
         },
         {
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.0942
+          "score": 0.0943
         },
         {
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.0737
+          "score": 0.074
         }
       ],
       "source": "Daily Express · Core"
@@ -1430,19 +1436,19 @@
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.1001
+          "score": 0.1005
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0844
+          "score": 0.0848
         },
         {
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.0812
+          "score": 0.0816
         },
         {
           "key": "en:53",
@@ -1454,7 +1460,7 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0486
+          "score": 0.0487
         }
       ],
       "source": "Daily Express · Core"
@@ -1473,13 +1479,13 @@
           "key": "ja:42",
           "trackId": "ja",
           "id": "42",
-          "score": 0.2125
+          "score": 0.2127
         },
         {
           "key": "en:129",
           "trackId": "en",
           "id": "129",
-          "score": 0.0429
+          "score": 0.043
         },
         {
           "key": "en:53",
@@ -1516,31 +1522,31 @@
           "key": "en:39",
           "trackId": "en",
           "id": "39",
-          "score": 0.2406
+          "score": 0.2408
         },
         {
           "key": "en:109",
           "trackId": "en",
           "id": "109",
-          "score": 0.0965
+          "score": 0.0969
         },
         {
           "key": "en:90",
           "trackId": "en",
           "id": "90",
-          "score": 0.0452
+          "score": 0.0454
         },
         {
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.045
+          "score": 0.0451
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0327
+          "score": 0.033
         }
       ],
       "source": "Daily Express · Core"
@@ -1559,19 +1565,19 @@
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.1157
+          "score": 0.116
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.108
+          "score": 0.1083
         },
         {
           "key": "en:56",
           "trackId": "en",
           "id": "56",
-          "score": 0.0522
+          "score": 0.0524
         },
         {
           "key": "en:48",
@@ -1602,31 +1608,31 @@
           "key": "en:37",
           "trackId": "en",
           "id": "37",
-          "score": 0.2406
+          "score": 0.2408
         },
         {
           "key": "en:90",
           "trackId": "en",
           "id": "90",
-          "score": 0.1027
+          "score": 0.1028
         },
         {
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.0641
+          "score": 0.0643
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.056
+          "score": 0.0561
         },
         {
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.0475
+          "score": 0.0477
         }
       ],
       "source": "Daily Express · Core"
@@ -1645,25 +1651,25 @@
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.1726
+          "score": 0.173
         },
         {
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.1378
+          "score": 0.1382
         },
         {
           "key": "en:30",
           "trackId": "en",
           "id": "30",
-          "score": 0.1084
+          "score": 0.1087
         },
         {
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.0964
+          "score": 0.0966
         },
         {
           "key": "en:113",
@@ -1688,31 +1694,31 @@
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.125
+          "score": 0.1254
         },
         {
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.1189
+          "score": 0.1191
         },
         {
           "key": "ja:09",
           "trackId": "ja",
           "id": "09",
-          "score": 0.0907
+          "score": 0.0909
         },
         {
           "key": "ja:08",
           "trackId": "ja",
           "id": "08",
-          "score": 0.0712
+          "score": 0.0713
         },
         {
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.0682
+          "score": 0.0685
         }
       ],
       "source": "Daily Express · Core"
@@ -1731,31 +1737,31 @@
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.1238
+          "score": 0.1241
         },
         {
           "key": "en:38",
           "trackId": "en",
           "id": "38",
-          "score": 0.108
+          "score": 0.1083
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.0782
+          "score": 0.0784
         },
         {
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.0734
+          "score": 0.0736
         },
         {
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.0723
+          "score": 0.0725
         }
       ],
       "source": "Daily Express · Core"
@@ -1774,7 +1780,7 @@
           "key": "en:83",
           "trackId": "en",
           "id": "83",
-          "score": 0.1015
+          "score": 0.1016
         },
         {
           "key": "en:06",
@@ -1786,7 +1792,7 @@
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.0488
+          "score": 0.0489
         },
         {
           "key": "en:120",
@@ -1817,31 +1823,31 @@
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.1725
+          "score": 0.1728
         },
         {
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.1026
+          "score": 0.1028
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0961
+          "score": 0.0963
         },
         {
           "key": "en:58",
           "trackId": "en",
           "id": "58",
-          "score": 0.0899
+          "score": 0.09
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0607
+          "score": 0.0609
         }
       ],
       "source": "Daily Express · Core"
@@ -1860,13 +1866,13 @@
           "key": "en:07",
           "trackId": "en",
           "id": "07",
-          "score": 0.1597
+          "score": 0.1624
         },
         {
           "key": "en:104",
           "trackId": "en",
           "id": "104",
-          "score": 0.0768
+          "score": 0.0769
         },
         {
           "key": "ja:18",
@@ -1878,13 +1884,13 @@
           "key": "ja:25",
           "trackId": "ja",
           "id": "25",
-          "score": 0.035
+          "score": 0.0352
         },
         {
           "key": "en:37",
           "trackId": "en",
           "id": "37",
-          "score": 0.0299
+          "score": 0.03
         }
       ],
       "source": "Daily Express · Core"
@@ -1909,19 +1915,19 @@
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0556
+          "score": 0.056
         },
         {
           "key": "en:83",
           "trackId": "en",
           "id": "83",
-          "score": 0.0489
+          "score": 0.049
         },
         {
           "key": "en:86",
           "trackId": "en",
           "id": "86",
-          "score": 0.0455
+          "score": 0.0457
         },
         {
           "key": "en:94",
@@ -1946,25 +1952,25 @@
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.0972
+          "score": 0.0974
         },
         {
           "key": "en:53",
           "trackId": "en",
           "id": "53",
-          "score": 0.0846
+          "score": 0.0848
         },
         {
           "key": "en:39",
           "trackId": "en",
           "id": "39",
-          "score": 0.0451
+          "score": 0.0453
         },
         {
           "key": "en:35",
           "trackId": "en",
           "id": "35",
-          "score": 0.0413
+          "score": 0.0415
         },
         {
           "key": "ja:42",
@@ -1989,13 +1995,13 @@
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.1019
+          "score": 0.1021
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.0526
+          "score": 0.0528
         },
         {
           "key": "en:135",
@@ -2007,7 +2013,7 @@
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.0443
+          "score": 0.0444
         },
         {
           "key": "en:38",
@@ -2032,31 +2038,31 @@
           "key": "en:22",
           "trackId": "en",
           "id": "22",
-          "score": 0.1985
+          "score": 0.1988
         },
         {
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.0408
+          "score": 0.041
         },
         {
           "key": "en:97",
           "trackId": "en",
           "id": "97",
-          "score": 0.0351
+          "score": 0.0353
         },
         {
           "key": "ja:01",
           "trackId": "ja",
           "id": "01",
-          "score": 0.0305
+          "score": 0.0307
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0303
+          "score": 0.0304
         }
       ],
       "source": "Daily Express · Core"
@@ -2075,31 +2081,31 @@
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.1647
+          "score": 0.1651
         },
         {
           "key": "ja:42",
           "trackId": "ja",
           "id": "42",
-          "score": 0.0955
+          "score": 0.0958
         },
         {
           "key": "en:111",
           "trackId": "en",
           "id": "111",
-          "score": 0.0835
+          "score": 0.0837
         },
         {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.0303
+          "score": 0.0304
         },
         {
           "key": "en:55",
           "trackId": "en",
           "id": "55",
-          "score": 0.0288
+          "score": 0.0289
         }
       ],
       "source": "Daily Express · Core"
@@ -2118,31 +2124,31 @@
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.2315
+          "score": 0.2323
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.112
+          "score": 0.1123
+        },
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0718
         },
         {
           "key": "en:20",
           "trackId": "en",
           "id": "20",
-          "score": 0.0374
+          "score": 0.0376
         },
         {
           "key": "en:114",
           "trackId": "en",
           "id": "114",
-          "score": 0.0366
-        },
-        {
-          "key": "en:115",
-          "trackId": "en",
-          "id": "115",
-          "score": 0.0366
+          "score": 0.0368
         }
       ],
       "source": "Daily Express · Core"
@@ -2167,25 +2173,25 @@
           "key": "en:89",
           "trackId": "en",
           "id": "89",
-          "score": 0.1
+          "score": 0.1014
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0678
+          "score": 0.0681
         },
         {
           "key": "en:10",
           "trackId": "en",
           "id": "10",
-          "score": 0.0583
+          "score": 0.0584
         },
         {
           "key": "en:33",
           "trackId": "en",
           "id": "33",
-          "score": 0.0581
+          "score": 0.0582
         }
       ],
       "source": "Daily Express · Core"
@@ -2204,7 +2210,7 @@
           "key": "en:47",
           "trackId": "en",
           "id": "47",
-          "score": 0.0846
+          "score": 0.0848
         },
         {
           "key": "en:35",
@@ -2216,19 +2222,19 @@
           "key": "en:58",
           "trackId": "en",
           "id": "58",
-          "score": 0.0626
+          "score": 0.0627
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.0484
+          "score": 0.0486
         },
         {
           "key": "en:48",
           "trackId": "en",
           "id": "48",
-          "score": 0.0358
+          "score": 0.0359
         }
       ],
       "source": "Daily Express · Core"
@@ -2247,31 +2253,31 @@
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.111
+          "score": 0.1111
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0734
+          "score": 0.0736
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.06
+          "score": 0.0601
         },
         {
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.0445
+          "score": 0.0446
         },
         {
           "key": "en:48",
           "trackId": "en",
           "id": "48",
-          "score": 0.0443
+          "score": 0.0444
         }
       ],
       "source": "Daily Express · Core"
@@ -2290,7 +2296,7 @@
           "key": "ja:29",
           "trackId": "ja",
           "id": "29",
-          "score": 0.0493
+          "score": 0.0494
         },
         {
           "key": "en:32",
@@ -2302,19 +2308,19 @@
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0338
+          "score": 0.0339
         },
         {
           "key": "en:50",
           "trackId": "en",
           "id": "50",
-          "score": 0.0288
+          "score": 0.0289
         },
         {
           "key": "en:111",
           "trackId": "en",
           "id": "111",
-          "score": 0.0281
+          "score": 0.0282
         }
       ],
       "source": "Daily Express · Core"
@@ -2333,19 +2339,19 @@
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.0545
+          "score": 0.0546
         },
         {
           "key": "en:38",
           "trackId": "en",
           "id": "38",
-          "score": 0.0522
+          "score": 0.0524
         },
         {
           "key": "en:98",
           "trackId": "en",
           "id": "98",
-          "score": 0.0488
+          "score": 0.0489
         },
         {
           "key": "ja:21",
@@ -2376,19 +2382,19 @@
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.1986
+          "score": 0.199
         },
         {
           "key": "en:118",
           "trackId": "en",
           "id": "118",
-          "score": 0.1172
+          "score": 0.1175
         },
         {
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.0832
+          "score": 0.0836
         },
         {
           "key": "en:32",
@@ -2400,7 +2406,7 @@
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.047
+          "score": 0.0472
         }
       ],
       "source": "Daily Express · Core"
@@ -2419,31 +2425,31 @@
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.0899
+          "score": 0.09
         },
         {
           "key": "en:53",
           "trackId": "en",
           "id": "53",
-          "score": 0.0626
+          "score": 0.0627
         },
         {
           "key": "en:87",
           "trackId": "en",
           "id": "87",
-          "score": 0.0532
+          "score": 0.0533
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0424
+          "score": 0.0426
         },
         {
           "key": "en:04",
           "trackId": "en",
           "id": "04",
-          "score": 0.0423
+          "score": 0.0424
         }
       ],
       "source": "Daily Express · Core"
@@ -2462,19 +2468,19 @@
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.1089
+          "score": 0.1093
         },
         {
           "key": "en:98",
           "trackId": "en",
           "id": "98",
-          "score": 0.0569
+          "score": 0.0571
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.0528
+          "score": 0.053
         },
         {
           "key": "en:75",
@@ -2486,7 +2492,7 @@
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.044
+          "score": 0.0441
         }
       ],
       "source": "Daily Express · Core"
@@ -2517,19 +2523,19 @@
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0255
+          "score": 0.0257
         },
         {
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.0177
+          "score": 0.0178
         },
         {
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.0141
+          "score": 0.0142
         }
       ],
       "source": "Daily Express · Core"
@@ -2548,7 +2554,7 @@
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.0878
+          "score": 0.0881
         },
         {
           "key": "ja:23",
@@ -2560,13 +2566,13 @@
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.0607
+          "score": 0.0609
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0523
+          "score": 0.0524
         },
         {
           "key": "en:27",
@@ -2597,7 +2603,7 @@
           "key": "en:127",
           "trackId": "en",
           "id": "127",
-          "score": 0.0282
+          "score": 0.0283
         },
         {
           "key": "en:117",
@@ -2634,25 +2640,25 @@
           "key": "en:73",
           "trackId": "en",
           "id": "73",
-          "score": 0.0488
+          "score": 0.0489
         },
         {
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.0476
+          "score": 0.0477
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.0397
+          "score": 0.0398
         },
         {
           "key": "en:70",
           "trackId": "en",
           "id": "70",
-          "score": 0.0355
+          "score": 0.0356
         },
         {
           "key": "en:30",
@@ -2677,19 +2683,19 @@
           "key": "en:108",
           "trackId": "en",
           "id": "108",
-          "score": 0.1323
+          "score": 0.1336
         },
         {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.052
+          "score": 0.0522
         },
         {
           "key": "en:08",
           "trackId": "en",
           "id": "08",
-          "score": 0.0512
+          "score": 0.0514
         },
         {
           "key": "en:116",
@@ -2701,7 +2707,7 @@
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.0376
+          "score": 0.0377
         }
       ],
       "source": "Daily Express · Core"
@@ -2726,7 +2732,7 @@
           "key": "en:66",
           "trackId": "en",
           "id": "66",
-          "score": 0.0258
+          "score": 0.0259
         },
         {
           "key": "en:70",
@@ -2738,13 +2744,13 @@
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.024
+          "score": 0.0241
         },
         {
           "key": "en:81",
           "trackId": "en",
           "id": "81",
-          "score": 0.0216
+          "score": 0.0217
         }
       ],
       "source": "Daily Express · Core"
@@ -2763,7 +2769,7 @@
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.0763
+          "score": 0.0765
         },
         {
           "key": "en:70",
@@ -2775,13 +2781,13 @@
           "key": "en:79",
           "trackId": "en",
           "id": "79",
-          "score": 0.0391
+          "score": 0.0393
         },
         {
           "key": "en:65",
           "trackId": "en",
           "id": "65",
-          "score": 0.0258
+          "score": 0.0259
         },
         {
           "key": "en:81",
@@ -2806,19 +2812,19 @@
           "key": "en:103",
           "trackId": "en",
           "id": "103",
-          "score": 0.0421
+          "score": 0.0422
         },
         {
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.04
+          "score": 0.0401
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.0331
+          "score": 0.0332
         },
         {
           "key": "en:106",
@@ -2849,31 +2855,31 @@
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.1522
+          "score": 0.1523
         },
         {
           "key": "en:59",
           "trackId": "en",
           "id": "59",
-          "score": 0.1089
+          "score": 0.1093
         },
         {
           "key": "en:98",
           "trackId": "en",
           "id": "98",
-          "score": 0.0961
+          "score": 0.0965
         },
         {
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.09
+          "score": 0.0904
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.0891
+          "score": 0.0895
         }
       ],
       "source": "Daily Express · Core"
@@ -2892,31 +2898,31 @@
           "key": "en:112",
           "trackId": "en",
           "id": "112",
-          "score": 0.0768
+          "score": 0.077
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.0535
+          "score": 0.0537
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0513
+          "score": 0.0515
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0197
+          "score": 0.0199
         },
         {
           "key": "en:109",
           "trackId": "en",
           "id": "109",
-          "score": 0.0182
+          "score": 0.0183
         }
       ],
       "source": "Daily Express · Core"
@@ -2941,25 +2947,25 @@
           "key": "en:04",
           "trackId": "en",
           "id": "04",
-          "score": 0.0424
+          "score": 0.0425
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.0397
+          "score": 0.0399
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0388
+          "score": 0.0389
         },
         {
           "key": "en:63",
           "trackId": "en",
           "id": "63",
-          "score": 0.0355
+          "score": 0.0356
         }
       ],
       "source": "Daily Express · Core"
@@ -2978,31 +2984,31 @@
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.0364
+          "score": 0.0365
         },
         {
           "key": "en:86",
           "trackId": "en",
           "id": "86",
-          "score": 0.0238
+          "score": 0.0239
         },
         {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.0185
+          "score": 0.0186
         },
         {
           "key": "en:23",
           "trackId": "en",
           "id": "23",
-          "score": 0.0182
+          "score": 0.0185
         },
         {
           "key": "en:130",
           "trackId": "en",
           "id": "130",
-          "score": 0.0175
+          "score": 0.0176
         }
       ],
       "source": "Daily Express · Core"
@@ -3021,31 +3027,31 @@
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.1563
+          "score": 0.1566
         },
         {
           "key": "en:128",
           "trackId": "en",
           "id": "128",
-          "score": 0.0947
+          "score": 0.0948
         },
         {
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.0891
+          "score": 0.0895
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0704
+          "score": 0.0706
         },
         {
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.0608
+          "score": 0.0609
         }
       ],
       "source": "Daily Express · Core"
@@ -3064,7 +3070,7 @@
           "key": "en:21",
           "trackId": "en",
           "id": "21",
-          "score": 0.103
+          "score": 0.1031
         },
         {
           "key": "en:97",
@@ -3076,7 +3082,7 @@
           "key": "en:63",
           "trackId": "en",
           "id": "63",
-          "score": 0.0488
+          "score": 0.0489
         },
         {
           "key": "en:121",
@@ -3088,7 +3094,7 @@
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.0417
+          "score": 0.0418
         }
       ],
       "source": "Daily Express · Core"
@@ -3107,13 +3113,13 @@
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.0489
+          "score": 0.049
         },
         {
           "key": "en:79",
           "trackId": "en",
           "id": "79",
-          "score": 0.0463
+          "score": 0.0464
         },
         {
           "key": "en:24",
@@ -3150,13 +3156,13 @@
           "key": "en:08",
           "trackId": "en",
           "id": "08",
-          "score": 0.0185
+          "score": 0.0186
         },
         {
           "key": "en:53",
           "trackId": "en",
           "id": "53",
-          "score": 0.0171
+          "score": 0.0172
         }
       ],
       "source": "Daily Express · Core"
@@ -3175,31 +3181,31 @@
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.09
+          "score": 0.0904
         },
         {
           "key": "en:63",
           "trackId": "en",
           "id": "63",
-          "score": 0.0476
+          "score": 0.0477
         },
         {
           "key": "ja:41",
           "trackId": "ja",
           "id": "41",
-          "score": 0.0448
+          "score": 0.045
         },
         {
           "key": "en:59",
           "trackId": "en",
           "id": "59",
-          "score": 0.044
+          "score": 0.0441
         },
         {
           "key": "en:73",
           "trackId": "en",
           "id": "73",
-          "score": 0.0417
+          "score": 0.0418
         }
       ],
       "source": "Daily Express · Core"
@@ -3224,7 +3230,7 @@
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0327
+          "score": 0.0329
         },
         {
           "key": "en:98",
@@ -3236,13 +3242,13 @@
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.0246
+          "score": 0.0247
         },
         {
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.0185
+          "score": 0.0186
         }
       ],
       "source": "Daily Express · Core"
@@ -3258,10 +3264,16 @@
       "trackId": "en",
       "cosSimilarity": [
         {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.0433
+        },
+        {
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.0141
+          "score": 0.0142
         }
       ],
       "source": "Daily Express · Core"
@@ -3280,31 +3292,31 @@
           "key": "en:21",
           "trackId": "en",
           "id": "21",
-          "score": 0.0514
+          "score": 0.0515
         },
         {
           "key": "en:74",
           "trackId": "en",
           "id": "74",
-          "score": 0.0463
+          "score": 0.0464
         },
         {
           "key": "en:66",
           "trackId": "en",
           "id": "66",
-          "score": 0.0391
+          "score": 0.0393
         },
         {
           "key": "en:127",
           "trackId": "en",
           "id": "127",
-          "score": 0.0374
+          "score": 0.0375
         },
         {
           "key": "en:57",
           "trackId": "en",
           "id": "57",
-          "score": 0.0325
+          "score": 0.0326
         }
       ],
       "source": "Daily Express · Core"
@@ -3341,13 +3353,13 @@
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0329
+          "score": 0.0332
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0298
+          "score": 0.03
         }
       ],
       "source": "Daily Express · Core"
@@ -3378,7 +3390,7 @@
           "key": "en:85",
           "trackId": "en",
           "id": "85",
-          "score": 0.0243
+          "score": 0.0244
         },
         {
           "key": "en:66",
@@ -3390,7 +3402,7 @@
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.0225
+          "score": 0.0226
         }
       ],
       "source": "Daily Express · Core"
@@ -3409,31 +3421,31 @@
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.165
+          "score": 0.1654
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.1238
+          "score": 0.1241
         },
         {
           "key": "en:38",
           "trackId": "en",
           "id": "38",
-          "score": 0.1157
+          "score": 0.116
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.1098
+          "score": 0.1101
         },
         {
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.1079
+          "score": 0.1083
         }
       ],
       "source": "Daily Express · Core"
@@ -3452,25 +3464,25 @@
           "key": "en:43",
           "trackId": "en",
           "id": "43",
-          "score": 0.1015
+          "score": 0.1016
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0514
+          "score": 0.0518
         },
         {
           "key": "en:46",
           "trackId": "en",
           "id": "46",
-          "score": 0.0489
+          "score": 0.049
         },
         {
           "key": "en:86",
           "trackId": "en",
           "id": "86",
-          "score": 0.0421
+          "score": 0.0422
         },
         {
           "key": "en:25",
@@ -3507,7 +3519,7 @@
           "key": "en:109",
           "trackId": "en",
           "id": "109",
-          "score": 0.0201
+          "score": 0.0202
         }
       ],
       "source": "Daily Express · Core"
@@ -3532,13 +3544,13 @@
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.0531
+          "score": 0.0533
         },
         {
           "key": "en:29",
           "trackId": "en",
           "id": "29",
-          "score": 0.0485
+          "score": 0.0486
         },
         {
           "key": "en:31",
@@ -3547,10 +3559,10 @@
           "score": 0.0392
         },
         {
-          "key": "en:64",
-          "trackId": "en",
-          "id": "64",
-          "score": 0.0289
+          "key": "ja:26",
+          "trackId": "ja",
+          "id": "26",
+          "score": 0.029
         }
       ],
       "source": "Daily Express · Core"
@@ -3569,31 +3581,31 @@
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0479
+          "score": 0.0483
         },
         {
           "key": "en:46",
           "trackId": "en",
           "id": "46",
-          "score": 0.0455
+          "score": 0.0457
         },
         {
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.0423
+          "score": 0.0426
         },
         {
           "key": "en:83",
           "trackId": "en",
           "id": "83",
-          "score": 0.0421
+          "score": 0.0422
         },
         {
           "key": "en:91",
           "trackId": "en",
           "id": "91",
-          "score": 0.033
+          "score": 0.0334
         }
       ],
       "source": "Daily Express · Core"
@@ -3618,19 +3630,19 @@
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.0625
+          "score": 0.0627
         },
         {
           "key": "en:58",
           "trackId": "en",
           "id": "58",
-          "score": 0.0532
+          "score": 0.0533
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.052
+          "score": 0.0522
         },
         {
           "key": "en:03",
@@ -3661,7 +3673,7 @@
           "key": "en:58",
           "trackId": "en",
           "id": "58",
-          "score": 0.0349
+          "score": 0.035
         },
         {
           "key": "en:109",
@@ -3686,31 +3698,31 @@
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.1
+          "score": 0.1014
         },
         {
           "key": "en:33",
           "trackId": "en",
           "id": "33",
-          "score": 0.089
+          "score": 0.0903
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.0596
         },
         {
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.0497
+          "score": 0.0506
         },
         {
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.0481
-        },
-        {
-          "key": "en:03",
-          "trackId": "en",
-          "id": "03",
-          "score": 0.0424
+          "score": 0.0488
         }
       ],
       "source": "Daily Express · Core"
@@ -3729,25 +3741,25 @@
           "key": "en:39",
           "trackId": "en",
           "id": "39",
-          "score": 0.1027
+          "score": 0.1028
         },
         {
           "key": "en:11",
           "trackId": "en",
           "id": "11",
-          "score": 0.0815
+          "score": 0.0816
         },
         {
           "key": "en:37",
           "trackId": "en",
           "id": "37",
-          "score": 0.0452
+          "score": 0.0454
         },
         {
           "key": "en:91",
           "trackId": "en",
           "id": "91",
-          "score": 0.0393
+          "score": 0.0395
         },
         {
           "key": "en:133",
@@ -3772,31 +3784,31 @@
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.052
-        },
-        {
-          "key": "ja:34",
-          "trackId": "ja",
-          "id": "34",
-          "score": 0.0429
+          "score": 0.0526
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0393
+          "score": 0.0397
         },
         {
           "key": "en:90",
           "trackId": "en",
           "id": "90",
-          "score": 0.0393
+          "score": 0.0395
         },
         {
           "key": "en:18",
           "trackId": "en",
           "id": "18",
-          "score": 0.0382
+          "score": 0.0387
+        },
+        {
+          "key": "en:86",
+          "trackId": "en",
+          "id": "86",
+          "score": 0.0334
         }
       ],
       "source": "Daily Express · Core"
@@ -3815,31 +3827,31 @@
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.1508
+          "score": 0.1519
         },
         {
           "key": "en:04",
           "trackId": "en",
           "id": "04",
-          "score": 0.1277
+          "score": 0.1287
         },
         {
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.082
+          "score": 0.0826
         },
         {
           "key": "en:13",
           "trackId": "en",
           "id": "13",
-          "score": 0.0784
+          "score": 0.079
         },
         {
           "key": "ja:40",
           "trackId": "ja",
           "id": "40",
-          "score": 0.0649
+          "score": 0.0654
         }
       ],
       "source": "Daily Express · Core"
@@ -3858,31 +3870,31 @@
           "key": "ja:05",
           "trackId": "ja",
           "id": "05",
-          "score": 0.1286
+          "score": 0.1287
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.0749
+          "score": 0.0751
         },
         {
           "key": "en:87",
           "trackId": "en",
           "id": "87",
-          "score": 0.0625
+          "score": 0.0627
         },
         {
           "key": "en:14",
           "trackId": "en",
           "id": "14",
-          "score": 0.0439
+          "score": 0.044
         },
         {
           "key": "en:67",
           "trackId": "en",
           "id": "67",
-          "score": 0.04
+          "score": 0.0401
         }
       ],
       "source": "Daily Express · Core"
@@ -3901,31 +3913,31 @@
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.0661
+          "score": 0.0664
         },
         {
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.059
+          "score": 0.0594
         },
         {
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.0499
+          "score": 0.0503
         },
         {
           "key": "en:02",
           "trackId": "en",
           "id": "02",
-          "score": 0.0454
+          "score": 0.0458
         },
         {
           "key": "en:95",
           "trackId": "en",
           "id": "95",
-          "score": 0.0424
+          "score": 0.0426
         }
       ],
       "source": "Daily Express · Core"
@@ -3950,25 +3962,25 @@
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.0424
+          "score": 0.0426
         },
         {
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.0407
+          "score": 0.0409
         },
         {
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0399
+          "score": 0.04
         },
         {
           "key": "en:54",
           "trackId": "en",
           "id": "54",
-          "score": 0.037
+          "score": 0.0371
         }
       ],
       "source": "Daily Express · Core"
@@ -3994,7 +4006,7 @@
           "key": "en:24",
           "trackId": "en",
           "id": "24",
-          "score": 0.0437
+          "score": 0.0438
         },
         {
           "key": "en:132",
@@ -4012,7 +4024,7 @@
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0222
+          "score": 0.0223
         }
       ]
     },
@@ -4031,31 +4043,31 @@
           "key": "ja:20",
           "trackId": "ja",
           "id": "20",
-          "score": 0.275
+          "score": 0.2753
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0705
+          "score": 0.0708
         },
         {
           "key": "ja:13",
           "trackId": "ja",
           "id": "13",
-          "score": 0.0627
+          "score": 0.063
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0593
+          "score": 0.0595
         },
         {
           "key": "ja:18",
           "trackId": "ja",
           "id": "18",
-          "score": 0.0581
+          "score": 0.0583
         }
       ]
     },
@@ -4074,7 +4086,7 @@
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.0961
+          "score": 0.0965
         },
         {
           "key": "ja:03",
@@ -4086,19 +4098,19 @@
           "key": "en:59",
           "trackId": "en",
           "id": "59",
-          "score": 0.0569
+          "score": 0.0571
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.0525
+          "score": 0.0527
         },
         {
           "key": "en:56",
           "trackId": "en",
           "id": "56",
-          "score": 0.0488
+          "score": 0.0489
         }
       ]
     },
@@ -4117,13 +4129,13 @@
           "key": "ja:21",
           "trackId": "ja",
           "id": "21",
-          "score": 0.0848
+          "score": 0.0849
         },
         {
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.0415
+          "score": 0.0416
         }
       ]
     },
@@ -4148,25 +4160,25 @@
           "key": "en:17",
           "trackId": "en",
           "id": "17",
-          "score": 0.0301
+          "score": 0.0302
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0267
+          "score": 0.0269
         },
         {
           "key": "en:131",
           "trackId": "en",
           "id": "131",
-          "score": 0.0265
+          "score": 0.0267
         },
         {
           "key": "ja:04",
           "trackId": "ja",
           "id": "04",
-          "score": 0.0249
+          "score": 0.025
         }
       ]
     },
@@ -4185,13 +4197,13 @@
           "key": "en:115",
           "trackId": "en",
           "id": "115",
-          "score": 0.0225
+          "score": 0.0226
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.021
+          "score": 0.0211
         },
         {
           "key": "en:42",
@@ -4222,31 +4234,31 @@
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.0678
-        },
-        {
-          "key": "ja:34",
-          "trackId": "ja",
-          "id": "34",
-          "score": 0.0639
+          "score": 0.0681
         },
         {
           "key": "en:46",
           "trackId": "en",
           "id": "46",
-          "score": 0.0556
+          "score": 0.056
         },
         {
           "key": "en:83",
           "trackId": "en",
           "id": "83",
-          "score": 0.0514
+          "score": 0.0518
         },
         {
           "key": "en:86",
           "trackId": "en",
           "id": "86",
-          "score": 0.0479
+          "score": 0.0483
+        },
+        {
+          "key": "ja:34",
+          "trackId": "ja",
+          "id": "34",
+          "score": 0.048
         }
       ]
     },
@@ -4271,25 +4283,25 @@
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.0572
+          "score": 0.0576
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0503
+          "score": 0.0505
         },
         {
           "key": "en:67",
           "trackId": "en",
           "id": "67",
-          "score": 0.0421
+          "score": 0.0422
         },
         {
           "key": "en:106",
           "trackId": "en",
           "id": "106",
-          "score": 0.039
+          "score": 0.0391
         }
       ]
     },
@@ -4308,19 +4320,19 @@
           "key": "en:07",
           "trackId": "en",
           "id": "07",
-          "score": 0.0946
+          "score": 0.0962
         },
         {
           "key": "en:45",
           "trackId": "en",
           "id": "45",
-          "score": 0.0768
+          "score": 0.0769
         },
         {
           "key": "en:114",
           "trackId": "en",
           "id": "114",
-          "score": 0.0741
+          "score": 0.0742
         },
         {
           "key": "en:33",
@@ -4332,7 +4344,7 @@
           "key": "en:10",
           "trackId": "en",
           "id": "10",
-          "score": 0.0475
+          "score": 0.0476
         }
       ]
     },
@@ -4351,31 +4363,31 @@
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0501
+          "score": 0.0502
         },
         {
           "key": "en:61",
           "trackId": "en",
           "id": "61",
-          "score": 0.0487
+          "score": 0.0488
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0286
+          "score": 0.0287
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.0206
+          "score": 0.0207
         },
         {
           "key": "en:108",
           "trackId": "en",
           "id": "108",
-          "score": 0.0201
+          "score": 0.0203
         }
       ]
     },
@@ -4400,7 +4412,7 @@
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.1082
+          "score": 0.1083
         },
         {
           "key": "ja:08",
@@ -4412,13 +4424,13 @@
           "key": "ja:10",
           "trackId": "ja",
           "id": "10",
-          "score": 0.0856
+          "score": 0.0857
         },
         {
           "key": "en:122",
           "trackId": "en",
           "id": "122",
-          "score": 0.0622
+          "score": 0.0624
         }
       ]
     },
@@ -4434,34 +4446,34 @@
       "trackId": "en",
       "cosSimilarity": [
         {
-          "key": "ja:41",
-          "trackId": "ja",
-          "id": "41",
-          "score": 0.1137
-        },
-        {
           "key": "en:27",
           "trackId": "en",
           "id": "27",
-          "score": 0.1127
+          "score": 0.1129
+        },
+        {
+          "key": "ja:41",
+          "trackId": "ja",
+          "id": "41",
+          "score": 0.1114
         },
         {
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.0749
+          "score": 0.0751
         },
         {
           "key": "en:04",
           "trackId": "en",
           "id": "04",
-          "score": 0.0443
+          "score": 0.0445
         },
         {
           "key": "en:40",
           "trackId": "en",
           "id": "40",
-          "score": 0.0406
+          "score": 0.0407
         }
       ]
     },
@@ -4480,31 +4492,31 @@
           "key": "en:64",
           "trackId": "en",
           "id": "64",
-          "score": 0.1323
+          "score": 0.1336
         },
         {
           "key": "en:08",
           "trackId": "en",
           "id": "08",
-          "score": 0.0824
+          "score": 0.0834
+        },
+        {
+          "key": "ja:48",
+          "trackId": "ja",
+          "id": "48",
+          "score": 0.077
         },
         {
           "key": "en:128",
           "trackId": "en",
           "id": "128",
-          "score": 0.042
+          "score": 0.0424
         },
         {
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.0297
-        },
-        {
-          "key": "en:22",
-          "trackId": "en",
-          "id": "22",
-          "score": 0.0255
+          "score": 0.03
         }
       ]
     },
@@ -4523,31 +4535,31 @@
           "key": "en:37",
           "trackId": "en",
           "id": "37",
-          "score": 0.0965
+          "score": 0.0969
         },
         {
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.0686
+          "score": 0.0692
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0482
+          "score": 0.0486
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.048
+          "score": 0.0482
         },
         {
-          "key": "en:110",
-          "trackId": "en",
-          "id": "110",
-          "score": 0.0373
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0417
         }
       ]
     },
@@ -4572,13 +4584,13 @@
           "key": "en:87",
           "trackId": "en",
           "id": "87",
-          "score": 0.0416
+          "score": 0.0417
         },
         {
           "key": "en:109",
           "trackId": "en",
           "id": "109",
-          "score": 0.0373
+          "score": 0.0374
         },
         {
           "key": "en:81",
@@ -4603,31 +4615,31 @@
           "key": "en:31",
           "trackId": "en",
           "id": "31",
-          "score": 0.2253
+          "score": 0.2256
         },
         {
           "key": "en:28",
           "trackId": "en",
           "id": "28",
-          "score": 0.1047
+          "score": 0.105
         },
         {
           "key": "en:50",
           "trackId": "en",
           "id": "50",
-          "score": 0.0835
+          "score": 0.0837
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0755
+          "score": 0.0757
         },
         {
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.0505
+          "score": 0.0506
         }
       ]
     },
@@ -4646,19 +4658,19 @@
           "key": "en:69",
           "trackId": "en",
           "id": "69",
-          "score": 0.0768
+          "score": 0.077
         },
         {
           "key": "en:124",
           "trackId": "en",
           "id": "124",
-          "score": 0.0678
+          "score": 0.068
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.0474
+          "score": 0.0475
         },
         {
           "key": "en:42",
@@ -4670,7 +4682,7 @@
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0455
+          "score": 0.0456
         }
       ]
     },
@@ -4689,13 +4701,13 @@
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.2134
+          "score": 0.2135
         },
         {
           "key": "en:51",
           "trackId": "en",
           "id": "51",
-          "score": 0.112
+          "score": 0.1123
         },
         {
           "key": "en:40",
@@ -4707,13 +4719,13 @@
           "key": "en:121",
           "trackId": "en",
           "id": "121",
-          "score": 0.0879
+          "score": 0.088
         },
         {
           "key": "en:20",
           "trackId": "en",
           "id": "20",
-          "score": 0.0646
+          "score": 0.0649
         }
       ]
     },
@@ -4732,31 +4744,31 @@
           "key": "en:115",
           "trackId": "en",
           "id": "115",
-          "score": 0.2063
+          "score": 0.2067
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.1244
+          "score": 0.1247
         },
         {
           "key": "ja:21",
           "trackId": "ja",
           "id": "21",
-          "score": 0.0969
+          "score": 0.097
         },
         {
           "key": "en:104",
           "trackId": "en",
           "id": "104",
-          "score": 0.0741
+          "score": 0.0742
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.0432
+          "score": 0.0434
         }
       ]
     },
@@ -4775,25 +4787,25 @@
           "key": "en:114",
           "trackId": "en",
           "id": "114",
-          "score": 0.2063
+          "score": 0.2067
         },
         {
           "key": "en:16",
           "trackId": "en",
           "id": "16",
-          "score": 0.1243
+          "score": 0.1245
         },
         {
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0417
+          "score": 0.0419
         },
         {
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.0414
+          "score": 0.0415
         },
         {
           "key": "en:47",
@@ -4818,25 +4830,25 @@
           "key": "en:118",
           "trackId": "en",
           "id": "118",
-          "score": 0.1279
+          "score": 0.1284
         },
         {
           "key": "en:11",
           "trackId": "en",
           "id": "11",
-          "score": 0.0661
+          "score": 0.0662
         },
         {
           "key": "en:123",
           "trackId": "en",
           "id": "123",
-          "score": 0.0454
+          "score": 0.0455
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0427
+          "score": 0.0428
         },
         {
           "key": "en:52",
@@ -4861,13 +4873,13 @@
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.059
+          "score": 0.0592
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.0504
+          "score": 0.0505
         },
         {
           "key": "en:129",
@@ -4879,7 +4891,7 @@
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.0391
+          "score": 0.0393
         },
         {
           "key": "ja:14",
@@ -4904,31 +4916,31 @@
           "key": "en:119",
           "trackId": "en",
           "id": "119",
-          "score": 0.1989
+          "score": 0.1994
         },
         {
           "key": "en:116",
           "trackId": "en",
           "id": "116",
-          "score": 0.1279
+          "score": 0.1284
         },
         {
           "key": "en:57",
           "trackId": "en",
           "id": "57",
-          "score": 0.1172
+          "score": 0.1175
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.0629
+          "score": 0.0632
         },
         {
           "key": "en:115",
           "trackId": "en",
           "id": "115",
-          "score": 0.0317
+          "score": 0.0319
         }
       ]
     },
@@ -4947,13 +4959,13 @@
           "key": "en:118",
           "trackId": "en",
           "id": "118",
-          "score": 0.1989
+          "score": 0.1994
         },
         {
           "key": "en:124",
           "trackId": "en",
           "id": "124",
-          "score": 0.0916
+          "score": 0.0919
         },
         {
           "key": "en:11",
@@ -4965,13 +4977,13 @@
           "key": "ja:21",
           "trackId": "ja",
           "id": "21",
-          "score": 0.0645
+          "score": 0.0646
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.0477
+          "score": 0.0478
         }
       ]
     },
@@ -4990,19 +5002,19 @@
           "key": "en:123",
           "trackId": "en",
           "id": "123",
-          "score": 0.1249
+          "score": 0.1251
         },
         {
           "key": "en:118",
           "trackId": "en",
           "id": "118",
-          "score": 0.0629
+          "score": 0.0632
         },
         {
           "key": "en:117",
           "trackId": "en",
           "id": "117",
-          "score": 0.0504
+          "score": 0.0505
         },
         {
           "key": "en:11",
@@ -5014,7 +5026,7 @@
           "key": "en:119",
           "trackId": "en",
           "id": "119",
-          "score": 0.0477
+          "score": 0.0478
         }
       ]
     },
@@ -5033,19 +5045,19 @@
           "key": "en:113",
           "trackId": "en",
           "id": "113",
-          "score": 0.0879
+          "score": 0.088
         },
         {
           "key": "en:124",
           "trackId": "en",
           "id": "124",
-          "score": 0.0625
+          "score": 0.0627
         },
         {
           "key": "ja:41",
           "trackId": "ja",
           "id": "41",
-          "score": 0.0528
+          "score": 0.0531
         },
         {
           "key": "en:04",
@@ -5076,13 +5088,13 @@
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.3231
+          "score": 0.3234
         },
         {
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.2482
+          "score": 0.2485
         },
         {
           "key": "en:135",
@@ -5094,13 +5106,13 @@
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.1189
+          "score": 0.1191
         },
         {
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.1026
+          "score": 0.1028
         }
       ]
     },
@@ -5119,19 +5131,19 @@
           "key": "en:124",
           "trackId": "en",
           "id": "124",
-          "score": 0.2097
+          "score": 0.2098
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.1249
+          "score": 0.1251
         },
         {
           "key": "ja:21",
           "trackId": "ja",
           "id": "21",
-          "score": 0.071
+          "score": 0.0711
         },
         {
           "key": "en:15",
@@ -5143,7 +5155,7 @@
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.0554
+          "score": 0.0556
         }
       ]
     },
@@ -5162,31 +5174,31 @@
           "key": "en:123",
           "trackId": "en",
           "id": "123",
-          "score": 0.2097
+          "score": 0.2098
         },
         {
           "key": "en:119",
           "trackId": "en",
           "id": "119",
-          "score": 0.0916
+          "score": 0.0919
         },
         {
           "key": "en:112",
           "trackId": "en",
           "id": "112",
-          "score": 0.0678
+          "score": 0.068
         },
         {
           "key": "en:121",
           "trackId": "en",
           "id": "121",
-          "score": 0.0625
+          "score": 0.0627
         },
         {
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.0541
+          "score": 0.0542
         }
       ]
     },
@@ -5205,31 +5217,31 @@
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.2118
+          "score": 0.2121
         },
         {
           "key": "en:127",
           "trackId": "en",
           "id": "127",
-          "score": 0.1856
+          "score": 0.1859
         },
         {
           "key": "en:126",
           "trackId": "en",
           "id": "126",
-          "score": 0.1335
+          "score": 0.1337
         },
         {
           "key": "en:32",
           "trackId": "en",
           "id": "32",
-          "score": 0.1246
+          "score": 0.1248
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.1131
+          "score": 0.1133
         }
       ]
     },
@@ -5248,31 +5260,31 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.1335
+          "score": 0.1337
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0558
+          "score": 0.056
         },
         {
           "key": "en:08",
           "trackId": "en",
           "id": "08",
-          "score": 0.0454
+          "score": 0.0457
         },
         {
           "key": "en:33",
           "trackId": "en",
           "id": "33",
-          "score": 0.041
+          "score": 0.0411
         },
         {
           "key": "ja:14",
           "trackId": "ja",
           "id": "14",
-          "score": 0.0305
+          "score": 0.0306
         }
       ]
     },
@@ -5291,31 +5303,31 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.1856
+          "score": 0.1859
         },
         {
           "key": "en:32",
           "trackId": "en",
           "id": "32",
-          "score": 0.1014
+          "score": 0.1015
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.068
+          "score": 0.0682
         },
         {
           "key": "en:120",
           "trackId": "en",
           "id": "120",
-          "score": 0.038
+          "score": 0.0381
         },
         {
           "key": "en:79",
           "trackId": "en",
           "id": "79",
-          "score": 0.0374
+          "score": 0.0375
         }
       ]
     },
@@ -5334,31 +5346,31 @@
           "key": "en:130",
           "trackId": "en",
           "id": "130",
-          "score": 0.1128
+          "score": 0.1129
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.0947
+          "score": 0.0948
         },
         {
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.0758
+          "score": 0.0759
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0523
+          "score": 0.0525
         },
         {
           "key": "en:108",
           "trackId": "en",
           "id": "108",
-          "score": 0.042
+          "score": 0.0424
         }
       ]
     },
@@ -5377,7 +5389,7 @@
           "key": "en:133",
           "trackId": "en",
           "id": "133",
-          "score": 0.1928
+          "score": 0.1929
         },
         {
           "key": "en:117",
@@ -5389,19 +5401,19 @@
           "key": "en:36",
           "trackId": "en",
           "id": "36",
-          "score": 0.0429
+          "score": 0.043
         },
         {
           "key": "en:123",
           "trackId": "en",
           "id": "123",
-          "score": 0.0339
+          "score": 0.034
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.0264
+          "score": 0.0266
         }
       ]
     },
@@ -5420,31 +5432,31 @@
           "key": "en:128",
           "trackId": "en",
           "id": "128",
-          "score": 0.1128
+          "score": 0.1129
         },
         {
           "key": "ja:41",
           "trackId": "ja",
           "id": "41",
-          "score": 0.044
+          "score": 0.0442
         },
         {
           "key": "en:134",
           "trackId": "en",
           "id": "134",
-          "score": 0.0321
+          "score": 0.0322
         },
         {
           "key": "en:121",
           "trackId": "en",
           "id": "121",
-          "score": 0.03
+          "score": 0.0301
         },
         {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.02
+          "score": 0.0201
         }
       ]
     },
@@ -5463,31 +5475,31 @@
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.3767
+          "score": 0.3772
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.0942
+          "score": 0.0943
         },
         {
           "key": "en:91",
           "trackId": "en",
           "id": "91",
-          "score": 0.052
+          "score": 0.0526
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.0503
+          "score": 0.0506
         },
         {
           "key": "en:86",
           "trackId": "en",
           "id": "86",
-          "score": 0.0423
+          "score": 0.0426
         }
       ]
     },
@@ -5506,13 +5518,13 @@
           "key": "en:07",
           "trackId": "en",
           "id": "07",
-          "score": 0.3208
+          "score": 0.3261
         },
         {
           "key": "ja:01",
           "trackId": "ja",
           "id": "01",
-          "score": 0.167
+          "score": 0.1672
         },
         {
           "key": "en:96",
@@ -5530,7 +5542,7 @@
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0305
+          "score": 0.0306
         }
       ]
     },
@@ -5549,7 +5561,7 @@
           "key": "en:129",
           "trackId": "en",
           "id": "129",
-          "score": 0.1928
+          "score": 0.1929
         },
         {
           "key": "en:103",
@@ -5573,7 +5585,7 @@
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.0287
+          "score": 0.0288
         }
       ]
     },
@@ -5592,25 +5604,25 @@
           "key": "ja:41",
           "trackId": "ja",
           "id": "41",
-          "score": 0.3054
+          "score": 0.3064
         },
         {
           "key": "en:121",
           "trackId": "en",
           "id": "121",
-          "score": 0.0385
+          "score": 0.0386
         },
         {
           "key": "en:39",
           "trackId": "en",
           "id": "39",
-          "score": 0.0349
+          "score": 0.035
         },
         {
           "key": "en:130",
           "trackId": "en",
           "id": "130",
-          "score": 0.0321
+          "score": 0.0322
         },
         {
           "key": "en:82",
@@ -5641,25 +5653,25 @@
           "key": "ja:42",
           "trackId": "ja",
           "id": "42",
-          "score": 0.1999
+          "score": 0.2003
         },
         {
           "key": "en:50",
           "trackId": "en",
           "id": "50",
-          "score": 0.1647
+          "score": 0.1651
         },
         {
           "key": "en:15",
           "trackId": "en",
           "id": "15",
-          "score": 0.1357
+          "score": 0.136
         },
         {
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.0961
+          "score": 0.0963
         }
       ]
     },
@@ -5678,31 +5690,31 @@
           "key": "en:132",
           "trackId": "en",
           "id": "132",
-          "score": 0.167
+          "score": 0.1672
         },
         {
           "key": "en:07",
           "trackId": "en",
           "id": "07",
-          "score": 0.1348
+          "score": 0.1371
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0835
+          "score": 0.0839
         },
         {
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.0772
+          "score": 0.0776
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0743
+          "score": 0.0746
         }
       ],
       "source": "Daily Express · Core"
@@ -5722,25 +5734,25 @@
           "key": "ja:12",
           "trackId": "ja",
           "id": "12",
-          "score": 0.2743
+          "score": 0.2747
         },
         {
           "key": "ja:14",
           "trackId": "ja",
           "id": "14",
-          "score": 0.2729
+          "score": 0.2732
         },
         {
           "key": "ja:10",
           "trackId": "ja",
           "id": "10",
-          "score": 0.1468
+          "score": 0.1469
         },
         {
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.1194
+          "score": 0.1196
         },
         {
           "key": "en:34",
@@ -5766,31 +5778,31 @@
           "key": "en:25",
           "trackId": "en",
           "id": "25",
-          "score": 0.2612
+          "score": 0.2618
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.2008
+          "score": 0.201
         },
         {
           "key": "en:57",
           "trackId": "en",
           "id": "57",
-          "score": 0.1986
+          "score": 0.199
         },
         {
           "key": "en:82",
           "trackId": "en",
           "id": "82",
-          "score": 0.165
+          "score": 0.1654
         },
         {
-          "key": "ja:02",
+          "key": "ja:17",
           "trackId": "ja",
-          "id": "02",
-          "score": 0.1194
+          "id": "17",
+          "score": 0.1199
         }
       ],
       "source": "Daily Express · Core"
@@ -5810,7 +5822,7 @@
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.2236
+          "score": 0.2238
         },
         {
           "key": "ja:18",
@@ -5822,19 +5834,19 @@
           "key": "ja:12",
           "trackId": "ja",
           "id": "12",
-          "score": 0.063
+          "score": 0.0632
         },
         {
           "key": "ja:02",
           "trackId": "ja",
           "id": "02",
-          "score": 0.0616
+          "score": 0.0618
         },
         {
           "key": "ja:14",
           "trackId": "ja",
           "id": "14",
-          "score": 0.0553
+          "score": 0.0554
         }
       ],
       "source": "Daily Express · Core"
@@ -5854,31 +5866,31 @@
           "key": "en:93",
           "trackId": "en",
           "id": "93",
-          "score": 0.1286
+          "score": 0.1287
         },
         {
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.0848
+          "score": 0.085
         },
         {
           "key": "ja:08",
           "trackId": "ja",
           "id": "08",
-          "score": 0.0607
+          "score": 0.0609
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0567
+          "score": 0.0569
         },
         {
           "key": "ja:09",
           "trackId": "ja",
           "id": "09",
-          "score": 0.0464
+          "score": 0.0466
         }
       ],
       "source": "Daily Express · Core"
@@ -5898,31 +5910,31 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.1131
+          "score": 0.1133
         },
         {
           "key": "ja:08",
           "trackId": "ja",
           "id": "08",
-          "score": 0.1001
+          "score": 0.1002
         },
         {
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.095
+          "score": 0.0952
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0871
+          "score": 0.0875
         },
         {
           "key": "ja:01",
           "trackId": "ja",
           "id": "01",
-          "score": 0.0743
+          "score": 0.0746
         }
       ],
       "source": "Daily Express · Core"
@@ -5942,31 +5954,31 @@
           "key": "en:106",
           "trackId": "en",
           "id": "106",
-          "score": 0.1082
+          "score": 0.1083
         },
         {
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.0915
+          "score": 0.0919
         },
         {
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.082
+          "score": 0.0826
         },
         {
           "key": "en:34",
           "trackId": "en",
           "id": "34",
-          "score": 0.0737
+          "score": 0.074
         },
         {
           "key": "en:44",
           "trackId": "en",
           "id": "44",
-          "score": 0.0565
+          "score": 0.0566
         }
       ],
       "source": "Daily Express · Core"
@@ -5986,7 +5998,7 @@
           "key": "ja:09",
           "trackId": "ja",
           "id": "09",
-          "score": 0.1256
+          "score": 0.1258
         },
         {
           "key": "en:106",
@@ -5998,13 +6010,13 @@
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.1001
+          "score": 0.1002
         },
         {
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.0914
+          "score": 0.0916
         },
         {
           "key": "en:85",
@@ -6030,31 +6042,31 @@
           "key": "ja:08",
           "trackId": "ja",
           "id": "08",
-          "score": 0.1256
+          "score": 0.1258
         },
         {
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.0907
+          "score": 0.0909
         },
         {
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0538
+          "score": 0.0542
         },
         {
           "key": "ja:05",
           "trackId": "ja",
           "id": "05",
-          "score": 0.0464
+          "score": 0.0466
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0441
+          "score": 0.0443
         }
       ],
       "source": "Daily Express · Core"
@@ -6074,31 +6086,31 @@
           "key": "en:12",
           "trackId": "en",
           "id": "12",
-          "score": 0.163
+          "score": 0.1632
         },
         {
           "key": "ja:02",
           "trackId": "ja",
           "id": "02",
-          "score": 0.1468
+          "score": 0.1469
         },
         {
           "key": "ja:11",
           "trackId": "ja",
           "id": "11",
-          "score": 0.1114
+          "score": 0.1115
         },
         {
           "key": "en:106",
           "trackId": "en",
           "id": "106",
-          "score": 0.0856
+          "score": 0.0857
         },
         {
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.0548
+          "score": 0.0549
         }
       ],
       "source": "Daily Express · Core"
@@ -6118,31 +6130,31 @@
           "key": "en:28",
           "trackId": "en",
           "id": "28",
-          "score": 0.1597
+          "score": 0.1599
         },
         {
           "key": "en:68",
           "trackId": "en",
           "id": "68",
-          "score": 0.1522
+          "score": 0.1523
         },
         {
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.1508
+          "score": 0.1519
         },
         {
           "key": "ja:10",
           "trackId": "ja",
           "id": "10",
-          "score": 0.1114
+          "score": 0.1115
         },
         {
           "key": "ja:07",
           "trackId": "ja",
           "id": "07",
-          "score": 0.0915
+          "score": 0.0919
         }
       ],
       "source": "Daily Express · Core"
@@ -6162,31 +6174,31 @@
           "key": "ja:14",
           "trackId": "ja",
           "id": "14",
-          "score": 0.2801
+          "score": 0.2805
         },
         {
           "key": "ja:02",
           "trackId": "ja",
           "id": "02",
-          "score": 0.2743
+          "score": 0.2747
         },
         {
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.0902
+          "score": 0.0904
         },
         {
           "key": "ja:04",
           "trackId": "ja",
           "id": "04",
-          "score": 0.063
+          "score": 0.0632
         },
         {
           "key": "ja:15",
           "trackId": "ja",
           "id": "15",
-          "score": 0.0537
+          "score": 0.0539
         }
       ],
       "source": "Daily Express · Core"
@@ -6206,25 +6218,25 @@
           "key": "ja:18",
           "trackId": "ja",
           "id": "18",
-          "score": 0.4695
+          "score": 0.4702
         },
         {
           "key": "ja:19",
           "trackId": "ja",
           "id": "19",
-          "score": 0.443
+          "score": 0.4438
         },
         {
           "key": "ja:20",
           "trackId": "ja",
           "id": "20",
-          "score": 0.1822
+          "score": 0.1829
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.1741
+          "score": 0.1746
         },
         {
           "key": "ja:15",
@@ -6250,25 +6262,25 @@
           "key": "ja:12",
           "trackId": "ja",
           "id": "12",
-          "score": 0.2801
+          "score": 0.2805
         },
         {
           "key": "ja:02",
           "trackId": "ja",
           "id": "02",
-          "score": 0.2729
+          "score": 0.2732
         },
         {
           "key": "en:08",
           "trackId": "en",
           "id": "08",
-          "score": 0.1902
+          "score": 0.1908
         },
         {
           "key": "ja:04",
           "trackId": "ja",
           "id": "04",
-          "score": 0.0553
+          "score": 0.0554
         },
         {
           "key": "en:117",
@@ -6300,25 +6312,25 @@
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.095
+          "score": 0.0952
         },
         {
           "key": "ja:08",
           "trackId": "ja",
           "id": "08",
-          "score": 0.0914
+          "score": 0.0916
         },
         {
           "key": "ja:05",
           "trackId": "ja",
           "id": "05",
-          "score": 0.0848
+          "score": 0.085
         },
         {
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.0661
+          "score": 0.0664
         }
       ],
       "source": "Daily Express · Core"
@@ -6358,7 +6370,13 @@
           "key": "ja:13",
           "trackId": "ja",
           "id": "13",
-          "score": 0.1741
+          "score": 0.1746
+        },
+        {
+          "key": "ja:18",
+          "trackId": "ja",
+          "id": "18",
+          "score": 0.1213
         },
         {
           "key": "en:46",
@@ -6367,22 +6385,16 @@
           "score": 0.1209
         },
         {
-          "key": "ja:18",
-          "trackId": "ja",
-          "id": "18",
-          "score": 0.1208
-        },
-        {
           "key": "ja:19",
           "trackId": "ja",
           "id": "19",
-          "score": 0.1196
+          "score": 0.1202
         },
         {
           "key": "ja:03",
           "trackId": "ja",
           "id": "03",
-          "score": 0.1194
+          "score": 0.1199
         }
       ],
       "source": "Daily Express · Core"
@@ -6402,13 +6414,13 @@
           "key": "ja:13",
           "trackId": "ja",
           "id": "13",
-          "score": 0.4695
+          "score": 0.4702
         },
         {
           "key": "ja:19",
           "trackId": "ja",
           "id": "19",
-          "score": 0.4547
+          "score": 0.4554
         },
         {
           "key": "ja:04",
@@ -6420,13 +6432,13 @@
           "key": "ja:20",
           "trackId": "ja",
           "id": "20",
-          "score": 0.1714
+          "score": 0.172
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.1208
+          "score": 0.1213
         }
       ],
       "source": "Daily Express · Core"
@@ -6446,31 +6458,31 @@
           "key": "ja:18",
           "trackId": "ja",
           "id": "18",
-          "score": 0.4547
+          "score": 0.4554
         },
         {
           "key": "ja:13",
           "trackId": "ja",
           "id": "13",
-          "score": 0.443
+          "score": 0.4438
         },
         {
           "key": "ja:20",
           "trackId": "ja",
           "id": "20",
-          "score": 0.1672
+          "score": 0.1678
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.1196
+          "score": 0.1202
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0632
+          "score": 0.0635
         }
       ],
       "source": "Daily Express · Core"
@@ -6490,31 +6502,31 @@
           "key": "en:97",
           "trackId": "en",
           "id": "97",
-          "score": 0.275
+          "score": 0.2753
         },
         {
           "key": "ja:13",
           "trackId": "ja",
           "id": "13",
-          "score": 0.1822
+          "score": 0.1829
         },
         {
           "key": "ja:18",
           "trackId": "ja",
           "id": "18",
-          "score": 0.1714
+          "score": 0.172
         },
         {
           "key": "ja:19",
           "trackId": "ja",
           "id": "19",
-          "score": 0.1672
+          "score": 0.1678
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.077
+          "score": 0.0774
         }
       ],
       "source": "Daily Express · Core"
@@ -6534,25 +6546,25 @@
           "key": "en:114",
           "trackId": "en",
           "id": "114",
-          "score": 0.0969
+          "score": 0.097
         },
         {
           "key": "en:99",
           "trackId": "en",
           "id": "99",
-          "score": 0.0848
+          "score": 0.0849
         },
         {
           "key": "en:123",
           "trackId": "en",
           "id": "123",
-          "score": 0.071
+          "score": 0.0711
         },
         {
           "key": "en:119",
           "trackId": "en",
           "id": "119",
-          "score": 0.0645
+          "score": 0.0646
         },
         {
           "key": "ja:24",
@@ -6578,31 +6590,31 @@
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.063
+          "score": 0.0633
         },
         {
           "key": "ja:23",
           "trackId": "ja",
           "id": "23",
-          "score": 0.0618
+          "score": 0.062
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0253
         },
         {
           "key": "ja:41",
           "trackId": "ja",
           "id": "41",
-          "score": 0.0205
+          "score": 0.0206
         },
         {
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.0194
-        },
-        {
-          "key": "en:07",
-          "trackId": "en",
-          "id": "07",
-          "score": 0.011
+          "score": 0.0195
         }
       ],
       "source": "Daily Express · Core"
@@ -6622,7 +6634,7 @@
           "key": "ja:24",
           "trackId": "ja",
           "id": "24",
-          "score": 0.0803
+          "score": 0.0805
         },
         {
           "key": "en:61",
@@ -6634,13 +6646,13 @@
           "key": "ja:22",
           "trackId": "ja",
           "id": "22",
-          "score": 0.0618
+          "score": 0.062
         },
         {
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.034
+          "score": 0.0343
         },
         {
           "key": "ja:26",
@@ -6666,31 +6678,31 @@
           "key": "en:18",
           "trackId": "en",
           "id": "18",
-          "score": 0.09
+          "score": 0.0906
         },
         {
           "key": "ja:23",
           "trackId": "ja",
           "id": "23",
-          "score": 0.0803
+          "score": 0.0805
         },
         {
           "key": "ja:01",
           "trackId": "ja",
           "id": "01",
-          "score": 0.0772
+          "score": 0.0776
         },
         {
           "key": "ja:17",
           "trackId": "ja",
           "id": "17",
-          "score": 0.0767
+          "score": 0.077
         },
         {
           "key": "ja:06",
           "trackId": "ja",
           "id": "06",
-          "score": 0.0644
+          "score": 0.0647
         }
       ],
       "source": "Daily Express · Core"
@@ -6710,7 +6722,7 @@
           "key": "ja:40",
           "trackId": "ja",
           "id": "40",
-          "score": 0.1061
+          "score": 0.1063
         },
         {
           "key": "en:72",
@@ -6722,19 +6734,19 @@
           "key": "ja:39",
           "trackId": "ja",
           "id": "39",
-          "score": 0.0512
+          "score": 0.0514
         },
         {
           "key": "en:42",
           "trackId": "en",
           "id": "42",
-          "score": 0.045
+          "score": 0.0451
         },
         {
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0379
+          "score": 0.038
         }
       ],
       "source": "Daily Express · Core"
@@ -6754,31 +6766,31 @@
           "key": "en:125",
           "trackId": "en",
           "id": "125",
-          "score": 0.2118
+          "score": 0.2121
         },
         {
           "key": "en:72",
           "trackId": "en",
           "id": "72",
-          "score": 0.1563
+          "score": 0.1566
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.1271
+          "score": 0.1273
         },
         {
           "key": "ja:28",
           "trackId": "ja",
           "id": "28",
-          "score": 0.0745
+          "score": 0.0746
         },
         {
           "key": "en:127",
           "trackId": "en",
           "id": "127",
-          "score": 0.068
+          "score": 0.0682
         }
       ],
       "source": "Daily Express · Core"
@@ -6798,31 +6810,31 @@
           "key": "ja:04",
           "trackId": "ja",
           "id": "04",
-          "score": 0.2236
+          "score": 0.2238
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.1271
+          "score": 0.1273
         },
         {
           "key": "en:22",
           "trackId": "en",
           "id": "22",
-          "score": 0.1058
+          "score": 0.1059
         },
         {
           "key": "en:01",
           "trackId": "en",
           "id": "01",
-          "score": 0.0522
+          "score": 0.0523
         },
         {
           "key": "en:02",
           "trackId": "en",
           "id": "02",
-          "score": 0.0474
+          "score": 0.0476
         }
       ],
       "source": "Daily Express · Core"
@@ -6842,13 +6854,13 @@
           "key": "en:05",
           "trackId": "en",
           "id": "05",
-          "score": 0.0896
+          "score": 0.0901
         },
         {
           "key": "ja:26",
           "trackId": "ja",
           "id": "26",
-          "score": 0.0745
+          "score": 0.0746
         },
         {
           "key": "ja:08",
@@ -6860,13 +6872,13 @@
           "key": "ja:09",
           "trackId": "ja",
           "id": "09",
-          "score": 0.0538
+          "score": 0.0542
         },
         {
           "key": "en:41",
           "trackId": "en",
           "id": "41",
-          "score": 0.0511
+          "score": 0.0514
         }
       ],
       "source": "Daily Express · Core"
@@ -6886,13 +6898,13 @@
           "key": "en:55",
           "trackId": "en",
           "id": "55",
-          "score": 0.0493
+          "score": 0.0494
         },
         {
           "key": "ja:27",
           "trackId": "ja",
           "id": "27",
-          "score": 0.0196
+          "score": 0.0197
         },
         {
           "key": "ja:42",
@@ -6904,7 +6916,7 @@
           "key": "en:115",
           "trackId": "en",
           "id": "115",
-          "score": 0.0167
+          "score": 0.0168
         },
         {
           "key": "en:113",
@@ -6931,31 +6943,31 @@
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0368
-        },
-        {
-          "key": "ja:33",
-          "trackId": "ja",
-          "id": "33",
-          "score": 0.0339
+          "score": 0.0373
         },
         {
           "key": "ja:35",
           "trackId": "ja",
           "id": "35",
-          "score": 0.0338
+          "score": 0.0344
+        },
+        {
+          "key": "ja:33",
+          "trackId": "ja",
+          "id": "33",
+          "score": 0.0342
+        },
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.0334
         },
         {
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0327
-        },
-        {
-          "key": "ja:31",
-          "trackId": "ja",
-          "id": "31",
-          "score": 0.0323
+          "score": 0.0331
         }
       ]
     },
@@ -6972,34 +6984,34 @@
       "trackId": "ja",
       "cosSimilarity": [
         {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0378
+        },
+        {
           "key": "ja:35",
           "trackId": "ja",
           "id": "35",
-          "score": 0.0347
-        },
-        {
-          "key": "ja:37",
-          "trackId": "ja",
-          "id": "37",
-          "score": 0.0336
+          "score": 0.034
         },
         {
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0328
-        },
-        {
-          "key": "ja:32",
-          "trackId": "ja",
-          "id": "32",
-          "score": 0.0325
+          "score": 0.0333
         },
         {
           "key": "ja:30",
           "trackId": "ja",
           "id": "30",
-          "score": 0.0323
+          "score": 0.0328
+        },
+        {
+          "key": "ja:37",
+          "trackId": "ja",
+          "id": "37",
+          "score": 0.0327
         }
       ]
     },
@@ -7019,31 +7031,31 @@
           "key": "ja:35",
           "trackId": "ja",
           "id": "35",
-          "score": 0.0339
-        },
-        {
-          "key": "ja:37",
-          "trackId": "ja",
-          "id": "37",
-          "score": 0.0329
-        },
-        {
-          "key": "ja:31",
-          "trackId": "ja",
-          "id": "31",
-          "score": 0.0325
+          "score": 0.0332
         },
         {
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0321
+          "score": 0.0325
         },
         {
           "key": "ja:30",
           "trackId": "ja",
           "id": "30",
-          "score": 0.0317
+          "score": 0.032
+        },
+        {
+          "key": "ja:37",
+          "trackId": "ja",
+          "id": "37",
+          "score": 0.0319
+        },
+        {
+          "key": "ja:31",
+          "trackId": "ja",
+          "id": "31",
+          "score": 0.0316
         }
       ]
     },
@@ -7063,31 +7075,31 @@
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0418
+          "score": 0.0414
         },
         {
           "key": "ja:30",
           "trackId": "ja",
           "id": "30",
-          "score": 0.0339
+          "score": 0.0342
         },
         {
           "key": "ja:35",
           "trackId": "ja",
           "id": "35",
-          "score": 0.0316
+          "score": 0.032
         },
         {
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0306
+          "score": 0.0308
         },
         {
           "key": "ja:31",
           "trackId": "ja",
           "id": "31",
-          "score": 0.0302
+          "score": 0.0305
         }
       ]
     },
@@ -7107,31 +7119,31 @@
           "key": "en:102",
           "trackId": "en",
           "id": "102",
-          "score": 0.0639
+          "score": 0.048
         },
         {
-          "key": "en:91",
-          "trackId": "en",
-          "id": "91",
-          "score": 0.0429
-        },
-        {
-          "key": "ja:35",
+          "key": "ja:44",
           "trackId": "ja",
-          "id": "35",
-          "score": 0.0332
+          "id": "44",
+          "score": 0.0434
         },
         {
-          "key": "ja:37",
+          "key": "ja:45",
           "trackId": "ja",
-          "id": "37",
-          "score": 0.0322
+          "id": "45",
+          "score": 0.0421
         },
         {
-          "key": "ja:31",
+          "key": "ja:46",
           "trackId": "ja",
-          "id": "31",
-          "score": 0.0318
+          "id": "46",
+          "score": 0.0388
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0377
         }
       ]
     },
@@ -7151,31 +7163,31 @@
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0722
+          "score": 0.0718
         },
         {
-          "key": "ja:31",
+          "key": "ja:46",
           "trackId": "ja",
-          "id": "31",
-          "score": 0.0347
-        },
-        {
-          "key": "ja:38",
-          "trackId": "ja",
-          "id": "38",
-          "score": 0.0344
+          "id": "46",
+          "score": 0.0499
         },
         {
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0343
+          "score": 0.035
         },
         {
-          "key": "ja:32",
+          "key": "ja:38",
           "trackId": "ja",
-          "id": "32",
-          "score": 0.0339
+          "id": "38",
+          "score": 0.0348
+        },
+        {
+          "key": "ja:30",
+          "trackId": "ja",
+          "id": "30",
+          "score": 0.0344
         }
       ]
     },
@@ -7195,31 +7207,31 @@
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0735
+          "score": 0.0743
+        },
+        {
+          "key": "ja:47",
+          "trackId": "ja",
+          "id": "47",
+          "score": 0.0555
         },
         {
           "key": "ja:33",
           "trackId": "ja",
           "id": "33",
-          "score": 0.0418
+          "score": 0.0414
         },
         {
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.0374
+          "score": 0.0377
         },
         {
           "key": "ja:30",
           "trackId": "ja",
           "id": "30",
-          "score": 0.0368
-        },
-        {
-          "key": "ja:40",
-          "trackId": "ja",
-          "id": "40",
-          "score": 0.0361
+          "score": 0.0373
         }
       ]
     },
@@ -7239,31 +7251,31 @@
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.0931
+          "score": 0.0935
         },
         {
           "key": "ja:40",
           "trackId": "ja",
           "id": "40",
-          "score": 0.0899
+          "score": 0.0903
         },
         {
           "key": "ja:39",
           "trackId": "ja",
           "id": "39",
-          "score": 0.0829
+          "score": 0.0832
         },
         {
           "key": "ja:36",
           "trackId": "ja",
           "id": "36",
-          "score": 0.0735
+          "score": 0.0743
         },
         {
           "key": "ja:35",
           "trackId": "ja",
           "id": "35",
-          "score": 0.0722
+          "score": 0.0718
         }
       ]
     },
@@ -7283,31 +7295,31 @@
           "key": "ja:39",
           "trackId": "ja",
           "id": "39",
-          "score": 0.33
+          "score": 0.3304
         },
         {
           "key": "ja:40",
           "trackId": "ja",
           "id": "40",
-          "score": 0.1157
+          "score": 0.116
         },
         {
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0931
+          "score": 0.0935
         },
         {
           "key": "ja:12",
           "trackId": "ja",
           "id": "12",
-          "score": 0.0902
+          "score": 0.0904
         },
         {
           "key": "en:94",
           "trackId": "en",
           "id": "94",
-          "score": 0.059
+          "score": 0.0594
         }
       ]
     },
@@ -7327,25 +7339,25 @@
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.33
+          "score": 0.3304
         },
         {
           "key": "ja:40",
           "trackId": "ja",
           "id": "40",
-          "score": 0.1608
+          "score": 0.1612
         },
         {
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0829
+          "score": 0.0832
         },
         {
           "key": "ja:25",
           "trackId": "ja",
           "id": "25",
-          "score": 0.0512
+          "score": 0.0514
         },
         {
           "key": "ja:01",
@@ -7371,31 +7383,31 @@
           "key": "ja:39",
           "trackId": "ja",
           "id": "39",
-          "score": 0.1608
+          "score": 0.1612
         },
         {
           "key": "ja:38",
           "trackId": "ja",
           "id": "38",
-          "score": 0.1157
+          "score": 0.116
         },
         {
           "key": "ja:25",
           "trackId": "ja",
           "id": "25",
-          "score": 0.1061
+          "score": 0.1063
         },
         {
           "key": "ja:37",
           "trackId": "ja",
           "id": "37",
-          "score": 0.0899
+          "score": 0.0903
         },
         {
           "key": "en:92",
           "trackId": "en",
           "id": "92",
-          "score": 0.0649
+          "score": 0.0654
         }
       ]
     },
@@ -7415,31 +7427,31 @@
           "key": "en:134",
           "trackId": "en",
           "id": "134",
-          "score": 0.3054
+          "score": 0.3064
         },
         {
           "key": "en:107",
           "trackId": "en",
           "id": "107",
-          "score": 0.1137
+          "score": 0.1114
         },
         {
           "key": "en:121",
           "trackId": "en",
           "id": "121",
-          "score": 0.0528
+          "score": 0.0531
         },
         {
           "key": "en:52",
           "trackId": "en",
           "id": "52",
-          "score": 0.0527
+          "score": 0.0529
         },
         {
           "key": "en:76",
           "trackId": "en",
           "id": "76",
-          "score": 0.0448
+          "score": 0.045
         }
       ]
     },
@@ -7459,31 +7471,447 @@
           "key": "en:36",
           "trackId": "en",
           "id": "36",
-          "score": 0.2125
+          "score": 0.2127
         },
         {
           "key": "en:135",
           "trackId": "en",
           "id": "135",
-          "score": 0.1999
+          "score": 0.2003
         },
         {
           "key": "en:50",
           "trackId": "en",
           "id": "50",
-          "score": 0.0955
+          "score": 0.0958
         },
         {
           "key": "en:03",
           "trackId": "en",
           "id": "03",
-          "score": 0.0743
+          "score": 0.0745
         },
         {
           "key": "en:47",
           "trackId": "en",
           "id": "47",
           "score": 0.041
+        }
+      ]
+    },
+    {
+      "id": "43",
+      "trackId": "ja",
+      "e": "かける（眼鏡）",
+      "r": "かける (kakeru)",
+      "m": "To put on or wear glasses/sunglasses (resting on the nose and ears).",
+      "k": "안경 착용 · 선글라스 쓰기",
+      "w": "일본어는 착용 부위·동작에 따라 동사를 엄격히 나눕니다. 안경이나 선글라스를 코와 귀에 걸쳐 쓸 때는 'かける'를 씁니다.",
+      "x": "外は日差しが強いので、サングラスをかけましょう。",
+      "keywords": [
+        "안경",
+        "선글라스",
+        "착용",
+        "얼굴",
+        "외출",
+        "kakeru",
+        "glasses"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.156
+        },
+        {
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.1416
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.1268
+        },
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.0676
+        },
+        {
+          "key": "ja:47",
+          "trackId": "ja",
+          "id": "47",
+          "score": 0.0646
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "trackId": "ja",
+      "e": "きる（着る）",
+      "r": "きる (kiru)",
+      "m": "To put on or wear upper-body clothes, shirts, or a jacket.",
+      "k": "상의 입기 · 옷 착용",
+      "w": "요리 동사 '切る(자르다)'와 발음은 같지만 한자와 뜻이 다릅니다. 셔츠·니트·원피스 등 상반신이나 전신 옷을 입을 때 씁니다.",
+      "x": "今日は寒いから、暖かいセーターを着て出かけます。",
+      "keywords": [
+        "상의",
+        "옷",
+        "셔츠",
+        "스웨터",
+        "착용",
+        "kiru",
+        "clothes"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.156
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.1404
+        },
+        {
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.0982
+        },
+        {
+          "key": "ja:50",
+          "trackId": "ja",
+          "id": "50",
+          "score": 0.0825
+        },
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.0765
+        }
+      ]
+    },
+    {
+      "id": "45",
+      "trackId": "ja",
+      "e": "かぶる（被る）",
+      "r": "かぶる (kaburu)",
+      "m": "To put on or wear a hat, cap, or hood over the head.",
+      "k": "모자 쓰기 · 머리 덮기",
+      "w": "머리 위에서 아래로 덮어쓰는 동작을 뜻합니다. 야구모자, 비니, 헬멧, 후드 등을 쓸 때 'かぶる'를 씁니다.",
+      "x": "日焼けしないように、帽子をかぶって歩きました。",
+      "keywords": [
+        "모자",
+        "캡",
+        "헬멧",
+        "머리",
+        "착용",
+        "kaburu",
+        "hat"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.1416
+        },
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0982
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.07
+        },
+        {
+          "key": "en:07",
+          "trackId": "en",
+          "id": "07",
+          "score": 0.05
+        },
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.0446
+        }
+      ]
+    },
+    {
+      "id": "46",
+      "trackId": "ja",
+      "e": "つける（着ける）",
+      "r": "つける (tsukeru)",
+      "m": "To put on accessories, earrings, a watch, or perfume.",
+      "k": "액세서리 착용 · 귀걸이·향수",
+      "w": "음식을 찍어 먹는 '付ける'와 달리 몸에 작게 달거나 붙이는 귀걸이·브로치·손목시계·향수 등에 폭넓게 씁니다.",
+      "x": "お気に入りのピアスをつけて、友達とランチに行きました。",
+      "keywords": [
+        "액세서리",
+        "귀걸이",
+        "시계",
+        "향수",
+        "착용",
+        "tsukeru",
+        "jewelry"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.1404
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.1268
+        },
+        {
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.07
+        },
+        {
+          "key": "en:89",
+          "trackId": "en",
+          "id": "89",
+          "score": 0.0596
+        },
+        {
+          "key": "ja:48",
+          "trackId": "ja",
+          "id": "48",
+          "score": 0.0538
+        }
+      ]
+    },
+    {
+      "id": "47",
+      "trackId": "ja",
+      "e": "まく（巻く）",
+      "r": "まく (maku)",
+      "m": "To wrap or wear a scarf or muffler around the neck.",
+      "k": "목도리 두르기 · 스카프 감기",
+      "w": "둘둘 감는 동작을 나타내는 동사입니다. 김밥을 말 때도 쓰지만 겨울철 목에 머플러나 스카프를 두를 때도 'まく'를 씁니다.",
+      "x": "風邪をひかないように、首にマフラーを巻きました。",
+      "keywords": [
+        "목도리",
+        "스카프",
+        "머플러",
+        "겨울",
+        "착용",
+        "maku",
+        "scarf"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.0732
+        },
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0718
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0646
+        },
+        {
+          "key": "ja:36",
+          "trackId": "ja",
+          "id": "36",
+          "score": 0.0555
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.0477
+        }
+      ]
+    },
+    {
+      "id": "48",
+      "trackId": "ja",
+      "e": "しめる（締める）",
+      "r": "しめる (shimeru)",
+      "m": "To fasten or tighten a necktie, belt, or kimono obi.",
+      "k": "넥타이 매기 · 벨트 조이기",
+      "w": "끈이나 띠를 단단히 매고 조이는 느낌입니다. 정장 넥타이, 허리 벨트, 기모노 오비를 맬 때 'しめる'를 씁니다.",
+      "x": "大切な会議の前に、ネクタイをきちんと締めました。",
+      "keywords": [
+        "넥타이",
+        "벨트",
+        "정장",
+        "출근",
+        "착용",
+        "shimeru",
+        "tie"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "en:108",
+          "trackId": "en",
+          "id": "108",
+          "score": 0.077
+        },
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0602
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.0538
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0529
+        },
+        {
+          "key": "ja:49",
+          "trackId": "ja",
+          "id": "49",
+          "score": 0.036
+        }
+      ]
+    },
+    {
+      "id": "49",
+      "trackId": "ja",
+      "e": "はめる（嵌める）",
+      "r": "はめる (hameru)",
+      "m": "To slip on or wear gloves or a ring.",
+      "k": "장갑 끼기 · 반지 끼기",
+      "w": "손가락이나 손에 쏙 끼워 맞추는 동작입니다. 장갑이나 반지를 낄 때 'はめる'를 씁니다(최근엔 'する'·'つける'도 혼용).",
+      "x": "手が冷たいので、手袋をはめて自転車に乗りました。",
+      "keywords": [
+        "장갑",
+        "반지",
+        "손",
+        "겨울",
+        "착용",
+        "hameru",
+        "gloves"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0765
+        },
+        {
+          "key": "ja:47",
+          "trackId": "ja",
+          "id": "47",
+          "score": 0.0732
+        },
+        {
+          "key": "ja:43",
+          "trackId": "ja",
+          "id": "43",
+          "score": 0.0676
+        },
+        {
+          "key": "ja:46",
+          "trackId": "ja",
+          "id": "46",
+          "score": 0.0513
+        },
+        {
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.0446
+        }
+      ]
+    },
+    {
+      "id": "50",
+      "trackId": "ja",
+      "e": "はおる（羽織る）",
+      "r": "はおる (haoru)",
+      "m": "To throw on or drape a coat, cardigan, or jacket over the shoulders.",
+      "k": "겉옷 걸치기 · 코트 입기",
+      "w": "단추를 다 채워 입기보다 어깨 위에 가볍게 툭 걸치는 뉘앙스입니다. 카디건·트렌치코트·재킷을 걸칠 때 'はおる'를 씁니다.",
+      "x": "肌寒い夕方に、トレンチコートをさっと羽織りました。",
+      "keywords": [
+        "겉옷",
+        "코트",
+        "카디건",
+        "재킷",
+        "걸치기",
+        "haoru",
+        "coat"
+      ],
+      "source": "Japanese Wearing Verbs · Reels",
+      "cosSimilarity": [
+        {
+          "key": "ja:44",
+          "trackId": "ja",
+          "id": "44",
+          "score": 0.0825
+        },
+        {
+          "key": "en:07",
+          "trackId": "en",
+          "id": "07",
+          "score": 0.045
+        },
+        {
+          "key": "en:92",
+          "trackId": "en",
+          "id": "92",
+          "score": 0.0329
+        },
+        {
+          "key": "en:18",
+          "trackId": "en",
+          "id": "18",
+          "score": 0.0284
+        },
+        {
+          "key": "ja:45",
+          "trackId": "ja",
+          "id": "45",
+          "score": 0.0244
         }
       ]
     }
