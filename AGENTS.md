@@ -79,16 +79,32 @@
   python3 scripts/cosSimilarityCalcAndApply.py
   ```
 
-### 3.3 신규 학습 자료 추가 시 필수 일괄 파이프라인
-새로운 영어/일본어 표현을 `data/expressions.json`에 추가한 뒤에는 아래 한 줄로 4단계를 순서대로 실행합니다:
-```bash
-python3 scripts/sync_after_add.py
-```
-실행 순서:
-1. `scripts/cosSimilarityCalcAndApply.py` — 교차 언어 `cosSimilarity` Top-5 재계산 및 적용
-2. `generate_audio.py --deck en` / `--deck ja` — 누락된 신경망 MP3(`{id}-e.mp3`, `{id}-ex.mp3`) 생성
-3. `scripts/validate_deck.py` — 필수 필드·출처(`source`)·CJK 읽기(`r`)·토큰 규칙·MP3 누락 0건 검증
-4. `build.py` — `index.html` 단일 HTML 빌드 (`DATA`, `KEYWORDS` 등 인라인 포함)
+### 3.3 신규 Content 추가 전체 워크플로우 (자료 → 배포·검증)
+개발자가 채팅창에 **링크(Facebook Reels·YouTube 등), PDF, HTML, 이미지, 메모** 같은 비정형 자료를 붙여 넣으면 에이전트는 아래 순서 그대로 처리합니다.
+
+1. **원본 자료 수집 & 표현 추출**
+   - 웹/릴스 링크는 브라우저로 열어 로그인 모달을 닫고 `더 보기`·본문·자막까지 펼쳐 전체 표현을 빠짐없이 추출합니다.
+   - 자료에 예문(`x`)이 없으면 표현에 어울리는 자연스러운 실생활 예문을 직접 작성해 보완합니다.
+   - 성경 구절 기반 추가 요청 시에는 영문·일본어 본문을 참고해 **현대 일상 생활 어휘·구동사·관용표현**을 언어별 최소 2개 이상 도출합니다.
+2. **기존 덱 중복 검사**
+   - `data/expressions.json`에서 해당 `trackId`(`en`, `ja` 등) 기존 항목들과 표현·뜻 중복 여부를 먼저 대조합니다. (부분 겹침이 있어도 독립 표현으로 가치가 있으면 판단 근거를 남기고 추가합니다.)
+3. **규격 변환 & `data/expressions.json` 반영**
+   - 해당 `trackId`의 마지막 `id` 다음 순번(`"136"`, `"43"` 등)을 부여합니다.
+   - `id`, `trackId`, `e`, `r`(CJK 필수), `m`, `k`(명사형 `·` 구분), `w`, `x`, `keywords`(명사형 검색 토큰 · 백틱 금지 · 35자 이하), **`source`**(출처 필수: 예 `"Oneenglishjiwon · Reels"`, `"Daily Bible Touch 60 · Romans 3:23"`)를 모두 채워 넣습니다.
+4. **후처리 4단계 일괄 파이프라인 실행**
+   ```bash
+   python3 scripts/sync_after_add.py
+   ```
+   내부적으로 아래 4단계가 순서대로 실행됩니다.
+   1. `scripts/cosSimilarityCalcAndApply.py` — 언어 구분 없이 전체 대상 교차 `cosSimilarity` Top-5 재계산 및 적용
+   2. `generate_audio.py --deck en` / `--deck ja` — 신규 표현(`{id}-e.mp3`) + 예문(`{id}-ex.mp3`) 신경망 MP3 생성
+   3. `scripts/validate_deck.py` — 필수 필드·출처(`source`)·CJK 읽기(`r`)·토큰 규칙·MP3 누락 **0건** 검증
+   4. `build.py` — `index.html` 단일 HTML 재빌드 (`DATA`, `KEYWORDS` 반영)
+5. **배포 · 390×844 실화면 검증 · 대시보드 동기화**
+   - 변경된 `data/expressions.json`, 신규 `audio/` MP3, `index.html`을 GitHub `main` 브랜치에 업로드·푸시합니다.
+   - 라이브 URL의 HTTP 200 및 로컬-원격 MD5 일치를 확인합니다.
+   - Playwright **390×844** 모바일 환경에서 신규 카드 앞·뒷면(출처 표기·유사 표현 3D 휠 피커·음성 재생·넘침 0px·콘솔 에러 0건)을 검증합니다.
+   - 마지막으로 `pickle-prjs-dash-board/data/dashboard.json`의 표현·MP3·커밋 수와 타임라인(`validate_tokens.py` 0건)을 최신화해 반영합니다.
 
 ### 3.4 UI 컴포넌트 & 디자인 규격
 - **`PrjBtnStyle`**: 모든 주요 버튼·칩·토글은 투명 에메랄드 유리 스타일(`.prj-btn`)을 유지합니다.
