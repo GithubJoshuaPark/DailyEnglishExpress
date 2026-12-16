@@ -876,16 +876,125 @@
       display: block;
     }
     .similar-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      display: block;
       margin-top: 5px;
-      max-height: 58px;
+    }
+    /* iOS Wheel Picker (PrjBtnStyle Glassmorphism) */
+    .wheel-picker-wrap {
+      position: relative;
+      height: 76px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(241,245,249,0.72) 0%, rgba(255,255,255,0.48) 50%, rgba(241,245,249,0.72) 100%);
+      border: 1px solid rgba(15,23,42,0.08);
+      box-shadow: inset 0 6px 12px rgba(15,23,42,0.05), inset 0 -6px 12px rgba(15,23,42,0.05);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html[data-theme="dark"] .wheel-picker-wrap {
+      background: linear-gradient(180deg, rgba(15,23,42,0.68) 0%, rgba(30,41,59,0.44) 50%, rgba(15,23,42,0.68) 100%);
+      border-color: rgba(255,255,255,0.10);
+      box-shadow: inset 0 6px 12px rgba(0,0,0,0.28), inset 0 -6px 12px rgba(0,0,0,0.28);
+    }
+    .wheel-picker-lens {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 30px;
+      transform: translateY(-50%);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 1;
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(15,118,110,0.10) 100%);
+      border: 1px solid rgba(15,118,110,0.26);
+      box-shadow: 0 2px 8px rgba(15,118,110,0.10), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    html[data-theme="dark"] .wheel-picker-lens {
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(45,212,191,0.14) 100%);
+      border-color: rgba(45,212,191,0.28);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .wheel-picker-track {
+      position: relative;
+      z-index: 2;
+      height: 100%;
       overflow-y: auto;
+      scroll-snap-type: y mandatory;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       touch-action: pan-y;
-      padding-right: 2px;
+      scrollbar-width: none;
+      padding: 23px 10px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.52) 20%, #000 38%, #000 62%, rgba(0,0,0,0.52) 80%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.52) 20%, #000 38%, #000 62%, rgba(0,0,0,0.52) 80%, transparent 100%);
+    }
+    .wheel-picker-track::-webkit-scrollbar {
+      display: none;
+    }
+    .wheel-picker-item {
+      width: 100%;
+      height: 30px;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink);
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+      transform-origin: center center;
+    }
+    .wheel-picker-item .sim-flag {
+      flex-shrink: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .wheel-picker-item .sim-expr {
+      flex: 1;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wheel-picker-item .sim-score {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.92;
+    }
+    .wheel-picker-item.is-center {
+      font-weight: 700;
+      opacity: 1;
+      transform: perspective(360px) rotateX(0deg) scale(1);
+    }
+    .wheel-picker-item.is-near-up {
+      font-weight: 500;
+      opacity: 0.56;
+      transform: perspective(360px) rotateX(24deg) scale(0.92);
+    }
+    .wheel-picker-item.is-near-down {
+      font-weight: 500;
+      opacity: 0.56;
+      transform: perspective(360px) rotateX(-24deg) scale(0.92);
+    }
+    .wheel-picker-item.is-far-up {
+      font-weight: 400;
+      opacity: 0.24;
+      transform: perspective(360px) rotateX(42deg) scale(0.84);
+    }
+    .wheel-picker-item.is-far-down {
+      font-weight: 400;
+      opacity: 0.24;
+      transform: perspective(360px) rotateX(-42deg) scale(0.84);
     }
     .similar-chip {
       display: inline-flex;
@@ -1057,16 +1166,8 @@
       margin-bottom: 8px;
     }
     .wc-pop-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      display: block;
       margin-bottom: 10px;
-      max-height: 60px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-      padding-right: 2px;
     }
     .wc-pop-actions {
       display: flex;
@@ -4278,6 +4379,88 @@
       if (over()) bs.classList.add('is-scrollable');
     }
 
+    function playWheelTick() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!window.__wheelAudioCtx) window.__wheelAudioCtx = new Ctx();
+        const ctx = window.__wheelAudioCtx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(1350, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.012);
+        gain.gain.setValueAtTime(0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.016);
+      } catch (_e) {}
+    }
+
+    function buildWheelPicker(containerEl, rows, onSelect) {
+      containerEl.innerHTML = '';
+      if (!rows || !rows.length) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'wheel-picker-wrap no-flip';
+      const lens = document.createElement('div');
+      lens.className = 'wheel-picker-lens';
+      const track = document.createElement('div');
+      track.className = 'wheel-picker-track no-flip';
+      wrap.appendChild(lens);
+      wrap.appendChild(track);
+
+      const btnEls = [];
+      rows.forEach((row, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wheel-picker-item no-flip';
+        btn.innerHTML = `<span class="sim-flag" aria-hidden="true">${row.flag}</span><span class="sim-expr"></span><span class="sim-score">${row.pct}%</span>`;
+        btn.querySelector('.sim-expr').textContent = row.label;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          track.scrollTo({ top: idx * 30, behavior: 'smooth' });
+          onSelect(row, idx);
+        });
+        track.appendChild(btn);
+        btnEls.push(btn);
+      });
+
+      let lastIdx = 0;
+      let userInteracted = false;
+      const applyClasses = (centerIdx) => {
+        btnEls.forEach((el, i) => {
+          el.classList.remove('is-center', 'is-near-up', 'is-near-down', 'is-far-up', 'is-far-down');
+          const d = i - centerIdx;
+          if (d === 0) el.classList.add('is-center');
+          else if (d === -1) el.classList.add('is-near-up');
+          else if (d === 1) el.classList.add('is-near-down');
+          else if (d < -1) el.classList.add('is-far-up');
+          else el.classList.add('is-far-down');
+        });
+      };
+      applyClasses(0);
+
+      track.addEventListener('touchstart', (ev) => {
+        ev.stopPropagation();
+        userInteracted = true;
+      }, { passive: true });
+      track.addEventListener('wheel', () => { userInteracted = true; }, { passive: true });
+      track.addEventListener('scroll', () => {
+        const centerIdx = Math.max(0, Math.min(btnEls.length - 1, Math.round(track.scrollTop / 30)));
+        if (centerIdx !== lastIdx) {
+          lastIdx = centerIdx;
+          applyClasses(centerIdx);
+          if (userInteracted) playWheelTick();
+        }
+      }, { passive: true });
+
+      containerEl.appendChild(wrap);
+    }
+
     function renderSimilarChips(item) {
       const box = document.getElementById('backSimilarBox');
       const chipsEl = document.getElementById('backSimilarChips');
@@ -4294,27 +4477,19 @@
           ? '✨ Similar Expressions'
           : (currentLang === 'ja' ? '✨ 似た表現 · Similar' : '✨ 비슷한 표현 · Similar');
       }
-      chipsEl.innerHTML = '';
-      let rendered = 0;
+      const rows = [];
       sims.forEach((sim) => {
         const tId = String(sim.trackId || 'en');
         const target = findExpressionItem(tId, sim.id);
         if (!target) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'prj-btn similar-chip no-flip';
         const flag = tId === 'ja' ? '🇯🇵' : '🇺🇸';
         const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
-        btn.innerHTML = `<span aria-hidden="true">${flag}</span><span class="sim-expr"></span><span class="sim-score">${pct}%</span>`;
-        btn.querySelector('.sim-expr').textContent = target.e;
-        btn.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          jumpToExpression(tId, target.id);
-        });
-        chipsEl.appendChild(btn);
-        rendered++;
+        rows.push({ trackId: tId, target, flag, label: target.e, pct });
       });
-      box.classList.toggle('visible', rendered > 0);
+      buildWheelPicker(chipsEl, rows, (row) => {
+        jumpToExpression(row.trackId, row.target.id);
+      });
+      box.classList.toggle('visible', rows.length > 0);
     }
 
     async function jumpToExpression(trackId, itemId, recordHistory = true) {
@@ -5630,33 +5805,29 @@
       wcPopKo.textContent = it.k || '';
       wcPopEn.textContent = it.m || '';
       wcPopLinks.innerHTML = '';
+      const wcRows = [];
       (it.cosSimilarity || []).slice(0, 5).forEach((sim) => {
         const target = findExpressionItem(sim.trackId, sim.id);
         if (!target) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'prj-btn similar-chip';
-        btn.style.padding = '4px 8px';
-        btn.style.fontSize = '11px';
-        const f = sim.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
+        const flag = sim.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
         const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
-        btn.textContent = `${f} ${target.e} · ${pct}%`;
-        btn.addEventListener('click', () => {
-          let existing = wcNodes.find(n => n.key === sim.key);
-          if (!existing) {
-            if (wcScope !== 'all' && sim.trackId !== wcScope) {
-              wcScope = 'all';
-              if (wcScopeBtn) wcScopeBtn.textContent = '🌐 ALL';
-            }
-            buildWordCloudScene(target);
-            existing = wcNodes.find(n => n.key === sim.key);
+        wcRows.push({ sim, target, flag, label: target.e, pct });
+      });
+      buildWheelPicker(wcPopLinks, wcRows, (row) => {
+        const { sim, target } = row;
+        let existing = wcNodes.find(n => n.key === sim.key);
+        if (!existing) {
+          if (wcScope !== 'all' && sim.trackId !== wcScope) {
+            wcScope = 'all';
+            if (wcScopeBtn) wcScopeBtn.textContent = '🌐 ALL';
           }
-          if (existing) {
-            wcSelectedKey = existing.key;
-            showWordCloudPopover(existing);
-          }
-        });
-        wcPopLinks.appendChild(btn);
+          buildWordCloudScene(target);
+          existing = wcNodes.find(n => n.key === sim.key);
+        }
+        if (existing) {
+          wcSelectedKey = existing.key;
+          showWordCloudPopover(existing);
+        }
       });
       wcPopover.classList.add('open');
       if (typeof playTap === 'function') playTap();
