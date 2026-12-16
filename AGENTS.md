@@ -106,7 +106,25 @@
    - Playwright **390×844** 모바일 환경에서 신규 카드 앞·뒷면(출처 표기·유사 표현 3D 휠 피커·음성 재생·넘침 0px·콘솔 에러 0건)을 검증합니다.
    - 마지막으로 `pickle-prjs-dash-board/data/dashboard.json`의 표현·MP3·커밋 수와 타임라인(`validate_tokens.py` 0건)을 최신화해 반영합니다.
 
-### 3.4 UI 컴포넌트 & 디자인 규격
+### 3.4 신경망 MP3 음성 생성 규칙 (`generate_audio.py`)
+신규 표현·예문 오디오는 API 키가 필요 없는 **Microsoft Edge 신경망 TTS(`edge-tts`)**를 사용해 `generate_audio.py`로 생성합니다(`pip install edge-tts`).
+
+1. **음성 모델(Voice) & 속도(Rate) 조정**: 표현과 예문에 서로 다른 화자(여성·남성)를 배정하고, 학습 청취에 맞게 발화 속도를 살짝 늦춰 고정합니다.
+   - **영어 (`--deck en`)** → 저장 경로: `audio/{id}-e.mp3`, `audio/{id}-ex.mp3`
+     - 표현(`-e.mp3`): **`en-US-AriaNeural`** · `rate="-6%"`
+     - 예문(`-ex.mp3`): **`en-US-AndrewMultilingualNeural`** · `rate="-5%"`
+   - **일본어 (`--deck ja`)** → 저장 경로: `audio/ja/{id}-e.mp3`, `audio/ja/{id}-ex.mp3`
+     - 표현(`-e.mp3`): **`ja-JP-NanamiNeural`** · `rate="-6%"`
+     - 예문(`-ex.mp3`): **`ja-JP-KeitaNeural`** · `rate="-5%"`
+2. **입력 텍스트(프롬프트) 전처리 (`clean_text`)**:
+   - 별도 SSML 태그나 지시 프롬프트를 붙이지 않고, `data/expressions.json`의 표현(`e`)·예문(`x`) **원문 텍스트를 그대로** `edge_tts.Communicate(text, voice, rate=rate)`에 전달합니다.
+   - 전처리: 큰따옴표(`“`, `”`, `"`) 제거 및 양끝 공백 트림.
+   - 예외 발음 치환: 영어 표현 `"86"`은 숫자 읽기 오류를 막기 위해 `"eighty-six"`으로 치환합니다.
+3. **증분 생성 & 안정성 (`synth_one`)**:
+   - 이미 존재하며 파일 크기가 **1,000바이트를 넘는 MP3는 건너뛰어** 신규·누락 항목만 생성합니다. (특정 문장을 다시 녹음하려면 해당 `.mp3` 파일을 삭제한 뒤 실행하세요.)
+   - `asyncio.Semaphore(6)` 동시 실행, 실패 시 최대 3회 재시도(1초·2초 대기), 1KB 이하 빈 파일 자동 검출.
+
+### 3.5 UI 컴포넌트 & 디자인 규격
 - **`PrjBtnStyle`**: 모든 주요 버튼·칩·토글은 투명 에메랄드 유리 스타일(`.prj-btn`)을 유지합니다.
 - **`SelectStudyLangToggleBtn`**: `더보기`에서는 `fill`, 하단 도크(`다음/뜻보기` 왼쪽)에서는 `compact`로 동작하며 양쪽이 동기화됩니다.
 - **초슬림 카드 밴드**: 앞·뒷면 본문 가시성을 최우선으로 하여 상단 밴드 `36px`(버튼 `26px`), 하단 밴드 `30px`(`← 뒤로` `22px`) 높이를 유지합니다.
