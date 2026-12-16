@@ -408,37 +408,56 @@
       justify-content: space-between;
       align-items: center;
     }
-    .deck-btn-group {
-      display: flex;
-      gap: 6px;
-    }
-    .deck-btn {
-      flex: 1;
-      display: flex;
+    /* SelectStudyLangToggleBtn (fill | compact) */
+    .study-lang-toggle {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 8px 6px;
-      border: 1.5px solid var(--line);
-      border-radius: 9px;
-      background: var(--surface);
-      color: var(--ink);
+      gap: 6px;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      white-space: nowrap;
       user-select: none;
+      -webkit-user-select: none;
       touch-action: manipulation;
     }
-    .deck-btn:active {
-      transform: scale(0.97);
+    .study-lang-toggle.is-fill {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      justify-content: space-between;
     }
-    .deck-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-      box-shadow: 0 2px 8px rgba(11, 143, 122, 0.28);
+    .study-lang-toggle .slt-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .study-lang-toggle .slt-cycle {
+      font-size: 12px;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+    .study-lang-toggle.is-compact {
+      height: 50px;
+      min-width: 50px;
+      padding: 0 8px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      gap: 3px;
+      letter-spacing: -0.2px;
+    }
+    @media (max-width: 420px) {
+      .dock-row {
+        gap: 6px;
+      }
+      .study-lang-toggle.is-compact {
+        min-width: 48px;
+        padding: 0 7px;
+      }
     }
 
     .expr-reading {
@@ -1605,20 +1624,13 @@
 
         <!-- Dropdown Menu -->
         <div class="more-menu" id="moreMenu" role="menu">
-          <!-- Deck Selector -->
+          <!-- Deck Selector (SelectStudyLangToggleBtn: fill) -->
           <div class="menu-deck-box" id="menuDeckBox">
             <div class="menu-deck-title">
               <span id="deckSelectLabel">학습 언어 · Deck</span>
               <span id="deckActiveBadge" style="font-size:10px;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:800;">EN</span>
             </div>
-            <div class="deck-btn-group">
-              <button type="button" class="deck-btn active" id="deckBtnEn" data-deck="en">
-                <span>🇺🇸</span> <span id="labelDeckEn">영어</span>
-              </button>
-              <button type="button" class="deck-btn" id="deckBtnJa" data-deck="ja">
-                <span>🇯🇵</span> <span id="labelDeckJa">일본어</span>
-              </button>
-            </div>
+            <div id="menuStudyLangSlot"></div>
           </div>
           <button type="button" class="menu-item" id="menuQuiz">
             <span>퀴즈 · Quiz</span>
@@ -1731,6 +1743,7 @@
       <footer class="bottom-dock stagger-in">
         <div class="dock-row">
           <button type="button" class="btn-arrow" id="btnPrev" aria-label="이전 카드 (Previous Card)">‹</button>
+          <span id="dockStudyLangSlot" style="display:contents;"></span>
           <button type="button" class="btn-primary" id="primaryBtn">
             <span class="pb-fit" id="primaryBtnFit"><span class="kr" id="primaryBtnKr">👀 뜻 보기</span><span id="primaryBtnSep" aria-hidden="true"></span><span id="primaryBtnEn"></span></span>
           </button>
@@ -2146,8 +2159,8 @@
     const tagSeen = document.getElementById('tagSeen');
     const backExpr = document.getElementById('backExpr');
     const backReading = document.getElementById('backReading');
-    const deckBtnEn = document.getElementById('deckBtnEn');
-    const deckBtnJa = document.getElementById('deckBtnJa');
+    const menuStudyLangSlot = document.getElementById('menuStudyLangSlot');
+    const dockStudyLangSlot = document.getElementById('dockStudyLangSlot');
     const deckActiveBadge = document.getElementById('deckActiveBadge');
     const backMeanEn = document.getElementById('backMeanEn');
     const backMeanKo = document.getElementById('backMeanKo');
@@ -4579,8 +4592,6 @@
       updateStats();
 
       const deckSelectLabelEl = document.getElementById('deckSelectLabel');
-      const labelDeckEnEl = document.getElementById('labelDeckEn');
-      const labelDeckJaEl = document.getElementById('labelDeckJa');
 
       if (lang === 'en') {
         moreText.textContent = 'More';
@@ -4598,8 +4609,6 @@
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'Search by keyword · Search';
         if (hudSearchInput) hudSearchInput.placeholder = 'Search / initials';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
-        if (labelDeckEnEl) labelDeckEnEl.textContent = 'English';
-        if (labelDeckJaEl) labelDeckJaEl.textContent = 'Japanese';
       } else if (lang === 'ja') {
         moreText.textContent = 'その他';
         frontHint.textContent = 'タップで意味表示 / 左右にスワイプ ← →';
@@ -4616,8 +4625,6 @@
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'キーワードで検索';
         if (hudSearchInput) hudSearchInput.placeholder = '表現・意味・検索';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
-        if (labelDeckEnEl) labelDeckEnEl.textContent = '英語';
-        if (labelDeckJaEl) labelDeckJaEl.textContent = '日本語';
       } else {
         moreText.textContent = '더보기';
         frontHint.textContent = '탭하면 뜻이 보여요 · Tap to flip / 좌우로 쓸어 넘기기 · Swipe ← →';
@@ -4634,8 +4641,9 @@
         if (sheetBrowseInput) sheetBrowseInput.placeholder = '연관 단어로 검색 · Search';
         if (hudSearchInput) hudSearchInput.placeholder = '표현·뜻·초성 검색';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
-        if (labelDeckEnEl) labelDeckEnEl.textContent = '영어';
-        if (labelDeckJaEl) labelDeckJaEl.textContent = '일본어';
+      }
+      if (typeof syncSelectStudyLangToggleBtns === 'function') {
+        syncSelectStudyLangToggleBtns(currentDeck, lang);
       }
       if (dockListenBtn) {
         dockListenBtn.setAttribute('aria-label', t('dockListen'));
@@ -4736,10 +4744,56 @@
       return null;
     }
 
+    const STUDY_LANG_OPTIONS = [
+      { deck: 'en', flag: '🇺🇸', code: 'EN', labels: { ko: '영어', en: 'English', ja: '英語' } },
+      { deck: 'ja', flag: '🇯🇵', code: 'JP', labels: { ko: '일본어', en: 'Japanese', ja: '日本語' } },
+    ];
+    const studyLangToggleBtns = [];
+
+    function SelectStudyLangToggleBtn(options) {
+      const opts = options || {};
+      const display = opts.display === 'compact' ? 'compact' : 'fill';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = opts.id || ('studyLangToggle_' + display);
+      btn.className = 'prj-btn study-lang-toggle is-' + display;
+      btn.dataset.display = display;
+      btn.addEventListener('click', () => {
+        const curIdx = Math.max(0, STUDY_LANG_OPTIONS.findIndex((item) => item.deck === currentDeck));
+        const nextOpt = STUDY_LANG_OPTIONS[(curIdx + 1) % STUDY_LANG_OPTIONS.length];
+        switchDeck(nextOpt.deck);
+      });
+      studyLangToggleBtns.push(btn);
+      return btn;
+    }
+
+    function syncSelectStudyLangToggleBtns(deck, lang) {
+      const activeOpt = STUDY_LANG_OPTIONS.find((item) => item.deck === deck) || STUDY_LANG_OPTIONS[0];
+      const l = lang || uiLang || 'ko';
+      const langLabel = activeOpt.labels[l] || activeOpt.labels.ko;
+      const ariaSwitch = l === 'en' ? 'Switch study language' : (l === 'ja' ? '学習言語を切り替え' : '학습 언어 전환');
+      studyLangToggleBtns.forEach((btn) => {
+        const display = btn.dataset.display;
+        btn.setAttribute('aria-label', ariaSwitch + ': ' + langLabel);
+        btn.title = ariaSwitch + ' (' + langLabel + ')';
+        if (display === 'compact') {
+          btn.innerHTML = '<span class="slt-flag">' + activeOpt.flag + '</span><span class="slt-code">' + activeOpt.code + '</span>';
+        } else {
+          btn.innerHTML = '<span class="slt-main"><span class="slt-flag">' + activeOpt.flag + '</span><span class="slt-label">' + langLabel + '</span></span><span class="slt-cycle" aria-hidden="true">⇄</span>';
+        }
+      });
+    }
+
+    if (menuStudyLangSlot) {
+      menuStudyLangSlot.appendChild(SelectStudyLangToggleBtn({ id: 'menuStudyLangToggleBtn', display: 'fill' }));
+    }
+    if (dockStudyLangSlot) {
+      dockStudyLangSlot.appendChild(SelectStudyLangToggleBtn({ id: 'dockStudyLangToggleBtn', display: 'compact' }));
+    }
+
     function updateDeckUI(deck) {
       document.documentElement.setAttribute('data-deck', deck);
-      if (deckBtnEn) deckBtnEn.classList.toggle('active', deck === 'en');
-      if (deckBtnJa) deckBtnJa.classList.toggle('active', deck === 'ja');
+      syncSelectStudyLangToggleBtns(deck, uiLang);
       if (deckActiveBadge) {
         deckActiveBadge.textContent = deck === 'ja' ? 'JA' : 'EN';
       }
@@ -4788,9 +4842,6 @@
         renderList();
       }
     }
-
-    if (deckBtnEn) deckBtnEn.addEventListener('click', () => switchDeck('en'));
-    if (deckBtnJa) deckBtnJa.addEventListener('click', () => switchDeck('ja'));
 
     async function initApp() {
       const urlParams = new URLSearchParams(window.location.search);
