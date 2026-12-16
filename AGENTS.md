@@ -41,8 +41,19 @@
 2. 일본어·중국어 본문에는 `word-break: keep-all`을 쓰지 않고 `word-break: normal; line-break: strict; overflow-wrap: anywhere;`를 사용합니다.
 3. 일본어/중국어 항목에는 읽기 필드(`r`: 히라가나·로마자 또는 병음)를 반드시 포함해 카드·검색 색인에 반영합니다.
 
-### 2.4 명사형 토큰화 규칙
-- 대시보드·덱 키워드(`keywords`) 등 토큰성 필드는 **서술형 종결어미(`~다`, `~요`, `~함`)를 금지**하고, 명사형 구문(`·` 구분), **백틱(`` ` ``) 금지**, 개별 키워드 **35자 이하**를 지킵니다.
+### 2.4 명사형 토큰화 규칙 (언제 · 왜 · 어떻게)
+- **언제 하는가**:
+  1. 《Daily Express》 `data/expressions.json`에 신규 표현을 추가·수정할 때 (`k`, `keywords`)
+  2. 《Pickle Projects Dashboard》 `data/dashboard.json`의 프로젝트 요약(`summary`), 학습(`learning[].title`), Task(`tasks[].title`), 타임라인(`timeline[].title`)을 추가·갱신할 때
+- **왜 하는가**:
+  1. **모바일 390px 가독성**: 1줄 요약·카드·아코디언 헤더에서 서술형 문장이 잘리거나 줄바꿈이 어수선해지는 현상을 막기 위함
+  2. **검색 & 유사도 품질 향상**: 통합 검색(`표현·뜻·초성`)과 `cosSimilarityCalcAndApply.py`의 TF-IDF 코사인 유사도 계산 시 조사·어미 노이즈를 줄이고 핵심 의미 단위로 정확히 매칭하기 위함
+- **어떻게 하는가**:
+  1. **명사형·구(Phrase) 종결**: `~했습니다`, `~완료함`, `~다`, `~요` 같은 서술형 종결어미 금지 (예: `신규 표현 21개 추가 및 3D 지식맵 배포`)
+  2. **구분자 `·` 통일**: 여러 핵심 요소는 쉼표·긴 접속사 대신 가운뎃점(` · `)으로 연결 (예: `기대·목표에 미치지 못하다·부족하다`)
+  3. **백틱(`` ` ``) 및 원시 마크다운 금지**: JSON 문자열 안에 백틱을 넣지 않고 평문으로 작성
+  4. **길이 제한**: 학습 덱 `keywords` 배열의 각 토큰은 **35자 이하** 핵심 명사·어근(상황·동의어·한국어·영문 핵심어)으로 구성하고, 대시보드 `summary`는 **45자 이내(최대 55자)**, `title`은 **48자 이내(최대 60자)**로 유지
+  5. **자동 검증**: 학습 덱은 `python3 scripts/validate_deck.py`(또는 `sync_after_add.py` 3단계), 대시보드는 `python3 scripts/validate_tokens.py data/dashboard.json`으로 위반 **0건** 통과 필수
 
 ### 2.5 배포 & 실화면 검증 규칙
 1. 수정 후 반드시 `python3 scripts/build.py` (또는 `scripts/sync_after_add.py`)를 실행해 루트 `index.html`을 갱신합니다.
