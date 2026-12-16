@@ -1348,6 +1348,37 @@ html_template = f'''<!DOCTYPE html>
       border-color: rgba(62, 201, 174, 0.32);
     }}
 
+    #btnSpeakExample.prj-btn:not(.speaking) {{
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.44) 100%);
+      border-color: rgba(255, 255, 255, 0.82);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.88),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.06),
+        0 4px 12px rgba(15, 23, 42, 0.08);
+    }}
+    html[data-theme="dark"] #btnSpeakExample.prj-btn:not(.speaking) {{
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.10) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.32),
+        0 4px 14px rgba(0, 0, 0, 0.32);
+    }}
+    @media (prefers-color-scheme: dark) {{
+      :root:not([data-theme="light"]) #btnSpeakExample.prj-btn:not(.speaking) {{
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.10) 100%);
+        border-color: rgba(255, 255, 255, 0.24);
+        box-shadow:
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
+          inset 0 -1px 1px rgba(0, 0, 0, 0.32),
+          0 4px 14px rgba(0, 0, 0, 0.32);
+      }}
+    }}
+    #btnSpeakExample.prj-btn:active,
+    #btnSpeakExample.prj-btn.prj-pressed {{
+      transform: translateY(1.5px) scale(0.92);
+    }}
+
     .example-header {{
       display: flex;
       align-items: center;
