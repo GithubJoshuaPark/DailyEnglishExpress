@@ -400,6 +400,26 @@
       "w": "[Sushiman Japanese] '~抜き(누키)'는 '빼고'라는 뜻이에요. 파 빼고(ねぎ抜き)나 얼음 빼고(氷抜き)처럼 응용하기도 좋아요.",
       "x": "すみません、この二貫はわさび抜きでお願いします。",
       "keywords": "스시 초밥 주문 와사비 빼고 누키 wasabi nuki sushi order"
+    },
+    {
+      "id": "41",
+      "e": "一歩及ばない（いっぽおよばない）",
+      "r": "ippo oyobanai",
+      "m": "To fall just one step short of a goal or win.",
+      "k": "한 걸음 모자라다 · 아쉽게 미치지 못하다",
+      "w": "[ローマ3:23] '受けられなくなっており(이르지 못하다)'에서 확장한 현대 일상 표현이에요. 목표나 우승에 아슬아슬하게 못 미칠 때 자주 써요.",
+      "x": "全力を尽くしましたが、あと一歩及びませんでした。",
+      "keywords": "아쉽다 모자라다 부족 미달 ippo oyobanai fall short"
+    },
+    {
+      "id": "42",
+      "e": "失敗は誰にでもある（しっぱいはだれにでもある）",
+      "r": "shippai wa dare ni demo aru",
+      "m": "Everyone makes mistakes; nobody is perfect.",
+      "k": "실수는 누구에게나 있는 법이에요",
+      "w": "[ローマ3:23] 'すべての人は罪を犯した'를 현대 일상 대화로 바꾼 위로의 말이에요. 실수한 동료나 친구를 다독일 때 딱이에요.",
+      "x": "そんなに落ち込まないで。失敗は誰にでもあるよ。",
+      "keywords": "실수 위로 누구에게나 shippai mistake everyone"
     }
   ]
 }
