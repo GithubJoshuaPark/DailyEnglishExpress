@@ -1173,7 +1173,7 @@
       bottom: calc(12px + env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
       pointer-events: none;
       z-index: 2;
@@ -1181,8 +1181,9 @@
     .wc-hint-pill {
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(12px);
@@ -2476,7 +2477,7 @@
         </div>
       </div>
       <div class="wc-hint-bar">
-        <div class="wc-hint-pill" id="wcHintPill">🌹장미·🌸벚꽃(미학습) · 🍎사과·🍊감(본 것) · 드래그 회전 · 핀치 줌</div>
+        <div class="wc-hint-pill" id="wcHintPill">🌹🌸 미학습 · 🍎🍊 본 것 · 드래그·줌</div>
       </div>
     </div>
   </div>
@@ -6144,7 +6145,7 @@
           const tw = ctx.measureText(nd.label).width;
           const pw = tw + 14;
           const ph = fontSize + 8;
-          const lx = nd.px;
+          const lx = Math.max(pw * 0.5 + 8, Math.min(w - pw * 0.5 - 8, nd.px));
           const ly = nd.py + glyphR + ph * 0.5 + 3;
           const overlaps = !isSel && !isConn && placedLabels.some((b) =>
             Math.abs(lx - b.x) < (pw + b.w) * 0.52 && Math.abs(ly - b.y) < (ph + b.h) * 0.56
