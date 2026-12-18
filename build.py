@@ -200,7 +200,7 @@ html_template = f'''<!DOCTYPE html>
 
     @media (max-width: 480px) {{
       .wrap {{
-        padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
       }}
     }}
 
@@ -595,8 +595,8 @@ html_template = f'''<!DOCTYPE html>
       align-items: stretch;
       justify-content: center;
       min-height: 360px;
-      max-height: 680px;
-      padding: 10px 0 14px;
+      max-height: 760px;
+      padding: 2px 0 8px;
       touch-action: pan-y;
       user-select: none;
     }}
@@ -1705,64 +1705,6 @@ html_template = f'''<!DOCTYPE html>
     }}
 
     /* Modals / Sheets (Quiz, All, Browse) */
-    .hud-search-row {{
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 12px 0 2px;
-      flex-shrink: 0;
-      width: 100%;
-    }}
-    .hud-search-box {{
-      position: relative;
-      flex: 1 1 100%;
-      width: 100%;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-    }}
-    .hud-search-ico {{
-      position: absolute;
-      left: 11px;
-      font-size: 13px;
-      color: var(--muted);
-      pointer-events: none;
-      line-height: 1;
-    }}
-    .hud-search-input {{
-      width: 100%;
-      height: 36px;
-      padding: 0 28px 0 30px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13.5px;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }}
-    .hud-search-input:focus {{
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-    }}
-    .hud-search-clear {{
-      position: absolute;
-      right: 7px;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: none;
-      background: var(--surface2);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }}
-    .hud-search-clear.visible {{ display: inline-flex; }}
     .hud-filter-chip {{
       appearance: none;
       height: 36px;
@@ -1786,7 +1728,6 @@ html_template = f'''<!DOCTYPE html>
       border-color: var(--accent);
       color: #fff;
     }}
-    html[data-theme="dark"] .hud-search-input,
     html[data-theme="dark"] .hud-filter-chip {{
       background: var(--surface2);
       border-color: rgba(255, 255, 255, 0.1);
@@ -1796,7 +1737,7 @@ html_template = f'''<!DOCTYPE html>
       border-color: var(--accent);
       color: #0b1412;
     }}
-    /* Topbar-scoped ALL / likes pills: compact single-line row at 390px */
+    /* Topbar-scoped likes pill: compact single-line row at 390px */
     .topbar .hud-filter-chip {{
       display: inline-flex;
       align-items: center;
@@ -1806,6 +1747,28 @@ html_template = f'''<!DOCTYPE html>
       font-size: 12px;
       line-height: 1;
       gap: 3px;
+    }}
+
+    /* Topbar circular glass search button (opens the browse/search popup) */
+    .hud-search-btn {{
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 143, 122, 0.22);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }}
+    .hud-search-btn svg {{ width: 17px; height: 17px; display: block; }}
+    html[data-theme="dark"] .hud-search-btn {{
+      color: var(--accent);
     }}
 
     .sheet-overlay {{
@@ -2693,8 +2656,10 @@ html_template = f'''<!DOCTYPE html>
         <span id="brandLabel">Eng</span>
       </div>
       <div class="topbar-actions">
-        <!-- Browse scope toggle + likes filter pill (moved up from search row) -->
-        <button type="button" class="hud-filter-chip active" id="hudDeckCycleBtn" title="조회 언어 순환 (ALL / EN / JP)">🌐 ALL</button>
+        <!-- Search popup trigger + likes filter pill (language scope chip lives inside the browse popup) -->
+        <button type="button" class="hud-search-btn prj-btn-icon" id="hudSearchBtn" aria-label="검색" title="검색">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </button>
         <button type="button" class="hud-filter-chip" id="hudFilterLiked" title="좋아요 필터">❤️ 0</button>
         <!-- More Menu Button (other controls live inside #moreMenu) -->
         <button type="button" class="btn-more" id="moreBtn" aria-label="더보기 메뉴" aria-expanded="false">
@@ -2764,13 +2729,6 @@ html_template = f'''<!DOCTYPE html>
 
     <!-- Flashcard View -->
     <div id="flashcardView">
-      <div class="hud-search-row" id="hudSearchRow">
-        <div class="hud-search-box">
-          <span class="hud-search-ico" aria-hidden="true">🔍</span>
-          <input type="text" class="hud-search-input" id="hudSearchInput" placeholder="표현·뜻·초성 검색" autocomplete="off" autocapitalize="none" />
-          <button type="button" class="hud-search-clear" id="hudSearchClear" aria-label="검색 지우기">✕</button>
-        </div>
-      </div>
       <main class="card-scene stagger-in" id="cardScene">
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
           <!-- Front -->
@@ -3613,9 +3571,7 @@ html_template = f'''<!DOCTYPE html>
     const browseResults = document.getElementById('browseResults');
     const filterAllBtn = document.getElementById('filterAllBtn');
     const filterLikedBtn = document.getElementById('filterLikedBtn');
-    const hudSearchInput = document.getElementById('hudSearchInput');
-    const hudSearchClear = document.getElementById('hudSearchClear');
-    const hudDeckCycleBtn = document.getElementById('hudDeckCycleBtn');
+    const hudSearchBtn = document.getElementById('hudSearchBtn');
     const hudFilterLiked = document.getElementById('hudFilterLiked');
     const browseSheetOverlay = document.getElementById('browseSheetOverlay');
     const browseSheetTitle = document.getElementById('browseSheetTitle');
@@ -3858,10 +3814,6 @@ html_template = f'''<!DOCTYPE html>
       if (sheetFilterLikedBtn) {{
         sheetFilterLikedBtn.textContent = t('browseFilterLiked').replace('{{n}}', String(likedSet.size));
         sheetFilterLikedBtn.classList.toggle('active', browseFilter === 'liked');
-      }}
-      if (hudDeckCycleBtn) {{
-        hudDeckCycleBtn.textContent = DECK_CYCLE_LABELS[browseDeckScope] || '🌐 ALL';
-        hudDeckCycleBtn.classList.toggle('active', true);
       }}
       if (sheetDeckCycleBtn) {{
         sheetDeckCycleBtn.textContent = DECK_CYCLE_LABELS[browseDeckScope] || '🌐 ALL';
@@ -5817,38 +5769,14 @@ html_template = f'''<!DOCTYPE html>
       }}, 210);
     }}
 
-    if (hudSearchInput) {{
-      hudSearchInput.addEventListener('input', (e) => {{
-        const val = e.target.value || '';
-        if (hudSearchClear) hudSearchClear.classList.toggle('visible', val.length > 0);
-        if (sheetBrowseInput) sheetBrowseInput.value = val;
-        if (val.trim().length > 0) {{
-          openBrowseSheet(val);
-        }} else if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {{
-          searchBrowseInSheet('');
-        }}
-      }});
-      hudSearchInput.addEventListener('keydown', (e) => {{
-        if (e.key === 'Enter') {{
-          e.preventDefault();
-          openBrowseSheet(hudSearchInput.value || '');
-        }}
-      }});
-    }}
-    if (hudSearchClear) {{
-      hudSearchClear.addEventListener('click', () => {{
-        if (hudSearchInput) hudSearchInput.value = '';
-        hudSearchClear.classList.remove('visible');
-        if (sheetBrowseInput) sheetBrowseInput.value = '';
-        if (browseSheetOverlay && browseSheetOverlay.classList.contains('open')) {{
-          searchBrowseInSheet('');
-        }}
-      }});
-    }}
-    if (hudDeckCycleBtn) {{
-      hudDeckCycleBtn.addEventListener('click', () => {{
-        cycleBrowseDeckScope();
-        openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
+    if (hudSearchBtn) {{
+      hudSearchBtn.addEventListener('click', () => {{
+        openBrowseSheet('');
+        setTimeout(() => {{
+          if (sheetBrowseInput) {{
+            try {{ sheetBrowseInput.focus({{ preventScroll: true }}); }} catch (_) {{ sheetBrowseInput.focus(); }}
+          }}
+        }}, 280);
       }});
     }}
     if (sheetDeckCycleBtn) {{
@@ -5861,14 +5789,12 @@ html_template = f'''<!DOCTYPE html>
       hudFilterLiked.addEventListener('click', () => {{
         browseFilter = browseFilter === 'liked' ? 'all' : 'liked';
         updateBrowseFilterUI();
-        openBrowseSheet(hudSearchInput ? hudSearchInput.value : '');
+        openBrowseSheet('');
       }});
     }}
     if (sheetBrowseInput) {{
       sheetBrowseInput.addEventListener('input', (e) => {{
         const val = e.target.value || '';
-        if (hudSearchInput) hudSearchInput.value = val;
-        if (hudSearchClear) hudSearchClear.classList.toggle('visible', val.length > 0);
         searchBrowseInSheet(val);
       }});
     }}
@@ -6409,7 +6335,6 @@ html_template = f'''<!DOCTYPE html>
         browseInput.placeholder = 'Search by keyword · Search';
         if (browseSheetTitle) browseSheetTitle.textContent = 'Browse';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'Search by keyword · Search';
-        if (hudSearchInput) hudSearchInput.placeholder = 'Search / initials';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = 'Learning Deck';
       }} else if (lang === 'ja') {{
         moreText.textContent = 'その他';
@@ -6425,7 +6350,6 @@ html_template = f'''<!DOCTYPE html>
         browseInput.placeholder = 'キーワードで検索';
         if (browseSheetTitle) browseSheetTitle.textContent = '検索';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = 'キーワードで検索';
-        if (hudSearchInput) hudSearchInput.placeholder = '表現・意味・検索';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '学習言語 · Deck';
       }} else {{
         moreText.textContent = '더보기';
@@ -6441,7 +6365,6 @@ html_template = f'''<!DOCTYPE html>
         browseInput.placeholder = '연관 단어로 검색 · Search';
         if (browseSheetTitle) browseSheetTitle.textContent = '찾아보기';
         if (sheetBrowseInput) sheetBrowseInput.placeholder = '연관 단어로 검색 · Search';
-        if (hudSearchInput) hudSearchInput.placeholder = '표현·뜻·초성 검색';
         if (deckSelectLabelEl) deckSelectLabelEl.textContent = '학습 언어 · Deck';
       }}
       if (typeof syncSelectStudyLangToggleBtns === 'function') {{
@@ -7971,12 +7894,12 @@ html_template = f'''<!DOCTYPE html>
   <script src="assets/font-size-toggle.js"></script>
   <script src="assets/prj-btn-style.js"></script>
   <script>
-    // Topbar is clean (brand + ··· 더보기 only): PickleFontSize is mounted inside #moreMenu.
+    // Topbar is clean (brand + 🔍 search + ❤️ likes + ··· 더보기): PickleFontSize is mounted inside #moreMenu.
     if (window.PickleFontSize) {{
       window.pklFontSizeCtrl = window.PickleFontSize.mount('#menuFontSizeSlot', {{
         compact: true,
         storageKey: 'dee:font-size-step',
-        exclude: ['.topbar', '.hud-search-row', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
+        exclude: ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'],
         getLang: function () {{ return typeof currentLang !== 'undefined' ? currentLang : 'ko'; }},
         onChange: function () {{ if (typeof playTap === 'function') playTap(); }}
       }});
