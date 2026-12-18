@@ -133,7 +133,7 @@
       margin: 0;
       padding: 0;
       color: var(--ink);
-      font-family: "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      font-family: var(--app-font, "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif);
       -webkit-font-smoothing: antialiased;
       -webkit-text-size-adjust: 100%;
       touch-action: manipulation;
@@ -177,7 +177,7 @@
     }
 
     .kr {
-      font-family: "Noto Sans KR", "Plus Jakarta Sans", sans-serif;
+      font-family: var(--app-font, "Noto Sans KR", "Plus Jakarta Sans", sans-serif);
     }
 
     .wrap {
@@ -2325,6 +2325,9 @@
           </button>
           <button type="button" class="menu-item" id="menuWordCloud">
             <span style="display:inline-flex;align-items:center;gap:7px;"><img src="icon-192.png" alt="" width="18" height="18" style="border-radius:5px;flex-shrink:0;" />지식맵 · Knowledge Map</span>
+          </button>
+          <button type="button" class="menu-item" id="menuFontSelect">
+            <span>✍️ 글씨체 · <strong id="menuFontCurrent" style="color:var(--accent);">개구쟁이</strong></span>
           </button>
           <div class="menu-divider"></div>
           <button type="button" class="menu-item on" id="soundToggle" aria-pressed="true">
@@ -6586,6 +6589,30 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+  <script src="assets/font-select.js"></script>
+  <script>
+    if (window.FontSelect) {
+      var deFontCurEl = document.getElementById('menuFontCurrent');
+      var deMoreMenu = document.getElementById('moreMenu');
+      var deMoreBtn = document.getElementById('moreBtn');
+      var deFontBtn = document.getElementById('menuFontSelect');
+      if (deFontBtn) {
+        deFontBtn.addEventListener('click', function () {
+          if (deMoreMenu) deMoreMenu.classList.remove('open');
+          if (deMoreBtn) deMoreBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      FontSelect.init({
+        button: deFontBtn,
+        storageKey: 'daily-express:font-v1',
+        defaultFontId: 'gaegu',
+        cssVar: '--app-font',
+        onChange: function (font) {
+          if (deFontCurEl && font && font.name) deFontCurEl.textContent = font.name;
+        }
       });
     }
   </script>

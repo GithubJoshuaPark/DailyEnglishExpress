@@ -1,9 +1,10 @@
-const CACHE_NAME = 'daily-express-sw-v11';
+const CACHE_NAME = 'daily-express-sw-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/font-size-toggle.js',
+  './assets/font-select.js',
   './assets/lang-cycle-toggle.js',
   './assets/prj-btn-style.js',
   './assets/og-thumbnail.png',
