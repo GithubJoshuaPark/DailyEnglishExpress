@@ -1208,7 +1208,8 @@
       flex-shrink: 0;
     }
     .wc-search-box {
-      flex: 1;
+      flex: 1 1 100%;
+      width: 100%;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -2988,7 +2989,6 @@
         <input type="text" class="wc-search-input" id="wcSearchInput" placeholder="표현, 뜻 검색" autocomplete="off" autocapitalize="none" />
         <button type="button" class="wc-search-clear" id="wcSearchClear" aria-label="검색 지우기">✕</button>
       </div>
-      <button type="button" class="prj-btn" id="wcStatusBtn" style="padding:6px 10px;font-size:11.5px;border-radius:999px;flex-shrink:0;">전체</button>
     </div>
     <div class="wc-stage" id="wcStage">
       <canvas id="wordCloudCanvas"></canvas>
@@ -3255,7 +3255,6 @@
         reviewCardTitle: '{year} Daily Express 연간 회고',
         reviewCardSub: '연간 회고 · Year in Review',
         reviewShareSectionTitle: '✨ 연간 회고 카드',
-        wcStatusAll: '전체',
         wcLegendUnseen: '🌹🌸 미학습',
         wcLegendUnseenJa: '🌸 일어 미학습',
         wcLegendUnseenEn: '🌹 영어 미학습',
@@ -3407,7 +3406,6 @@
         reviewCardTitle: '{year} Daily Express Year in Review',
         reviewCardSub: 'A year of daily moments',
         reviewShareSectionTitle: '✨ Yearly Review Card',
-        wcStatusAll: 'All',
         wcLegendUnseen: '🌹🌸 Unseen',
         wcLegendUnseenJa: '🌸 JP Unseen',
         wcLegendUnseenEn: '🌹 EN Unseen',
@@ -3559,7 +3557,6 @@
         reviewCardTitle: '{year} Daily Express 年間振り返り',
         reviewCardSub: '1年間の学習の記録',
         reviewShareSectionTitle: '✨ 年間振り返りカード',
-        wcStatusAll: 'すべて',
         wcLegendUnseen: '🌹🌸 未学習',
         wcLegendUnseenJa: '🌸 日本語 未学習',
         wcLegendUnseenEn: '🌹 英語 未学習',
@@ -6788,7 +6785,6 @@
     const wordCloudView = document.getElementById('wordCloudView');
     const wcBackBtn = document.getElementById('wcBackBtn');
     const wcScopeBtn = document.getElementById('wcScopeBtn');
-    const wcStatusBtn = document.getElementById('wcStatusBtn');
     const wcLegendUnseenBtn = document.getElementById('wcLegendUnseenBtn');
     const wcLegendSeenBtn = document.getElementById('wcLegendSeenBtn');
     const wcHintDrag = document.getElementById('wcHintDrag');
@@ -6831,7 +6827,7 @@
     let wcPinchDist = 0;
     let wcTouchStartZoom = 1.0;
 
-    // Bottom legend cycle-filter pills (two-way synced with #wcScopeBtn / #wcStatusBtn)
+    // Bottom legend cycle-filter pills (synced with #wcScopeBtn)
     // wcStatus: 'all' | 'unseen' | 'unseen:ja' | 'unseen:en' | 'seen' | 'seen:ja' | 'seen:en'
     function parseWcStatus(st) {
       if (st === 'unseen' || st === 'seen') return { kind: st, track: 'all' };
@@ -6859,7 +6855,6 @@
       const seenBtn = document.getElementById('wcLegendSeenBtn');
       const dragHint = document.getElementById('wcHintDrag');
       const groupPill = document.getElementById('wcHintPill');
-      let statusLabel = t('wcStatusAll');
       let unseenLabel = t('wcLegendUnseen');
       let seenLabel = t('wcLegendSeen');
       let unseenSel = false, seenSel = false, unseenMute = false, seenMute = false;
@@ -6868,15 +6863,12 @@
         seenMute = true;
         unseenLabel = info.track === 'ja' ? t('wcLegendUnseenJa') : (info.track === 'en' ? t('wcLegendUnseenEn') : t('wcLegendUnseen'));
         seenLabel = t('wcLegendSeenMuted');
-        statusLabel = unseenLabel;
       } else if (info.kind === 'seen') {
         seenSel = true;
         unseenMute = true;
         seenLabel = info.track === 'ja' ? t('wcLegendSeenJa') : (info.track === 'en' ? t('wcLegendSeenEn') : t('wcLegendSeen'));
         unseenLabel = t('wcLegendUnseenMuted');
-        statusLabel = seenLabel;
       }
-      if (wcStatusBtn) wcStatusBtn.textContent = statusLabel;
       if (unseenBtn) {
         unseenBtn.textContent = unseenLabel;
         unseenBtn.classList.toggle('is-selected', unseenSel);
@@ -7444,12 +7436,6 @@
       if (wcPopover) wcPopover.classList.remove('open');
       syncWcStatusUI();
       buildWordCloudScene();
-    });
-    if (wcStatusBtn) wcStatusBtn.addEventListener('click', () => {
-      const orderSt = ['all', 'unseen', 'seen'];
-      const curInfo = parseWcStatus(wcStatus);
-      const nextKind = orderSt[(orderSt.indexOf(curInfo.kind) + 1) % orderSt.length];
-      setWcStatus(wcStatusValue(nextKind, wcScope));
     });
     if (wcLegendUnseenBtn) wcLegendUnseenBtn.addEventListener('click', () => cycleWcLegendStatus('unseen'));
     if (wcLegendSeenBtn) wcLegendSeenBtn.addEventListener('click', () => cycleWcLegendStatus('seen'));
