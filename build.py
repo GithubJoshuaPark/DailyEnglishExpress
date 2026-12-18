@@ -134,6 +134,10 @@ html_template = f'''<!DOCTYPE html>
       touch-action: manipulation;
     }}
 
+    button, input, select, textarea {{
+      font-family: inherit;
+    }}
+
     html {{
       background: var(--bg);
     }}
