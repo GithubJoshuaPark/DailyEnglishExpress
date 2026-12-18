@@ -94,14 +94,15 @@
       ".fs-backdrop.open .fs-sheet { transform: translateY(0); }",
       ".fs-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 12px; }",
       ".fs-title { font-size: 15px; font-weight: 700; color: var(--ink, #161a22); margin: 0; }",
-      ".fs-close { appearance: none; border: 0; background: transparent; color: var(--soft, #6a7280); font-size: 14px; font-weight: 600; min-height: 36px; padding: 0 10px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }",
+      ".fs-sheet button { font-family: inherit; }",
+      ".fs-close { appearance: none; border: 0; background: transparent; color: var(--soft, #6a7280); font-family: inherit; font-size: 14px; font-weight: 600; min-height: 36px; padding: 0 10px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }",
       ".fs-list { display: flex; flex-direction: column; gap: 6px; }",
       ".fs-item { appearance: none; width: 100%; text-align: left; border: 1px solid var(--line, rgba(22,26,34,.10)); background: var(--past-bg, rgba(255,255,255,.65)); color: var(--ink, #161a22); border-radius: 16px; padding: 11px 14px; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; touch-action: manipulation; transition: transform .12s ease, border-color .15s ease, background .15s ease; }",
       ".fs-item:active { transform: scale(.985); }",
       ".fs-item.active { border-color: var(--accent, #0b8f7a); background: var(--press, rgba(11,143,122,.10)); }",
       ".fs-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }",
       ".fs-sample { font-size: 20px; line-height: 1.3; color: var(--ink, #161a22); }",
-      ".fs-desc { font-size: 12px; line-height: 1.35; color: var(--soft, #6a7280); font-family: 'Pretendard', -apple-system, sans-serif; }",
+      ".fs-desc { font-size: 12px; line-height: 1.35; color: var(--soft, #6a7280); font-family: inherit; }",
       ".fs-check { font-size: 15px; font-weight: 700; color: var(--accent, #0b8f7a); flex-shrink: 0; }"
     ].join('\n');
     document.head.appendChild(style);
