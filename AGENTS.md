@@ -20,7 +20,7 @@
 - **현재 규모 (2026-12-16 기준)**:
   - 통합 데이터 `data/expressions.json`: 총 **177개** (`en` 135개 · `ja` 42개)
   - 신경망 MP3 `audio/`: 총 **354개** (`en` 270개 + `ja` 84개)
-  - Service Worker: `sw.js` (`daily-express-sw-v11`)
+  - Service Worker: `sw.js` (`daily-express-sw-v13`)
 
 ---
 
