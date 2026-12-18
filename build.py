@@ -228,9 +228,10 @@ html_template = f'''<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       position: relative;
       z-index: 40;
+      flex-wrap: nowrap;
     }}
 
     .brand {{
@@ -249,6 +250,8 @@ html_template = f'''<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }}
 
     /* Language switcher (한/En) */
@@ -1708,10 +1711,12 @@ html_template = f'''<!DOCTYPE html>
       gap: 6px;
       margin: 12px 0 2px;
       flex-shrink: 0;
+      width: 100%;
     }}
     .hud-search-box {{
       position: relative;
-      flex: 1;
+      flex: 1 1 100%;
+      width: 100%;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -1790,6 +1795,17 @@ html_template = f'''<!DOCTYPE html>
       background: var(--accent);
       border-color: var(--accent);
       color: #0b1412;
+    }}
+    /* Topbar-scoped ALL / likes pills: compact single-line row at 390px */
+    .topbar .hud-filter-chip {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 9px;
+      font-size: 12px;
+      line-height: 1;
+      gap: 3px;
     }}
 
     .sheet-overlay {{
@@ -2677,7 +2693,10 @@ html_template = f'''<!DOCTYPE html>
         <span id="brandLabel">Eng</span>
       </div>
       <div class="topbar-actions">
-        <!-- More Menu Button (the only topbar control; all other controls live inside #moreMenu) -->
+        <!-- Browse scope toggle + likes filter pill (moved up from search row) -->
+        <button type="button" class="hud-filter-chip active" id="hudDeckCycleBtn" title="조회 언어 순환 (ALL / EN / JP)">🌐 ALL</button>
+        <button type="button" class="hud-filter-chip" id="hudFilterLiked" title="좋아요 필터">❤️ 0</button>
+        <!-- More Menu Button (other controls live inside #moreMenu) -->
         <button type="button" class="btn-more" id="moreBtn" aria-label="더보기 메뉴" aria-expanded="false">
           ··· <span id="moreText">더보기</span>
         </button>
@@ -2751,8 +2770,6 @@ html_template = f'''<!DOCTYPE html>
           <input type="text" class="hud-search-input" id="hudSearchInput" placeholder="표현·뜻·초성 검색" autocomplete="off" autocapitalize="none" />
           <button type="button" class="hud-search-clear" id="hudSearchClear" aria-label="검색 지우기">✕</button>
         </div>
-        <button type="button" class="hud-filter-chip active" id="hudDeckCycleBtn" title="조회 언어 순환 (ALL / EN / JP)">🌐 ALL</button>
-        <button type="button" class="hud-filter-chip" id="hudFilterLiked" title="좋아요 필터">❤️ 0</button>
       </div>
       <main class="card-scene stagger-in" id="cardScene">
         <div class="card-flipper" id="cardFlipper" role="button" tabindex="0" aria-label="Flashcard. Tap to flip">
