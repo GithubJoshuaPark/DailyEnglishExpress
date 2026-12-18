@@ -7259,7 +7259,7 @@ html_template = f'''<!DOCTYPE html>
         if (showCandidate) {{
           ctx.save();
           const fontSize = isSel ? 12 : (isConn ? 11 : 10);
-          ctx.font = `${{isSel ? 700 : 600}} ${{fontSize}}px -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif`;
+          ctx.font = `${{isSel ? 700 : 600}} ${{fontSize}}px ${{getAppFontFamilyForCanvas()}}`;
           const tw = ctx.measureText(nd.label).width;
           const pw = tw + 14;
           const ph = fontSize + 8;
