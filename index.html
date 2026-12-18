@@ -1143,6 +1143,9 @@
       flex-shrink: 0;
     }
     .wc-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: center;
       font-size: 15px;
       font-weight: 800;
       color: var(--ink);
@@ -1151,11 +1154,50 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .wc-title span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .wc-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+    /* Knowledge Map topbar icon-only circular glass buttons (← · 🌐 · ⟲) */
+    .wc-top-icon-btn {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 !important;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 999px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .wc-top-icon-btn {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--ink);
+    }
+    #wcBackBtn {
+      font-size: 19px;
+    }
+    #wcScopeBtn {
+      font-size: 17px;
+    }
+    #wcRefreshBtn {
+      font-size: 18px;
     }
     .wc-filterbar {
       display: flex;
@@ -2933,11 +2975,11 @@
   <!-- WordCloud 3D Translucent Sphere Page -->
   <div id="wordCloudView" role="dialog" aria-modal="true" aria-label="지식맵 Knowledge Map">
     <div class="wc-topbar">
-      <button type="button" class="prj-btn" id="wcBackBtn" style="padding:7px 12px;font-size:12.5px;border-radius:999px;">← 돌아가기</button>
+      <button type="button" class="prj-btn wc-top-icon-btn" id="wcBackBtn" aria-label="돌아가기" title="돌아가기">←</button>
       <div class="wc-title" id="wcTitle" style="display:inline-flex;align-items:center;gap:6px;"><img src="icon-192.png" alt="" width="20" height="20" style="border-radius:6px;flex-shrink:0;box-shadow:0 2px 6px rgba(11,143,122,0.18);" /><span>지식맵</span></div>
       <div class="wc-actions">
-        <button type="button" class="prj-btn" id="wcScopeBtn" style="padding:6px 10px;font-size:11.5px;border-radius:999px;">🌐 ALL</button>
-        <button type="button" class="prj-btn" id="wcRefreshBtn" title="시점 초기화" style="padding:6px 9px;font-size:12px;border-radius:999px;">⟲</button>
+        <button type="button" class="prj-btn wc-top-icon-btn" id="wcScopeBtn" aria-label="언어 범위: 전체" title="언어 범위: 전체">🌐</button>
+        <button type="button" class="prj-btn wc-top-icon-btn" id="wcRefreshBtn" aria-label="시점 초기화" title="시점 초기화">⟲</button>
       </div>
     </div>
     <div class="wc-filterbar">
@@ -3227,7 +3269,10 @@
         wcLegendGroupAria: '지식맵 표시 필터',
         wcHintDrag: '드래그·줌',
         wcTitle: '지식맵',
-        wcBack: '← 돌아가기',
+        wcBack: '돌아가기',
+        wcScopeAriaAll: '언어 범위: 전체',
+        wcScopeAriaEn: '언어 범위: 영어',
+        wcScopeAriaJa: '언어 범위: 일본어',
         wcSearchPlaceholder: '표현, 뜻 검색',
         wcSearchClearAria: '검색 지우기',
         wcZoomInAria: '확대',
@@ -3376,7 +3421,10 @@
         wcLegendGroupAria: 'Knowledge map filter',
         wcHintDrag: 'Drag·Zoom',
         wcTitle: 'Knowledge Map',
-        wcBack: '← Back',
+        wcBack: 'Back',
+        wcScopeAriaAll: 'Language scope: All',
+        wcScopeAriaEn: 'Language scope: English',
+        wcScopeAriaJa: 'Language scope: Japanese',
         wcSearchPlaceholder: 'Search expression or meaning',
         wcSearchClearAria: 'Clear search',
         wcZoomInAria: 'Zoom in',
@@ -3525,7 +3573,10 @@
         wcLegendGroupAria: '知識マップの表示フィルター',
         wcHintDrag: 'ドラッグ·ズーム',
         wcTitle: '知識マップ',
-        wcBack: '← 戻る',
+        wcBack: '戻る',
+        wcScopeAriaAll: '言語範囲: すべて',
+        wcScopeAriaEn: '言語範囲: 英語',
+        wcScopeAriaJa: '言語範囲: 日本語',
         wcSearchPlaceholder: '表現・意味を検索',
         wcSearchClearAria: '検索をクリア',
         wcZoomInAria: '拡大',
@@ -6796,7 +6847,10 @@
 
     function setWcScopeBtnLabel() {
       if (!wcScopeBtn) return;
-      wcScopeBtn.textContent = wcScope === 'en' ? '🇺🇸 EN' : (wcScope === 'ja' ? '🇯🇵 JP' : '🌐 ALL');
+      wcScopeBtn.textContent = wcScope === 'en' ? '🇺🇸' : (wcScope === 'ja' ? '🇯🇵' : '🌐');
+      const scopeLabel = wcScope === 'en' ? t('wcScopeAriaEn') : (wcScope === 'ja' ? t('wcScopeAriaJa') : t('wcScopeAriaAll'));
+      wcScopeBtn.setAttribute('aria-label', scopeLabel);
+      wcScopeBtn.title = scopeLabel;
     }
 
     function syncWcStatusUI() {
@@ -6845,8 +6899,15 @@
         const sp = wcTitleEl.querySelector('span');
         if (sp) sp.textContent = t('wcTitle');
       }
-      if (wcBackBtn) wcBackBtn.textContent = t('wcBack');
-      if (wcRefreshBtn) wcRefreshBtn.title = t('wcRefreshTitle');
+      if (wcBackBtn) {
+        wcBackBtn.setAttribute('aria-label', t('wcBack'));
+        wcBackBtn.title = t('wcBack');
+      }
+      if (wcRefreshBtn) {
+        wcRefreshBtn.setAttribute('aria-label', t('wcRefreshTitle'));
+        wcRefreshBtn.title = t('wcRefreshTitle');
+      }
+      setWcScopeBtnLabel();
       if (wcSearchInput) wcSearchInput.placeholder = t('wcSearchPlaceholder');
       if (wcSearchClear) wcSearchClear.setAttribute('aria-label', t('wcSearchClearAria'));
       if (wcZoomInBtn) wcZoomInBtn.setAttribute('aria-label', t('wcZoomInAria'));
@@ -7321,7 +7382,7 @@
         if (!existing) {
           if (wcScope !== 'all' && sim.trackId !== wcScope) {
             wcScope = 'all';
-            if (wcScopeBtn) wcScopeBtn.textContent = '🌐 ALL';
+            setWcScopeBtnLabel();
           }
           if (wcStatus !== 'all') {
             wcStatus = 'all';
