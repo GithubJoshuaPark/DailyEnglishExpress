@@ -596,7 +596,8 @@ html_template = f'''<!DOCTYPE html>
       justify-content: center;
       min-height: 360px;
       max-height: 760px;
-      padding: 2px 0 8px;
+      /* Vertical symmetry: HUD↔card gap (8px) === card↔bottom controls gap (2px + dock padding-top 6px = 8px) */
+      padding: 8px 0 2px;
       touch-action: pan-y;
       user-select: none;
     }}

@@ -145,6 +145,7 @@
 - **`PrjBtnStyle`**: 모든 주요 버튼·칩·토글은 투명 에메랄드 유리 스타일(`.prj-btn`)을 유지합니다.
 - **`SelectStudyLangToggleBtn`**: `더보기`에서는 `fill`, 하단 도크(`다음/뜻보기` 왼쪽)에서는 `compact`로 동작하며 양쪽이 동기화됩니다.
 - **초슬림 카드 밴드**: 앞·뒷면 본문 가시성을 최우선으로 하여 상단 밴드 `36px`(버튼 `26px`), 하단 밴드 `30px`(`← 뒤로` `22px`) 높이를 유지합니다.
+- **카드 상하 간격 대칭 (390×844)**: 상단 HUD ↔ 카드 간격과 카드 ↔ 하단 `< … >` 도크 행 간격을 동일하게 유지합니다 (`gapTop = cardRect.top - topbarRect.bottom`, `gapBottom = dockRowRect.top - cardRect.bottom`, 둘 다 `8px`: `.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`).
 - **iOS 3D 휠 피커**: 카드 뒷면과 지식맵 팝업의 유사 표현 선택 영역은 높이 `76px` 원통 드럼 + 중앙 `30px` 유리 렌즈 + 3D 기울기·스냅을 유지합니다.
 - **3D 반투명 지식맵 (`지식맵`)**:
   - 상단 타이틀 및 `더보기` 메뉴 앞에 앱 아이콘(`icon-192.png`) + `지식맵` 표기
