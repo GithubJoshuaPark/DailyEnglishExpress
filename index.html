@@ -1243,7 +1243,11 @@
       z-index: 2;
     }
     .wc-hint-pill {
-      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 4px 8px 4px 5px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
@@ -1254,10 +1258,68 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.75);
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
     }
     html[data-theme="dark"] .wc-hint-pill {
       background: rgba(24, 32, 42, 0.78);
       border-color: rgba(255, 255, 255, 0.14);
+    }
+    .wc-legend-btn {
+      pointer-events: auto;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: var(--ink);
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    html[data-theme="dark"] .wc-legend-btn {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--ink);
+    }
+    .wc-legend-btn.is-selected {
+      background: linear-gradient(135deg, rgba(16, 168, 144, 0.40) 0%, rgba(11, 143, 122, 0.24) 100%) !important;
+      border-color: rgba(11, 143, 122, 0.55) !important;
+      color: #064e43 !important;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+        0 4px 14px rgba(11, 143, 122, 0.22) !important;
+    }
+    html[data-theme="dark"] .wc-legend-btn.is-selected {
+      background: linear-gradient(135deg, rgba(62, 201, 174, 0.32) 0%, rgba(44, 176, 150, 0.18) 100%) !important;
+      border-color: rgba(62, 201, 174, 0.55) !important;
+      color: #8ff5df !important;
+    }
+    .wc-legend-btn.is-muted {
+      opacity: 0.42;
+      filter: grayscale(0.85) saturate(0.5);
+      background: rgba(255, 255, 255, 0.34) !important;
+      border-color: rgba(255, 255, 255, 0.5) !important;
+      color: var(--muted) !important;
+      box-shadow: none !important;
+    }
+    html[data-theme="dark"] .wc-legend-btn.is-muted {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: var(--muted) !important;
+    }
+    .wc-hint-drag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+      padding: 0 3px;
     }
     .wc-popover {
       display: none;
@@ -2902,7 +2964,11 @@
         </div>
       </div>
       <div class="wc-hint-bar">
-        <div class="wc-hint-pill" id="wcHintPill">🌹🌸 미학습 · 🍎🍊 본 것 · 드래그·줌</div>
+        <div class="wc-hint-pill" id="wcHintPill" role="group" aria-label="지식맵 표시 필터">
+          <button type="button" class="prj-btn wc-legend-btn" id="wcLegendUnseenBtn" aria-pressed="false" title="미학습만 보기 · 다시 누르면 전체">🌹🌸 미학습</button>
+          <button type="button" class="prj-btn wc-legend-btn" id="wcLegendSeenBtn" aria-pressed="false" title="본 것만 보기 · 다시 누르면 전체">🍎🍊 본 것</button>
+          <span class="wc-hint-drag" id="wcHintDrag">드래그·줌</span>
+        </div>
       </div>
     </div>
   </div>
@@ -3141,7 +3207,34 @@
         reviewCardBadge: 'DAILY EXPRESS',
         reviewCardTitle: '{year} Daily Express 연간 회고',
         reviewCardSub: '연간 회고 · Year in Review',
-        reviewShareSectionTitle: '✨ 연간 회고 카드'
+        reviewShareSectionTitle: '✨ 연간 회고 카드',
+        wcStatusAll: '전체',
+        wcLegendUnseen: '🌹🌸 미학습',
+        wcLegendUnseenJa: '🌸 일어 미학습',
+        wcLegendUnseenEn: '🌹 영어 미학습',
+        wcLegendUnseenMuted: '🥀 미학습',
+        wcLegendSeen: '🍎🍊 본 것',
+        wcLegendSeenJa: '🍊 일어 본 것',
+        wcLegendSeenEn: '🍎 영어 본 것',
+        wcLegendSeenMuted: '🍏 본 것',
+        wcLegendUnseenTitle: '미학습만 보기 · 전체 → 일어 → 영어 → 전체 순환',
+        wcLegendSeenTitle: '본 것만 보기 · 전체 → 일어 → 영어 → 전체 순환',
+        wcLegendGroupAria: '지식맵 표시 필터',
+        wcHintDrag: '드래그·줌',
+        wcTitle: '지식맵',
+        wcBack: '← 돌아가기',
+        wcSearchPlaceholder: '표현, 뜻 검색',
+        wcSearchClearAria: '검색 지우기',
+        wcZoomInAria: '확대',
+        wcZoomOutAria: '축소',
+        wcCloseAria: '닫기',
+        wcRefreshTitle: '시점 초기화',
+        wcPopListen: '🔊 듣기',
+        wcPopGo: '카드로 가기 →',
+        wcBadgeUnseenEn: '🌹 미학습',
+        wcBadgeUnseenJa: '🌸 미학습',
+        wcBadgeSeenEn: '🍎 본 것',
+        wcBadgeSeenJa: '🍊 본 것'
       }, 
       en: {
         shareTitle: 'Share',
@@ -3263,7 +3356,34 @@
         reviewCardBadge: 'DAILY EXPRESS',
         reviewCardTitle: '{year} Daily Express Year in Review',
         reviewCardSub: 'A year of daily moments',
-        reviewShareSectionTitle: '✨ Yearly Review Card'
+        reviewShareSectionTitle: '✨ Yearly Review Card',
+        wcStatusAll: 'All',
+        wcLegendUnseen: '🌹🌸 Unseen',
+        wcLegendUnseenJa: '🌸 JP Unseen',
+        wcLegendUnseenEn: '🌹 EN Unseen',
+        wcLegendUnseenMuted: '🥀 Unseen',
+        wcLegendSeen: '🍎🍊 Seen',
+        wcLegendSeenJa: '🍊 JP Seen',
+        wcLegendSeenEn: '🍎 EN Seen',
+        wcLegendSeenMuted: '🍏 Seen',
+        wcLegendUnseenTitle: 'Show unseen only · all → JP → EN → all',
+        wcLegendSeenTitle: 'Show seen only · all → JP → EN → all',
+        wcLegendGroupAria: 'Knowledge map filter',
+        wcHintDrag: 'Drag·Zoom',
+        wcTitle: 'Knowledge Map',
+        wcBack: '← Back',
+        wcSearchPlaceholder: 'Search expression or meaning',
+        wcSearchClearAria: 'Clear search',
+        wcZoomInAria: 'Zoom in',
+        wcZoomOutAria: 'Zoom out',
+        wcCloseAria: 'Close',
+        wcRefreshTitle: 'Reset view',
+        wcPopListen: '🔊 Listen',
+        wcPopGo: 'Open card →',
+        wcBadgeUnseenEn: '🌹 Unseen',
+        wcBadgeUnseenJa: '🌸 Unseen',
+        wcBadgeSeenEn: '🍎 Seen',
+        wcBadgeSeenJa: '🍊 Seen'
       },
       ja: {
         shareTitle: '共有',
@@ -3385,7 +3505,34 @@
         reviewCardBadge: 'DAILY EXPRESS',
         reviewCardTitle: '{year} Daily Express 年間振り返り',
         reviewCardSub: '1年間の学習の記録',
-        reviewShareSectionTitle: '✨ 年間振り返りカード'
+        reviewShareSectionTitle: '✨ 年間振り返りカード',
+        wcStatusAll: 'すべて',
+        wcLegendUnseen: '🌹🌸 未学習',
+        wcLegendUnseenJa: '🌸 日本語 未学習',
+        wcLegendUnseenEn: '🌹 英語 未学習',
+        wcLegendUnseenMuted: '🥀 未学習',
+        wcLegendSeen: '🍎🍊 学習済み',
+        wcLegendSeenJa: '🍊 日本語 学習済み',
+        wcLegendSeenEn: '🍎 英語 学習済み',
+        wcLegendSeenMuted: '🍏 学習済み',
+        wcLegendUnseenTitle: '未学習のみ表示 · すべて → 日本語 → 英語 → すべて',
+        wcLegendSeenTitle: '学習済みのみ表示 · すべて → 日本語 → 英語 → すべて',
+        wcLegendGroupAria: '知識マップの表示フィルター',
+        wcHintDrag: 'ドラッグ·ズーム',
+        wcTitle: '知識マップ',
+        wcBack: '← 戻る',
+        wcSearchPlaceholder: '表現・意味を検索',
+        wcSearchClearAria: '検索をクリア',
+        wcZoomInAria: '拡大',
+        wcZoomOutAria: '縮小',
+        wcCloseAria: '閉じる',
+        wcRefreshTitle: '視点リセット',
+        wcPopListen: '🔊 聴く',
+        wcPopGo: 'カードへ →',
+        wcBadgeUnseenEn: '🌹 未学習',
+        wcBadgeUnseenJa: '🌸 未学習',
+        wcBadgeSeenEn: '🍎 学習済み',
+        wcBadgeSeenJa: '🍊 学習済み'
       }
     };
 
@@ -6395,6 +6542,7 @@
       } else if (typeof localizeReviewStatic === 'function') {
         localizeReviewStatic();
       }
+      if (typeof syncWcStatusUI === 'function') syncWcStatusUI();
       loadSoundSetting();
       renderCard(false);
     }
@@ -6585,6 +6733,9 @@
     const wcBackBtn = document.getElementById('wcBackBtn');
     const wcScopeBtn = document.getElementById('wcScopeBtn');
     const wcStatusBtn = document.getElementById('wcStatusBtn');
+    const wcLegendUnseenBtn = document.getElementById('wcLegendUnseenBtn');
+    const wcLegendSeenBtn = document.getElementById('wcLegendSeenBtn');
+    const wcHintDrag = document.getElementById('wcHintDrag');
     const wcRefreshBtn = document.getElementById('wcRefreshBtn');
     const wcSearchInput = document.getElementById('wcSearchInput');
     const wcSearchClear = document.getElementById('wcSearchClear');
@@ -6624,12 +6775,112 @@
     let wcPinchDist = 0;
     let wcTouchStartZoom = 1.0;
 
+    // Bottom legend cycle-filter pills (two-way synced with #wcScopeBtn / #wcStatusBtn)
+    // wcStatus: 'all' | 'unseen' | 'unseen:ja' | 'unseen:en' | 'seen' | 'seen:ja' | 'seen:en'
+    function parseWcStatus(st) {
+      if (st === 'unseen' || st === 'seen') return { kind: st, track: 'all' };
+      if (st === 'unseen:ja' || st === 'seen:ja') return { kind: st.slice(0, st.indexOf(':')), track: 'ja' };
+      if (st === 'unseen:en' || st === 'seen:en') return { kind: st.slice(0, st.indexOf(':')), track: 'en' };
+      return { kind: 'all', track: 'all' };
+    }
+
+    function wcStatusValue(kind, scope) {
+      if (kind !== 'unseen' && kind !== 'seen') return 'all';
+      return (scope === 'en' || scope === 'ja') ? `${kind}:${scope}` : kind;
+    }
+
+    function setWcScopeBtnLabel() {
+      if (!wcScopeBtn) return;
+      wcScopeBtn.textContent = wcScope === 'en' ? '🇺🇸 EN' : (wcScope === 'ja' ? '🇯🇵 JP' : '🌐 ALL');
+    }
+
+    function syncWcStatusUI() {
+      const info = parseWcStatus(wcStatus);
+      const unseenBtn = document.getElementById('wcLegendUnseenBtn');
+      const seenBtn = document.getElementById('wcLegendSeenBtn');
+      const dragHint = document.getElementById('wcHintDrag');
+      const groupPill = document.getElementById('wcHintPill');
+      let statusLabel = t('wcStatusAll');
+      let unseenLabel = t('wcLegendUnseen');
+      let seenLabel = t('wcLegendSeen');
+      let unseenSel = false, seenSel = false, unseenMute = false, seenMute = false;
+      if (info.kind === 'unseen') {
+        unseenSel = true;
+        seenMute = true;
+        unseenLabel = info.track === 'ja' ? t('wcLegendUnseenJa') : (info.track === 'en' ? t('wcLegendUnseenEn') : t('wcLegendUnseen'));
+        seenLabel = t('wcLegendSeenMuted');
+        statusLabel = unseenLabel;
+      } else if (info.kind === 'seen') {
+        seenSel = true;
+        unseenMute = true;
+        seenLabel = info.track === 'ja' ? t('wcLegendSeenJa') : (info.track === 'en' ? t('wcLegendSeenEn') : t('wcLegendSeen'));
+        unseenLabel = t('wcLegendUnseenMuted');
+        statusLabel = seenLabel;
+      }
+      if (wcStatusBtn) wcStatusBtn.textContent = statusLabel;
+      if (unseenBtn) {
+        unseenBtn.textContent = unseenLabel;
+        unseenBtn.classList.toggle('is-selected', unseenSel);
+        unseenBtn.classList.toggle('is-muted', unseenMute);
+        unseenBtn.setAttribute('aria-pressed', unseenSel ? 'true' : 'false');
+        unseenBtn.title = t('wcLegendUnseenTitle');
+      }
+      if (seenBtn) {
+        seenBtn.textContent = seenLabel;
+        seenBtn.classList.toggle('is-selected', seenSel);
+        seenBtn.classList.toggle('is-muted', seenMute);
+        seenBtn.setAttribute('aria-pressed', seenSel ? 'true' : 'false');
+        seenBtn.title = t('wcLegendSeenTitle');
+      }
+      if (dragHint) dragHint.textContent = t('wcHintDrag');
+      if (groupPill) groupPill.setAttribute('aria-label', t('wcLegendGroupAria'));
+      // Surrounding 지식맵 static UI (kept in sync with UI_I18N ko/en/ja)
+      const wcTitleEl = document.getElementById('wcTitle');
+      if (wcTitleEl) {
+        const sp = wcTitleEl.querySelector('span');
+        if (sp) sp.textContent = t('wcTitle');
+      }
+      if (wcBackBtn) wcBackBtn.textContent = t('wcBack');
+      if (wcRefreshBtn) wcRefreshBtn.title = t('wcRefreshTitle');
+      if (wcSearchInput) wcSearchInput.placeholder = t('wcSearchPlaceholder');
+      if (wcSearchClear) wcSearchClear.setAttribute('aria-label', t('wcSearchClearAria'));
+      if (wcZoomInBtn) wcZoomInBtn.setAttribute('aria-label', t('wcZoomInAria'));
+      if (wcZoomOutBtn) wcZoomOutBtn.setAttribute('aria-label', t('wcZoomOutAria'));
+      if (wcPopCloseBtn) wcPopCloseBtn.setAttribute('aria-label', t('wcCloseAria'));
+      if (wcPopListenBtn) wcPopListenBtn.textContent = t('wcPopListen');
+      if (wcPopGoBtn) wcPopGoBtn.textContent = t('wcPopGo');
+    }
+
+    function setWcStatus(next) {
+      const validStates = ['all', 'unseen', 'unseen:ja', 'unseen:en', 'seen', 'seen:ja', 'seen:en'];
+      wcStatus = validStates.indexOf(next) >= 0 ? next : 'all';
+      const info = parseWcStatus(wcStatus);
+      // Keep the top scope chip aligned: a language-specific status owns the scope, and
+      // returning to 'all' always shows every node (scope back to ALL).
+      wcScope = info.kind === 'all' ? 'all' : info.track;
+      setWcScopeBtnLabel();
+      wcSelectedKey = null;
+      if (wcPopover) wcPopover.classList.remove('open');
+      syncWcStatusUI();
+      buildWordCloudScene();
+    }
+
+    function cycleWcLegendStatus(kind) {
+      const cyc = kind === 'seen'
+        ? ['seen', 'seen:ja', 'seen:en']
+        : ['unseen', 'unseen:ja', 'unseen:en'];
+      const idx = cyc.indexOf(wcStatus);
+      // From 'all' (or the other kind) -> kind:all -> kind:ja -> kind:en -> all
+      const next = idx === -1 ? cyc[0] : (idx + 1 < cyc.length ? cyc[idx + 1] : 'all');
+      setWcStatus(next);
+    }
+
     function getSeenSetForTrack(trackId) {
       if (trackId === currentDeck) {
         return new Set(seenArray.map(String));
       }
       try {
-        const cfg = DECK_CONFIG[trackId];
+        const cfg = getDeckConfig(trackId);
         if (cfg && cfg.seenKey) {
           const raw = localStorage.getItem(cfg.seenKey);
           if (raw) {
@@ -6749,12 +7000,14 @@
 
       const enSeen = getSeenSetForTrack('en');
       const jaSeen = getSeenSetForTrack('ja');
+      const stInfo = parseWcStatus(wcStatus);
       const pool = (ALL_UNIFIED_ITEMS || []).filter((it) => {
         const tid = String(it.trackId || 'en');
         if (wcScope !== 'all' && tid !== wcScope) return false;
+        if (stInfo.track !== 'all' && tid !== stInfo.track) return false;
         const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
-        if (wcStatus === 'seen' && !seen) return false;
-        if (wcStatus === 'unseen' && seen) return false;
+        if (stInfo.kind === 'seen' && !seen) return false;
+        if (stInfo.kind === 'unseen' && seen) return false;
         return true;
       });
       if (!pool.length) {
@@ -7036,7 +7289,9 @@
       if (!node || !wcPopover) return;
       const it = node.item;
       const flag = node.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
-      const statusBadge = node.seen ? (node.trackId === 'ja' ? '🍊 본 것' : '🍎 본 것') : (node.trackId === 'ja' ? '🌸 미학습' : '🌹 미학습');
+      const statusBadge = node.seen
+        ? (node.trackId === 'ja' ? t('wcBadgeSeenJa') : t('wcBadgeSeenEn'))
+        : (node.trackId === 'ja' ? t('wcBadgeUnseenJa') : t('wcBadgeUnseenEn'));
       wcPopExpr.textContent = `${flag} ${it.e} · ${statusBadge}`;
       if (it.r) {
         wcPopReading.textContent = it.r;
@@ -7065,7 +7320,7 @@
           }
           if (wcStatus !== 'all') {
             wcStatus = 'all';
-            if (wcStatusBtn) wcStatusBtn.textContent = '전체';
+            syncWcStatusUI();
           }
           buildWordCloudScene(target);
           existing = wcNodes.find(n => n.key === sim.key);
@@ -7090,6 +7345,7 @@
       wcTargetPitch = null;
       if (wcPopover) wcPopover.classList.remove('open');
       wordCloudView.style.display = 'flex';
+      syncWcStatusUI();
       buildWordCloudScene();
       if (wcRafId) cancelAnimationFrame(wcRafId);
       wcRafId = requestAnimationFrame(drawWordCloudFrame);
@@ -7113,20 +7369,25 @@
     });
     if (wcScopeBtn) wcScopeBtn.addEventListener('click', () => {
       const orderScopes = ['all', 'en', 'ja'];
+      const curInfo = parseWcStatus(wcStatus);
       wcScope = orderScopes[(orderScopes.indexOf(wcScope) + 1) % orderScopes.length];
-      wcScopeBtn.textContent = wcScope === 'en' ? '🇺🇸 EN' : (wcScope === 'ja' ? '🇯🇵 JP' : '🌐 ALL');
+      // Keep the legend status aligned with the chosen scope (e.g. unseen + en -> unseen:en)
+      wcStatus = wcStatusValue(curInfo.kind, wcScope);
+      setWcScopeBtnLabel();
       wcSelectedKey = null;
       if (wcPopover) wcPopover.classList.remove('open');
+      syncWcStatusUI();
       buildWordCloudScene();
     });
     if (wcStatusBtn) wcStatusBtn.addEventListener('click', () => {
       const orderSt = ['all', 'unseen', 'seen'];
-      wcStatus = orderSt[(orderSt.indexOf(wcStatus) + 1) % orderSt.length];
-      wcStatusBtn.textContent = wcStatus === 'unseen' ? '🌹🌸 미학습' : (wcStatus === 'seen' ? '🍎🍊 본 것' : '전체');
-      wcSelectedKey = null;
-      if (wcPopover) wcPopover.classList.remove('open');
-      buildWordCloudScene();
+      const curInfo = parseWcStatus(wcStatus);
+      const nextKind = orderSt[(orderSt.indexOf(curInfo.kind) + 1) % orderSt.length];
+      setWcStatus(wcStatusValue(nextKind, wcScope));
     });
+    if (wcLegendUnseenBtn) wcLegendUnseenBtn.addEventListener('click', () => cycleWcLegendStatus('unseen'));
+    if (wcLegendSeenBtn) wcLegendSeenBtn.addEventListener('click', () => cycleWcLegendStatus('seen'));
+    syncWcStatusUI();
     if (wcRefreshBtn) wcRefreshBtn.addEventListener('click', () => {
       wcSelectedKey = null;
       wcTargetZoom = 1.0;
