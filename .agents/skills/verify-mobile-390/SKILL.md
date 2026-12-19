@@ -156,11 +156,13 @@ with sync_playwright() as p:
       font: localStorage.getItem('daily-express:font-v1'),
       fs: localStorage.getItem('dee:font-size-step'),
       sentinel: localStorage.getItem('de_dee_sentinel'),
-      unified: !!localStorage.getItem('daily-express:expressions-unified-v2')
+      unified: !!localStorage.getItem('daily-express:expressions-unified-v2'),
+      fbCache: !!localStorage.getItem('de_expressions_cache_v1')
     })""")
     put(pg, "clear_cache_preserves_user_data",
         kept["theme"] == "dark" and kept["seen"] and kept["likes"] and kept["deck"] == "en"
-        and kept["font"] == "gaegu" and kept["fs"] == "1" and kept["sentinel"] == "keep-me", kept)
+        and kept["font"] == "gaegu" and kept["fs"] == "1" and kept["sentinel"] == "keep-me"
+        and kept["unified"] and kept["fbCache"], kept)
 
     R["ok"] = (not R["console_errors"] and not R["page_errors"] and all(c["ok"] for c in R["checks"].values()))
     print(json.dumps(R, ensure_ascii=False, indent=1))
@@ -195,11 +197,15 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 14 | 🧹 로컬캐시 초기화 | 캐시·SW만 정리되고 `localStorage`(테마·언어·seen·likes·덱·글씨체·글자크기·통합 캐시·임의 sentinel)와 IndexedDB는 **유지**, `?_cb=` 쿼리로 이동 |
 | 15 | 신규 표현(추가 작업 시) | 새 항목의 앞/뒷면·출처·MP3(`audio/…-e.mp3`, `-ex.mp3`) 로드, 네트워크 200 |
 | 16 | 스크린샷 | 라이트 앞·뒤, 다크, 더보기, 지식맵, 회고, 글씨체 시트 저장 후 눈으로 확인 |
+| 17 | 오디오 IDB 캐시(Step 1) | `window.DeFirebaseMedia` 로드, `resolve('audio/01-e.mp3')` → IndexedDB `de_audio_cache_v1` store `audio`(keyPath `path`)에 Blob 저장. `resetMemoryCache()` 후 재호출 시 `source:'indexeddb'`·네트워크 요청 0건. 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치 |
+| 18 | Storage→GitHub 폴백(Step 1) | 미스 시 요청 순서가 `firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2Faudio%2F…?alt=media` → `./audio/…` (Storage 404/오류 시 GitHub 200 → IDB에 `source:'github'` 저장). Storage를 route fulfill 200으로 모의하면 `source:'storage'`로 저장. 둘 다 실패 시 null → TTS |
+| 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·431개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 141) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
+| 20 | SW 외부 요청 제외 · 캐시 버전 | `caches.keys()`에 `daily-express-sw-v21`만, `CORE_ASSETS`에 `firebase-media-cache.js`·`firebase-data-cache.js` 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
 
 ## 4. 배포 후 라이브 검증
 
 1. 같은 스크립트에 라이브 URL을 넘긴다. `sw.js`가 network-first(HTML·JSON)이므로 새 버전이 바로 와야 하지만, 기존 방문 컨텍스트에는 옛 캐시가 남을 수 있다 — 새 컨텍스트(스크립트의 `new_context`)로 여는 것으로 충분하다.
-2. `sw.js`가 `daily-express-sw-v20`에서 올라갔는지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
+2. `sw.js`가 `daily-express-sw-v21`에서 올라갔는지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
 3. 응답 HTML MD5를 로컬 `index.html`과 비교한다(→ `../../rules/01-deploy-and-verify.md` E).
 4. 신규 MP3가 있다면 표본 2~3개를 `curl -sI`로 200 확인한다.
 

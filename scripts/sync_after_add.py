@@ -5,6 +5,7 @@ Daily Express 신규 자료 추가 후 필수 일괄 파이프라인 (`sync_afte
 2. 영어/일본어 신규 신경망 MP3 생성 (generate_audio.py --deck en / ja)
 3. 덱 정합성·MP3·토큰 검증 (validate_deck.py)
 4. index.html 재빌드 (build.py)
+5. (선택) Firebase 동기화 — Firestore `expressions` + Storage MP3 (인증이 없으면 건너뛰고 안내만 출력)
 """
 
 from __future__ import annotations
@@ -29,6 +30,18 @@ def main() -> int:
     run_step("2/4 일본어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "ja"])
     run_step("3/4 덱·MP3·토큰 검증", [py, "scripts/validate_deck.py"])
     run_step("4/4 index.html 재빌드", [py, "build.py"])
+
+    # 5) Firebase 동기화(선택) — 서비스 계정/ADC 인증이 준비된 기기에서만 실제 반영된다.
+    print("\n==> [5/5 Firebase 동기화(선택)] Firestore expressions + Storage MP3")
+    fb_ok = True
+    for label, script in (("Firestore expressions", "scripts/sync_firebase_data.py"),
+                          ("Storage MP3", "scripts/sync_firebase_media.py")):
+        rc = subprocess.run([py, script], cwd=ROOT).returncode
+        if rc != 0:
+            fb_ok = False
+            print(f"  · {label} 동기화 실패/건너뜀(rc={rc}) — 인증·패키지를 확인한 뒤 `python3 {script}` 를 직접 실행하세요.")
+    if fb_ok:
+        print("  · Firebase 동기화 완료")
     print("\nALL DONE: 자료 추가 후처리 파이프라인(유사도 Top-5·음성·검증·빌드) 완료")
     return 0
 

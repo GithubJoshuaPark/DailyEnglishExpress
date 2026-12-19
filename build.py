@@ -2,22 +2,27 @@
 import json
 from pathlib import Path
 
+# 데이터 정본(data/expressions.json)의 영어 트랙을 index.html에 내장 DATA로 심는다.
+# 런타임은 localStorage 캐시 → Firestore → data/expressions.json 순으로 대체하므로,
+# 이 내장 DATA는 그 모두가 실패했을 때의 마지막 정적 폴백(영어 덱)이다.
+_data_path = Path(__file__).resolve().parent / 'data' / 'expressions.json'
 try:
-    # 로컬 전용(저장소 미추적) 레거시 소스. 있으면 그대로 사용한다.
-    from generate_app import DATA, BROWSE_KEYWORDS
-except ImportError:
-    # 저장소 클론만으로 build.py가 동작하도록 데이터 정본(expressions.json)에서 대체값을 읽는다.
-    # 임베드되는 DATA/BROWSE_KEYWORDS는 런타임이 expressions.json fetch로 즉시 대체한다.
-    _data_path = Path(__file__).resolve().parent / 'data' / 'expressions.json'
-    try:
-        _all_items = json.loads(_data_path.read_text(encoding='utf-8')).get('items', [])
-    except Exception:
-        _all_items = []
+    _all_items = json.loads(_data_path.read_text(encoding='utf-8')).get('items', [])
+except Exception:
+    _all_items = []
+
+if _all_items:
     DATA = [it for it in _all_items if str(it.get('trackId', 'en')) == 'en']
     BROWSE_KEYWORDS = [it.get('keywords', []) for it in DATA]
+else:
+    try:
+        # 로컬 전용(저장소 미추적) 레거시 소스. expressions.json이 없을 때만 사용한다.
+        from generate_app import DATA, BROWSE_KEYWORDS
+    except ImportError:
+        DATA, BROWSE_KEYWORDS = [], []
 
-data_json = json.dumps(DATA, ensure_ascii=False, indent=2)
-keywords_json = json.dumps(BROWSE_KEYWORDS, ensure_ascii=False, indent=2)
+data_json = json.dumps(DATA, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+keywords_json = json.dumps(BROWSE_KEYWORDS, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 html_template = f'''<!DOCTYPE html>
 <html lang="ko">
@@ -3150,9 +3155,13 @@ html_template = f'''<!DOCTYPE html>
 
   <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 
+  <!-- Firebase Storage MP3 영구 캐시(de_audio_cache_v1) + Firestore expressions 데이터 캐시 -->
+  <script src="assets/firebase-media-cache.js"></script>
+  <script src="assets/firebase-data-cache.js"></script>
+
   <script>
-    let DATA = [];
-    let BROWSE_KEYWORDS = [];
+    let DATA = {data_json};
+    let BROWSE_KEYWORDS = {keywords_json};
 
     // State
     let currentLang = 'ko'; // 'ko' | 'en' | 'ja'
@@ -4952,8 +4961,10 @@ html_template = f'''<!DOCTYPE html>
     let activeSpeakBtn = null;
 
     let activeAudio = null;
+    let speakRequestSeq = 0;
 
     function stopSpeaking() {{
+      speakRequestSeq++;
       if (activeAudio) {{
         try {{
           activeAudio.pause();
@@ -5043,88 +5054,40 @@ html_template = f'''<!DOCTYPE html>
       }}, 20);
     }}
 
-    const AUDIO_DB_NAME = 'dee-audio-db-v1';
-    const AUDIO_STORE_NAME = 'audioBlobs';
+    // MP3 영구 캐시: IndexedDB `de_audio_cache_v1`(store `audio`, keyPath `path`)
+    // 조회 순서(assets/firebase-media-cache.js · window.DeFirebaseMedia):
+    //   1) IndexedDB 히트 → 즉시 재생(네트워크 0건)  2) Firebase Storage  3) GitHub Pages ./audio 폴백
     const audioBlobCache = new Map();
     const audioPendingCache = new Map();
     const failedAudioKeys = new Set();
-    let audioDbPromise = null;
 
-    function openAudioDB() {{
-      if (!('indexedDB' in window)) return Promise.resolve(null);
-      if (audioDbPromise) return audioDbPromise;
-      audioDbPromise = new Promise((resolve) => {{
-        try {{
-          const req = indexedDB.open(AUDIO_DB_NAME, 1);
-          req.onupgradeneeded = (e) => {{
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {{
-              db.createObjectStore(AUDIO_STORE_NAME, {{ keyPath: 'key' }});
-            }}
-          }};
-          req.onsuccess = (e) => resolve(e.target.result);
-          req.onerror = () => resolve(null);
-        }} catch (_) {{
-          resolve(null);
-        }}
-      }});
-      return audioDbPromise;
-    }}
-
-    function idbGetAudio(db, key) {{
-      return new Promise((resolve) => {{
-        try {{
-          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
-          const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result && req.result.blob ? req.result.blob : null);
-          req.onerror = () => resolve(null);
-        }} catch (_) {{
-          resolve(null);
-        }}
-      }});
-    }}
-
-    function idbPutAudio(db, key, blob) {{
-      return new Promise((resolve) => {{
-        try {{
-          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
-          tx.objectStore(AUDIO_STORE_NAME).put({{ key, blob, size: blob.size, updatedAt: Date.now() }});
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-        }} catch (_) {{
-          resolve(false);
-        }}
-      }});
+    function audioRelPath(key) {{
+      return getDeckConfig().audioPrefix + key + '.mp3';
     }}
 
     async function loadAudioIntoCache(key) {{
       if (!key) return null;
       const cfg = getDeckConfig();
-      const idbKey = cfg.idbKeyPrefix + key;
       const cacheKey = cfg.id + ':' + key;
       if (failedAudioKeys.has(cacheKey)) return null;
       if (audioBlobCache.has(cacheKey)) return audioBlobCache.get(cacheKey);
       if (audioPendingCache.has(cacheKey)) return audioPendingCache.get(cacheKey);
 
-      const url = cfg.audioPrefix + key + '.mp3';
+      const relPath = audioRelPath(key);
       const task = (async () => {{
         try {{
-          const db = await openAudioDB();
-          let blob = db ? await idbGetAudio(db, idbKey) : null;
-          if (!blob) {{
-            const resp = await fetch(url);
-            if (!resp || !resp.ok) {{
-              failedAudioKeys.add(cacheKey);
-              return null;
-            }}
-            blob = await resp.blob();
-            if (db && blob) {{
-              await idbPutAudio(db, idbKey, blob);
-            }}
+          const media = window.DeFirebaseMedia || window.FirebaseMediaCache;
+          if (!media || typeof media.resolve !== 'function') {{
+            failedAudioKeys.add(cacheKey);
+            return null;
           }}
-          const blobUrl = URL.createObjectURL(blob);
-          audioBlobCache.set(cacheKey, blobUrl);
-          return blobUrl;
+          const res = await media.resolve(relPath);
+          if (!res || !res.url) {{
+            failedAudioKeys.add(cacheKey);
+            return null;
+          }}
+          audioBlobCache.set(cacheKey, res.url);
+          return res.url;
         }} catch (_) {{
           failedAudioKeys.add(cacheKey);
           return null;
@@ -5154,19 +5117,17 @@ html_template = f'''<!DOCTYPE html>
         return;
       }}
       stopSpeaking();
+      const reqSeq = ++speakRequestSeq;
       if (btnEl) {{
         btnEl.classList.add('speaking');
         activeSpeakBtn = btnEl;
       }}
       const cfg = getDeckConfig();
       const cacheKey = cfg.id + ':' + audioKey;
-      if (audioKey && !failedAudioKeys.has(cacheKey)) {{
+
+      const startPlayback = (src) => {{
+        if (reqSeq !== speakRequestSeq) return;
         try {{
-          const cachedSrc = audioBlobCache.get(cacheKey);
-          const src = cachedSrc || (cfg.audioPrefix + audioKey + '.mp3');
-          if (!cachedSrc) {{
-            loadAudioIntoCache(audioKey);
-          }}
           const audio = new Audio(src);
           activeAudio = audio;
           let fellBack = false;
@@ -5186,8 +5147,26 @@ html_template = f'''<!DOCTYPE html>
           if (p && typeof p.catch === 'function') {{
             p.catch(triggerFallback);
           }}
+        }} catch (_) {{
+          speakFallbackTTS(rawText, btnEl);
+        }}
+      }};
+
+      if (audioKey && !failedAudioKeys.has(cacheKey)) {{
+        const cachedSrc = audioBlobCache.get(cacheKey);
+        if (cachedSrc) {{
+          startPlayback(cachedSrc);
           return;
-        }} catch (_) {{}}
+        }}
+        loadAudioIntoCache(audioKey).then((src) => {{
+          if (reqSeq !== speakRequestSeq) return;
+          if (src) {{
+            startPlayback(src);
+          }} else {{
+            speakFallbackTTS(rawText, btnEl);
+          }}
+        }});
+        return;
       }}
       speakFallbackTTS(rawText, btnEl);
     }}
@@ -6680,12 +6659,25 @@ html_template = f'''<!DOCTYPE html>
     }});
     syncMenuLangPills();
 
-    // --- Unified Expressions Loader (expressions.json + trackId) ---
+    // --- Unified Expressions Loader ---
+    // 조회 순서: localStorage 캐시(de_expressions_cache_v1, 버전/updatedAt·metaKey 비교)
+    //   → Firestore `expressions` (meta 1회 + 바뀐 경우에만 트랙 문서)
+    //   → 실패/미적재 시 data/expressions.json 정적 폴백 → 그래도 실패하면 build.py 내장 DATA 유지
     const UNIFIED_DATA_FILE = 'data/expressions.json';
     const UNIFIED_CACHE_KEY = 'daily-express:expressions-unified-v2';
+    const EXPRESSIONS_FB_CACHE_KEY = 'de_expressions_cache_v1';
     let ALL_UNIFIED_ITEMS = [];
 
     function readCachedExpressionsPayload() {{
+      // 1) Firebase 캐시(de_expressions_cache_v1): {{version, schema, updatedAt, metaKey, source, syncedAt, items}}
+      try {{
+        const raw = localStorage.getItem(EXPRESSIONS_FB_CACHE_KEY);
+        if (raw) {{
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length) return parsed;
+        }}
+      }} catch (_) {{}}
+      // 2) 레거시 캐시(daily-express:expressions-unified-v2)
       try {{
         const raw = localStorage.getItem(UNIFIED_CACHE_KEY);
         if (!raw) return null;
@@ -6695,9 +6687,33 @@ html_template = f'''<!DOCTYPE html>
       return null;
     }}
 
-    function saveCachedExpressionsPayload(payload) {{
+    function cachedExpressionsMetaKey() {{
       try {{
-        localStorage.setItem(UNIFIED_CACHE_KEY, JSON.stringify(payload));
+        const raw = localStorage.getItem(EXPRESSIONS_FB_CACHE_KEY);
+        if (!raw) return '';
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.metaKey ? String(parsed.metaKey) : '';
+      }} catch (_) {{}}
+      return '';
+    }}
+
+    function saveCachedExpressionsPayload(payload, source) {{
+      try {{
+        const items = Array.isArray(payload.items) ? payload.items : [];
+        const envelope = {{
+          version: payload.version || 2,
+          schema: payload.schema || 'unified-iso-639-1',
+          updatedAt: payload.updatedAt || null,
+          contentHash: payload.contentHash || null,
+          metaKey: payload.metaKey || null,
+          source: source || 'static',
+          syncedAt: Date.now(),
+          itemCount: items.length,
+          items: items
+        }};
+        localStorage.setItem(EXPRESSIONS_FB_CACHE_KEY, JSON.stringify(envelope));
+        // 레거시 키도 최신 내용으로 유지(이전 버전 앱·롤백 호환)
+        localStorage.setItem(UNIFIED_CACHE_KEY, JSON.stringify({{ version: envelope.version, schema: envelope.schema, items: items }}));
       }} catch (_) {{}}
     }}
 
@@ -6730,31 +6746,65 @@ html_template = f'''<!DOCTYPE html>
     }}
 
     async function fetchAndSyncExpressions(hasCached) {{
+      let payload = null;
+      let source = null;
+
+      // 1) Firestore `expressions` — meta 문서 1회 비교, 바뀐 경우에만 트랙 문서 읽기
       try {{
-        const resp = await fetch(UNIFIED_DATA_FILE, {{ cache: 'no-cache' }});
-        if (!resp || !resp.ok) return null;
-        const payload = await resp.json();
-        if (payload && Array.isArray(payload.items)) {{
-          const nextRaw = JSON.stringify(payload);
-          let prevRaw = null;
-          try {{ prevRaw = localStorage.getItem(UNIFIED_CACHE_KEY); }} catch (_) {{}}
-          saveCachedExpressionsPayload(payload);
-          splitUnifiedItems(payload.items);
-          if (hasCached && prevRaw !== nextRaw) {{
-            applyExpressionsItems(DECK_ITEMS_CACHE[currentDeck] || [], true);
-            renderCard(true);
-            updateStats();
-            if (browseView && browseView.style.display !== 'none') {{
-              searchBrowse(browseInput.value);
-            }}
-            if (listSheet && listSheet.classList.contains('open')) {{
-              renderList();
-            }}
+        const fb = window.DeFirebaseData || window.FirebaseDataCache;
+        if (fb && typeof fb.loadExpressions === 'function') {{
+          const r = await fb.loadExpressions({{ cachedMetaKey: cachedExpressionsMetaKey() }});
+          if (r && r.status === 'unchanged') {{
+            const cachedNow = readCachedExpressionsPayload();
+            return cachedNow && Array.isArray(cachedNow.items) ? cachedNow.items : null;
           }}
-          return payload.items;
+          if (r && r.status === 'ok' && Array.isArray(r.items) && r.items.length) {{
+            payload = {{
+              version: r.version || 2,
+              schema: r.schema || 'unified-iso-639-1',
+              updatedAt: r.updatedAt || null,
+              contentHash: r.contentHash || null,
+              metaKey: r.metaKey || null,
+              items: r.items
+            }};
+            source = 'firestore';
+          }}
         }}
       }} catch (_) {{}}
-      return null;
+
+      // 2) 정적 폴백: data/expressions.json
+      if (!payload) {{
+        try {{
+          const resp = await fetch(UNIFIED_DATA_FILE, {{ cache: 'no-cache' }});
+          if (resp && resp.ok) {{
+            const p = await resp.json();
+            if (p && Array.isArray(p.items)) {{
+              payload = p;
+              source = 'static';
+            }}
+          }}
+        }} catch (_) {{}}
+      }}
+
+      if (!payload) return null;
+
+      const nextRaw = JSON.stringify(payload.items);
+      const prev = readCachedExpressionsPayload();
+      const prevRaw = prev ? JSON.stringify(prev.items) : null;
+      saveCachedExpressionsPayload(payload, source);
+      splitUnifiedItems(payload.items);
+      if (hasCached && prevRaw !== nextRaw) {{
+        applyExpressionsItems(DECK_ITEMS_CACHE[currentDeck] || [], true);
+        renderCard(true);
+        updateStats();
+        if (browseView && browseView.style.display !== 'none') {{
+          searchBrowse(browseInput.value);
+        }}
+        if (listSheet && listSheet.classList.contains('open')) {{
+          renderList();
+        }}
+      }}
+      return payload.items;
     }}
 
     const STUDY_LANG_OPTIONS = [
@@ -6829,8 +6879,12 @@ html_template = f'''<!DOCTYPE html>
         fetchAndSyncExpressions(true);
       }} else {{
         const freshItems = await fetchAndSyncExpressions(false);
-        if (freshItems) {{
+        if (freshItems && freshItems.length) {{
           applyExpressionsItems(DECK_ITEMS_CACHE[deck] || [], false);
+        }} else if (DATA.length) {{
+          // Firestore·정적 JSON 둘 다 실패 → build.py가 내장한 DATA(영어 덱)로 폴백
+          const embedded = DATA.filter(it => String(it.trackId || 'en') === deck);
+          applyExpressionsItems(embedded, false);
         }} else {{
           applyExpressionsItems([], false);
         }}
@@ -7623,9 +7677,19 @@ html_template = f'''<!DOCTYPE html>
     if (wcPopListenBtn) wcPopListenBtn.addEventListener('click', () => {{
       const node = wcNodes.find(n => n.key === wcSelectedKey);
       if (!node) return;
-      const audioPrefix = node.trackId === 'ja' ? 'audio/ja/' : 'audio/';
-      const audio = new Audio(`${{audioPrefix}}${{node.item.id}}-e.mp3`);
-      audio.play().catch(() => {{}});
+      const audioPath = (node.trackId === 'ja' ? 'audio/ja/' : 'audio/') + node.item.id + '-e.mp3';
+      const media = window.DeFirebaseMedia || window.FirebaseMediaCache;
+      const playUrl = (url) => {{
+        try {{
+          const audio = new Audio(url);
+          audio.play().catch(() => {{}});
+        }} catch (_) {{}}
+      }};
+      if (media && typeof media.resolve === 'function') {{
+        media.resolve(audioPath).then((res) => {{ if (res && res.url) playUrl(res.url); }}).catch(() => {{}});
+      }} else {{
+        playUrl('./' + audioPath);
+      }}
     }});
     if (wcPopGoBtn) wcPopGoBtn.addEventListener('click', () => {{
       const node = wcNodes.find(n => n.key === wcSelectedKey);

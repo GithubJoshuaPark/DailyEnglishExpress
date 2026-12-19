@@ -25,8 +25,9 @@
 | 라이브 URL | https://githubjoshuapark.github.io/DailyEnglishExpress/ |
 | 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main`) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
-| 기술 스택 | 단일 정적 `index.html`(HTML+CSS+Vanilla JS, 약 8,300줄 · 312 KB) — **`build.py`가 생성하는 산출물**. 런타임 데이터는 `data/expressions.json`을 `fetch`로 읽는다. 프레임워크·번들러 없음 |
-| Service Worker | `sw.js` — 캐시 이름 **`daily-express-sw-v20`** (변경 시 상향 필수, §3.4) |
+| 기술 스택 | 단일 정적 `index.html`(HTML+CSS+Vanilla JS, 약 8,347줄 · 432 KB — `data/expressions.json` 영어 트랙 내장 DATA 포함) — **`build.py`가 생성하는 산출물**. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → `data/expressions.json` → 내장 `DATA` 순으로 읽는다. 프레임워크·번들러 없음 |
+| Service Worker | `sw.js` — 캐시 이름 **`daily-express-sw-v21`** (변경 시 상향 필수, §3.4) |
+| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 862개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개) · Firestore JS SDK 11.10.0 gstatic CDN 동적 import · 공개 웹 클라이언트 설정만 코드에 있음(비밀키·토큰 없음) |
 | 현재 데이터 규모 (2026-12-19 기준) | `data/expressions.json`: **총 431개** — 영어(`trackId:"en"`) **141개**(id `01`~`141`), 일본어(`trackId:"ja"`) **290개**(id `01`~`290`) |
 | 현재 MP3 | **862개** = 영어 282개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 580개(`audio/ja/…`) |
 | 1차 목표 | 표현 **1,000개** (대시보드 `goalProgress` 게이지용 — `data/dashboard.json` 쪽 값) |
@@ -54,9 +55,9 @@ DailyEnglishExpress/                    (로컬 폴더 이름: english-expressio
 ├── CLAUDE.md                           # AGENTS.md 연결 문서
 ├── LICENSE                             # MIT (Copyright (c) 2026 Joshua Park) — 유지
 ├── README.md                           # 프로젝트 소개·실행·배포
-├── index.html                          # ★ build.py 산출물 (약 8,300줄 · 312 KB). 직접 편집 금지
+├── index.html                          # ★ build.py 산출물 (약 8,347줄 · 432 KB, 내장 DATA 포함). 직접 편집 금지
 ├── build.py                            # ★ UI/로직 정본 템플릿(약 315 KB). 고친 뒤 python3 build.py 로 index.html 재생성
-├── sw.js                               # Service Worker. CACHE_NAME = 'daily-express-sw-v20'
+├── sw.js                               # Service Worker. CACHE_NAME = 'daily-express-sw-v21'
 ├── manifest.webmanifest                # name "Daily Express — Everyday English Idioms", theme #0b8f7a
 ├── generate_audio.py                   # 신경망 TTS(edge-tts) MP3 생성. --deck en|ja, 신규·누락분만 증분 생성
 ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
@@ -73,11 +74,15 @@ DailyEnglishExpress/                    (로컬 폴더 이름: english-expressio
 │   ├── font-size-toggle.js             # PickleFontSize (storageKey 'dee:font-size-step')
 │   ├── lang-cycle-toggle.js            # PickleLangToggle (공통 HUD 다국어 순환 토글 컴포넌트; 현재 UI 언어는 #menuLangPills가 담당)
 │   ├── prj-btn-style.js                # PrjBtnStyle 투명 에메랄드 유리 버튼
+│   ├── firebase-media-cache.js         # DeFirebaseMedia — MP3 영구 캐시 IndexedDB(de_audio_cache_v1 · store audio · keyPath path) + Storage→GitHub 폴백
+│   ├── firebase-data-cache.js          # DeFirebaseData — Firestore expressions/meta·track_* 읽기(metaKey 동일 시 1회 읽기, 실패는 status만)
 │   ├── app-icon-raw.png                # 아이콘 원본(로컬 전용, 저장소 미추적)
 │   └── splash/                         # iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
 ├── scripts/
 │   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-5 계산·적용 (표준 라이브러리)
-│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → 빌드)
+│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → 빌드) + 선택 Firebase 동기화
+│   ├── sync_firebase_media.py          # audio/ 862 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
+│   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
 │   └── validate_deck.py                # 덱·출처·토큰·MP3 검증기
 └── .agents/
     ├── rules/00-design-ui.md · 01-deploy-and-verify.md
@@ -106,10 +111,11 @@ data/expressions.json  ──(fetch, cache:'no-cache')──▶  브라우저 �
 generate_app.py(로컬 전용, 폴백 소스)
 ```
 
-- 부팅 시 `localStorage['daily-express:expressions-unified-v2']`가 있으면 그 데이터로 즉시 카드를 그리고, 동시에 `fetch('data/expressions.json', {cache:'no-cache'})`로 최신 데이터를 받아 내용이 다르면 현재 위치를 유지한 채 다시 그린다(`fetchAndSyncExpressions`).
+- 부팅 시 `localStorage['de_expressions_cache_v1']`(→ 레거시 `daily-express:expressions-unified-v2`)이 있으면 그 데이터로 즉시 카드를 그리고, `fetchAndSyncExpressions`가 **Firestore `expressions`**(meta 문서 1회 비교 → 바뀐 경우에만 `track_en`·`track_ja` 읽기) → 실패/미적재 시 **`data/expressions.json`** 정적 폴백 → 그것도 실패하면 `build.py`가 내장한 영어 `DATA` 순으로 최신 데이터를 찾는다. 내용이 다르면 현재 위치를 유지한 채 다시 그린다.
+- `de_expressions_cache_v1` 봉투: `{version, schema, updatedAt, contentHash, metaKey, source:'firestore'|'static', syncedAt, itemCount, items}`. Firestore meta의 `metaKey`가 캐시와 같으면 `status:'unchanged'`로 트랙 문서를 읽지 않는다(재방문 1회 읽기).
 - `data/eng_expressions.json`·`data/jap_expressions.json`은 레거시 경로다. `generate_audio.py`는 `expressions.json`이 있으면 그 파일의 `trackId` 필터로 MP3를 만든다.
 - **`index.html`을 직접 편집하지 않는다.** UI/로직 수정은 `build.py`의 f-string 템플릿을 고치고 `python3 build.py`로 재생성한다. (단일 Python 파일 안에서 `{{`/`}}`는 리터럴 중괄호다.)
-- 오디오 재생 우선순위: IndexedDB 오디오 Blob 캐시(`dee-audio-db-v1` > store `audioBlobs`) → `audio/…mp3` 네트워크 → SpeechSynthesis 폴백.
+- 오디오 재생 우선순위(`assets/firebase-media-cache.js` · `window.DeFirebaseMedia.resolve(path)`): ① IndexedDB **`de_audio_cache_v1`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>` 폴백(성공 시 IndexedDB 저장) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.)
 
 ### 3.2 화면·DOM 인벤토리 (ID 전체)
 
@@ -203,9 +209,10 @@ generate_app.py(로컬 전용, 폴백 소스)
 - 지식맵 노드: 미학습 꽃(🌹/🌸), 본 것 열매(🍎/🍊); `cosSimilarity` Top-5 아크.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
 
-### 3.4 `sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v20'`)
+### 3.4 `sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v21'`)
 
-- **CORE_ASSETS**(설치 시 `cache.addAll`, 실패는 무시): `./`, `./index.html`, `./manifest.webmanifest`, `./assets/font-size-toggle.js`, `./assets/font-select.js`, `./assets/lang-cycle-toggle.js`, `./assets/prj-btn-style.js`, `./assets/og-thumbnail.png`, `./data/expressions.json`, `./icon-192.png`.
+- **CORE_ASSETS**(설치 시 `cache.addAll`, 실패는 무시): `./`, `./index.html`, `./manifest.webmanifest`, `./assets/font-size-toggle.js`, `./assets/font-select.js`, `./assets/lang-cycle-toggle.js`, `./assets/prj-btn-style.js`, `./assets/firebase-media-cache.js`, `./assets/firebase-data-cache.js`, `./assets/og-thumbnail.png`, `./data/expressions.json`, `./icon-192.png`.
+- **외부 요청 제외**: `url.origin !== self.location.origin`이면 즉시 return. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com`(SDK)·웹폰트는 가로채지도 캐싱하지도 않는다(`EXTERNAL_BYPASS_HOSTS` 명시).
 - `install`: 캐시 채우기 + `self.skipWaiting()`. `activate`: 현재 `CACHE_NAME`이 아닌 캐시 전부 삭제 + `self.clients.claim()`.
 - `fetch`(GET·same-origin만):
   - **Network-First**: `request.mode === 'navigate'` 또는 경로가 `/` · `/index.html` · `.json`으로 끝나면 네트워크 우선(200이면 캐시 갱신), 실패 시 캐시 → 없으면 `./index.html`.
@@ -291,7 +298,8 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 | `english-expressions-practice:lang` | `"ko"` \| `"en"` \| `"ja"` | UI 언어(`KEY_LANG`). 학습 덱(trackId)과 무관 |
 | `english-expressions-practice:page-sound` | `"on"` \| `"off"` | 종이 넘김 소리 |
 | `daily-express:selected-deck` | `"en"` \| `"ja"` | 선택된 학습 덱(`KEY_SELECTED_DECK`) |
-| `daily-express:expressions-unified-v2` | `{version, schema, items}` JSON | 통합 표현 데이터 캐시(즉시 렌더·오프라인 폴백) |
+| `de_expressions_cache_v1` | `{version, schema, updatedAt, contentHash, metaKey, source, syncedAt, itemCount, items}` JSON | **Firebase 1차 표현 캐시**(즉시 렌더·오프라인 폴백). Firestore meta `metaKey`와 비교해 읽기 횟수를 줄인다 |
+| `daily-express:expressions-unified-v2` | `{version, schema, items}` JSON | 레거시 통합 표현 데이터 캐시(호환용 미러 — 새 캐시와 함께 갱신) |
 | `de_daily_log_v1` | `{ "YYYY-MM-DD": { "enSeen":n, "jaSeen":n, "known":n, "quiz":n } }` | 학습 회고·월간 비교·연간 카드의 일별 활동 로그 |
 | `daily-express:font-v1` | 글씨체 id (`gaegu` 기본, `ryuryu` `kyobo2022` `nanum-pen` `hi-melody` `gamja` `system`) | `FontSelect` → `--app-font` |
 | `dee:font-size-step` | `"0"`~`"3"` | `PickleFontSize` 0/+2/+4/+6px |
@@ -309,8 +317,8 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 | `english-expressions-practice:ja:likes` | JSON 배열 | 일본어 좋아요 |
 | `de_theme` | 레거시 테마 키 | 현재 코드는 `KEY_THEME`에 쓰고, 첫 페인트 스크립트만 이 키를 읽는다(알려진 불일치). 확인 시 참고 |
 
-- **IndexedDB `dee-audio-db-v1`** > object store `audioBlobs`(keyPath `key`): MP3 Blob 저장 → `URL.createObjectURL` 재생. 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치.
-- **🧹 로컬캐시 초기화(`#menuClearCache`) 동작**: 더보기 메뉴를 닫고 토스트(`캐시를 비우고 새로고침합니다`) → `caches.keys()` 전부 삭제 → `navigator.serviceWorker.getRegistrations()` 전부 `unregister()` → `location.href`에 `_cb=<Date.now()>` 쿼리를 붙여 `location.replace()`(700ms 뒤). **`localStorage`와 IndexedDB(학습 기록·좋아요·설정·오디오 캐시)는 지우지 않는다.** 페이지가 다시 로드되면 `sw.js`가 재등록된다.
+- **IndexedDB `de_audio_cache_v1`** > object store `audio`(keyPath `path`): MP3 Blob 영구 캐시. 조회 순서는 §3.1(IndexedDB → Storage → GitHub 상대경로 → TTS). 레코드의 `source`가 `storage`/`github` 중 어디서 받았는지 기록한다. (레거시 `dee-audio-db-v1` > `audioBlobs`는 더 이상 읽거나 쓰지 않지만 지우지 않는다.)
+- **🧹 로컬캐시 초기화(`#menuClearCache`) 동작**: 더보기 메뉴를 닫고 토스트(`캐시를 비우고 새로고침합니다`) → `caches.keys()` 전부 삭제 → `navigator.serviceWorker.getRegistrations()` 전부 `unregister()` → `location.href`에 `_cb=<Date.now()>` 쿼리를 붙여 `location.replace()`(700ms 뒤). **`localStorage`(학습 기록·좋아요·설정·`de_expressions_cache_v1` 포함)와 IndexedDB(`de_audio_cache_v1` 오디오 캐시 포함)는 지우지 않는다.** 페이지가 다시 로드되면 `sw.js`가 재등록된다.
 
 ---
 
@@ -350,12 +358,25 @@ python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체
 ```
 - 표준 라이브러리만. 필드 가중치 `k 2.5 · keywords 2.0 · m 2.0 · e 1.0`, 한국어 조사 스테밍 + 문자 bigram, TF-IDF 코사인. **언어 구분 없이 교차 트랙 Top-5**(자기 자신 제외)를 계산해 각 항목 `cosSimilarity`에 덮어쓴다. 자료 추가·수정 시마다 전체 재계산 필수.
 
-### 6.4 `scripts/sync_after_add.py` (자료 추가 후 4단계 일괄)
+### 6.4 `scripts/sync_after_add.py` (자료 추가 후 4단계 일괄 + 선택 Firebase 동기화)
 
 ```bash
 python3 scripts/sync_after_add.py
 ```
-1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py` → 4/4 `build.py`. 중간 실패 시 `check=True`로 즉시 중단. `ROOT = Path(__file__).resolve().parent.parent` 기준.
+1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py` → 4/4 `build.py` → 5/5(선택) `sync_firebase_data.py` + `sync_firebase_media.py`(인증·패키지가 없으면 건너뛰고 안내만 출력). 중간 실패 시 `check=True`로 즉시 중단. `ROOT = Path(__file__).resolve().parent.parent` 기준.
+
+### 6.4b Firebase 동기화 스크립트 (수동 실행)
+
+```bash
+# 최초 1회: pip install google-cloud-storage google-cloud-firestore / gcloud auth application-default login(또는 --credentials 서비스계정.json)
+python3 scripts/sync_firebase_data.py --dry-run     # 문서 크기·구조 확인(인증 불필요)
+python3 scripts/sync_firebase_data.py               # data/expressions.json → Firestore expressions/meta·track_en·track_ja
+python3 scripts/sync_firebase_media.py --dry-run    # 862개 MP3 계획 확인
+python3 scripts/sync_firebase_media.py              # audio/** → Storage daily-express/audio/** (MD5 같으면 건너뜀)
+```
+- Firestore 구조: `expressions/meta` `{version, schema, updatedAt, contentHash, itemCount, tracks:[{trackId, count, doc}]}` + `expressions/track_en`·`track_ja` `{trackId, count, contentHash, updatedAt, itemsJson}`. 트랙 JSON이 900 KB를 넘으면 `track_{id}_1`… 청크로 나뉜다.
+- 브라우저 읽기: 재방문(metaKey 동일) 1회, 변경 시 meta + 트랙 2개 = 최대 3회.
+- 필요한 보안 규칙: Storage `daily-express/{allPaths=**} allow read: if true; write: if false` · Firestore `expressions/{doc} allow read: if true; write: if false` (다른 컬렉션 규칙은 유지).
 
 ### 6.5 `scripts/validate_deck.py`
 
@@ -409,5 +430,7 @@ python3 -m http.server 8000
 - **레거시 `data/eng_expressions.json`·`jap_expressions.json`**은 참고용 원본이다. 새 데이터는 반드시 `expressions.json`에만 넣는다(이중 수정 금지).
 - **`docs/ARCHITECTURE_AND_UPGRADE.md`·`docs/COMMIT_HISTORY.md`**는 2026-12-11~16의 48개 시절 스냅샷이라 현재와 어긋난다. 사실은 이 `AGENTS.md`와 실제 파일이 정본이다(저장소 미추적).
 - **`assets/lang-cycle-toggle.js`**는 로드되지만 UI 언어 전환은 `#menuLangPills`가 담당한다. `sw.js` `CORE_ASSETS`에 들어 있으므로 삭제하지 않는다.
+- **Firebase 미적재/권한 상태**: Firestore `expressions` 읽기 규칙이 게시되지 않았거나 시드 전이면 `DeFirebaseData.summary().status`가 `permission-denied`/`missing`이 되고, 런타임은 `data/expressions.json` 정적 폴백(→ 내장 DATA)으로 자동 전환한다. Storage 버킷이 비어 있으면 각 MP3의 Storage 요청이 404를 받고 GitHub `./audio`로 폴백한다(브라우저 네트워크 로그에 404가 찍히며, 시드 후에는 사라진다).
+- **내장 `DATA`**: `build.py`가 `data/expressions.json`의 영어 트랙을 index.html에 압축 JSON으로 심는다. 캐시·Firestore·정적 JSON이 모두 실패했을 때만 영어 덱 141개가 보인다.
 - **인증 없는 GitHub API 호출**은 대시보드 쪽에만 있다(여기와 무관). `edge-tts`는 온라인 서비스이므로 실패 시 3회 재시도 후 예외로 멈춘다.
 - **PDF·지식맵·회고**는 외부 라이브러리 없이 인라인 구현이다. 새 라이브러리를 CDN으로 붙이지 않는다.

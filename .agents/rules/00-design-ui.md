@@ -66,10 +66,12 @@
 ## 7. `🧹 로컬캐시 초기화` 규칙 (사용자 데이터 보존)
 
 - [ ] `#menuClearCache`는 **학습 기록·설정을 남기고 화면 캐시만** 비운다: `caches.keys()` 전부 삭제 → Service Worker 등록 전부 해제 → `?_cb=<timestamp>` 캐시 우회 쿼리로 `location.replace()`.
-- [ ] **절대 지우지 않는다**: 모든 `localStorage` 키(§5 — 테마·언어·덱·seen/known/quiz/leitner/likes·통합 데이터 캐시·`de_daily_log_v1`·글씨체·글자 크기·소리)와 IndexedDB `dee-audio-db-v1`. 캐시 초기화 버튼을 "초기화/리셋"으로 오해해 `localStorage.clear()`를 넣지 않는다.
+- [ ] **절대 지우지 않는다**: 모든 `localStorage` 키(§5 — 테마·언어·덱·seen/known/quiz/leitner/likes·`de_expressions_cache_v1`·레거시 `daily-express:expressions-unified-v2`·`de_daily_log_v1`·글씨체·글자 크기·소리)와 IndexedDB `de_audio_cache_v1`(오디오 캐시·레거시 `dee-audio-db-v1` 포함). 캐시 초기화 버튼을 "초기화/리셋"으로 오해해 `localStorage.clear()`를 넣지 않는다.
 - [ ] "본 기록 초기화"(`#resetSeen`)는 별개 기능이다 — 현재 덱의 seen 기록만 지우는 기존 동작을 유지한다.
 
 ---
+
+- [ ] **외부 Firebase 요청 격리**: `sw.js`는 같은 오리진만 다루고 `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청을 가로채지 않는다.
 
 ## 8. 모션 · 접근성
 

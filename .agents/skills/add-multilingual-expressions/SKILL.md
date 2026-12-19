@@ -112,6 +112,7 @@ python3 scripts/sync_after_add.py
 
 - 사전 조건: `pip install edge-tts` + 인터넷(Edge TTS). 네트워크 실패로 특정 MP3가 안 만들어지면 `validate_deck.py`가 누락을 잡는다 → 해당 항목만 `.mp3`를 지우거나 다시 실행.
 - 단계별로 따로 돌려도 된다: `python3 scripts/cosSimilarityCalcAndApply.py` → `python3 generate_audio.py --deck en` → `--deck ja` → `python3 scripts/validate_deck.py` → `python3 build.py`.
+- **Firebase 동기화(선택 · 2026-12-19~)**: 인증(`gcloud auth application-default login` 또는 `--credentials`)과 `pip install google-cloud-storage google-cloud-firestore`가 준비된 기기면 `sync_after_add.py` 5/5가 `scripts/sync_firebase_data.py`(Firestore `expressions`)와 `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵)를 실행한다. 준비되지 않았으면 건너뛰고 안내만 출력한다. 수동 실행: `python3 scripts/sync_firebase_data.py` · `python3 scripts/sync_firebase_media.py` (둘 다 `--dry-run` 지원).
 - `keywords` 타입·문법 오류가 나면 `validate_deck.py` 출력의 `[track:id]`를 보고 데이터를 고친 뒤 3/4·4/4만 다시 돌린다.
 - **표현 수·MP3 수 확인**(보고·대시보드용):
   ```bash
@@ -126,9 +127,9 @@ python3 scripts/sync_after_add.py
 ## 5. `sw.js` 캐시 버전 상향
 
 ```bash
-grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v20
+grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v21
 ```
-- 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest.webmanifest`, 아이콘, OG) 중 내용이 바뀐 파일이 하나라도 있으면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v21`).
+- 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest.webmanifest`, 아이콘, OG) 중 내용이 바뀐 파일이 하나라도 있으면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v22`).
 - 데이터 추가 배포에서는 `index.html`이 재생성되고 `data/expressions.json`이 바뀌므로 **원칙적으로 매번 올린다**.
 - 새 정적 자산(새 JS·OG 등)을 추가했다면 `CORE_ASSETS`에도 추가한다. MP3는 `CORE_ASSETS`에 넣지 않는다(런타임 cache-first 자동 캐시).
 
@@ -164,7 +165,8 @@ grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v20
 - [ ] validate_deck.py → en/ja 모두 OK 0건
 - [ ] 신규 MP3 파일 수 = 신규 항목 수 × 2 (트랙별 디렉터리 확인), 파일 크기 > 1KB
 - [ ] 표현 수·MP3 수를 실제 파일에서 세어 기록
-- [ ] sw.js CACHE_NAME을 v21+로 상향 (CORE_ASSETS에 새 정적 자산 반영)
+- [ ] sw.js CACHE_NAME을 v22+로 상향 (CORE_ASSETS에 새 정적 자산 반영)
+- [ ] Firebase 반영 시: sync_firebase_data.py · sync_firebase_media.py 완료(인증 없으면 건너뜀을 보고)
 
 [검증·배포]
 - [ ] 로컬 390×844: 신규 카드 앞/뒤·출처·MP3·넘침 0·콘솔 에러 0

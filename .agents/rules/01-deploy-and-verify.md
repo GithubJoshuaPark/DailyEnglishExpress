@@ -23,11 +23,14 @@
 
 - [ ] **공유 미리보기**: `og:title`, `og:description`, `og:image`(`https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2`, 1200×630), `og:url`, `twitter:card=summary_large_image`, `twitter:image` 유지.
 - [ ] **홈 화면 아이콘 세트**: `apple-touch-icon.png`(180), `icon-192.png`, `icon-512.png`, `favicon-32.png`, `manifest.webmanifest`, `apple-mobile-web-app-title`, `theme-color`. iOS 네이티브 스플래시 12종(`assets/splash/`, light/dark × 6해상도)과 앱 내 2단 스플래시(`#pwaSplash`) 유지. 아이콘·썸네일에 숫자/고정 수치 금지.
-- [ ] **Service Worker 캐시 버전**: `sw.js`의 `CACHE_NAME`을 올린다. 현재 **`daily-express-sw-v20`** → 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘, OG 등) 중 하나라도 바뀌면 **`daily-express-sw-v21`** 이상으로 상향. 새 정적 자산을 추가하면 `CORE_ASSETS`에도 넣는다. (새 MP3는 cache-first로 자동 네트워크 로드되지만, 같은 파일명 내용이 바뀌면 버전 상향 필요.)
+- [ ] **Service Worker 캐시 버전**: `sw.js`의 `CACHE_NAME`을 올린다. 현재 **`daily-express-sw-v21`** → 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘, OG 등) 중 하나라도 바뀌면 **`daily-express-sw-v22`** 이상으로 상향. 새 정적 자산을 추가하면 `CORE_ASSETS`에도 넣는다. (새 MP3는 cache-first로 자동 네트워크 로드되지만, 같은 파일명 내용이 바뀌면 버전 상향 필요.)
 - [ ] **극단적 UI·390×844·화이트 기본/다크·`--app-font` 상속·`PrjBtnStyle`·`🧹 로컬캐시 초기화` 사용자 데이터 보존**: `.agents/rules/00-design-ui.md` 체크리스트 통과.
 - [ ] **모션/터치**: 더블 탭 확대 방지, `prefers-reduced-motion` 장식 모션 축소, iOS `AudioContext.resume()` 재시도.
 - [ ] **다국어/CJK**: UI 언어(`한/En/日`)와 학습 덱(`trackId`) 분리, 일본어 `r`·CJK 타이포·`Noto Sans JP` 유지.
 - [ ] **명사형 토큰화·덱 규격**: 새 데이터는 `python3 scripts/validate_deck.py` 0건(필수 필드·출처·키워드 35자·MP3 누락 없음).
+- [ ] **Firebase 캐시 정합성(2026-12-19~)**: `assets/firebase-media-cache.js`(IndexedDB `de_audio_cache_v1` → Storage → GitHub 폴백)과 `assets/firebase-data-cache.js`(Firestore `expressions` → 정적 폴백)가 로드되고, `sw.js`가 외부 Firebase 요청을 가로채지 않는지 확인한다. Firestore/Storage에 반영할 변경이면 `python3 scripts/sync_firebase_data.py`·`sync_firebase_media.py`를 실행한다(인증 필요, 비밀키는 저장소에 넣지 않는다).
+- [ ] **Firebase 검증 항목**: `AGENTS.md` §3.1의 오디오 3단계 폴백·표현 4단계 폴백은 `.agents/skills/verify-mobile-390/SKILL.md` 확인 매트릭스 17~20번으로 확인한다.
+- [ ] **Firebase 보안 규칙(콘솔에서 직접 게시)**: Storage `daily-express/{allPaths=**} allow read: if true; write: if false` · Firestore `expressions/{doc} allow read: if true; write: if false`. 시드·규칙 게시 후에는 `DeFirebaseData.summary().status === 'ok'`와 MP3 200을 확인한다.
 
 ---
 
@@ -58,7 +61,7 @@
 ## E. 이중 검증 기준 (로컬 + 라이브)
 
 - [ ] **로컬**: `python3 build.py` → `python3 -m http.server 8000` → 390×844 Playwright로 라이트/다크, 카드 앞/뒤, 신규 카드, 지식맵, 더보기, 콘솔 에러 0, 가로 넘침 0px (→ `../skills/verify-mobile-390/SKILL.md`). 로컬에서는 SW가 캐시를 물 수 있으니 새 컨텍스트 또는 캐시 초기화로 확인.
-- [ ] **원격 파일**: `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/main/<path>` HTTP 200 + 로컬 파일 MD5 일치. 최소 대상: `index.html`, `sw.js`, `data/expressions.json`, 신규 `audio/**.mp3`, `build.py`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `.agents/rules/*.md`, `.agents/skills/**/SKILL.md`, 변경한 `scripts/*.py`.
+- [ ] **원격 파일**: `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/main/<path>` HTTP 200 + 로컬 파일 MD5 일치. 최소 대상: `index.html`, `sw.js`, `data/expressions.json`, `build.py`, `assets/firebase-media-cache.js`, `assets/firebase-data-cache.js`, `scripts/sync_firebase_data.py`, `scripts/sync_firebase_media.py`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `.agents/rules/*.md`, `.agents/skills/**/SKILL.md`, 변경한 `scripts/*.py`.
 - [ ] **라이브**: `https://githubjoshuapark.github.io/DailyEnglishExpress/` HTTP 200 + 응답 HTML MD5 = 로컬 `index.html`(반영 후), 390×844 Playwright로 핵심 동작 + 콘솔 에러 0. 신규 표현이 라이브에서 보이는지, MP3가 200으로 로드되는지 확인.
 - [ ] 결과(HTTP 코드·바이트 수·MD5·스크린샷 경로·실패 원인)를 최종 보고에 남긴다. 확인 못 한 것은 숨기지 않는다.
 
@@ -69,9 +72,9 @@
 ```text
 [배포 전]
 - [ ] build.py를 고쳤다면 python3 build.py로 index.html 재생성됨 (index.html 직접 편집 아님)
-- [ ] 데이터 변경 시: 표준 라이브러리 순서대로 sync_after_add.py 완료(유사도→MP3 en/ja→validate_deck→build)
+- [ ] 데이터 변경 시: 표준 라이브러리 순서대로 sync_after_add.py 완료(유사도→MP3 en/ja→validate_deck→build) + Firebase에 반영할 변경이면 `sync_firebase_data.py`·`sync_firebase_media.py` 실행(인증 없으면 건너뛰고 보고)
 - [ ] python3 scripts/validate_deck.py → en/ja 모두 0건
-- [ ] sw.js CACHE_NAME 상향(현재 v20 → v21 이상), CORE_ASSETS에 새 정적 자산 포함
+- [ ] sw.js CACHE_NAME 상향(현재 v21 → v22 이상), CORE_ASSETS에 새 정적 자산 포함
 - [ ] git status에 tmp/·검증 스크립트·__pycache__·로컬 전용 파일·비밀 정보 없음
 - [ ] AGENTS.md·README.md·.agents/* 가 이번 변경과 일치
 - [ ] 0단계: OG/아이콘/스플래시/다국어·CJK/--app-font/PrjBtnStyle/🧹로컬캐시 보존 확인

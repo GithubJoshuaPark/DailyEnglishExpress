@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-express-sw-v20';
+const CACHE_NAME = 'daily-express-sw-v21';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,9 +7,19 @@ const CORE_ASSETS = [
   './assets/font-select.js',
   './assets/lang-cycle-toggle.js',
   './assets/prj-btn-style.js',
+  './assets/firebase-media-cache.js',
+  './assets/firebase-data-cache.js',
   './assets/og-thumbnail.png',
   './data/expressions.json',
   './icon-192.png'
+];
+// 외부 Firebase/CDN 요청은 SW가 가로채지도 캐싱하지도 않는다 (브라우저에 그대로 맡김)
+const EXTERNAL_BYPASS_HOSTS = [
+  'firebasestorage.googleapis.com',
+  'firestore.googleapis.com',
+  'www.gstatic.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +42,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // 같은 오리진(GitHub Pages 정적 자산)만 다룬다 — firebasestorage/firestore/gstatic 등 외부 요청은 통과
   if (url.origin !== self.location.origin) return;
+  if (EXTERNAL_BYPASS_HOSTS.indexOf(url.hostname) !== -1) return;
 
   const isDynamic =
     req.mode === 'navigate' ||
