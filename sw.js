@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-express-sw-v23';
+const CACHE_NAME = 'daily-express-sw-v24';
 const CORE_ASSETS = [
   './',
   './index.html',
