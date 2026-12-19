@@ -1,7 +1,20 @@
 # -*- coding: utf-8 -*-
 import json
+from pathlib import Path
 
-from generate_app import DATA, BROWSE_KEYWORDS
+try:
+    # 로컬 전용(저장소 미추적) 레거시 소스. 있으면 그대로 사용한다.
+    from generate_app import DATA, BROWSE_KEYWORDS
+except ImportError:
+    # 저장소 클론만으로 build.py가 동작하도록 데이터 정본(expressions.json)에서 대체값을 읽는다.
+    # 임베드되는 DATA/BROWSE_KEYWORDS는 런타임이 expressions.json fetch로 즉시 대체한다.
+    _data_path = Path(__file__).resolve().parent / 'data' / 'expressions.json'
+    try:
+        _all_items = json.loads(_data_path.read_text(encoding='utf-8')).get('items', [])
+    except Exception:
+        _all_items = []
+    DATA = [it for it in _all_items if str(it.get('trackId', 'en')) == 'en']
+    BROWSE_KEYWORDS = [it.get('keywords', []) for it in DATA]
 
 data_json = json.dumps(DATA, ensure_ascii=False, indent=2)
 keywords_json = json.dumps(BROWSE_KEYWORDS, ensure_ascii=False, indent=2)

@@ -1,70 +1,104 @@
 # Daily Express — Multilingual Everyday Expressions
-### Daily Express · 영어 81개 & 일본어 29개 실전 표현 플래시카드
 
-Learn and master **81 everyday English idioms/expressions** and **29 Japanese daily expressions** with interactive flashcards, 10-question quizzes, smart priority review, neural-voice MP3 audio (**162 English + 58 Japanese = 220 MP3s**) with automatic SpeechSynthesis fallback, one-tap example copy, and self-contained A4 PDF export with cover page and 2-column table of contents.
+### 영어 141개 · 일본어 290개, 총 431개 실전 표현 플래시카드 (신경망 MP3 862개)
 
-## Architecture & State Machine
+매일 1분, 한·영·일 핵심 표현을 카드 한 장으로 익히는 설치형(PWA) 웹앱입니다. 플래시카드 → 10문항 퀴즈 → 오답 복습 → 찾아보기 → 3D 지식맵 → 학습 회고 순으로 학습하며, 표현마다 원어민 신경망 음성(MP3)을 제공합니다.
+
+- **라이브 URL**: https://githubjoshuapark.github.io/DailyEnglishExpress/
+- **저장소**: https://github.com/GithubJoshuaPark/DailyEnglishExpress
+- **라이선스**: MIT (`LICENSE`)
+
+> 수치 기준: 2026-12-19 · `data/expressions.json` 431항목(EN 141 · JA 290) · MP3 862개(EN 282 · JA 580) · Service Worker `daily-express-sw-v20`
+
+---
+
+## 1. 핵심 기능
+
+- **플래시카드**: 앞면(표현·읽기·듣기·좋아요·알아요·섞기) ↔ 뒷면(영문/한국어 뜻·뉘앙스·예문 복사·유사 표현 3D 휠 피커·**출처**). 미학습 우선 정렬, 좌우 스와이프/이전·다음.
+- **학습 덱 전환**: `🇺🇸 EN ↔ 🇯🇵 JP`(순환토글). UI 언어(`한 / En / 日`)와 완전히 분리.
+- **찾아보기**: 통합 검색(표현·뜻·읽기·키워드), 전체/좋아요 필터, 통합 토큰 조회(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`).
+- **3D 지식맵**: 미학습=꽃(🌹/🌸), 본 것=열매(🍎/🍊). 검색 시 해당 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 노드 팝오버에서 듣기·이동.
+- **퀴즈 · 학습 회고**: 10문항 퀴즈(미학습 가중), 월간 비교·연간 요약·연간 회고 카드(1080×1350 PNG) 공유/저장.
+- **A4 PDF 내보내기**: 표지·2단 목차·카드 페이지를 브라우저에서 생성(외부 라이브러리 없음).
+- **더보기(`···`)**: 학습 언어(Deck), 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 글자 크기(`PickleFontSize`), UI 언어, 공유, 종이 소리, PDF, 본 기록 초기화, `🧹 로컬캐시 초기화`(학습 기록·설정은 보존하고 캐시·SW만 정리).
+- **PWA**: 홈 화면 아이콘 4종, iOS 네이티브 스플래시 12종 + 앱 내 2단 스플래시, 오프라인 Service Worker, 390px 모바일 우선, 더블 탭 확대 방지.
+
+---
+
+## 2. 아키텍처
 
 ```mermaid
-graph TD
-    A[Page Load / Deck Select: ?deck=en or ja] --> B[Seen Priority Queue: Unseen First]
-    B --> C[Flashcard View: Front / Back Flip]
-    C -->|Swipe or Arrow / Space| C
-    C -->|Flip: renderCard + markSeen| D[(localStorage: item.id per deck)]
-    C -->|Copy Button 📋| E[Clipboard Copy + ✓ Toast]
-    C -->|HUD Controls| F[FontSize Aa +0~+6px / UI Lang 한·En·日]
-    C -->|More Menu ···| G[Action Sheets & Deck Switch 🇺🇸 / 🇯🇵]
-    G --> H[10-Question Quiz: unseen weighted]
-    G --> I[All Expressions List & Browse Search: AND + Romaji]
-    G --> J[Client A4 PDF Export: Cover + 2-Col TOC + Cards]
-    G --> K[Neural MP3 + IndexedDB Cache / TTS Fallback]
+flowchart LR
+  subgraph Build["로컬 파이프라인 (Python)"]
+    J[data/expressions.json] --> S1[cosSimilarityCalcAndApply.py]
+    S1 --> S2[generate_audio.py --deck en/ja]
+    S2 --> S3[validate_deck.py]
+    S3 --> S4[build.py]
+    S4 --> H[index.html]
+  end
+  H -->|fetch no-cache| J
+  J -->|localStorage 캐시| R[브라우저 런타임]
+  S2 --> A[audio/**/*.mp3]
+  A --> R
 ```
 
-## Features
+- **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
+- **`index.html`은 `build.py`가 만드는 산출물**입니다. UI·로직은 `build.py`를 고치고 `python3 build.py`로 재생성합니다.
+- `sw.js`(`daily-express-sw-v20`): HTML·JSON은 Network-First, MP3·아이콘·정적 자산은 Cache-First.
+- 데이터 스키마·DOM ID·`localStorage` 키·캐싱 전략 전체는 [`AGENTS.md`](AGENTS.md)가 정본입니다.
 
-- **Extreme Minimalist UI**: Main screen shows only 1 flashcard, arrow controls, counter, and a primary action button. Secondary tools live cleanly inside the `··· More` sheet.
-- **Multilingual Deck & UI Separation**:
-  - **Decks (`🇺🇸 English 81` / `🇯🇵 Japanese 29`)**: Externalized in `data/eng_expressions.json` and `data/jap_expressions.json`, with separate `localStorage` and `IndexedDB` namespaces.
-  - **UI Language (`한 / En / 日`)**: Powered by shared `PickleLangToggle` (`assets/lang-cycle-toggle.js`), syncing `<html lang>`, `?lang=`, menus, quiz, and PDF labels without altering study content.
-  - **Font Size (`Aa`)**: 4-step (`+0 / +2 / +4 / +6px`) shared `PickleFontSize` (`assets/font-size-toggle.js`) dot control in the top HUD.
-- **CJK Typography & Romaji Support**: Japanese cards disable `keep-all`, apply `line-break: strict; overflow-wrap: anywhere;`, length-based scaling, `Noto Sans JP`, and display romaji readings (`r`) across cards, lists, search, and PDF.
-- **One-Tap Example Copy (`📋`)**: Bottom-right button inside the example box copies the clean sentence (stripping quotes) with `✓` visual feedback and localized toast without flipping the card.
-- **Neural-Voice Audio + IndexedDB**: Pre-generated Azure Neural TTS MP3s (`audio/01-e.mp3`…`81-ex.mp3` & `audio/ja/01-e.mp3`…`29-ex.mp3`) cached in `IndexedDB`, with automatic `en-US` / `ja-JP` SpeechSynthesis fallback.
-- **Client-Side A4 PDF Book Export**: Generates a complete A4 PDF directly in the browser—Cover page (local date, expression count, total pages), 2-column Table of Contents with auto-linked `p.N` body pages, and CJK-aware wrapped card pages.
-- **Global Rules Compliant**: OpenGraph metadata (`og-thumbnail.png`), PWA Add-to-Home-Screen app icons (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`), double-tap zoom prevention, and iOS Safari WAAPI/AudioContext workarounds.
+---
 
-## Directory Structure
+## 3. 디렉터리 구조
 
 ```text
-english-expressions-practice/
-├── index.html                   # Single standalone web application (built by build.py)
-├── build.py                     # Generator script with UI_I18N, PDF builder & inline logic
-├── generate_audio.py            # Azure Neural TTS MP3 generator (--deck en|ja)
-├── manifest.webmanifest         # PWA Add to Home Screen manifest
-├── apple-touch-icon.png         # iOS Home Screen icon (180x180)
-├── icon-192.png                 # PWA Icon (192x192)
-├── icon-512.png                 # PWA Icon (512x512)
-├── favicon-32.png               # Browser Favicon (32x32)
+DailyEnglishExpress/                  (로컬 폴더: english-expressions-practice/)
+├── index.html                        # build.py 산출물 (직접 편집 금지)
+├── build.py                          # UI·로직 정본 템플릿
+├── sw.js                             # Service Worker (daily-express-sw-v20)
+├── manifest.webmanifest              # PWA 매니페스트
+├── generate_audio.py                 # edge-tts 신경망 MP3 생성 (--deck en|ja)
 ├── data/
-│   ├── eng_expressions.json     # 81 English expressions (id, e, m, k, w, x, keywords)
-│   └── jap_expressions.json     # 29 Japanese expressions (id, e, r, m, k, w, x, keywords)
+│   ├── expressions.json              # ★ 통합 표현 데이터 (431항목)
+│   ├── eng_expressions.json          # (레거시) 영어 원본
+│   └── jap_expressions.json          # (레거시) 일본어 원본
+├── audio/                            # 영어 282 MP3 + ja/ 일본어 580 MP3
 ├── assets/
-│   ├── og-thumbnail.png         # 1200x630 OpenGraph social share card
-│   ├── font-size-toggle.js      # Shared 4-step FontSize HUD component
-│   └── lang-cycle-toggle.js     # Shared 한/En/日 cycle toggle HUD component
-├── audio/
-│   ├── 01-e.mp3 … 81-ex.mp3     # 162 English neural-voice MP3s
-│   └── ja/01-e.mp3 … 29-ex.mp3  # 58 Japanese neural-voice MP3s (Nanami / Keita)
-├── docs/
-│   └── ARCHITECTURE_AND_UPGRADE.md
-└── README.md                    # Project documentation
+│   ├── og-thumbnail.png              # 1200x630 OG 썸네일
+│   ├── font-select.js / font-size-toggle.js / lang-cycle-toggle.js / prj-btn-style.js
+│   └── splash/                       # iOS 런치 이미지 12종
+├── scripts/
+│   ├── cosSimilarityCalcAndApply.py  # 교차 언어 코사인 유사도 Top-5
+│   ├── sync_after_add.py             # 자료 추가 후 4단계 일괄 파이프라인
+│   └── validate_deck.py              # 덱·출처·토큰·MP3 검증
+├── apple-touch-icon.png · icon-192.png · icon-512.png · favicon-32.png
+├── LICENSE · AGENTS.md · CLAUDE.md · README.md
+└── .agents/                          # rules/ · skills/
 ```
 
-## Run & Deploy
+---
 
-- **Local preview**: `python3 -m http.server 8000` inside `english-expressions-practice/`, then open `http://localhost:8000/`
-- **Rebuild `index.html`**: `python3 build.py`
-- **Audio regeneration**: `python3 generate_audio.py --deck en|ja`
-- **Deploy**: Upload updated files to `main` of https://github.com/GithubJoshuaPark/DailyEnglishExpress (GitHub Pages root)
-- **Live URL**: https://githubjoshuapark.github.io/DailyEnglishExpress/
+## 4. 실행 · 자료 추가 · 배포
 
+```bash
+git clone https://github.com/GithubJoshuaPark/DailyEnglishExpress.git
+cd DailyEnglishExpress
+
+# 1) 기본 검증
+python3 scripts/validate_deck.py
+
+# 2) UI/로직 수정 후 재빌드
+python3 build.py
+
+# 3) 표현 추가 후 전체 후처리 (유사도 → MP3 → 검증 → 빌드)
+pip install edge-tts
+python3 scripts/sync_after_add.py
+
+# 4) 로컬 미리보기 → http://localhost:8000/
+python3 -m http.server 8000
+```
+
+- **자료 추가 절차**: `.agents/skills/add-multilingual-expressions/SKILL.md`
+- **390×844 실화면 검증**: `.agents/skills/verify-mobile-390/SKILL.md`
+- **배포·검증 규칙**: `.agents/rules/01-deploy-and-verify.md` — 변경 시 `sw.js`의 `CACHE_NAME`을 올리고 `main`에 올린 뒤 raw/라이브 HTTP 200·MD5 일치·콘솔 에러 0건을 확인합니다.
+- **GitHub Pages**: `main` 루트(`/`) 정적 배포.
