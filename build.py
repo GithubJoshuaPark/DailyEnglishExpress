@@ -2828,6 +2828,9 @@ html_template = f'''<!DOCTYPE html>
           <button type="button" class="menu-item" id="resetSeen">
             <span id="resetSeenLabel">본 기록 초기화 · Reset seen</span>
           </button>
+          <button type="button" class="menu-item" id="menuClearCache">
+            <span id="menuClearCacheLabel">🧹 로컬캐시 초기화</span>
+          </button>
           <div class="menu-divider"></div>
           <div class="menu-stat" id="menuStats">
             <span id="statSeen">0 / 0 seen</span> · <span id="statKnow">0 known</span><br />
@@ -3157,6 +3160,8 @@ html_template = f'''<!DOCTYPE html>
         shuffleBtn: '⇄ 섞기 · Shuffle',
         downloadPdf: '↓ 자료 다운받기 (PDF)',
         resetSeen: '본 기록 초기화 · Reset seen',
+        menuClearCache: '🧹 로컬캐시 초기화',
+        cacheClearToast: '캐시를 비우고 새로고침합니다',
         seenUnit: 'seen',
         knownUnit: 'known',
         quizNotStarted: 'Quiz: not started',
@@ -3308,6 +3313,8 @@ html_template = f'''<!DOCTYPE html>
         shuffleBtn: '⇄ Shuffle',
         downloadPdf: '↓ Download PDF',
         resetSeen: 'Reset seen',
+        menuClearCache: '🧹 Clear App Cache',
+        cacheClearToast: 'Clearing cache and reloading...',
         seenUnit: 'seen',
         knownUnit: 'known',
         quizNotStarted: 'Quiz: not started',
@@ -3459,6 +3466,8 @@ html_template = f'''<!DOCTYPE html>
         shuffleBtn: '⇄ シャッフル',
         downloadPdf: '↓ 資料ダウンロード (PDF)',
         resetSeen: '学習履歴をリセット',
+        menuClearCache: '🧹 ローカルキャッシュ初期化',
+        cacheClearToast: 'キャッシュを消去して再読み込みします',
         seenUnit: '閲覧',
         knownUnit: '習得',
         quizNotStarted: 'クイズ: 未受験',
@@ -5329,6 +5338,33 @@ html_template = f'''<!DOCTYPE html>
       updateStats();
     }});
 
+    // Clear local cache only — diary/progress/settings in localStorage are kept
+    const menuClearCache = document.getElementById('menuClearCache');
+    if (menuClearCache) menuClearCache.addEventListener('click', async () => {{
+      moreMenu.classList.remove('open');
+      moreBtn.setAttribute('aria-expanded', 'false');
+      showToast(t('cacheClearToast'));
+      try {{
+        if (window.caches && caches.keys) {{
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }}
+      }} catch (_) {{}}
+      try {{
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {{
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }}
+      }} catch (_) {{}}
+      let nextUrl = location.href;
+      try {{
+        const u = new URL(location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        nextUrl = u.toString();
+      }} catch (_) {{}}
+      setTimeout(() => {{ location.replace(nextUrl); }}, 700);
+    }});
+
     // --- Quiz (10 questions, weighted unseen) ---
     let quizState = {{}};
 
@@ -6515,6 +6551,8 @@ html_template = f'''<!DOCTYPE html>
       setSpanText(downloadPdf, t('downloadPdf'));
       const resetSeenLabelEl = document.getElementById('resetSeenLabel');
       if (resetSeenLabelEl) resetSeenLabelEl.textContent = t('resetSeen');
+      const menuClearCacheLabelEl = document.getElementById('menuClearCacheLabel');
+      if (menuClearCacheLabelEl) menuClearCacheLabelEl.textContent = t('menuClearCache');
       const quizTitleEl = document.getElementById('quizTitle');
       if (quizTitleEl) quizTitleEl.textContent = t('quizTitle');
       updateStats();
