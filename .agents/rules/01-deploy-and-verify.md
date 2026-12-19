@@ -23,7 +23,7 @@
 
 - [ ] **공유 미리보기**: `og:title`, `og:description`, `og:image`(`https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2`, 1200×630), `og:url`, `twitter:card=summary_large_image`, `twitter:image` 유지.
 - [ ] **홈 화면 아이콘 세트**: `apple-touch-icon.png`(180), `icon-192.png`, `icon-512.png`, `favicon-32.png`, `manifest.webmanifest`, `apple-mobile-web-app-title`, `theme-color`. iOS 네이티브 스플래시 12종(`assets/splash/`, light/dark × 6해상도)과 앱 내 2단 스플래시(`#pwaSplash`) 유지. 아이콘·썸네일에 숫자/고정 수치 금지.
-- [ ] **Service Worker 캐시 버전**: `sw.js`의 `CACHE_NAME`을 올린다. 현재 **`daily-express-sw-v22`** → 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘, OG 등) 중 하나라도 바뀌면 **`daily-express-sw-v22`** 이상으로 상향. 새 정적 자산을 추가하면 `CORE_ASSETS`에도 넣는다. (새 MP3는 cache-first로 자동 네트워크 로드되지만, 같은 파일명 내용이 바뀌면 버전 상향 필요.)
+- [ ] **Service Worker 캐시 버전**: `sw.js`의 `CACHE_NAME`을 올린다. 현재 **`daily-express-sw-v23`** → 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘, OG 등) 중 하나라도 바뀌면 **`daily-express-sw-v23`** 이상으로 상향. 새 정적 자산을 추가하면 `CORE_ASSETS`에도 넣는다. (새 MP3는 cache-first로 자동 네트워크 로드되지만, 같은 파일명 내용이 바뀌면 버전 상향 필요.)
 - [ ] **극단적 UI·390×844·화이트 기본/다크·`--app-font` 상속·`PrjBtnStyle`·`🧹 로컬캐시 초기화` 사용자 데이터 보존**: `.agents/rules/00-design-ui.md` 체크리스트 통과.
 - [ ] **모션/터치**: 더블 탭 확대 방지, `prefers-reduced-motion` 장식 모션 축소, iOS `AudioContext.resume()` 재시도.
 - [ ] **다국어/CJK**: UI 언어(`한/En/日`)와 학습 덱(`trackId`) 분리, 일본어 `r`·CJK 타이포·`Noto Sans JP` 유지.
@@ -54,7 +54,7 @@
 ## D. 대시보드 동기화 (필수)
 
 - [ ] 배포 후 `pickle-prjs-dash-board/data/dashboard.json`을 갱신한다: `projects[id="daily-english-express"]`의 `commitsCount`(GitHub 실제 `main` 커밋 수) · `commitSeries` · `lastUpdated` · `goalProgress`(표현 수/1,000) · 필요 시 `summary`/`highlights`, `timeline[]` 맨 앞에 새 항목(`category:"project"`, `projectId:"daily-english-express"`), `meta.updatedAt`.
-- [ ] 표현 수·MP3 수는 실제 파일에서 센 값(예: 총 431 = EN 141 + JA 290, MP3 862)을 쓴다. 추정·기억으로 적지 않는다.
+- [ ] 표현 수·MP3 수는 실제 파일에서 센 값(예: 총 441 = EN 141 + JA 300, MP3 882)을 쓴다. 추정·기억으로 적지 않는다.
 - [ ] 대시보드에서 `python3 scripts/validate_tokens.py` 0건 → 대시보드 배포 → 라이브 확인. (그 저장소의 규칙·스킬을 따른다.)
 
 ---
@@ -75,7 +75,7 @@
 - [ ] build.py를 고쳤다면 python3 build.py로 index.html 재생성됨 (index.html 직접 편집 아님)
 - [ ] 데이터 변경 시: 표준 라이브러리 순서대로 sync_after_add.py 완료(유사도→MP3 en/ja→validate_deck→build) + Firebase에 반영할 변경이면 `sync_firebase_data.py`·`sync_firebase_media.py` 실행(인증 없으면 건너뛰고 보고)
 - [ ] python3 scripts/validate_deck.py → en/ja 모두 0건
-- [ ] sw.js CACHE_NAME 상향(현재 v22 → v23 이상), CORE_ASSETS에 새 정적 자산 포함
+- [ ] sw.js CACHE_NAME 상향(현재 v23 → v24 이상), CORE_ASSETS에 새 정적 자산 포함
 - [ ] git status에 tmp/·검증 스크립트·__pycache__·로컬 전용 파일·비밀 정보 없음
 - [ ] AGENTS.md·README.md·.agents/* 가 이번 변경과 일치
 - [ ] 0단계: OG/아이콘/스플래시/다국어·CJK/--app-font/PrjBtnStyle/🧹로컬캐시 보존 확인

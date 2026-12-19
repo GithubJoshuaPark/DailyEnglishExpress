@@ -26,11 +26,11 @@
 | 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main`) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
 | 기술 스택 | 단일 정적 `index.html`(HTML+CSS+Vanilla JS, 약 8,347줄 · 432 KB — `data/expressions.json` 영어 트랙 내장 DATA 포함) — **`build.py`가 생성하는 산출물**. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → `data/expressions.json` → 내장 `DATA` 순으로 읽는다. 프레임워크·번들러 없음 |
-| Service Worker | `sw.js` — 캐시 이름 **`daily-express-sw-v22`** (변경 시 상향 필수, §3.4) |
-| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 862개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개) · Firestore JS SDK 11.10.0 gstatic CDN 동적 import · 공개 웹 클라이언트 설정만 코드에 있음(비밀키·토큰 없음) |
+| Service Worker | `sw.js` — 캐시 이름 **`daily-express-sw-v23`** (변경 시 상향 필수, §3.4) |
+| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 882개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개) · Firestore JS SDK 11.10.0 gstatic CDN 동적 import · 공개 웹 클라이언트 설정만 코드에 있음(비밀키·토큰 없음) |
 | UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 1 · `langs [ko,en,ja]` · 151키×3언어) → `assets/rtdb-i18n.js`가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON → ④ `build.py` 내장 `I18N_BUILTIN` 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
-| 현재 데이터 규모 (2026-12-19 기준) | `data/expressions.json`: **총 431개** — 영어(`trackId:"en"`) **141개**(id `01`~`141`), 일본어(`trackId:"ja"`) **290개**(id `01`~`290`) |
-| 현재 MP3 | **862개** = 영어 282개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 580개(`audio/ja/…`) |
+| 현재 데이터 규모 (2026-12-19 기준) | `data/expressions.json`: **총 441개** — 영어(`trackId:"en"`) **141개**(id `01`~`141`), 일본어(`trackId:"ja"`) **300개**(id `01`~`300`) |
+| 현재 MP3 | **882개** = 영어 282개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 600개(`audio/ja/…`) |
 | 1차 목표 | 표현 **1,000개** (대시보드 `goalProgress` 게이지용 — `data/dashboard.json` 쪽 값) |
 | 데이터 스키마 버전 | `version: 2`, `schema: "unified-iso-639-1"` (2026-12-16 통합 이후 단일 파일) |
 
@@ -58,18 +58,18 @@ DailyEnglishExpress/                    (로컬 폴더 이름: english-expressio
 ├── README.md                           # 프로젝트 소개·실행·배포
 ├── index.html                          # ★ build.py 산출물 (약 8,347줄 · 432 KB, 내장 DATA 포함). 직접 편집 금지
 ├── build.py                            # ★ UI/로직 정본 템플릿(약 315 KB). 고친 뒤 python3 build.py 로 index.html 재생성
-├── sw.js                               # Service Worker. CACHE_NAME = 'daily-express-sw-v22'
+├── sw.js                               # Service Worker. CACHE_NAME = 'daily-express-sw-v23'
 ├── manifest.webmanifest                # name "Daily Express — Everyday English Idioms", theme #0b8f7a
 ├── generate_audio.py                   # 신경망 TTS(edge-tts) MP3 생성. --deck en|ja, 신규·누락분만 증분 생성
 ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
 ├── data/
-│   ├── expressions.json                # ★ 단일 정본 데이터 (431항목 · version 2 · schema unified-iso-639-1)
+│   ├── expressions.json                # ★ 단일 정본 데이터 (441항목 · version 2 · schema unified-iso-639-1)
 │   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 1 · ko/en/ja 151키)
 │   ├── eng_expressions.json            # (레거시) 영어 덱 원본. 런타임은 expressions.json을 읽는다
 │   └── jap_expressions.json            # (레거시) 일본어 덱 원본
 ├── audio/
 │   ├── {id}-e.mp3 / {id}-ex.mp3        # 영어 282개 (표현 / 예문)
-│   └── ja/{id}-e.mp3 / ja/{id}-ex.mp3  # 일본어 580개
+│   └── ja/{id}-e.mp3 / ja/{id}-ex.mp3  # 일본어 600개
 ├── assets/
 │   ├── og-thumbnail.png                # 1200×630 OG 썸네일
 │   ├── font-select.js                  # FontSelect (storageKey 'daily-express:font-v1', default 'gaegu')
@@ -84,7 +84,7 @@ DailyEnglishExpress/                    (로컬 폴더 이름: english-expressio
 ├── scripts/
 │   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-5 계산·적용 (표준 라이브러리)
 │   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → 빌드) + 선택 Firebase 동기화
-│   ├── sync_firebase_media.py          # audio/ 862 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
+│   ├── sync_firebase_media.py          # audio/ 882 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
 │   └── validate_deck.py                # 덱·출처·토큰·MP3 검증기
 ├── validate_i18n.py                # i18n 검증기(스키마·언어 간 키/placeholder·t() 참조·내장 사본) — 정본은 pickle-prjs-dash-board/scripts/
@@ -215,7 +215,7 @@ generate_app.py(로컬 전용, 폴백 소스)
 - 지식맵 노드: 미학습 꽃(🌹/🌸), 본 것 열매(🍎/🍊); `cosSimilarity` Top-5 아크.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
 
-### 3.4 `sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v22'`)
+### 3.4 `sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v23'`)
 
 - **CORE_ASSETS**(설치 시 `cache.addAll`, 실패는 무시): `./`, `./index.html`, `./manifest.webmanifest`, `./assets/font-size-toggle.js`, `./assets/font-select.js`, `./assets/lang-cycle-toggle.js`, `./assets/prj-btn-style.js`, `./assets/firebase-media-cache.js`, `./assets/firebase-data-cache.js`, `./assets/rtdb-i18n.js`, `./assets/og-thumbnail.png`, `./data/expressions.json`, `./data/daily-english-express_i18n.json`, `./icon-192.png`.
 - **외부 요청 제외**: `url.origin !== self.location.origin`이면 즉시 return. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`joshua-24f46-default-rtdb.asia-southeast1.firebasedatabase.app`(i18n RTDB)·`www.gstatic.com`(SDK)·웹폰트는 가로채지도 캐싱하지도 않는다(`EXTERNAL_BYPASS_HOSTS` 명시).
@@ -223,7 +223,7 @@ generate_app.py(로컬 전용, 폴백 소스)
 - `fetch`(GET·same-origin만):
   - **Network-First**: `request.mode === 'navigate'` 또는 경로가 `/` · `/index.html` · `.json`으로 끝나면 네트워크 우선(200이면 캐시 갱신), 실패 시 캐시 → 없으면 `./index.html`.
   - **Cache-First**: 그 밖의 정적 자산·MP3·아이콘. 캐시에 없으면 네트워크 후 200이면 캐시 저장.
-- **버전 상향 규칙**: `index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘 등 캐시되는 어떤 파일이든 내용이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v22`처럼 **올린다**. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
+- **버전 상향 규칙**: `index.html`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘 등 캐시되는 어떤 파일이든 내용이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v23`처럼 **올린다**. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
 - 파일 상단 `CORE_ASSETS`에 새 정적 자산을 추가하면 그 파일도 배포 대상이다.
 
 ---
@@ -245,7 +245,7 @@ python3 build.py
 python3 scripts/validate_i18n.py --project daily-english-express
 ```
 
-4. `sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v22`) `main`에 배포한다.
+4. `sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v23`) `main`에 배포한다.
 5. 검증 스크립트(클론 단독 실행 가능, `Path(__file__)` 기준 상대경로):
    - `python3 scripts/validate_i18n.py --project daily-english-express` — 스키마/정합성/참조 스캔(`index.html`·`build.py`)/내장 사본 검사 (exit 0/1).
    - `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff` — 로컬 정본 vs RTDB 차이.
@@ -293,7 +293,7 @@ python3 scripts/validate_i18n.py --project daily-english-express
 
 | 필드 | 필수 | 타입 | 설명 / 허용 리터럴 |
 |---|---|---|---|
-| `id` | O | string | **트랙 안에서 유일한 일련번호**. 2자리 제로패딩(예 `"01"`…`"99"`), 100 이상은 그대로(`"100"`…`"141"`). 신규는 해당 `trackId`의 마지막 번호+1 (2026-12-19 기준 영어 다음 `"142"`, 일본어 다음 `"291"`) |
+| `id` | O | string | **트랙 안에서 유일한 일련번호**. 2자리 제로패딩(예 `"01"`…`"99"`), 100 이상은 그대로(`"100"`…`"141"`). 신규는 해당 `trackId`의 마지막 번호+1 (2026-12-19 기준 영어 다음 `"142"`, 일본어 다음 `"301"`) |
 | `trackId` | O | string | ISO 639-1 소문자 2자리. 현재 `"en"` \| `"ja"` (향후 `"zh"` 등). **누락 시 레거시 `en`이 아니라 검증기에서 경고**되므로 반드시 명시 |
 | `e` | O | string | 원어 표현 (표현·검색 대상) |
 | `r` | CJK 필수 | string | 읽기 표기 — 일본어(`ja`)·중국어(`zh`)는 **필수**(히라가나 포함 또는 로마자). 영어는 없음 |
@@ -319,7 +319,7 @@ python3 scripts/validate_i18n.py --project daily-english-express
 ```bash
 python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각 트랙 'OK … 0건' + 종료 코드 0
 ```
-현재 기대 출력: `OK [en] … 141개 항목 …` / `OK [ja] … 290개 항목 …`.
+현재 기대 출력: `OK [en] … 141개 항목 …` / `OK [ja] … 300개 항목 …`.
 
 ---
 
@@ -405,7 +405,7 @@ python3 scripts/sync_after_add.py
 # 최초 1회: pip install google-cloud-storage google-cloud-firestore / gcloud auth application-default login(또는 --credentials 서비스계정.json)
 python3 scripts/sync_firebase_data.py --dry-run     # 문서 크기·구조 확인(인증 불필요)
 python3 scripts/sync_firebase_data.py               # data/expressions.json → Firestore expressions/meta·track_en·track_ja
-python3 scripts/sync_firebase_media.py --dry-run    # 862개 MP3 계획 확인
+python3 scripts/sync_firebase_media.py --dry-run    # 882개 MP3 계획 확인
 python3 scripts/sync_firebase_media.py              # audio/** → Storage daily-express/audio/** (MD5 같으면 건너뜀)
 ```
 - Firestore 구조: `expressions/meta` `{version, schema, updatedAt, contentHash, itemCount, tracks:[{trackId, count, doc}]}` + `expressions/track_en`·`track_ja` `{trackId, count, contentHash, updatedAt, itemsJson}`. 트랙 JSON이 900 KB를 넘으면 `track_{id}_1`… 청크로 나뉜다.

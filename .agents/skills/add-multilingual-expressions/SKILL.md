@@ -59,7 +59,7 @@ for c in cands:
 일본어는 `"r": "히라가나/로마자 읽기"`를 추가한다(표현·예문 예시 참고).
 
 **규칙**
-- `id`: 해당 `trackId`의 **마지막 번호 + 1**. 2자리 제로패딩(`"01"`~`"99"`), 세 자리부터 그대로(`"100"`↑). 2026-12-19 현재 마지막: en `"141"` → 다음 `"142"`, ja `"290"` → 다음 `"291"`.
+- `id`: 해당 `trackId`의 **마지막 번호 + 1**. 2자리 제로패딩(`"01"`~`"99"`), 세 자리부터 그대로(`"100"`↑). 2026-12-19 현재 마지막: en `"141"` → 다음 `"142"`, ja `"300"` → 다음 `"301"`.
 - `trackId`: 필수. 기존 항목과 같은 위치(배열 끝)에 append한다.
 - `e, m, k, w, x`: 비어 있지 않은 문자열, **백틱(`` ` ``) 금지**.
 - `k`: ` · `로 구분한 명사형 위주(예 `"결과를 직면하다 · 책임을 지고 맞서다"`).
@@ -106,7 +106,7 @@ python3 scripts/sync_after_add.py
 |---|---|---|---|
 | 1/4 | `scripts/cosSimilarityCalcAndApply.py` | 교차 언어 TF-IDF 코사인 Top-5 전체 재계산 → `cosSimilarity` 덮어쓰기 | `[cos] … updated` 류 출력 |
 | 2/4 | `generate_audio.py --deck en` | 신규 영어 표현(`-e.mp3`)·예문(`-ex.mp3`) **증분** 생성 | `Ready 282 MP3 files…` (신규만 생성, 기존 파일 >1KB는 건너뜀) |
-| 2/4 | `generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 | `Ready 580 MP3 files…` |
+| 2/4 | `generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 | `Ready 600 MP3 files…` |
 | 3/4 | `scripts/validate_deck.py` | §4 7개 규칙 검사 | `OK [en] … 0건` / `OK [ja] … 0건` |
 | 4/4 | `build.py` | `index.html` 재빌드 | `Generated …/index.html successfully!` |
 
@@ -127,9 +127,9 @@ python3 scripts/sync_after_add.py
 ## 5. `sw.js` 캐시 버전 상향
 
 ```bash
-grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v21
+grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v23
 ```
-- 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest.webmanifest`, 아이콘, OG) 중 내용이 바뀐 파일이 하나라도 있으면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v22`).
+- 캐시 대상(`index.html`, `data/expressions.json`, `assets/*.js`, `manifest.webmanifest`, 아이콘, OG) 중 내용이 바뀐 파일이 하나라도 있으면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v23`).
 - 데이터 추가 배포에서는 `index.html`이 재생성되고 `data/expressions.json`이 바뀌므로 **원칙적으로 매번 올린다**.
 - 새 정적 자산(새 JS·OG 등)을 추가했다면 `CORE_ASSETS`에도 추가한다. MP3는 `CORE_ASSETS`에 넣지 않는다(런타임 cache-first 자동 캐시).
 
@@ -144,7 +144,7 @@ grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v21
 
 `pickle-prjs-dash-board/data/dashboard.json`에서:
 - `projects[id="daily-english-express"].commitsCount` ← GitHub 실제 `main` 커밋 수, `lastUpdated`, `goalProgress.current` ← 총 표현 수(목표 1,000), `commitSeries`.
-- `timeline[]` 맨 앞에 `category:"project"`, `projectId:"daily-english-express"` 항목 추가(제목은 명사형, 예: `EN 142 · JA 290(총 432) · MP3 864개 확장`).
+- `timeline[]` 맨 앞에 `category:"project"`, `projectId:"daily-english-express"` 항목 추가(제목은 명사형, 예: `EN 142 · JA 301(총 443) · MP3 886개 확장`).
 - `meta.updatedAt` 갱신 → `python3 scripts/validate_tokens.py` 0건 → 대시보드 배포·확인(그 저장소의 `update-dashboard-and-validate` 스킬).
 
 ## 8. 복사용 체크리스트
@@ -165,7 +165,7 @@ grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v21
 - [ ] validate_deck.py → en/ja 모두 OK 0건
 - [ ] 신규 MP3 파일 수 = 신규 항목 수 × 2 (트랙별 디렉터리 확인), 파일 크기 > 1KB
 - [ ] 표현 수·MP3 수를 실제 파일에서 세어 기록
-- [ ] sw.js CACHE_NAME을 v22+로 상향 (CORE_ASSETS에 새 정적 자산 반영)
+- [ ] sw.js CACHE_NAME을 v23+로 상향 (CORE_ASSETS에 새 정적 자산 반영)
 - [ ] Firebase 반영 시: sync_firebase_data.py · sync_firebase_media.py 완료(인증 없으면 건너뜀을 보고)
 
 [검증·배포]
@@ -186,5 +186,5 @@ UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 �
 1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `build.py`에서 `t('key')`로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
 3. `python3 build.py`(내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
-4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v22`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v23`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.
