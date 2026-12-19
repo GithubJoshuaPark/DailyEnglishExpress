@@ -216,3 +216,15 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 - **JSON 캐시**: 로컬 서버 포트를 바꾸거나 `?_cb=`를 붙이면 브라우저 HTTP 캐시를 피할 수 있다. 앱은 `fetch(..., {cache:'no-cache'})`로 요청한다.
 - **오디오**: headless에서 자동재생은 막힌다(사용자 제스처 후 재생). 듣기 버튼 클릭 후 `audio`/네트워크 200만 확인.
 - **긴 카드 텍스트**: 일본어 긴 표현(22자↑)은 자동 축소 폰트가 적용된다. 넘침이 아니라 스크롤 영역(`#backScroll`)인지 구분한다.
+
+---
+
+## UI i18n 후속 절차 (2026-12-19~ · 필수)
+
+UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 처리한다(`00-design-ui.md` §10 · `AGENTS.md` §3.5):
+
+1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `build.py`에서 `t('key')`로 참조한다.
+2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
+3. `python3 build.py`(내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
+4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v22`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.
