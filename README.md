@@ -84,7 +84,7 @@ DailyEnglishExpress/                  (로컬 폴더: english-expressions-practi
 │   ├── sync_after_add.py             # 자료 추가 후 4단계 일괄 파이프라인 + 선택 Firebase 동기화
 │   ├── sync_firebase_data.py         # data/expressions.json → Firestore expressions
 │   ├── sync_firebase_media.py        # audio/ 862 MP3 → Firebase Storage
-│   └── validate_deck.py              # 덱·출처·토큰·MP3 검증
+│   ├── validate_deck.py              # 덱·출처·토큰·MP3 검증
 │   ├── validate_i18n.py              # i18n 스키마·언어 정합성·placeholder·참조·내장 사본 검증
 │   ├── sync_rtdb_i18n.py             # data/*_i18n.json → RTDB /i18n/{projectId} (--bump·--diff·--deploy·--verify)
 ├── apple-touch-icon.png · icon-192.png · icon-512.png · favicon-32.png
