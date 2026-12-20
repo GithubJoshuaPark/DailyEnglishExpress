@@ -1,0 +1,433 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AUDIO_CACHE_DB_NAME,
+  AUDIO_CACHE_MIN_BLOB_BYTES,
+  AUDIO_CACHE_STORE_NAME,
+  FIREBASE_STORAGE_BUCKET,
+  FIREBASE_STORAGE_PREFIX,
+} from '../config/firebase';
+import type {
+  AudioKind,
+  AudioPlaySource,
+  AudioResolveSource,
+  AudioStatus,
+  ExpressionItem,
+  ResolvedAudio,
+  TrackId,
+} from '../types/express';
+
+/**
+ * MP3 재생 훅 — 라이브 `js/daily-express-app.js` `speakEnglish()` ·
+ * `assets/firebase-media-cache.js` `DeFirebaseMedia.resolve()` 와 같은 순서·캐시를 쓴다.
+ *
+ *   경로: 영어 `audio/{id}-e.mp3` · `audio/{id}-ex.mp3`, 일본어 `audio/ja/{id}-e.mp3` · `audio/ja/{id}-ex.mp3`
+ *   1) 메모리 blob URL (세션)
+ *   2) IndexedDB `de_audio_cache_v1` > store `audio` (keyPath `path`) 히트 → 네트워크 0건
+ *   3) Firebase Storage 공개 URL → 성공 시 IndexedDB 저장
+ *   4) GitHub Pages 상대경로 `./<path>` → 성공 시 IndexedDB 저장
+ *   5) 모두 실패하거나 재생 오류 → SpeechSynthesis(TTS) 폴백 → 그것도 불가하면 status:'error'
+ *
+ *  상태: idle → loading → playing | tts | error → idle
+ */
+
+export const AUDIO_DB_NAME = AUDIO_CACHE_DB_NAME;
+export const AUDIO_STORE_NAME = AUDIO_CACHE_STORE_NAME;
+
+interface MemAudio {
+  path: string;
+  url: string;
+  source: AudioResolveSource;
+  size: number;
+}
+
+const memUrls = new Map<string, MemAudio>();
+const pendingResolves = new Map<string, Promise<ResolvedAudio | null>>();
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
+function normalizePath(path: string): string {
+  return String(path ?? '').replace(/^\.?\//, '').replace(/^\/+/, '');
+}
+
+export function storageUrlFor(path: string): string {
+  return (
+    'https://firebasestorage.googleapis.com/v0/b/' +
+    FIREBASE_STORAGE_BUCKET +
+    '/o/' +
+    encodeURIComponent(FIREBASE_STORAGE_PREFIX + normalizePath(path)) +
+    '?alt=media'
+  );
+}
+
+function openAudioDB(): Promise<IDBDatabase | null> {
+  if (!('indexedDB' in window)) return Promise.resolve(null);
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(AUDIO_DB_NAME, 1);
+      req.onupgradeneeded = (event) => {
+        const db = (event.target as IDBOpenDBRequest).result;
+        if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+          db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'path' });
+        }
+      };
+      req.onsuccess = (event) => resolve((event.target as IDBOpenDBRequest).result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return dbPromise;
+}
+
+function idbGet(db: IDBDatabase, path: string): Promise<{ blob?: Blob } | null> {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+      const req = tx.objectStore(AUDIO_STORE_NAME).get(path);
+      req.onsuccess = () => resolve((req.result as { blob?: Blob } | undefined) ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function idbPut(
+  db: IDBDatabase,
+  record: { path: string; blob: Blob; size: number; source: 'storage' | 'github'; updatedAt: number },
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+      tx.objectStore(AUDIO_STORE_NAME).put(record);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function fetchBlob(url: string): Promise<Blob | null> {
+  if (!url || typeof fetch !== 'function') return null;
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res || !res.ok) return null;
+    const blob = await res.blob();
+    return blob && blob.size >= AUDIO_CACHE_MIN_BLOB_BYTES ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+function finishResolve(path: string, blob: Blob, source: AudioResolveSource): ResolvedAudio {
+  let entry = memUrls.get(path);
+  if (!entry) {
+    entry = { path, url: URL.createObjectURL(blob), source, size: blob.size || 0 };
+    memUrls.set(path, entry);
+  }
+  return { path, url: entry.url, source, size: blob.size || 0 };
+}
+
+/** MP3 상대경로를 재생 가능한 blob URL로 해석한다(라이브 DeFirebaseMedia.resolve 와 동일). */
+export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
+  const norm = normalizePath(path);
+  if (!norm) return Promise.resolve(null);
+
+  const mem = memUrls.get(norm);
+  if (mem) return Promise.resolve({ path: norm, url: mem.url, source: 'memory', size: mem.size });
+  const inflight = pendingResolves.get(norm);
+  if (inflight) return inflight;
+
+  const task = (async (): Promise<ResolvedAudio | null> => {
+    /* 1) IndexedDB 히트 → 네트워크 0건 */
+    const db = await openAudioDB();
+    const rec = db ? await idbGet(db, norm) : null;
+    if (rec && rec.blob && rec.blob.size >= AUDIO_CACHE_MIN_BLOB_BYTES) {
+      return finishResolve(norm, rec.blob, 'indexeddb');
+    }
+
+    /* 2) Firebase Storage → 성공 시 IndexedDB 저장 */
+    let blob = await fetchBlob(storageUrlFor(norm));
+    if (blob) {
+      if (db) {
+        await idbPut(db, { path: norm, blob, size: blob.size, source: 'storage', updatedAt: Date.now() });
+      }
+      return finishResolve(norm, blob, 'storage');
+    }
+
+    /* 3) GitHub Pages 상대경로 폴백 → 성공 시 IndexedDB 저장 */
+    blob = await fetchBlob(`./${norm}`);
+    if (blob) {
+      if (db) {
+        await idbPut(db, { path: norm, blob, size: blob.size, source: 'github', updatedAt: Date.now() });
+      }
+      return finishResolve(norm, blob, 'github');
+    }
+    return null;
+  })();
+
+  pendingResolves.set(norm, task);
+  return task.finally(() => {
+    pendingResolves.delete(norm);
+  });
+}
+
+/* ───────────────────────────── TTS 폴백 (라이브와 같은 음성 선택) ───────────────────────────── */
+
+function pickBestVoice(lang: TrackId): SpeechSynthesisVoice | null {
+  if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const prefix = lang === 'ja' ? 'ja' : 'en';
+  const candidates = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+  if (candidates.length === 0) return null;
+  const score = (v: SpeechSynthesisVoice): number => {
+    const name = (v.name || '').toLowerCase();
+    const code = (v.lang || '').toLowerCase();
+    let s = 0;
+    if (lang === 'en') {
+      if (code.startsWith('en-us')) s += 40;
+      if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+      if (name.includes('enhanced') || name.includes('siri') || name.includes('google us english')) s += 35;
+      if (name.includes('ava') || name.includes('allison') || name.includes('samantha') || name.includes('daniel')) {
+        s += 20;
+      }
+    } else {
+      if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+      if (name.includes('kyoko') || name.includes('otoya') || name.includes('siri') || name.includes('haruka')) {
+        s += 30;
+      }
+    }
+    if (v.localService === false) s += 10;
+    return s;
+  };
+  candidates.sort((a, b) => score(b) - score(a));
+  return candidates[0];
+}
+
+function cleanSpeechText(item: ExpressionItem, kind: AudioKind): string {
+  let text = String((kind === 'e' ? item.e : item.x) || '').replace(/[“”"]/g, '').trim();
+  if (item.trackId === 'en' && text === '86') text = 'eighty-six';
+  return text;
+}
+
+function audioKeyOf(item: ExpressionItem, kind: AudioKind): string {
+  return `${item.trackId}:${item.id}:${kind}`;
+}
+
+function audioRelPathOf(item: ExpressionItem, kind: AudioKind): string {
+  const prefix = item.trackId === 'ja' ? 'audio/ja/' : 'audio/';
+  return `${prefix}${item.id}-${kind}.mp3`;
+}
+
+export interface UseAudioPlayerResult {
+  status: AudioStatus;
+  /** 현재 로딩·재생 중인 키 `${trackId}:${id}:${kind}` */
+  playingKey: string | null;
+  /** 마지막으로 재생에 성공한 출처 (memory | indexeddb | storage | github | tts) */
+  lastSource: AudioPlaySource | null;
+  /** 마지막 시도한 MP3 상대경로 */
+  lastPath: string | null;
+  /** MP3·TTS 모두 실패했을 때만 값이 있다 */
+  error: string | null;
+  play: (item: ExpressionItem, kind?: AudioKind) => Promise<void>;
+  toggle: (item: ExpressionItem, kind?: AudioKind) => void;
+  stop: () => void;
+  isActive: (item: ExpressionItem, kind?: AudioKind) => boolean;
+}
+
+export function useAudioPlayer(): UseAudioPlayerResult {
+  const [status, setStatus] = useState<AudioStatus>('idle');
+  const [playingKey, setPlayingKey] = useState<string | null>(null);
+  const [lastSource, setLastSource] = useState<AudioPlaySource | null>(null);
+  const [lastPath, setLastPath] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const seqRef = useRef(0);
+  const statusRef = useRef<AudioStatus>('idle');
+  statusRef.current = status;
+  const playingKeyRef = useRef<string | null>(null);
+  playingKeyRef.current = playingKey;
+
+  const stop = useCallback(() => {
+    seqRef.current += 1;
+    const audio = audioRef.current;
+    if (audio) {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {
+        /* 재생 중 아님 */
+      }
+      audioRef.current = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        /* 무시 */
+      }
+    }
+    setStatus('idle');
+    setPlayingKey(null);
+  }, []);
+
+  const play = useCallback(async (item: ExpressionItem, kind: AudioKind = 'e'): Promise<void> => {
+    const key = audioKeyOf(item, kind);
+    const relPath = audioRelPathOf(item, kind);
+    const seq = ++seqRef.current;
+
+    const prevAudio = audioRef.current;
+    if (prevAudio) {
+      try {
+        prevAudio.pause();
+        prevAudio.currentTime = 0;
+      } catch {
+        /* 무시 */
+      }
+      audioRef.current = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        /* 무시 */
+      }
+    }
+
+    setError(null);
+    setStatus('loading');
+    setPlayingKey(key);
+    setLastPath(relPath);
+
+    const startTtsFallback = (): void => {
+      if (seq !== seqRef.current) return;
+      audioRef.current = null;
+      const text = cleanSpeechText(item, kind);
+      if (!text) {
+        setStatus('error');
+        setError('empty-text');
+        setPlayingKey(null);
+        return;
+      }
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        setStatus('error');
+        setError('audio-unavailable');
+        setPlayingKey(null);
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = item.trackId === 'ja' ? 'ja-JP' : 'en-US';
+      utter.rate = item.trackId === 'ja' ? 0.95 : 0.94;
+      const bestVoice = pickBestVoice(item.trackId);
+      if (bestVoice) utter.voice = bestVoice;
+      utter.onend = () => {
+        if (seq !== seqRef.current) return;
+        setStatus('idle');
+        setPlayingKey(null);
+      };
+      utter.onerror = () => {
+        if (seq !== seqRef.current) return;
+        setStatus('error');
+        setError('tts-failed');
+        setPlayingKey(null);
+      };
+      setStatus('tts');
+      setLastSource('tts');
+      window.setTimeout(() => {
+        if (seq !== seqRef.current) return;
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch {
+          setStatus('error');
+          setError('tts-failed');
+          setPlayingKey(null);
+        }
+      }, 20);
+    };
+
+    let resolved: ResolvedAudio | null = null;
+    try {
+      resolved = await resolveAudio(relPath);
+    } catch {
+      resolved = null;
+    }
+    if (seq !== seqRef.current) return;
+
+    if (!resolved || !resolved.url) {
+      startTtsFallback();
+      return;
+    }
+
+    const audio = new Audio(resolved.url);
+    audioRef.current = audio;
+    let fellBack = false;
+    const fallbackOnce = (): void => {
+      if (fellBack || seq !== seqRef.current) return;
+      fellBack = true;
+      startTtsFallback();
+    };
+    audio.onended = () => {
+      if (seq !== seqRef.current) return;
+      audioRef.current = null;
+      setStatus('idle');
+      setPlayingKey(null);
+    };
+    audio.onerror = fallbackOnce;
+    try {
+      await audio.play();
+      if (seq !== seqRef.current) return;
+      setStatus('playing');
+      setLastSource(resolved.source);
+    } catch {
+      fallbackOnce();
+    }
+  }, []);
+
+  const toggle = useCallback(
+    (item: ExpressionItem, kind: AudioKind = 'e'): void => {
+      const key = audioKeyOf(item, kind);
+      if (playingKeyRef.current === key && (statusRef.current === 'playing' || statusRef.current === 'tts')) {
+        stop();
+        return;
+      }
+      void play(item, kind);
+    },
+    [play, stop],
+  );
+
+  const isActive = useCallback(
+    (item: ExpressionItem, kind: AudioKind = 'e'): boolean => {
+      const key = audioKeyOf(item, kind);
+      return playingKey === key && (status === 'loading' || status === 'playing' || status === 'tts');
+    },
+    [playingKey, status],
+  );
+
+  useEffect(() => {
+    return () => {
+      seqRef.current += 1;
+      const audio = audioRef.current;
+      if (audio) {
+        try {
+          audio.pause();
+        } catch {
+          /* 무시 */
+        }
+      }
+      audioRef.current = null;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          /* 무시 */
+        }
+      }
+    };
+  }, []);
+
+  return { status, playingKey, lastSource, lastPath, error, play, toggle, stop, isActive };
+}
