@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import appIconUrl from '../../icon-192.png';
 import { LANG_META } from '../hooks/useLangCycle';
 import type {
+  CardOrderMode,
   I18nVars,
   StudyStats,
   TrackId,
@@ -13,7 +14,7 @@ import { playTap } from '../utils/sound';
 /**
  * 더보기 메뉴 — 라이브 `index.html` `#moreMenu` 드롭다운 · `setLanguage()` · `loadSoundSetting()` 이식.
  *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(ReviewSheet)
- *   · 글씨체(FontSelectModal) · 글자 크기(FontSizeToggle 슬롯) · 테마 · UI 언어 한/En/日 · 공유
+ *   · 글씨체(FontSelectModal) · 글자 크기(FontSizeToggle 슬롯) · 테마 · 카드 순서 순환 · UI 언어 한/En/日 · 공유
  *   · 종이 소리 · PDF 내보내기 · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
  */
 
@@ -28,6 +29,10 @@ export interface MoreSheetProps {
   deck: TrackId;
   itemCount: number;
   stats: StudyStats;
+  /** 카드 노출 순서 모드 (`latest` | `legacy` | `unseen`) */
+  cardOrderMode: CardOrderMode;
+  /** 카드 순서 순환토글 — 최신 → 래거시 → 미열람 → 최신 */
+  onCycleCardOrder: () => void;
   /** TrackBar(fill) — 학습 언어 전환 */
   trackToggle: ReactNode;
   soundEnabled: boolean;
@@ -53,6 +58,12 @@ function deckSelectLabel(lang: UiLang): string {
   return '학습 언어 · Deck';
 }
 
+function cardOrderModeLabel(t: (key: string) => string, mode: CardOrderMode): string {
+  if (mode === 'legacy') return t('cardOrderLegacy');
+  if (mode === 'unseen') return t('cardOrderUnseen');
+  return t('cardOrderLatest');
+}
+
 function soundLabel(lang: UiLang, enabled: boolean): string {
   if (enabled) {
     if (lang === 'en') return '♪ Page sound on';
@@ -75,6 +86,8 @@ export function MoreSheet({
   deck,
   itemCount,
   stats,
+  cardOrderMode,
+  onCycleCardOrder,
   trackToggle,
   soundEnabled,
   onToggleSound,
@@ -103,6 +116,9 @@ export function MoreSheet({
     document.addEventListener('click', onDocClick);
     return () => document.removeEventListener('click', onDocClick);
   }, [open, onClose]);
+
+  const cardOrderText = cardOrderModeLabel(t, cardOrderMode);
+  const cardOrderAria = t('cardOrderCycleAria', { mode: cardOrderText });
 
   const quizText =
     stats.lastQuizScore !== null
@@ -191,6 +207,26 @@ export function MoreSheet({
           {t(isDark ? 'menuThemeDark' : 'menuThemeLight')}
         </span>
       </button>
+
+      <div className="menu-ctl-row" id="menuCardOrderRow">
+        <span className="menu-ctl-label" id="menuCardOrderLabel">
+          {t('menuCardOrderLabel')}
+        </span>
+        <button
+          type="button"
+          className="prj-btn card-order-toggle"
+          id="menuCardOrderBtn"
+          data-order={cardOrderMode}
+          title={cardOrderAria}
+          aria-label={cardOrderAria}
+          onClick={onCycleCardOrder}
+        >
+          <span id="menuCardOrderState">{cardOrderText}</span>
+          <span className="cot-cycle" aria-hidden="true">
+            ⇄
+          </span>
+        </button>
+      </div>
 
       <div className="menu-ctl-row">
         <span className="menu-ctl-label" id="menuFontSizeLabel">

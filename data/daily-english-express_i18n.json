@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 1,
-  "updatedAt": "2026-12-19T19:05:00+09:00",
+  "version": 2,
+  "updatedAt": "2026-12-20T23:01:20+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -160,7 +160,12 @@
       "wcBadgeUnseenEn": "🌹 미학습",
       "wcBadgeUnseenJa": "🌸 미학습",
       "wcBadgeSeenEn": "🍎 본 것",
-      "wcBadgeSeenJa": "🍊 본 것"
+      "wcBadgeSeenJa": "🍊 본 것",
+      "menuCardOrderLabel": "🃏 카드 순서",
+      "cardOrderLatest": "최신",
+      "cardOrderLegacy": "래거시",
+      "cardOrderUnseen": "미열람",
+      "cardOrderCycleAria": "카드 순서 전환 · 현재 {mode}"
     },
     "en": {
       "shareTitle": "Share",
@@ -313,7 +318,12 @@
       "wcBadgeUnseenEn": "🌹 Unseen",
       "wcBadgeUnseenJa": "🌸 Unseen",
       "wcBadgeSeenEn": "🍎 Seen",
-      "wcBadgeSeenJa": "🍊 Seen"
+      "wcBadgeSeenJa": "🍊 Seen",
+      "menuCardOrderLabel": "🃏 Card Order",
+      "cardOrderLatest": "Latest",
+      "cardOrderLegacy": "Legacy",
+      "cardOrderUnseen": "Unseen",
+      "cardOrderCycleAria": "Change card order · current {mode}"
     },
     "ja": {
       "shareTitle": "共有",
@@ -466,7 +476,12 @@
       "wcBadgeUnseenEn": "🌹 未学習",
       "wcBadgeUnseenJa": "🌸 未学習",
       "wcBadgeSeenEn": "🍎 学習済み",
-      "wcBadgeSeenJa": "🍊 学習済み"
+      "wcBadgeSeenJa": "🍊 学習済み",
+      "menuCardOrderLabel": "🃏 カード順序",
+      "cardOrderLatest": "最新",
+      "cardOrderLegacy": "レガシー",
+      "cardOrderUnseen": "未閲覧",
+      "cardOrderCycleAria": "カード順序を切り替え · 現在 {mode}"
     }
   }
 }

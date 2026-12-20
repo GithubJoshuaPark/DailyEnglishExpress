@@ -14,6 +14,7 @@ import { TrackBar } from './components/TrackBar';
 import { STORAGE_KEYS } from './config/decks';
 import {
   useAudioPlayer,
+  useCardOrder,
   useDeckData,
   useFontSelect,
   useFontSize,
@@ -25,7 +26,7 @@ import {
 } from './hooks';
 import type { ExpressionItem, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
-import { priorityOrder, shuffleArray } from './utils/deckHelpers';
+import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
 import { playPageTurn, playTap, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
@@ -70,6 +71,7 @@ interface HistoryEntry {
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
   const { lang, setLang } = useLangCycle();
+  const { orderMode, cycleOrderMode } = useCardOrder();
   const { t } = useRtdbI18n(lang);
   const deckData = useDeckData();
   const audio = useAudioPlayer();
@@ -130,12 +132,12 @@ export default function App() {
     soundEnabled: () => soundRef.current,
   });
 
-  /* ── 트랙/표현이 바뀌면 라이브 priorityOrder() 로 카드 순서를 다시 만든다 ── */
+  /* ── 트랙/표현/카드 순서 모드가 바뀌면 카드 순서를 다시 만든다 ── */
   const baseOrder = useMemo(() => {
     const seen = progressRef.current.seenIds;
     const leitner = progressRef.current.leitner;
-    return priorityOrder(deckItems, seen, leitner);
-  }, [deck, deckItems]);
+    return buildCardOrder(deckItems, orderMode, seen, leitner);
+  }, [deck, deckItems, orderMode]);
 
   const [nav, setNav] = useState<NavState>(() => ({ deck, items: deckItems, order: baseOrder, pos: 0 }));
   const navRef = useRef(nav);
@@ -282,6 +284,21 @@ export default function App() {
     showToast(t('shuffledToast'));
   }, [showToast, t]);
 
+  /* ── 카드 순서 순환(최신 → 래거시 → 미열람 → 최신) — 바뀐 첫 카드(인덱스 0)를 바로 보여준다 ── */
+  const handleCycleCardOrder = useCallback(() => {
+    const nextMode = cycleOrderMode();
+    const items = itemsRef.current;
+    const newOrder = buildCardOrder(items, nextMode, progressRef.current.seenIds, progressRef.current.leitner);
+    const nextNav: NavState = { deck: deckRef.current, items, order: newOrder, pos: 0 };
+    navRef.current = nextNav;
+    orderRef.current = newOrder;
+    posRef.current = 0;
+    setNav(nextNav);
+    flippedRef.current = false;
+    setFlipped(false);
+    stopAudio();
+  }, [cycleOrderMode, stopAudio]);
+
   /* ── 특정 표현으로 점프(연관 표현 · 지식맵 · 찾아보기) ── */
   const jumpToExpression = useCallback(
     (trackId: string, itemId: string, recordHistory = true) => {
@@ -424,16 +441,16 @@ export default function App() {
     setMoreOpen(false);
     progressRef.current.resetSeen();
     const items = itemsRef.current;
-    const natural = Array.from({ length: items.length }, (_, i) => i);
-    const nextNav: NavState = { deck: deckRef.current, items, order: natural, pos: 0 };
+    const resetOrder = buildCardOrder(items, orderMode, [], {});
+    const nextNav: NavState = { deck: deckRef.current, items, order: resetOrder, pos: 0 };
     navRef.current = nextNav;
-    orderRef.current = natural;
+    orderRef.current = resetOrder;
     posRef.current = 0;
     setNav(nextNav);
     flippedRef.current = false;
     setFlipped(false);
     stopAudio();
-  }, [stopAudio]);
+  }, [orderMode, stopAudio]);
 
   const handleClearCache = useCallback(() => {
     setMoreOpen(false);
@@ -506,6 +523,8 @@ export default function App() {
               deck={deck}
               itemCount={deckItems.length}
               stats={stats}
+              cardOrderMode={orderMode}
+              onCycleCardOrder={handleCycleCardOrder}
               trackToggle={
                 <TrackBar
                   variant="fill"
