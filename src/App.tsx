@@ -1,7 +1,14 @@
-import { useEffect, useState } from 'react';
-import { DECK_META } from './config/decks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BrowseSheet } from './components/BrowseSheet';
+import { FlashCard } from './components/FlashCard';
+import { Header } from './components/Header';
+import { KnowledgeMap3D } from './components/KnowledgeMap3D';
+import { MoreSheet } from './components/MoreSheet';
+import { QuizSheet } from './components/QuizSheet';
+import { ShareToast } from './components/ShareToast';
+import { TrackBar } from './components/TrackBar';
+import { STORAGE_KEYS } from './config/decks';
 import {
-  LANG_META,
   useAudioPlayer,
   useDeckData,
   useLangCycle,
@@ -9,228 +16,548 @@ import {
   useRtdbI18n,
   useTheme,
 } from './hooks';
-import type { ExpressionItem, UiLang } from './types/express';
+import type { ExpressionItem, TrackId } from './types/express';
+import { copyTextSafe } from './utils/clipboard';
+import { priorityOrder, shuffleArray } from './utils/deckHelpers';
+import { playPageTurn, playTap, unlockAudio } from './utils/sound';
+import type { BrowseFilter } from './utils/search';
 
 /**
- * Daily Express — Step 2 (2026-12-20)
+ * Daily Express — Step 3 (2026-12-20)
  *
- *  핵심 훅 6종(useTheme · useLangCycle · useRtdbI18n · useDeckData · useAudioPlayer · useProgress)을
- *  모두 실제로 연결한 390px 우선 확인용 셸이다. 라이브 앱(index.html · css/ · js/)은 Step 5까지 그대로 보존한다.
- *  화면 구성: 테마 토글 · 한/En/日 순환 · EN/JA 트랙 전환 · 덱 건수 · 첫 표현 미리보기(앞/뒤) ·
- *            듣기(MP3 → TTS 폴백) · 좋아요/알아요/본 기록/학습 통계.
+ *  라이브 `index.html` + `js/daily-express-app.js` 의 UI 전체를 React 컴포넌트로 분할 이관하고
+ *  Step 2의 핵심 훅 6종(useTheme · useLangCycle · useRtdbI18n · useDeckData · useAudioPlayer · useProgress)과
+ *  완전히 연결한 앱이다. 라이브 파일(index.html · css/ · js/ · sw.js · build.py)은 Step 5까지 그대로 보존한다.
+ *
+ *  컴포넌트: Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
+ *            BrowseSheet(단어장 검색 바텀시트) · KnowledgeMap3D(3D 지식맵 Canvas) ·
+ *            QuizSheet(4지선다 퀴즈) · MoreSheet(더보기 설정·통계) · ShareToast(공유/복사 토스트)
  */
 
-function flipLabel(lang: UiLang, flipped: boolean): string {
-  if (flipped) {
-    if (lang === 'en') return '← Back';
-    if (lang === 'ja') return '← 戻る';
-    return '← 뒤로';
+const SOUND_KEY = STORAGE_KEYS.sound;
+
+function readSoundEnabled(): boolean {
+  try {
+    const saved = localStorage.getItem(SOUND_KEY);
+    if (saved !== null) return saved === 'on';
+  } catch {
+    /* 저장소 사용 불가 → 기본 켜짐 */
   }
-  if (lang === 'en') return '👀 Meaning';
-  if (lang === 'ja') return '👀 意味を見る';
-  return '👀 뜻 보기';
+  return true;
 }
 
-function deckLabel(lang: UiLang, deck: 'en' | 'ja'): string {
-  const meta = DECK_META[deck];
-  return lang === 'ko' ? meta.fullNameKo : meta.fullNameEn;
+interface NavState {
+  deck: TrackId;
+  items: ExpressionItem[];
+  order: number[];
+  pos: number;
 }
 
-function audioButtonLabel(item: ExpressionItem, kind: 'e' | 'ex', active: boolean, listen: string): string {
-  const base = kind === 'e' ? item.e : item.x;
-  const short = base.length > 22 ? `${base.slice(0, 22)}…` : base;
-  return `${active ? '⏸' : '🔊'} ${listen} · ${short}`;
+interface HistoryEntry {
+  trackId: TrackId;
+  id: string;
 }
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
-  const { lang, nextLang, cycleLang } = useLangCycle();
-  const i18n = useRtdbI18n(lang);
-  const { t } = i18n;
+  const { lang, setLang } = useLangCycle();
+  const { t } = useRtdbI18n(lang);
   const deckData = useDeckData();
   const audio = useAudioPlayer();
-  const progress = useProgress(deckData.deck, deckData.deckItems);
-  const [flipped, setFlipped] = useState(false);
-
-  const { deck, meta, counts, total, firstItem, loading } = deckData;
+  const { deck, meta, deckItems, allItems, counts, setDeck } = deckData;
+  const progress = useProgress(deck, deckItems);
   const { stats } = progress;
-  const { stop: stopAudio } = audio;
+  const { stop: stopAudio, play: playAudio } = audio;
 
-  // 트랙을 바꾸면 카드 뒤집기·재생 상태를 초기화한다(라이브 switchDeck → stopSpeaking · renderCard(true)).
+  /* ── UI 상태 ── */
+  const [flipped, setFlipped] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const [browseFilter, setBrowseFilter] = useState<BrowseFilter>('all');
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(readSoundEnabled);
+  const [toast, setToast] = useState<{ message: string; show: boolean }>({ message: '', show: false });
+
+  /* ── 토스트 ── */
+  const toastTimerRef = useRef<number | null>(null);
+  const showToast = useCallback((message: string) => {
+    setToast({ message, show: true });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => ({ ...prev, show: false }));
+    }, 2600);
+  }, []);
   useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  /* ── 최신 값 ref (라이브 전역 변수와 동일한 역할) ── */
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+  const itemsRef = useRef(deckItems);
+  itemsRef.current = deckItems;
+  const flippedRef = useRef(flipped);
+  flippedRef.current = flipped;
+  const soundRef = useRef(soundEnabled);
+  soundRef.current = soundEnabled;
+  const historyRef = useRef(history);
+  historyRef.current = history;
+
+  /* ── 트랙/표현이 바뀌면 라이브 priorityOrder() 로 카드 순서를 다시 만든다 ── */
+  const baseOrder = useMemo(() => {
+    const seen = progressRef.current.seenIds;
+    const leitner = progressRef.current.leitner;
+    return priorityOrder(deckItems, seen, leitner);
+  }, [deck, deckItems]);
+
+  const [nav, setNav] = useState<NavState>(() => ({ deck, items: deckItems, order: baseOrder, pos: 0 }));
+  const navRef = useRef(nav);
+  navRef.current = nav;
+  const pendingJumpRef = useRef<HistoryEntry | null>(null);
+
+  useEffect(() => {
+    const prev = navRef.current;
+    const pending = pendingJumpRef.current;
+    let targetPos = 0;
+    if (pending && pending.trackId === deck) {
+      pendingJumpRef.current = null;
+      const idx = deckItems.findIndex((it) => String(it.id) === String(pending.id));
+      const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
+      targetPos = fp >= 0 ? fp : 0;
+    } else if (prev.deck === deck && prev.items !== deckItems && prev.items.length > 0 && prev.order.length > 0) {
+      // 같은 덱의 표현 데이터가 갱신되면 보고 있던 카드를 유지한다(라이브 preservePosition).
+      const prevItem = prev.items[prev.order[prev.pos]];
+      if (prevItem) {
+        const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
+        if (idx >= 0) {
+          const fp = baseOrder.indexOf(idx);
+          if (fp >= 0) targetPos = fp;
+        }
+      }
+    }
+    const nextNav: NavState = { deck, items: deckItems, order: baseOrder, pos: targetPos };
+    navRef.current = nextNav;
+    setNav(nextNav);
+    flippedRef.current = false;
     setFlipped(false);
     stopAudio();
-  }, [deck, stopAudio]);
+  }, [baseOrder, deck, deckItems, stopAudio]);
 
-  const first = firstItem;
-  const firstId = first ? first.id : null;
-  const seen = firstId ? progress.isSeen(firstId) : false;
-  const known = firstId ? progress.isKnown(firstId) : false;
-  const liked = firstId ? progress.isLiked(firstId) : false;
-  const exprActive = first ? audio.isActive(first, 'e') : false;
-  const exActive = first ? audio.isActive(first, 'ex') : false;
+  /* ── 현재 표시 카드(덱 전환 직후 effect 이전 한 프레임도 올바른 카드로) ── */
+  const navInSync = nav.deck === deck && nav.items === deckItems && nav.order.length === deckItems.length;
+  let curOrder = nav.order;
+  let curPos = nav.pos;
+  if (!navInSync) {
+    curOrder = baseOrder;
+    const pending = pendingJumpRef.current;
+    if (pending && pending.trackId === deck) {
+      const idx = deckItems.findIndex((it) => String(it.id) === String(pending.id));
+      const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
+      curPos = fp >= 0 ? fp : 0;
+    } else if (nav.deck === deck && nav.items.length > 0 && nav.order.length > 0) {
+      const prevItem = nav.items[nav.order[nav.pos]];
+      if (prevItem) {
+        const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
+        const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
+        curPos = fp >= 0 ? fp : 0;
+      } else {
+        curPos = 0;
+      }
+    } else {
+      curPos = 0;
+    }
+  }
+  const safePos = curPos >= 0 && curPos < curOrder.length ? curPos : 0;
+  const orderRef = useRef(curOrder);
+  orderRef.current = curOrder;
+  const posRef = useRef(safePos);
+  posRef.current = safePos;
+  const currentItem = curOrder.length > 0 ? deckItems[curOrder[safePos]] ?? null : null;
 
-  const handleFlip = () => {
-    if (!first) return;
-    const next = !flipped;
+  /* ── html[data-deck] 동기화 (일본어 카드 타이포그래피 CSS) ── */
+  useEffect(() => {
+    document.documentElement.setAttribute('data-deck', deck);
+  }, [deck]);
+
+  /* ── 첫 사용자 제스처에 Web Audio 컨텍스트 잠금 해제 ── */
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    const events: Array<'pointerdown' | 'touchend' | 'click' | 'keydown'> = ['pointerdown', 'touchend', 'click', 'keydown'];
+    events.forEach((ev) => document.addEventListener(ev, unlock, { once: true, passive: true }));
+    return () => events.forEach((ev) => document.removeEventListener(ev, unlock));
+  }, []);
+
+  /* ── 카드 이력(뒤로 가기) ── */
+  const pushHistory = useCallback(() => {
+    const o = orderRef.current;
+    const p = posRef.current;
+    const cur = itemsRef.current[o[p]];
+    if (!cur) return;
+    const entry: HistoryEntry = { trackId: deckRef.current, id: String(cur.id) };
+    setHistory((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.trackId === entry.trackId && last.id === entry.id) return prev;
+      const next = [...prev, entry];
+      if (next.length > 40) next.shift();
+      return next;
+    });
+  }, []);
+
+  /* ── 카드 이동(← → / 스와이프 / ‹ ›) ── */
+  const navigate = useCallback(
+    (delta: number) => {
+      const o = orderRef.current;
+      if (!o.length) return;
+      stopAudio();
+      pushHistory();
+      const len = o.length;
+      const nextPos = (posRef.current + delta + len) % len;
+      const nextNav: NavState = { deck: deckRef.current, items: itemsRef.current, order: o, pos: nextPos };
+      navRef.current = nextNav;
+      posRef.current = nextPos;
+      setNav(nextNav);
+      flippedRef.current = false;
+      setFlipped(false);
+      if (soundRef.current) playPageTurn(delta);
+    },
+    [pushHistory, stopAudio],
+  );
+
+  /* ── 카드 뒤집기: 뒤집어 뜻을 보면 '본 기록'(seen) ── */
+  const handleFlip = useCallback(() => {
+    if (!orderRef.current.length) return;
+    stopAudio();
+    const next = !flippedRef.current;
+    flippedRef.current = next;
     setFlipped(next);
-    // 라이브와 동일: 카드를 뒤집어 뜻을 볼 때 '본 기록'에 넣는다.
-    if (next) progress.markSeen(first.id);
-  };
+    if (next) {
+      const cur = itemsRef.current[orderRef.current[posRef.current]];
+      if (cur) {
+        const id = String(cur.id);
+        if (!progressRef.current.isSeen(id)) progressRef.current.markSeen(id);
+      }
+    }
+  }, [stopAudio]);
 
-  const handleDeckCycle = () => {
-    deckData.cycleDeck();
-  };
+  /* ── 섞기 ── */
+  const handleShuffle = useCallback(() => {
+    const o = orderRef.current;
+    if (!o.length) return;
+    const newOrder = shuffleArray(o);
+    const nextNav: NavState = { deck: deckRef.current, items: itemsRef.current, order: newOrder, pos: 0 };
+    navRef.current = nextNav;
+    orderRef.current = newOrder;
+    posRef.current = 0;
+    setNav(nextNav);
+    flippedRef.current = false;
+    setFlipped(false);
+    playTap();
+    showToast(t('shuffledToast'));
+  }, [showToast, t]);
 
-  const themeText = isDark ? t('menuThemeDark') : t('menuThemeLight');
-  const audioDetail = `${audio.status}${audio.lastSource ? ` · ${audio.lastSource}` : ''}`;
-  const quizText =
-    stats.lastQuizScore !== null
-      ? `${t('quizLabel')}: ${stats.lastQuizScore} / ${stats.lastQuizTotal ?? 10}`
-      : t('quizNotStarted');
+  /* ── 특정 표현으로 점프(연관 표현 · 지식맵 · 찾아보기) ── */
+  const jumpToExpression = useCallback(
+    (trackId: string, itemId: string, recordHistory = true) => {
+      if (recordHistory) pushHistory();
+      setMapOpen(false);
+      setBrowseOpen(false);
+      const tt: TrackId = trackId === 'ja' ? 'ja' : 'en';
+      if (tt !== deckRef.current) {
+        pendingJumpRef.current = { trackId: tt, id: String(itemId) };
+        playTap();
+        setDeck(tt);
+        return;
+      }
+      const items = itemsRef.current;
+      const idx = items.findIndex((it) => String(it.id) === String(itemId));
+      if (idx >= 0) {
+        const found = orderRef.current.indexOf(idx);
+        const p = found >= 0 ? found : 0;
+        const nextNav: NavState = { deck: deckRef.current, items, order: orderRef.current, pos: p };
+        navRef.current = nextNav;
+        posRef.current = p;
+        setNav(nextNav);
+        flippedRef.current = false;
+        setFlipped(false);
+      }
+      playTap();
+    },
+    [pushHistory, setDeck],
+  );
+
+  const handleJump = useCallback(
+    (trackId: TrackId, itemId: string) => {
+      jumpToExpression(trackId, itemId, true);
+    },
+    [jumpToExpression],
+  );
+
+  const handleBrowseSelect = useCallback(
+    (trackId: TrackId, itemId: string) => {
+      jumpToExpression(trackId, itemId, false);
+    },
+    [jumpToExpression],
+  );
+
+  const handleBackHistory = useCallback(() => {
+    const prev = historyRef.current;
+    if (!prev.length) return;
+    const entry = prev[prev.length - 1];
+    const next = prev.slice(0, -1);
+    historyRef.current = next;
+    setHistory(next);
+    jumpToExpression(entry.trackId, entry.id, false);
+  }, [jumpToExpression]);
+
+  /* ── 트랙 전환(EN ↔ JA) ── */
+  const handleSwitchDeck = useCallback(
+    (next: TrackId) => {
+      setMoreOpen(false);
+      if (next === deckRef.current) return;
+      stopAudio();
+      playTap();
+      setDeck(next);
+    },
+    [setDeck, stopAudio],
+  );
+
+  /* ── 더보기 메뉴 동작 ── */
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  const closeBrowse = useCallback(() => setBrowseOpen(false), []);
+  const closeQuiz = useCallback(() => setQuizOpen(false), []);
+  const closeMap = useCallback(() => setMapOpen(false), []);
+
+  const handleOpenSearch = useCallback(() => {
+    setBrowseOpen(true);
+  }, []);
+
+  const handleToggleLikedFilter = useCallback(() => {
+    setBrowseFilter((prev) => (prev === 'liked' ? 'all' : 'liked'));
+    setBrowseOpen(true);
+  }, []);
+
+  const handleOpenQuiz = useCallback(() => {
+    setMoreOpen(false);
+    setQuizOpen(true);
+  }, []);
+
+  const handleOpenKnowledgeMap = useCallback(() => {
+    setMoreOpen(false);
+    stopAudio();
+    setMapOpen(true);
+  }, [stopAudio]);
+
+  const handleShare = useCallback(async () => {
+    setMoreOpen(false);
+    const copied = await copyTextSafe(t('shareInvite'));
+    showToast(t(copied ? 'shareCopied' : 'shareFailed'));
+  }, [showToast, t]);
+
+  const handleToggleSound = useCallback(() => {
+    const next = !soundRef.current;
+    soundRef.current = next;
+    setSoundEnabled(next);
+    try {
+      localStorage.setItem(SOUND_KEY, next ? 'on' : 'off');
+    } catch {
+      /* 저장소 불가 → 세션만 */
+    }
+  }, []);
+
+  const handleResetSeen = useCallback(() => {
+    setMoreOpen(false);
+    progressRef.current.resetSeen();
+    const items = itemsRef.current;
+    const natural = Array.from({ length: items.length }, (_, i) => i);
+    const nextNav: NavState = { deck: deckRef.current, items, order: natural, pos: 0 };
+    navRef.current = nextNav;
+    orderRef.current = natural;
+    posRef.current = 0;
+    setNav(nextNav);
+    flippedRef.current = false;
+    setFlipped(false);
+    stopAudio();
+  }, [stopAudio]);
+
+  const handleClearCache = useCallback(() => {
+    setMoreOpen(false);
+    showToast(t('cacheClearToast'));
+    void (async () => {
+      try {
+        if (window.caches && typeof caches.keys === 'function') {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch {
+        /* Cache API 불가 무시 */
+      }
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch {
+        /* SW 불가 무시 */
+      }
+      let nextUrl = location.href;
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        nextUrl = u.toString();
+      } catch {
+        /* URL 파싱 불가 무시 */
+      }
+      window.setTimeout(() => {
+        location.replace(nextUrl);
+      }, 700);
+    })();
+  }, [showToast, t]);
+
+  const handlePlaceholder = useCallback(
+    (kind: 'review' | 'font' | 'pdf') => {
+      const label =
+        kind === 'review' ? t('menuReview') : kind === 'pdf' ? 'PDF' : lang === 'en' ? 'Font' : lang === 'ja' ? 'フォント' : '글씨체';
+      const suffix = lang === 'en' ? 'Connected in Step 4' : lang === 'ja' ? 'Step 4 で接続します' : 'Step 4에서 연결됩니다';
+      showToast(`${label} — ${suffix}`);
+    },
+    [lang, showToast, t],
+  );
+
+  const handlePlayFromMap = useCallback(
+    (item: ExpressionItem) => {
+      void playAudio(item, 'e');
+    },
+    [playAudio],
+  );
+
+  const keyboardActive = !moreOpen && !browseOpen && !quizOpen && !mapOpen;
 
   return (
-    <main className="de2">
-      <header className="de2-head">
-        <p className="de2-eyebrow">Step 2 · Vite + React + TypeScript</p>
-        <h1 className="de2-title">Daily Express</h1>
-        <p className="de2-sub">
-          {meta.flag} {deckLabel(lang, deck)} · {total} expressions
-        </p>
-      </header>
-
-      <div className="de2-bar" role="group" aria-label="settings">
-        <button id="deckToggleBtn" type="button" className="de2-btn de2-btn-accent" onClick={handleDeckCycle}>
-          {meta.flag} {meta.badge} <span aria-hidden="true">⇄</span>{' '}
-          {DECK_META[deck === 'en' ? 'ja' : 'en'].flag} {DECK_META[deck === 'en' ? 'ja' : 'en'].badge}
-        </button>
-        <button id="langCycleBtn" type="button" className="de2-btn" onClick={cycleLang}>
-          🌐 {LANG_META[lang].short} <span className="de2-next">→ {LANG_META[nextLang].short}</span>
-        </button>
-        <button id="themeToggleBtn" type="button" className="de2-btn" aria-pressed={isDark} onClick={toggleTheme}>
-          {themeText}
-        </button>
+    <>
+      <div className="bg-thumb-layer" aria-hidden="true" />
+      <div className="bg-glass-layer" aria-hidden="true" />
+      <div className="wrap">
+        <Header
+          lang={lang}
+          meta={meta}
+          itemCount={deckItems.length}
+          likedCount={stats.liked}
+          filterLikedActive={browseFilter === 'liked'}
+          onOpenSearch={handleOpenSearch}
+          onToggleLikedFilter={handleToggleLikedFilter}
+          moreOpen={moreOpen}
+          onToggleMore={() => setMoreOpen((prev) => !prev)}
+          moreMenu={
+            <MoreSheet
+              open={moreOpen}
+              onClose={closeMore}
+              lang={lang}
+              t={t}
+              isDark={isDark}
+              toggleTheme={toggleTheme}
+              setLang={setLang}
+              deck={deck}
+              itemCount={deckItems.length}
+              stats={stats}
+              trackToggle={
+                <TrackBar
+                  variant="fill"
+                  deck={deck}
+                  lang={lang}
+                  counts={counts}
+                  seenCount={stats.seen}
+                  onSwitchDeck={handleSwitchDeck}
+                />
+              }
+              soundEnabled={soundEnabled}
+              onToggleSound={handleToggleSound}
+              onOpenQuiz={handleOpenQuiz}
+              onOpenKnowledgeMap={handleOpenKnowledgeMap}
+              onShare={() => {
+                void handleShare();
+              }}
+              onResetSeen={handleResetSeen}
+              onClearCache={handleClearCache}
+              onPlaceholder={handlePlaceholder}
+            />
+          }
+        />
+        <FlashCard
+          lang={lang}
+          t={t}
+          deck={deck}
+          meta={meta}
+          items={deckItems}
+          allItems={allItems}
+          pos={safePos}
+          item={currentItem}
+          flipped={flipped}
+          historyLen={history.length}
+          onFlip={handleFlip}
+          onNavigate={navigate}
+          onShuffle={handleShuffle}
+          onBackHistory={handleBackHistory}
+          onJump={handleJump}
+          onToast={showToast}
+          progress={progress}
+          audio={audio}
+          keyboardActive={keyboardActive}
+          trackToggle={
+            <TrackBar
+              variant="compact"
+              deck={deck}
+              lang={lang}
+              counts={counts}
+              seenCount={stats.seen}
+              onSwitchDeck={handleSwitchDeck}
+            />
+          }
+        />
       </div>
 
-      <section className="de2-card" id="previewCard" aria-label="first expression preview">
-        <div className="de2-card-top">
-          <span className="de2-badge">
-            {meta.flag} {meta.badge} · {first ? first.id : '--'}
-          </span>
-          <span className="de2-badge-soft" id="deckCount">
-            {counts[deck]} / {total} · EN {counts.en} · JA {counts.ja}
-          </span>
-        </div>
+      <BrowseSheet
+        open={browseOpen}
+        onClose={closeBrowse}
+        lang={lang}
+        t={t}
+        allItems={allItems}
+        currentDeck={deck}
+        filter={browseFilter}
+        onFilterChange={setBrowseFilter}
+        likedIds={progress.likedIds}
+        onSelectResult={handleBrowseSelect}
+      />
 
-        {first ? (
-          <>
-            {first.r ? <p className="de2-reading">{first.r}</p> : null}
-            <h2 className="de2-expr" id="frontExpr">
-              {first.e}
-            </h2>
-
-            {flipped ? (
-              <div className="de2-detail" id="cardBack">
-                <p className="de2-ko">{first.k}</p>
-                <p className="de2-en">{first.m}</p>
-                <p className="de2-why">{first.w}</p>
-                <p className="de2-example">{first.x}</p>
-                <p className="de2-source">출처 · {first.source?.trim() || 'Daily Express · Core'}</p>
-              </div>
-            ) : null}
-
-            <div className="de2-actions">
-              <button id="cardFlipBtn" type="button" className="de2-btn" onClick={handleFlip}>
-                {flipLabel(lang, flipped)}
-              </button>
-              <button
-                id="speakExprBtn"
-                type="button"
-                className="de2-btn"
-                aria-pressed={exprActive}
-                onClick={() => audio.toggle(first, 'e')}
-              >
-                {audioButtonLabel(first, 'e', exprActive, t('dockListen'))}
-              </button>
-            </div>
-
-            {flipped ? (
-              <div className="de2-actions">
-                <button
-                  id="speakExampleBtn"
-                  type="button"
-                  className="de2-btn"
-                  aria-pressed={exActive}
-                  onClick={() => audio.toggle(first, 'ex')}
-                >
-                  {audioButtonLabel(first, 'ex', exActive, t('dockListen'))}
-                </button>
-              </div>
-            ) : null}
-
-            <div className="de2-actions">
-              <button
-                id="likeBtn"
-                type="button"
-                className="de2-btn"
-                aria-pressed={liked}
-                onClick={() => progress.toggleLike(first.id)}
-              >
-                {t('browseFilterLiked', { n: stats.liked })}
-              </button>
-              <button
-                id="knowBtn"
-                type="button"
-                className="de2-btn"
-                aria-pressed={known}
-                onClick={() => progress.toggleKnown(first.id)}
-              >
-                {t('markKnow')}
-              </button>
-              <span className="de2-btn de2-btn-static" id="seenBadge" data-seen={seen ? 'true' : 'false'}>
-                {seen ? '✓' : '○'} {t('seenUnit')} {stats.seen}
-              </span>
-            </div>
-          </>
-        ) : (
-          <p className="de2-hint">{loading ? 'Loading…' : t('emptyList')}</p>
-        )}
-      </section>
-
-      <div className="de2-stats" aria-label="study stats">
-        <span className="de2-stat">
-          <b id="statSeen">{stats.seen}</b> {t('seenUnit')}
-        </span>
-        <span className="de2-stat">
-          <b id="statKnown">{stats.known}</b> {t('knownUnit')}
-        </span>
-        <span className="de2-stat">
-          <b id="statDue">{stats.due}</b> {t('dueUnit')}
-        </span>
-        <span className="de2-stat" id="statQuiz">
-          {quizText}
-        </span>
-        <span className="de2-stat">
-          {t('reviewCurrentStreak')} <b id="statStreak">{stats.currentStreak}</b>
-        </span>
-        <span className="de2-stat" id="statToday">
-          today EN {stats.today.enSeen} · JA {stats.today.jaSeen} · {t('knownUnit')} {stats.today.known} ·{' '}
-          {t('quizLabel')} {stats.today.quiz}
-        </span>
-      </div>
-
-      {audio.error ? (
-        <p className="de2-error" id="audioError" role="alert">
-          {audio.error}
-        </p>
+      {mapOpen ? (
+        <KnowledgeMap3D
+          onClose={closeMap}
+          onJump={handleJump}
+          onPlayItem={handlePlayFromMap}
+          allItems={allItems}
+          currentDeck={deck}
+          seenIdsCurrent={progress.seenIds}
+          lang={lang}
+          t={t}
+        />
       ) : null}
 
-      <p className="de2-status" id="statusLine">
-        data {deckData.source}
-        {deckData.syncStatus !== 'idle' ? `/${deckData.syncStatus}` : ''} · i18n {i18n.source}
-        {i18n.status !== 'idle' ? `/${i18n.status}` : ''} v{i18n.version} · audio {audioDetail}
-        {audio.lastPath ? ` · ${audio.lastPath}` : ''}
-      </p>
-    </main>
+      <QuizSheet
+        open={quizOpen}
+        onClose={closeQuiz}
+        items={deckItems}
+        lang={lang}
+        t={t}
+        isSeen={progress.isSeen}
+        recordQuiz={progress.recordQuiz}
+      />
+
+      <ShareToast message={toast.message} show={toast.show} />
+    </>
   );
 }
