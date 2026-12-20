@@ -1,6 +1,6 @@
 ---
 name: add-multilingual-expressions
-description: 링크·이미지·문서·성경 구절에서 표현을 뽑아 data/expressions.json에 규격대로 추가하고, 교차 언어 유사도·신경망 MP3·validate_deck·build.py 내장 폴백(js/daily-express-fallback.js) 재생성·sw.js 버전 상향·390×844 검증·배포·대시보드 동기화까지 한 번에 끝내는 Daily Express 자료 추가 레시피.
+description: 링크·이미지·문서·성경 구절에서 표현을 뽑아 data/expressions.json에 규격대로 추가하고, 교차 언어 유사도·신경망 MP3·validate_deck·build.py 데이터 정본 점검·public/sw.js 버전 상향·Vite 빌드/390×844 검증·dev→main PR 배포·대시보드 동기화까지 한 번에 끝내는 React 19 + Vite 6 Daily Express 자료 추가 레시피.
 ---
 
 # add-multilingual-expressions — 다국어 표현 추가 파이프라인
@@ -9,8 +9,8 @@ description: 링크·이미지·문서·성경 구절에서 표현을 뽑아 dat
 **먼저 읽는다**: [`../../../AGENTS.md`](../../../AGENTS.md) §4(스키마)·§5(키)·§6(스크립트), [`../../rules/00-design-ui.md`](../../rules/00-design-ui.md), [`../../rules/01-deploy-and-verify.md`](../../rules/01-deploy-and-verify.md).
 
 **철칙**
-- 데이터 정본은 **`data/expressions.json` 하나뿐**이다. `eng_expressions.json`·`jap_expressions.json`·`js/daily-express-fallback.js`를 직접 고치지 않는다.
-- `js/daily-express-fallback.js`는 `build.py` 산출물이다(내장 `DATA`·`BROWSE_KEYWORDS`·`I18N_BUILTIN`). `index.html`·`css/daily-express.css`·`js/daily-express-app.js`·`js/daily-express-ui-init.js`는 UI·로직 소스다.
+- 데이터 정본은 **`data/expressions.json` 하나뿐**이다. `eng_expressions.json`·`jap_expressions.json`을 직접 고치지 않는다.
+- React + Vite(2026-12-20 Step 5) 앱은 이 정본을 빌드에서 직접 번들·`?url` 로 읽는다(`src/hooks/useDeckData.ts`). 바닐라 시절의 `js/daily-express-fallback.js` 내장 폴백은 삭제됐고, `build.py`는 데이터 정본 점검기로만 남았다(파일 미생성). 앱 소스는 `index.html`·`src/**`·`public/sw.js`.
 - `cosSimilarity`는 손으로 쓰지 않는다(스크립트가 전체 재계산).
 - 검증 스크립트/임시 파일은 저장소 밖에 둔다.
 
@@ -108,10 +108,11 @@ python3 scripts/sync_after_add.py
 | 2/4 | `generate_audio.py --deck en` | 신규 영어 표현(`-e.mp3`)·예문(`-ex.mp3`) **증분** 생성 | `Ready 282 MP3 files…` (신규만 생성, 기존 파일 >1KB는 건너뜀) |
 | 2/4 | `generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 | `Ready 600 MP3 files…` |
 | 3/4 | `scripts/validate_deck.py` | §4 7개 규칙 검사 | `OK [en] … 0건` / `OK [ja] … 0건` |
-| 4/4 | `build.py` | `js/daily-express-fallback.js` 재생성 | `Generated …/js/daily-express-fallback.js successfully!` |
+| 4/4 | `build.py` | 데이터 정본 점검(파일 미생성 — Vite 가 `data/` JSON 을 직접 번들) | `OK build.py data check: data/expressions.json … items … · MP3 … — Vite bundles data/ directly (no fallback JS to regenerate)` |
 
 - 사전 조건: `pip install edge-tts` + 인터넷(Edge TTS). 네트워크 실패로 특정 MP3가 안 만들어지면 `validate_deck.py`가 누락을 잡는다 → 해당 항목만 `.mp3`를 지우거나 다시 실행.
 - 단계별로 따로 돌려도 된다: `python3 scripts/cosSimilarityCalcAndApply.py` → `python3 generate_audio.py --deck en` → `--deck ja` → `python3 scripts/validate_deck.py` → `python3 build.py`.
+- **빌드 확인(Node 22)**: `npm ci` → `npm run typecheck` → `npm run build` → `dist/` 에 새 `data/expressions.json` 이 복사되고 `assets/expressions-<hash>.json` 해시가 바뀌었는지 확인한다. (MP3 890개 기준이면 추가분만큼 늘어난다.)
 - **Firebase 동기화(선택 · 2026-12-19~)**: 인증(`gcloud auth application-default login` 또는 `--credentials`)과 `pip install google-cloud-storage google-cloud-firestore`가 준비된 기기면 `sync_after_add.py` 5/5가 `scripts/sync_firebase_data.py`(Firestore `expressions`)와 `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵)를 실행한다. 준비되지 않았으면 건너뛰고 안내만 출력한다. 수동 실행: `python3 scripts/sync_firebase_data.py` · `python3 scripts/sync_firebase_media.py` (둘 다 `--dry-run` 지원).
 - `keywords` 타입·문법 오류가 나면 `validate_deck.py` 출력의 `[track:id]`를 보고 데이터를 고친 뒤 3/4·4/4만 다시 돌린다.
 - **표현 수·MP3 수 확인**(보고·대시보드용):
@@ -124,21 +125,21 @@ python3 scripts/sync_after_add.py
   PY
   ```
 
-## 5. `sw.js` 캐시 버전 상향
+## 5. `public/sw.js` 캐시 버전 상향
 
 ```bash
-grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v25
+grep -n "CACHE_NAME" public/sw.js      # 현재 daily-express-sw-v26
 ```
-- 캐시 대상(`index.html`, `css/*.css`, `js/*.js`, `data/expressions.json`, `assets/*.js`, `manifest.webmanifest`, 아이콘, OG) 중 내용이 바뀐 파일이 하나라도 있으면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v25`).
-- 데이터 추가 배포에서는 `js/daily-express-fallback.js`가 재생성되고 `data/expressions.json`이 바뀌므로 **원칙적으로 매번 올린다**.
-- 새 정적 자산(새 JS·OG 등)을 추가했다면 `CORE_ASSETS`에도 추가한다. MP3는 `CORE_ASSETS`에 넣지 않는다(런타임 cache-first 자동 캐시).
+- 캐시 대상(`index.html`, `data/expressions.json`, `data/daily-english-express_i18n.json`, `public/` 자산, `manifest.webmanifest`, 아이콘, OG)이나 Vite 번들 내용이 바뀌면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v26` → `v27`).
+- 데이터 추가 배포에서는 `data/expressions.json`이 바뀌고 Vite 번들 해시가 바뀌므로 **원칙적으로 매번 올린다**.
+- 새 정적 자산(새 JS·OG 등)을 추가했다면 `CORE_ASSETS`에도 추가한다(파일은 `public/` 또는 closeBundle 복사 대상 `audio/`·`data/`·`assets/`에). MP3는 `CORE_ASSETS`에 넣지 않는다(런타임 cache-first 자동 캐시).
 
 ## 6. 로컬 검증 → 배포 → 라이브 검증
 
-1. `python3 -m http.server 8000` → [`../verify-mobile-390/SKILL.md`](../verify-mobile-390/SKILL.md)의 스크립트 실행. 신규 표현 카드의 앞/뒤·출처·MP3·유사 표현·넘침 0px·콘솔 에러 0건을 확인한다.
-2. 변경 파일을 `main`에 커밋·푸시한다: `data/expressions.json`, 신규 `audio/**` MP3, `js/daily-express-fallback.js`, `sw.js`, `build.py`/`scripts/*`(바뀐 경우), 문서. GitHub 웹 업로드 시 100파일 제한 → 신규 MP3가 많으면 배치 분할.
-3. `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/main/<path>` HTTP 200 + MD5 일치(특히 `index.html`, `css/daily-express.css`, `js/daily-express-*.js`, `data/expressions.json`, `sw.js`, 표본 MP3), 라이브 URL HTTP 200 + `sw.js` 첫 줄의 새 `CACHE_NAME` 확인.
-4. 라이브 URL로 verify 스크립트 재실행(신규 카드 보임·콘솔 에러 0).
+1. `npm run build` → `npm run preview -- --host 127.0.0.1 --port 4175` → [`../verify-mobile-390/SKILL.md`](../verify-mobile-390/SKILL.md)의 스크립트 실행(`http://127.0.0.1:4175/DailyEnglishExpress/`). 신규 표현 카드의 앞/뒤·출처·MP3·유사 표현·넘침 0px·로컬 404 0·콘솔 에러 0건·SW `daily-express-sw-v26+` 를 확인한다.
+2. 변경 파일을 `dev` 브랜치에 커밋·푸시한다(셸 push 403 시 GitHub 웹 `/upload/dev`·`/delete/dev`): `data/expressions.json`, 신규 `audio/**` MP3, `public/sw.js`, `build.py`/`scripts/*`(바뀐 경우), 문서. GitHub 웹 업로드 시 100파일 제한 → 신규 MP3가 많으면 배치 분할. `dev → main` PR 생성(머지 금지 — 소유자), `CI · Vite + React + TS` success 확인.
+3. `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/dev/<path>`(PR) / `main/<path>`(머지 후) HTTP 200 + MD5 일치(특히 `index.html`, `data/expressions.json`, `public/sw.js`, 표본 MP3), 라이브 URL HTTP 200 + `sw.js` 첫 줄의 새 `CACHE_NAME` 확인.
+4. 소유자 머지 후 `Deploy to GitHub Pages`(deploy-pages.yml) 성공 → 라이브 URL로 verify 스크립트 재실행(신규 카드 보임·콘솔 에러 0).
 
 ## 7. 대시보드 동기화
 
@@ -165,13 +166,14 @@ grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v25
 - [ ] validate_deck.py → en/ja 모두 OK 0건
 - [ ] 신규 MP3 파일 수 = 신규 항목 수 × 2 (트랙별 디렉터리 확인), 파일 크기 > 1KB
 - [ ] 표현 수·MP3 수를 실제 파일에서 세어 기록
-- [ ] sw.js CACHE_NAME을 v25+로 상향 (CORE_ASSETS에 새 정적 자산 반영)
+- [ ] public/sw.js CACHE_NAME을 v26+으로 상향 (CORE_ASSETS에 새 정적 자산 반영)
 - [ ] Firebase 반영 시: sync_firebase_data.py · sync_firebase_media.py 완료(인증 없으면 건너뜀을 보고)
 
 [검증·배포]
 - [ ] 로컬 390×844: 신규 카드 앞/뒤·출처·MP3·넘침 0·콘솔 에러 0
-- [ ] main 커밋·푸시 (100파일 초과 시 배치) + 커밋 해시 기록
-- [ ] raw HTTP 200 + MD5 일치 (index.html·css·js·expressions.json·sw.js·표본 MP3)
+- [ ] dev 커밋·푸시 (100파일 초과 시 배치) + 커밋 해시 기록 → dev → main PR → CI success (머지는 소유자)
+- [ ] npm ci → typecheck → build → vite preview 390×844 통과
+- [ ] raw HTTP 200 + MD5 일치 (index.html·src·public/sw.js·expressions.json·표본 MP3)
 - [ ] 라이브 HTTP 200 + Playwright 390×844 + sw.js 새 CACHE_NAME 확인
 - [ ] 대시보드 dashboard.json 동기화 → validate_tokens 0건 → 재배포
 - [ ] 소유자 메뉴(Settings/Environments/Pages 등)를 한 번도 열지 않았다
@@ -183,8 +185,8 @@ grep -n "CACHE_NAME" sw.js      # 현재 daily-express-sw-v25
 
 UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 처리한다(`00-design-ui.md` §10 · `AGENTS.md` §3.5):
 
-1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `js/daily-express-app.js`에서 `t('key')`로 참조한다.
+1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `src/**/*.tsx` 에서 `useRtdbI18n(lang)` 의 `t('key')` 로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
-3. `python3 build.py`(`js/daily-express-fallback.js` 내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
-4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v25`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+3. `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0) · `python3 build.py` 데이터 점검(React 는 JSON 을 번들 import 하므로 내장 `I18N_BUILTIN` 없음).
+4. `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v26`) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.

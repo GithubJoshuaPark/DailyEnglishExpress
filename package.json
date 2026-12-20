@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Daily Express — Step 1 Vite + React + TypeScript skeleton (the live GitHub Pages app stays on the vanilla index.html until Step 5)",
+  "description": "Daily Express — multilingual everyday expressions flashcards (React 19 + Vite 6 + TypeScript 5.7)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

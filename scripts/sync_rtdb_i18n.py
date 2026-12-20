@@ -22,7 +22,7 @@ Admin SDK 서비스 계정(REST PUT)으로 올리고, 공개 REST GET 으로 읽
 
 플래그:
     --embed      data 정본 JSON 을 HTML/JS 안의 내장 사본(`const I18N_BUILTIN = {...};`)에 다시 심는다
-                 (Dashboard 는 js/dashboard-app.js · Daily Express 는 js/daily-express-fallback.js = build.py 산출물 — python3 build.py 실행 권장)
+                 (현재 대상은 세 줄 일기 js/tld-i18n-boot.js — Daily Express · Dashboard 는 Vite 번들 import 라 내장 사본 없음)
     --validate   validate_i18n.py 의 전체 검증(스키마·언어 정합성·placeholder·HTML/JS 참조)을 먼저 통과한 경우에만 진행
     --bump       내용이 RTDB 와 달라졌으면 version +1 · updatedAt(현재 KST) 자동 갱신 후 로컬 JSON 저장
     --diff       로컬 JSON vs RTDB `/i18n/{projectId}` 차이 출력 (같으면 exit 0, 다르면 exit 1)
