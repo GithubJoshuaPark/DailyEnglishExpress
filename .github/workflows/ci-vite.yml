@@ -1,8 +1,8 @@
 name: CI · Vite + React + TS
 
 # dev 푸시와 main 대상 PR마다 타입체크(tsc --noEmit)와 Vite 프로덕션 빌드를 실제로 검증한다.
-# Step 1~4는 저장소에 package-lock.json 이 없으므로 npm install 을 사용한다(Step 5에서 package-lock.json 커밋 후 npm ci 전환 예정).
-# 이 워크플로우는 검증만 한다 — dist/ 를 배포하거나 GitHub Pages 설정을 바꾸지 않는다.
+# package-lock.json 을 커밋해 두었으므로 npm ci 로 설치한다(Step 5부터).
+# 이 워크플로우는 검증만 한다 — 배포는 .github/workflows/deploy-pages.yml 이 맡는다.
 
 on:
   push:
@@ -30,9 +30,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Install dependencies (npm install)
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies (npm ci)
+        run: npm ci --no-audit --no-fund
 
       - name: Typecheck (tsc --noEmit)
         run: npm run typecheck
@@ -43,6 +44,15 @@ jobs:
       - name: Verify dist output
         run: |
           test -d dist
-          test -f dist/index.vite.html
+          test -f dist/index.html
+          test -f dist/sw.js
+          test -d dist/audio
+          test -f dist/data/expressions.json
+          test -f dist/data/daily-english-express_i18n.json
+          src_mp3=$(find audio -name '*.mp3' | wc -l)
+          dist_mp3=$(find dist/audio -name '*.mp3' | wc -l)
+          test "$src_mp3" -gt 0
+          test "$dist_mp3" -eq "$src_mp3"
+          echo "dist/audio MP3 $dist_mp3 (source $src_mp3)"
           ls -la dist
           ls -la dist/assets
