@@ -1,6 +1,6 @@
 # Daily Express — Multilingual Everyday Expressions
 
-### 영어 141개 · 일본어 300개, 총 441개 실전 표현 플래시카드 (신경망 MP3 882개)
+### 영어 143개 · 일본어 302개, 총 445개 실전 표현 플래시카드 (신경망 MP3 890개)
 
 매일 1분, 한·영·일 핵심 표현을 카드 한 장으로 익히는 설치형(PWA) 웹앱입니다. 플래시카드 → 10문항 퀴즈 → 오답 복습 → 찾아보기 → 3D 지식맵 → 학습 회고 순으로 학습하며, 표현마다 원어민 신경망 음성(MP3)을 제공합니다.
 
@@ -8,7 +8,7 @@
 - **저장소**: https://github.com/GithubJoshuaPark/DailyEnglishExpress
 - **라이선스**: MIT (`LICENSE`)
 
-> 수치 기준: 2026-12-19 · `data/expressions.json` 441항목(EN 141 · JA 300) · MP3 882개(EN 282 · JA 600) · Service Worker `daily-express-sw-v23`
+> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker `daily-express-sw-v25`
 
 ---
 
@@ -23,7 +23,7 @@
 - **더보기(`···`)**: 학습 언어(Deck), 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 글자 크기(`PickleFontSize`), UI 언어, 공유, 종이 소리, PDF, 본 기록 초기화, `🧹 로컬캐시 초기화`(학습 기록·설정은 보존하고 캐시·SW만 정리).
 - **PWA**: 홈 화면 아이콘 4종, iOS 네이티브 스플래시 12종 + 앱 내 2단 스플래시, 오프라인 Service Worker, 390px 모바일 우선, 더블 탭 확대 방지.
 - **Firebase 캐시 고도화(2026-12-19)**: MP3는 IndexedDB `de_audio_cache_v1`(store `audio` · keyPath `path`)에 영구 캐시하고, 미스 시 **Firebase Storage → GitHub Pages `./audio` 폴백**으로 받는다. 표현 데이터는 `localStorage` `de_expressions_cache_v1` → **Firestore `expressions`**(meta 1회 비교 · 변경 시 `track_en`/`track_ja`) → `data/expressions.json` → 내장 `DATA` 순으로 읽는다. 
-- **UI i18n (2026-12-19)**: UI 문구 정본은 `data/daily-english-express_i18n.json`(ko/en/ja 151키)이고 `assets/rtdb-i18n.js`가 ① 기기 `localStorage` 캐시(`daily-english-express_i18n_v1`) 동기 로드 → ② Firebase RTDB `/i18n/daily-english-express` 버전 비교 후 최신 strings → ③ `./data/daily-english-express_i18n.json` 정적 폴백 → ④ `build.py` 내장 `I18N_BUILTIN` 순으로 적용한다. RTDB는 공개 읽기 전용이며 `scripts/sync_rtdb_i18n.py --bump --deploy --verify`로만 올린다(`scripts/validate_i18n.py`로 검증).
+- **UI i18n (2026-12-19)**: UI 문구 정본은 `data/daily-english-express_i18n.json`(ko/en/ja 151키)이고 `assets/rtdb-i18n.js`가 ① 기기 `localStorage` 캐시(`daily-english-express_i18n_v1`) 동기 로드 → ② Firebase RTDB `/i18n/daily-english-express` 버전 비교 후 최신 strings → ③ `./data/daily-english-express_i18n.json` 정적 폴백 → ④ `js/daily-express-fallback.js` 내장 `I18N_BUILTIN`(`build.py` 생성) 순으로 적용한다. RTDB는 공개 읽기 전용이며 `scripts/sync_rtdb_i18n.py --bump --deploy --verify`로만 올린다(`scripts/validate_i18n.py`로 검증).
 - **Firebase 동기화 스크립트**: `scripts/sync_firebase_data.py`(Firestore `expressions`) · `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵) — 둘 다 `--dry-run` 지원, 인증은 `gcloud auth application-default login` 또는 `--credentials` 서비스 계정 JSON.
 
 ---
@@ -37,8 +37,9 @@ flowchart LR
     S1 --> S2[generate_audio.py --deck en/ja]
     S2 --> S3[validate_deck.py]
     S3 --> S4[build.py]
-    S4 --> H[index.html]
+    S4 --> F[js/daily-express-fallback.js]
   end
+  H[index.html + css/daily-express.css + js/daily-express-app.js + js/daily-express-ui-init.js] --> F
   H -->|localStorage 캐시 → Firestore → fetch no-cache| J
   J -->|localStorage 캐시 de_expressions_cache_v1| R[브라우저 런타임]
   S2 --> A[audio/**/*.mp3]
@@ -50,8 +51,8 @@ flowchart LR
 ```
 
 - **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
-- **`index.html`은 `build.py`가 만드는 산출물**입니다. UI·로직은 `build.py`를 고치고 `python3 build.py`로 재생성합니다.
-- `sw.js`(`daily-express-sw-v23`): HTML·JSON은 Network-First, MP3·아이콘·정적 자산은 Cache-First. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않는다.
+- **HTML/CSS/JS 분리 구조(2026-12-20)**: `index.html`(순수 마크업) · `css/daily-express.css` · `js/daily-express-app.js` · `js/daily-express-ui-init.js`가 UI·로직 소스입니다. `js/daily-express-fallback.js`(내장 `DATA`·`BROWSE_KEYWORDS`·`I18N_BUILTIN`)만 `build.py`가 `data/` 정본에서 생성하며, `python3 build.py`는 이 파일만 다시 쓰고 `index.html`을 덮어쓰지 않습니다.
+- `sw.js`(`daily-express-sw-v25`): HTML·JSON은 Network-First, MP3·아이콘·정적 자산(CSS·JS 포함)은 Cache-First. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않는다.
 - 오디오 재생 순서: IndexedDB `de_audio_cache_v1` 히트 → Firebase Storage → GitHub `./audio` 폴백. (자세한 구조·스키마는 `AGENTS.md` §3.1·§6.4b)
 - 데이터 스키마·DOM ID·`localStorage` 키·캐싱 전략 전체는 [`AGENTS.md`](AGENTS.md)가 정본입니다.
 
@@ -61,17 +62,23 @@ flowchart LR
 
 ```text
 DailyEnglishExpress/                  (로컬 폴더: english-expressions-practice/)
-├── index.html                        # build.py 산출물 (직접 편집 금지)
-├── build.py                          # UI·로직 정본 템플릿
-├── sw.js                             # Service Worker (daily-express-sw-v23)
+├── index.html                        # 순수 HTML 마크업 (head FOUC 스크립트 + css link + 하단 script 조립)
+├── css/
+│   └── daily-express.css             # ★ 스타일시트 (인라인 <style> 전체 분리)
+├── js/
+│   ├── daily-express-fallback.js     # build.py 생성 — 내장 DATA·BROWSE_KEYWORDS·I18N_BUILTIN (직접 편집 금지)
+│   ├── daily-express-app.js          # ★ 메인 앱 스크립트 (상태·카드·퀴즈·지식맵·PDF·로더·initApp)
+│   └── daily-express-ui-init.js      # ★ 초기화 (스플래시 타이머·PickleFontSize·PrjBtnStyle·SW 등록·FontSelect)
+├── build.py                          # 내장 폴백 생성기 — data 정본 → js/daily-express-fallback.js
+├── sw.js                             # Service Worker (daily-express-sw-v25)
 ├── manifest.webmanifest              # PWA 매니페스트
 ├── generate_audio.py                 # edge-tts 신경망 MP3 생성 (--deck en|ja)
 ├── data/
-│   ├── expressions.json              # ★ 통합 표현 데이터 (441항목)
+│   ├── expressions.json              # ★ 통합 표현 데이터 (445항목)
 │   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · ko/en/ja 151키)
 │   ├── eng_expressions.json          # (레거시) 영어 원본
 │   └── jap_expressions.json          # (레거시) 일본어 원본
-├── audio/                            # 영어 282 MP3 + ja/ 일본어 600 MP3
+├── audio/                            # 영어 286 MP3 + ja/ 일본어 604 MP3
 ├── assets/
 │   ├── og-thumbnail.png              # 1200x630 OG 썸네일
 │   ├── font-select.js / font-size-toggle.js / lang-cycle-toggle.js / prj-btn-style.js
@@ -83,7 +90,7 @@ DailyEnglishExpress/                  (로컬 폴더: english-expressions-practi
 │   ├── cosSimilarityCalcAndApply.py  # 교차 언어 코사인 유사도 Top-5
 │   ├── sync_after_add.py             # 자료 추가 후 4단계 일괄 파이프라인 + 선택 Firebase 동기화
 │   ├── sync_firebase_data.py         # data/expressions.json → Firestore expressions
-│   ├── sync_firebase_media.py        # audio/ 882 MP3 → Firebase Storage
+│   ├── sync_firebase_media.py        # audio/ 890 MP3 → Firebase Storage
 │   ├── validate_deck.py              # 덱·출처·토큰·MP3 검증
 │   ├── validate_i18n.py              # i18n 스키마·언어 정합성·placeholder·참조·내장 사본 검증
 │   ├── sync_rtdb_i18n.py             # data/*_i18n.json → RTDB /i18n/{projectId} (--bump·--diff·--deploy·--verify)
@@ -103,7 +110,7 @@ cd DailyEnglishExpress
 # 1) 기본 검증
 python3 scripts/validate_deck.py
 
-# 2) UI/로직 수정 후 재빌드
+# 2) 데이터·i18n 정본을 고쳤다면 내장 폴백 재생성 (UI/로직은 css/·js/ 소스를 직접 편집)
 python3 build.py
 
 # 3) 표현 추가 후 전체 후처리 (유사도 → MP3 → 검증 → 빌드)
@@ -116,7 +123,7 @@ python3 -m http.server 8000
 # 5) Firebase 동기화(선택 · google-cloud-storage·google-cloud-firestore + 인증 필요)
 pip install google-cloud-storage google-cloud-firestore
 python3 scripts/sync_firebase_data.py --dry-run   # 문서 크기 확인 → --dry-run 빼고 실제 적재
-python3 scripts/sync_firebase_media.py --dry-run  # 882 MP3 계획 확인 → --dry-run 빼고 업로드(MD5 중복 스킵)
+python3 scripts/sync_firebase_media.py --dry-run  # 890 MP3 계획 확인 → --dry-run 빼고 업로드(MD5 중복 스킵)
 ```
 
 - **자료 추가 절차**: `.agents/skills/add-multilingual-expressions/SKILL.md`

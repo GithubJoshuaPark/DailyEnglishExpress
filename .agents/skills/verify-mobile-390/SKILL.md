@@ -5,7 +5,7 @@ description: Daily Express를 390×844 모바일 뷰포트에서 Playwright로 �
 
 # verify-mobile-390 — 390×844 실화면 검증 레시피 (Daily Express)
 
-**언제**: `build.py`·데이터·`sw.js`를 고친 직후(로컬), `main`에 올린 직후(라이브). 디자인 불변식은 [`../../rules/00-design-ui.md`](../../rules/00-design-ui.md), 배포 규칙은 [`../../rules/01-deploy-and-verify.md`](../../rules/01-deploy-and-verify.md), DOM·키 사실은 [`../../../AGENTS.md`](../../../AGENTS.md).
+**언제**: `index.html`·`css/`·`js/`·데이터·`sw.js`를 고친 직후(로컬), `main`에 올린 직후(라이브). 디자인 불변식은 [`../../rules/00-design-ui.md`](../../rules/00-design-ui.md), 배포 규칙은 [`../../rules/01-deploy-and-verify.md`](../../rules/01-deploy-and-verify.md), DOM·키 사실은 [`../../../AGENTS.md`](../../../AGENTS.md).
 
 **절대 규칙**: 검증 스크립트와 스크린샷은 저장소 **밖** 임시 폴더(`/tmp/verify390-dee/…`)에 만들고 **커밋하지 않는다**.
 
@@ -23,7 +23,7 @@ python3 -m playwright install chromium        # 최초 1회
 
 ```bash
 cd <repo-root>
-python3 build.py                 # index.html 재생성 (build.py를 고쳤다면 필수)
+python3 build.py                 # js/daily-express-fallback.js 재생성 (데이터·i18n 정본을 바꿨다면 필수)
 python3 scripts/validate_deck.py # 데이터 0건 확인 (선택이지만 빠르다)
 python3 -m http.server 8000      # → http://localhost:8000/
 ```
@@ -199,13 +199,13 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 16 | 스크린샷 | 라이트 앞·뒤, 다크, 더보기, 지식맵, 회고, 글씨체 시트 저장 후 눈으로 확인 |
 | 17 | 오디오 IDB 캐시(Step 1) | `window.DeFirebaseMedia` 로드, `resolve('audio/01-e.mp3')` → IndexedDB `de_audio_cache_v1` store `audio`(keyPath `path`)에 Blob 저장. `resetMemoryCache()` 후 재호출 시 `source:'indexeddb'`·네트워크 요청 0건. 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치 |
 | 18 | Storage→GitHub 폴백(Step 1) | 미스 시 요청 순서가 `firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2Faudio%2F…?alt=media` → `./audio/…` (Storage 404/오류 시 GitHub 200 → IDB에 `source:'github'` 저장). Storage를 route fulfill 200으로 모의하면 `source:'storage'`로 저장. 둘 다 실패 시 null → TTS |
-| 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·441개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 141) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
-| 20 | SW 외부 요청 제외 · 캐시 버전 | `caches.keys()`에 `daily-express-sw-v23`만, `CORE_ASSETS`에 `firebase-media-cache.js`·`firebase-data-cache.js` 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
+| 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·445개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 143) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
+| 20 | SW 외부 요청 제외 · 캐시 버전 | `caches.keys()`에 `daily-express-sw-v25`만, `CORE_ASSETS`에 `firebase-media-cache.js`·`firebase-data-cache.js`·`css/daily-express.css`·`js/daily-express-*.js` 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
 
 ## 4. 배포 후 라이브 검증
 
 1. 같은 스크립트에 라이브 URL을 넘긴다. `sw.js`가 network-first(HTML·JSON)이므로 새 버전이 바로 와야 하지만, 기존 방문 컨텍스트에는 옛 캐시가 남을 수 있다 — 새 컨텍스트(스크립트의 `new_context`)로 여는 것으로 충분하다.
-2. `sw.js`가 `daily-express-sw-v23`에서 올라갔는지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
+2. `sw.js`가 `daily-express-sw-v25`에서 올라갔는지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
 3. 응답 HTML MD5를 로컬 `index.html`과 비교한다(→ `../../rules/01-deploy-and-verify.md` E).
 4. 신규 MP3가 있다면 표본 2~3개를 `curl -sI`로 200 확인한다.
 
@@ -223,8 +223,8 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 
 UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 처리한다(`00-design-ui.md` §10 · `AGENTS.md` §3.5):
 
-1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `build.py`에서 `t('key')`로 참조한다.
+1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `js/daily-express-app.js`에서 `t('key')`로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
-3. `python3 build.py`(내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
-4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v23`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+3. `python3 build.py`(`js/daily-express-fallback.js` 내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
+4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v25`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.

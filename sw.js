@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-express-sw-v24';
+const CACHE_NAME = 'daily-express-sw-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,10 @@ const CORE_ASSETS = [
   './assets/firebase-media-cache.js',
   './assets/firebase-data-cache.js',
   './assets/rtdb-i18n.js',
+  './css/daily-express.css',
+  './js/daily-express-fallback.js',
+  './js/daily-express-app.js',
+  './js/daily-express-ui-init.js',
   './assets/og-thumbnail.png',
   './data/expressions.json',
   './data/daily-english-express_i18n.json',
