@@ -12,9 +12,9 @@ import { playTap } from '../utils/sound';
 
 /**
  * 더보기 메뉴 — 라이브 `index.html` `#moreMenu` 드롭다운 · `setLanguage()` · `loadSoundSetting()` 이식.
- *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(Step 4 연결 예정)
- *   · 글씨체/글자 크기(Step 4 연결 예정 슬롯) · 테마 · UI 언어 한/En/日 · 공유
- *   · 종이 소리 · PDF(Step 4 연결 예정) · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
+ *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(ReviewSheet)
+ *   · 글씨체(FontSelectModal) · 글자 크기(FontSizeToggle 슬롯) · 테마 · UI 언어 한/En/日 · 공유
+ *   · 종이 소리 · PDF 내보내기 · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
  */
 
 export interface MoreSheetProps {
@@ -34,11 +34,16 @@ export interface MoreSheetProps {
   onToggleSound: () => void;
   onOpenQuiz: () => void;
   onOpenKnowledgeMap: () => void;
+  onOpenReview: () => void;
+  /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) */
+  fontName: string;
+  onOpenFontSelect: () => void;
+  /** `#menuFontSizeSlot` 에 들어가는 글자 크기 토글(FontSizeToggle) */
+  fontSizeToggle: ReactNode;
   onShare: () => void;
   onResetSeen: () => void;
   onClearCache: () => void;
-  /** Step 4에서 이어질 항목(연간 회고 · 글씨체 · PDF)의 임시 안내 */
-  onPlaceholder: (kind: 'review' | 'font' | 'pdf') => void;
+  onDownloadPdf: () => void;
 }
 
 const UI_LANGS: UiLang[] = ['ko', 'en', 'ja'];
@@ -75,10 +80,14 @@ export function MoreSheet({
   onToggleSound,
   onOpenQuiz,
   onOpenKnowledgeMap,
+  onOpenReview,
+  fontName,
+  onOpenFontSelect,
+  fontSizeToggle,
   onShare,
   onResetSeen,
   onClearCache,
-  onPlaceholder,
+  onDownloadPdf,
 }: MoreSheetProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -147,7 +156,7 @@ export function MoreSheet({
         type="button"
         className="menu-item"
         id="menuReview"
-        onClick={closeThen(() => onPlaceholder('review'))}
+        onClick={closeThen(onOpenReview)}
       >
         <span id="menuReviewLabel">{t('menuReview')}</span>
       </button>
@@ -155,12 +164,12 @@ export function MoreSheet({
         type="button"
         className="menu-item"
         id="menuFontSelect"
-        onClick={() => onPlaceholder('font')}
+        onClick={onOpenFontSelect}
       >
         <span>
           ✍️ 글씨체 ·{' '}
           <strong id="menuFontCurrent" style={{ color: 'var(--accent)' }}>
-            개구쟁이
+            {fontName}
           </strong>
         </span>
       </button>
@@ -187,7 +196,9 @@ export function MoreSheet({
         <span className="menu-ctl-label" id="menuFontSizeLabel">
           {t('menuFontSizeLabel')}
         </span>
-        <div className="menu-ctl-slot" id="menuFontSizeSlot" />
+        <div className="menu-ctl-slot" id="menuFontSizeSlot">
+          {fontSizeToggle}
+        </div>
       </div>
 
       <div className="menu-ctl-row">
@@ -244,7 +255,7 @@ export function MoreSheet({
         type="button"
         className="menu-item"
         id="downloadPdf"
-        onClick={closeThen(() => onPlaceholder('pdf'))}
+        onClick={closeThen(onDownloadPdf)}
       >
         <span>{t('downloadPdf')}</span>
       </button>

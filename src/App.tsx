@@ -1,37 +1,46 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowseSheet } from './components/BrowseSheet';
 import { FlashCard } from './components/FlashCard';
+import { FontSelectModal } from './components/FontSelectModal';
+import { FontSizeBadge, FontSizeToggle } from './components/FontSizeToggle';
 import { Header } from './components/Header';
 import { KnowledgeMap3D } from './components/KnowledgeMap3D';
 import { MoreSheet } from './components/MoreSheet';
+import { PwaSplash } from './components/PwaSplash';
 import { QuizSheet } from './components/QuizSheet';
+import { ReviewSheet } from './components/ReviewSheet';
 import { ShareToast } from './components/ShareToast';
 import { TrackBar } from './components/TrackBar';
 import { STORAGE_KEYS } from './config/decks';
 import {
   useAudioPlayer,
   useDeckData,
+  useFontSelect,
+  useFontSize,
   useLangCycle,
   useProgress,
+  usePrjBtnStyle,
   useRtdbI18n,
   useTheme,
 } from './hooks';
 import type { ExpressionItem, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
 import { priorityOrder, shuffleArray } from './utils/deckHelpers';
+import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
 import { playPageTurn, playTap, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
 
 /**
- * Daily Express — Step 3 (2026-12-20)
+ * Daily Express — Step 4 (2026-12-20)
  *
- *  라이브 `index.html` + `js/daily-express-app.js` 의 UI 전체를 React 컴포넌트로 분할 이관하고
- *  Step 2의 핵심 훅 6종(useTheme · useLangCycle · useRtdbI18n · useDeckData · useAudioPlayer · useProgress)과
- *  완전히 연결한 앱이다. 라이브 파일(index.html · css/ · js/ · sw.js · build.py)은 Step 5까지 그대로 보존한다.
+ *  Step 3의 React 이관 위에 글씨체(FontSelect) · 글자 크기(PickleFontSize) · 유리 버튼(PrjBtnStyle) ·
+ *  학습 회고/연간 회고 카드(ReviewSheet) · A4 PDF 내보내기 · PWA 2단 스플래시(PwaSplash)를 연결한 앱이다.
+ *  라이브 파일(index.html · css/ · js/ · sw.js)은 Step 5까지 그대로 보존한다.
  *
- *  컴포넌트: Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
+ *  컴포넌트: PwaSplash · Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
  *            BrowseSheet(단어장 검색 바텀시트) · KnowledgeMap3D(3D 지식맵 Canvas) ·
- *            QuizSheet(4지선다 퀴즈) · MoreSheet(더보기 설정·통계) · ShareToast(공유/복사 토스트)
+ *            QuizSheet(4지선다 퀴즈) · MoreSheet(더보기 설정·통계) · ReviewSheet(학습 회고) ·
+ *            FontSelectModal(글씨체 시트) · FontSizeToggle/FontSizeBadge(글자 크기) · ShareToast
  */
 
 const SOUND_KEY = STORAGE_KEYS.sound;
@@ -77,8 +86,13 @@ export default function App() {
   const [browseFilter, setBrowseFilter] = useState<BrowseFilter>('all');
   const [quizOpen, setQuizOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(readSoundEnabled);
   const [toast, setToast] = useState<{ message: string; show: boolean }>({ message: '', show: false });
+
+  /* ── Step 4 공통 모듈: 글씨체 · 글자 크기 · 유리 버튼(PrjBtnStyle) ── */
+  const fontSelect = useFontSelect();
+  const fontSize = useFontSize({ lang });
 
   /* ── 토스트 ── */
   const toastTimerRef = useRef<number | null>(null);
@@ -108,6 +122,13 @@ export default function App() {
   soundRef.current = soundEnabled;
   const historyRef = useRef(history);
   historyRef.current = history;
+
+  // PrjBtnStyle.init({ selector: 'button', primarySelector: '.btn-primary', soundEnabled }) 이식
+  usePrjBtnStyle({
+    selector: 'button',
+    primarySelector: '.btn-primary',
+    soundEnabled: () => soundRef.current,
+  });
 
   /* ── 트랙/표현이 바뀌면 라이브 priorityOrder() 로 카드 순서를 다시 만든다 ── */
   const baseOrder = useMemo(() => {
@@ -332,6 +353,7 @@ export default function App() {
   const closeBrowse = useCallback(() => setBrowseOpen(false), []);
   const closeQuiz = useCallback(() => setQuizOpen(false), []);
   const closeMap = useCallback(() => setMapOpen(false), []);
+  const closeReview = useCallback(() => setReviewOpen(false), []);
 
   const handleOpenSearch = useCallback(() => {
     setBrowseOpen(true);
@@ -352,6 +374,34 @@ export default function App() {
     stopAudio();
     setMapOpen(true);
   }, [stopAudio]);
+
+  const handleOpenReview = useCallback(() => {
+    setMoreOpen(false);
+    setReviewOpen(true);
+  }, []);
+
+  const handleOpenFontSelect = useCallback(() => {
+    setMoreOpen(false);
+    fontSelect.openPicker();
+  }, [fontSelect.openPicker]);
+
+  const handleDownloadPdf = useCallback(async () => {
+    setMoreOpen(false);
+    const items = itemsRef.current;
+    const currentDeck = deckRef.current;
+    if (!items.length) {
+      showToast(t('pdfEmpty'));
+      return;
+    }
+    showToast(t('pdfGenerating'));
+    try {
+      const blob = await buildDeckPdfBlob({ items, deck: currentDeck, lang, t });
+      downloadPdfBlob(blob, `daily-express-${currentDeck}-${items.length}-${lang}.pdf`);
+      showToast(t('pdfDone'));
+    } catch {
+      /* 생성 실패 → 토스트만 멈춘다(라이브와 달리 미처리 예외 없음) */
+    }
+  }, [lang, showToast, t]);
 
   const handleShare = useCallback(async () => {
     setMoreOpen(false);
@@ -419,16 +469,6 @@ export default function App() {
     })();
   }, [showToast, t]);
 
-  const handlePlaceholder = useCallback(
-    (kind: 'review' | 'font' | 'pdf') => {
-      const label =
-        kind === 'review' ? t('menuReview') : kind === 'pdf' ? 'PDF' : lang === 'en' ? 'Font' : lang === 'ja' ? 'フォント' : '글씨체';
-      const suffix = lang === 'en' ? 'Connected in Step 4' : lang === 'ja' ? 'Step 4 で接続します' : 'Step 4에서 연결됩니다';
-      showToast(`${label} — ${suffix}`);
-    },
-    [lang, showToast, t],
-  );
-
   const handlePlayFromMap = useCallback(
     (item: ExpressionItem) => {
       void playAudio(item, 'e');
@@ -436,10 +476,11 @@ export default function App() {
     [playAudio],
   );
 
-  const keyboardActive = !moreOpen && !browseOpen && !quizOpen && !mapOpen;
+  const keyboardActive = !moreOpen && !browseOpen && !quizOpen && !mapOpen && !reviewOpen && !fontSelect.open;
 
   return (
     <>
+      <PwaSplash />
       <div className="bg-thumb-layer" aria-hidden="true" />
       <div className="bg-glass-layer" aria-hidden="true" />
       <div className="wrap">
@@ -479,12 +520,20 @@ export default function App() {
               onToggleSound={handleToggleSound}
               onOpenQuiz={handleOpenQuiz}
               onOpenKnowledgeMap={handleOpenKnowledgeMap}
+              onOpenReview={handleOpenReview}
+              fontName={fontSelect.currentFont.name}
+              onOpenFontSelect={handleOpenFontSelect}
+              fontSizeToggle={
+                <FontSizeToggle step={fontSize.step} label={fontSize.label} onCycle={fontSize.cycle} />
+              }
               onShare={() => {
                 void handleShare();
               }}
               onResetSeen={handleResetSeen}
               onClearCache={handleClearCache}
-              onPlaceholder={handlePlaceholder}
+              onDownloadPdf={() => {
+                void handleDownloadPdf();
+              }}
             />
           }
         />
@@ -557,6 +606,17 @@ export default function App() {
         recordQuiz={progress.recordQuiz}
       />
 
+      <ReviewSheet open={reviewOpen} onClose={closeReview} lang={lang} t={t} onToast={showToast} />
+
+      <FontSelectModal
+        open={fontSelect.open}
+        fonts={fontSelect.fonts}
+        currentId={fontSelect.fontId}
+        onSelect={fontSelect.applyFont}
+        onClose={fontSelect.closePicker}
+      />
+
+      <FontSizeBadge badge={fontSize.badge} />
       <ShareToast message={toast.message} show={toast.show} />
     </>
   );

@@ -33,3 +33,37 @@ export {
   normalizeIdList,
 } from './useProgress';
 export type { UseProgressResult } from './useProgress';
+
+export {
+  useFontSelect,
+  FONT_SELECT_STORAGE_KEY,
+  FONT_SELECT_DEFAULT_ID,
+  FONT_SELECT_CSS_VAR,
+  FONT_SELECT_SCALE_VAR,
+  FONT_SELECT_GOOGLE_FONTS_URL,
+  FONT_SELECT_FONTS,
+  findFont,
+  injectFontSelectAssets,
+} from './useFontSelect';
+export type { FontOption, UseFontSelectOptions, UseFontSelectResult } from './useFontSelect';
+
+export {
+  useFontSize,
+  applyFontSizeToSubtree,
+  fontSizeLabel,
+  fontSizeBadgeText,
+  FONT_SIZE_STEPS,
+  FONT_SIZE_STORAGE_KEY,
+  FONT_SIZE_BASE_EXCLUDE,
+  FONT_SIZE_EXPRESS_EXCLUDE,
+} from './useFontSize';
+export type { UseFontSizeOptions, UseFontSizeResult, FontSizeBadgeState } from './useFontSize';
+
+export {
+  usePrjBtnStyle,
+  initPrjBtnStyle,
+  playSolTone,
+  spawnWaterSkip,
+  PRJ_BTN_DEFAULT_OPTIONS,
+} from './usePrjBtnStyle';
+export type { PrjBtnStyleOptions } from './usePrjBtnStyle';

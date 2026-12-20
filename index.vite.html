@@ -3,23 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Daily Express — Everyday English Idioms</title>
+    <meta name="description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0b8f7a" />
     <meta name="robots" content="noindex" />
-    <title>Daily Express — Vite + React + TS (Step 3)</title>
-    <!-- 라이브 index.html 과 같은 본문 글꼴 (Plus Jakarta Sans · Noto Sans KR · Noto Sans JP) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+
+    <!-- OpenGraph & Twitter Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Daily Express — Everyday English Idioms" />
+    <meta property="og:description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
+    <meta property="og:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Daily Express — 가볍게 즐기는 일상 영어 표현 카드" />
+    <meta property="og:url" content="https://githubjoshuapark.github.io/DailyEnglishExpress/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Daily Express — Everyday English Idioms" />
+    <meta name="twitter:description" content="가볍게 넘기며 귀로 듣는 일상 영어 표현 카드! 한국어 설명과 퀴즈로 부담 없이 즐겨요. Flip, listen, and enjoy everyday English idioms with Korean notes." />
+    <meta name="twitter:image" content="https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2" />
+
+    <!-- PWA & Apple Mobile Web App (정적 자산은 public/ 에서 서빙) -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Daily Express" />
+    <!-- iOS Native Launch Screens (Light & Dark) -->
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1125x2436.png" media="(prefers-color-scheme: light) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1125x2436.png" media="(prefers-color-scheme: dark) and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1170x2532.png" media="(prefers-color-scheme: light) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1170x2532.png" media="(prefers-color-scheme: dark) and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1179x2556.png" media="(prefers-color-scheme: light) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1179x2556.png" media="(prefers-color-scheme: dark) and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1206x2622.png" media="(prefers-color-scheme: light) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1206x2622.png" media="(prefers-color-scheme: dark) and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1290x2796.png" media="(prefers-color-scheme: light) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1290x2796.png" media="(prefers-color-scheme: dark) and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-light-1320x2868.png" media="(prefers-color-scheme: light) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="/assets/splash/splash-dark-1320x2868.png" media="(prefers-color-scheme: dark) and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+
+    <!-- 첫 페인트 전 테마 적용 (english-expressions-practice:theme · 레거시 de_theme · data-theme 속성) -->
     <script>
       try {
         var deTheme = localStorage.getItem('english-expressions-practice:theme') || localStorage.getItem('de_theme');
         if (deTheme === 'dark' || deTheme === 'light') document.documentElement.setAttribute('data-theme', deTheme);
       } catch (_e) {}
     </script>
+
+    <!-- 본문 글꼴 (Plus Jakarta Sans · Noto Sans KR · Noto Sans JP) — 글씨체 웹폰트는 useFontSelect 훅이 런타임에 주입한다 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
