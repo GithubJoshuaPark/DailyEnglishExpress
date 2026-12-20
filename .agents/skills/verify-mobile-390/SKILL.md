@@ -1,11 +1,11 @@
 ---
 name: verify-mobile-390
-description: Daily Express를 390×844 모바일 뷰포트에서 Playwright로 열어 카드 앞/뒤·지식맵·더보기·회고, 콘솔 에러 0건, 가로 넘침 0px, 라이트/다크, --app-font 상속, 🧹 로컬캐시 초기화의 사용자 데이터 보존을 확인하는 실화면 검증 레시피.
+description: React 19 + Vite 6 Daily Express를 빌드(`npm run build`)와 `vite preview` 위에서 390×844 모바일 뷰포트 Playwright로 열어 카드 앞/뒤·지식맵·더보기·회고, 콘솔 에러 0건, 로컬 404 0건, 가로 넘침 0px, 라이트/다크, --app-font 상속, Service Worker(`public/sw.js` → `dist/sw.js`) 캐시, 🧹 로컬캐시 초기화의 사용자 데이터 보존을 확인하는 실화면 검증 레시피.
 ---
 
 # verify-mobile-390 — 390×844 실화면 검증 레시피 (Daily Express)
 
-**언제**: `index.html`·`css/`·`js/`·데이터·`sw.js`를 고친 직후(로컬), `main`에 올린 직후(라이브). 디자인 불변식은 [`../../rules/00-design-ui.md`](../../rules/00-design-ui.md), 배포 규칙은 [`../../rules/01-deploy-and-verify.md`](../../rules/01-deploy-and-verify.md), DOM·키 사실은 [`../../../AGENTS.md`](../../../AGENTS.md).
+**언제**: `index.html`·`src/**`·`public/`·`data/`·`public/sw.js` 를 고친 직후(로컬 `vite preview`), `main` 에 배포된 직후(라이브). 디자인 불변식은 [`../../rules/00-design-ui.md`](../../rules/00-design-ui.md), 배포 규칙은 [`../../rules/01-deploy-and-verify.md`](../../rules/01-deploy-and-verify.md), DOM·키 사실은 [`../../../AGENTS.md`](../../../AGENTS.md).
 
 **절대 규칙**: 검증 스크립트와 스크린샷은 저장소 **밖** 임시 폴더(`/tmp/verify390-dee/…`)에 만들고 **커밋하지 않는다**.
 
@@ -19,14 +19,21 @@ python3 -m playwright install chromium        # 최초 1회
 # 리눅스에서 libnspr4.so / libnss3.so 오류가 나면: sudo python3 -m playwright install-deps chromium
 ```
 
-## 1. 로컬 서버 (반드시 최신 빌드 먼저)
+## 1. 로컬 서버 (반드시 최신 빌드 먼저 — React + Vite)
 
 ```bash
 cd <repo-root>
-python3 build.py                 # js/daily-express-fallback.js 재생성 (데이터·i18n 정본을 바꿨다면 필수)
-python3 scripts/validate_deck.py # 데이터 0건 확인 (선택이지만 빠르다)
-python3 -m http.server 8000      # → http://localhost:8000/
+# 로컬 Node 22 필요 (예: PATH=/workspace/.cache/node22/bin:$PATH)
+npm ci
+npm run typecheck                # tsc --noEmit 0 errors
+npm run build                    # tsc --noEmit && vite build → dist/ (index.html · sw.js · audio 890 · data · assets)
+python3 scripts/validate_deck.py # 데이터 0건 확인
+python3 build.py                 # 데이터 정본 점검 (파일 미생성)
+npm run preview -- --host 127.0.0.1 --port 4175   # → http://127.0.0.1:4175/DailyEnglishExpress/
 ```
+
+- 개발 중에는 `npm run dev`(`http://localhost:5173/DailyEnglishExpress/`)를 써도 되지만, 최종 검증은 반드시 `npm run build` 후 `npm run preview`(dist) 로 한다.
+- Service Worker 는 `https` 또는 `localhost`/`127.0.0.1` 에서만 등록된다(`src/main.tsx`). 새 브라우저 컨텍스트로 열면 옛 캐시가 남지 않는다.
 
 ## 2. 검증 스크립트 템플릿
 
@@ -173,9 +180,11 @@ with sync_playwright() as p:
 실행:
 
 ```bash
-python3 /tmp/verify390-dee/verify_dee_390.py http://localhost:8000/
+python3 /tmp/verify390-dee/verify_dee_390.py http://127.0.0.1:4175/DailyEnglishExpress/
 python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/DailyEnglishExpress/   # 배포 후
 ```
+
+> 위 템플릿은 기본 골격이다. Step 4~5 검증에서는 `BASE` 를 루트(`/DailyEnglishExpress/`)로 두고, 요청 URL 에 삭제된 바닐라 자산(`daily-express-app.js`·`daily-express-fallback.js`·`css/daily-express.css`·`index.vite.html`)이 0건인지, Vite 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`)만 로드되는지, `navigator.serviceWorker.ready` 의 scope/script, `caches.keys()` 가 `['daily-express-sw-v26']` 뿐인지, `CORE_ASSETS`·해시 자산이 캐시에 있는지, 외부 Firebase/폰트 URL 이 캐시 키에 없는지도 함께 확인한다.
 
 ## 3. 합격 기준 · 확인 매트릭스
 
@@ -200,19 +209,19 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 17 | 오디오 IDB 캐시(Step 1) | `window.DeFirebaseMedia` 로드, `resolve('audio/01-e.mp3')` → IndexedDB `de_audio_cache_v1` store `audio`(keyPath `path`)에 Blob 저장. `resetMemoryCache()` 후 재호출 시 `source:'indexeddb'`·네트워크 요청 0건. 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치 |
 | 18 | Storage→GitHub 폴백(Step 1) | 미스 시 요청 순서가 `firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2Faudio%2F…?alt=media` → `./audio/…` (Storage 404/오류 시 GitHub 200 → IDB에 `source:'github'` 저장). Storage를 route fulfill 200으로 모의하면 `source:'storage'`로 저장. 둘 다 실패 시 null → TTS |
 | 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·445개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 143) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
-| 20 | SW 외부 요청 제외 · 캐시 버전 | `caches.keys()`에 `daily-express-sw-v25`만, `CORE_ASSETS`에 `firebase-media-cache.js`·`firebase-data-cache.js`·`css/daily-express.css`·`js/daily-express-*.js` 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
+| 20 | SW 등록 · 외부 요청 제외 · 캐시 버전 | `navigator.serviceWorker.ready` scope `/DailyEnglishExpress/` · script `/DailyEnglishExpress/sw.js`, `caches.keys()`에 `daily-express-sw-v26`만, 캐시에 `CORE_ASSETS`(index.html · manifest · data/expressions.json · data/daily-english-express_i18n.json · assets/og-thumbnail.png · icon-192.png 등)와 Vite 해시 자산(`assets/index-<hash>.js|css`) 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
 
 ## 4. 배포 후 라이브 검증
 
 1. 같은 스크립트에 라이브 URL을 넘긴다. `sw.js`가 network-first(HTML·JSON)이므로 새 버전이 바로 와야 하지만, 기존 방문 컨텍스트에는 옛 캐시가 남을 수 있다 — 새 컨텍스트(스크립트의 `new_context`)로 여는 것으로 충분하다.
-2. `sw.js`가 `daily-express-sw-v25`에서 올라갔는지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
-3. 응답 HTML MD5를 로컬 `index.html`과 비교한다(→ `../../rules/01-deploy-and-verify.md` E).
+2. `sw.js`가 `daily-express-sw-v26` 이상인지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
+3. 응답 HTML 의 Vite 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`)과 로컬 `dist/index.html` 을 비교한다(→ `../../rules/01-deploy-and-verify.md` E).
 4. 신규 MP3가 있다면 표본 2~3개를 `curl -sI`로 200 확인한다.
 
 ## 5. 자주 막히는 지점
 
 - **옛 index.html이 보임**: SW 캐시. 새 브라우저 컨텍스트로 열거나, 앱의 `🧹 로컬캐시 초기화`를 누르게 안내. `CACHE_NAME` 버전을 올리지 않고 배포했는지 확인.
-- **로컬에서 SW 등록**: `localhost`/`127.0.0.1`에서만 등록된다. `file://`로 열면 `fetch('data/expressions.json')`이 실패한다 — 반드시 `http.server` 사용.
+- **로컬에서 SW 등록**: `localhost`/`127.0.0.1`에서만 등록된다. `vite preview`(dist) 또는 `vite dev` 를 쓰고 `file://` 로 열지 않는다 — 반드시 `http://127.0.0.1:4175/DailyEnglishExpress/` 같은 URL 사용.
 - **JSON 캐시**: 로컬 서버 포트를 바꾸거나 `?_cb=`를 붙이면 브라우저 HTTP 캐시를 피할 수 있다. 앱은 `fetch(..., {cache:'no-cache'})`로 요청한다.
 - **오디오**: headless에서 자동재생은 막힌다(사용자 제스처 후 재생). 듣기 버튼 클릭 후 `audio`/네트워크 200만 확인.
 - **긴 카드 텍스트**: 일본어 긴 표현(22자↑)은 자동 축소 폰트가 적용된다. 넘침이 아니라 스크롤 영역(`#backScroll`)인지 구분한다.
@@ -223,8 +232,8 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 
 UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 처리한다(`00-design-ui.md` §10 · `AGENTS.md` §3.5):
 
-1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `js/daily-express-app.js`에서 `t('key')`로 참조한다.
+1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `src/**/*.tsx` 에서 `useRtdbI18n(lang)` 의 `t('key')` 로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
-3. `python3 build.py`(`js/daily-express-fallback.js` 내장 `I18N_BUILTIN` 갱신) → `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0).
-4. `sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v25`) 후 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+3. `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0) · `python3 build.py` 데이터 점검(파일 미생성 — React 는 JSON 을 번들 import 하므로 `I18N_BUILTIN` 재생성 없음).
+4. `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v26`) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.

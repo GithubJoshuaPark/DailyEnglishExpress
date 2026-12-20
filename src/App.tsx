@@ -31,11 +31,11 @@ import { playPageTurn, playTap, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
 
 /**
- * Daily Express — Step 4 (2026-12-20)
+ * Daily Express — React + Vite 라이브 (2026-12-20 Step 5)
  *
  *  Step 3의 React 이관 위에 글씨체(FontSelect) · 글자 크기(PickleFontSize) · 유리 버튼(PrjBtnStyle) ·
  *  학습 회고/연간 회고 카드(ReviewSheet) · A4 PDF 내보내기 · PWA 2단 스플래시(PwaSplash)를 연결한 앱이다.
- *  라이브 파일(index.html · css/ · js/ · sw.js)은 Step 5까지 그대로 보존한다.
+ *  Step 5(2026-12-20)에서 엔트리 index.html · public/sw.js 로 라이브 전환을 마쳤다.
  *
  *  컴포넌트: PwaSplash · Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
  *            BrowseSheet(단어장 검색 바텀시트) · KnowledgeMap3D(3D 지식맵 Canvas) ·

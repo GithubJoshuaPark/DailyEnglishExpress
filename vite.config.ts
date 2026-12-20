@@ -4,10 +4,15 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-// Step 4 — Vite + React + TypeScript 전환 (엔트리 index.vite.html).
-// 라이브 GitHub Pages 앱(index.html · css/ · js/ · assets/ · audio/ · data/ · sw.js)은 Step 5까지 그대로 보존한다.
-// Step 4에서 추가한 것: 빌드 후 루트 audio/(890 MP3) · data/ · assets/ 를 dist/ 로 복사하는 closeBundle 플러그인.
-// PWA 아이콘 · manifest · assets/splash/(12종) 는 public/ 에 두어 Vite 가 dist/ 로 복사한다.
+// Step 5(2026-12-20) — React 19 + Vite 6 + TypeScript 5.7 라이브 전환 완료.
+// 엔트리는 루트 `index.html` 하나다(Vite 기본 입력). GitHub Pages 는 `main` 푸시 시
+// `.github/workflows/deploy-pages.yml` 이 `npm ci` → `npm run typecheck` → `npm run build` 로 만든
+// `dist/` 아티팩트를 배포한다.
+//
+// 빌드 후 실행에 필요한 정적 자산:
+//   - public/  (아이콘 · manifest.webmanifest · sw.js · assets/splash/) → Vite 가 dist/ 루트로 복사
+//   - 루트 audio/(890 MP3) · data/ · assets/(og-thumbnail.png 등) → closeBundle 플러그인이 dist/ 로 복사
+//     (audio/ 890개 MP3 를 git에 중복 커밋하지 않기 위해 루트 원본을 그대로 쓴다.)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const RUNTIME_DIRS = ['audio', 'data', 'assets'] as const;
@@ -50,8 +55,5 @@ export default defineConfig({
   base: '/DailyEnglishExpress/',
   build: {
     outDir: 'dist',
-    rollupOptions: {
-      input: 'index.vite.html',
-    },
   },
 });

@@ -9,11 +9,10 @@ UI i18n 검증 (`scripts/validate_i18n.py`)
   1. 공통 스키마 — projectId · version(정수 ≥1) · updatedAt(ISO-8601) · defaultLang · langs · strings
   2. 언어(langs) 간 키 누락·추가, 빈 값, `{placeholder}` 불일치
   3. HTML/JS(/TS·TSX) 미등록 키 참조 — `t('key')` 호출(Daily Express · Dashboard), TLD 는
-     `data-i18n*` 속성과 `tldT('key')` 호출. Daily Express 는 라이브 `js/daily-express-app.js` 와
-     Vite + React 전환 소스 `src/**/*.{ts,tsx}` 를 함께 스캔하고, Dashboard 는 Vite + React 전환 완료
+     `data-i18n*` 속성과 `tldT('key')` 호출. Daily Express 와 Dashboard 는 모두 Vite + React 전환 완료
      (Step 5, 2026-12-20)로 `index.html` 과 `src/**/*.{ts,tsx}` 의 `t('key')` 참조를 스캔한다.
   4. (선택) HTML/JS 내장 i18n 사전(`const I18N_BUILTIN`)이 `data/` JSON 의 내용과 같은지
-     — Daily Express · 세 줄 일기 (Dashboard 는 React 빌드가 `data/` JSON 을 번들로 import 하므로 해당 없음)
+     — 세 줄 일기 (`js/tld-i18n-boot.js`). Daily Express · Dashboard 는 React 빌드가 `data/` JSON 을 번들로 import 하므로 해당 없음
 
 사용 예 (저장소 루트에서):
     python3 scripts/validate_i18n.py --all
@@ -53,11 +52,12 @@ PROJECTS: dict[str, dict] = {
         "repo": "DailyEnglishExpress",
         "dirs": ["english-expressions-practice", "DailyEnglishExpress"],
         "file": "data/daily-english-express_i18n.json",
-        # 2026-12-20 Step 4: 라이브 js/daily-express-app.js 와 Vite + React 소스(src/**/*.{ts,tsx})의 t('key') 참조를 함께 스캔
-        "scan": ["js/daily-express-app.js", "src/**/*.ts", "src/**/*.tsx"],
+        # 2026-12-20 Step 5(Vite+React+TS 라이브 전환): 바닐라 js/daily-express-app.js · js/daily-express-fallback.js 삭제.
+        # 앱 소스(index.html + src/**/*.{ts,tsx})의 t('key') 참조를 스캔한다 (glob 패턴 지원).
+        # 번들 사본은 useRtdbI18n 이 data/daily-english-express_i18n.json 을 import 하므로 내장 사본(embed_html)은 없다.
+        "scan": ["index.html", "src/**/*.ts", "src/**/*.tsx"],
         "ref_mode": "t",
-        # js/daily-express-fallback.js 는 build.py 산출물 — python3 build.py 가 정본 JSON 을 내장 사본으로 심는다
-        "embed_html": ["js/daily-express-fallback.js"],
+        "embed_html": [],
     },
     "pickle-prjs-dash-board": {
         "repo": "pickle-prjs-dash-board",
@@ -357,8 +357,7 @@ def _extract_builtin_json(text: str):
 def validate_builtin_sync(project_id: str, payload: dict, project_dir: Path) -> tuple[list[str], str]:
     """HTML/JS 안의 내장 i18n 사전(`const I18N_BUILTIN = {...};`)이 data 정본과 같은 내용인지 확인한다.
 
-    대상은 `scan` + `embed_html` 파일(예: Daily Express `js/daily-express-fallback.js`, 세 줄 일기
-    `js/tld-i18n-boot.js`) 중 `const I18N_BUILTIN = {...};` 선언을 가진 파일이다.
+    대상은 `scan` + `embed_html` 파일(예: 세 줄 일기 `js/tld-i18n-boot.js`) 중 `const I18N_BUILTIN = {...};` 선언을 가진 파일이다.
     내장 사전이 없는 파일은 건너뛴다(skip). 있으면 version/updatedAt 을 뺀 내용 지문이 정본과
     같아야 한다(문자열이 바뀌었는데 내장 사본을 갱신하지 않은 경우 FAIL).
     """
@@ -390,7 +389,7 @@ def validate_builtin_sync(project_id: str, payload: dict, project_dir: Path) -> 
                     diffs.append(f"{lang} +내장만 {only_e[:5]} +정본만 {only_p[:5]} ~변경 {ch[:5]}")
             errors.append(
                 f"{rel}: 내장 i18n 사전(I18N_BUILTIN)이 data 정본과 다릅니다 — " + " | ".join(diffs[:3])
-                + " · 해결: python3 scripts/sync_rtdb_i18n.py --project " + project_id + " --embed (Daily Express 는 python3 build.py)"
+                + " · 해결: python3 scripts/sync_rtdb_i18n.py --project " + project_id + " --embed"
             )
             state = "mismatch"
         else:

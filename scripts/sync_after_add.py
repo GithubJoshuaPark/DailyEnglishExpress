@@ -4,7 +4,7 @@ Daily Express 신규 자료 추가 후 필수 일괄 파이프라인 (`sync_afte
 1. `scripts/cosSimilarityCalcAndApply.py` 기반 교차 언어 cosSimilarity Top-5 전체 재계산 및 적용
 2. 영어/일본어 신규 신경망 MP3 생성 (generate_audio.py --deck en / ja)
 3. 덱 정합성·MP3·토큰 검증 (validate_deck.py)
-4. index.html 재빌드 (build.py)
+4. Vite 데이터 정본 점검 (build.py — React + Vite 는 data/ 정본을 직접 번들하므로 재생성 산출물 없음)
 5. (선택) Firebase 동기화 — Firestore `expressions` + Storage MP3 (인증이 없으면 건너뛰고 안내만 출력)
 """
 
@@ -29,7 +29,7 @@ def main() -> int:
     run_step("2/4 영어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "en"])
     run_step("2/4 일본어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "ja"])
     run_step("3/4 덱·MP3·토큰 검증", [py, "scripts/validate_deck.py"])
-    run_step("4/4 index.html 재빌드", [py, "build.py"])
+    run_step("4/4 Vite 데이터 정본 점검", [py, "build.py"])
 
     # 5) Firebase 동기화(선택) — 서비스 계정/ADC 인증이 준비된 기기에서만 실제 반영된다.
     print("\n==> [5/5 Firebase 동기화(선택)] Firestore expressions + Storage MP3")

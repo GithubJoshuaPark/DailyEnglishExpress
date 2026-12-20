@@ -1,6 +1,6 @@
 # AGENTS.md — Daily Express 정본 지침서
 
-> 최종 확인: 2026-12-20 (KST) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Pages 루트 배포) · 로컬 폴더 `english-expressions-practice/`
+> 최종 확인: 2026-12-20 (KST · Step 5 라이브 전환 완료) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
 > 이 문서는 **사실의 정본(아키텍처 · 데이터 스키마 · DOM · 저장소 키 · 서비스 워커 · 명령)**이다.
 > "반드시 지킬 규칙"은 `.agents/rules/`, "단계별 실행 레시피"는 `.agents/skills/`에 있다. 같은 내용을 여기에 복붙하지 않는다.
 
@@ -23,12 +23,13 @@
 | 이름 | 《Daily Express》 (저장소 이름은 옛 이름 `DailyEnglishExpress` 그대로) |
 | 식별자 키 | `[PKL:PRJ:daily-english-express]` |
 | 라이브 URL | https://githubjoshuapark.github.io/DailyEnglishExpress/ |
-| 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main`) |
+| 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main` 배포 · `dev` 작업 브랜치 → `dev → main` PR) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
-| 기술 스택 | 정적 HTML/CSS/Vanilla JS를 파일로 분리한 구조(2026-12-20) — `index.html`(순수 마크업 약 460줄) · `css/daily-express.css` · `js/daily-express-fallback.js`(`build.py` 생성: 내장 `DATA`·`BROWSE_KEYWORDS`·`I18N_BUILTIN`) · `js/daily-express-app.js` · `js/daily-express-ui-init.js`. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → `data/expressions.json` → 내장 `DATA` 순으로 읽는다. 프레임워크·번들러 없음 |
-| Service Worker | `sw.js` — 캐시 이름 **`daily-express-sw-v25`** (변경 시 상향 필수, §3.4) |
-| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 890개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개) · Firestore JS SDK 11.10.0 gstatic CDN 동적 import · 공개 웹 클라이언트 설정만 코드에 있음(비밀키·토큰 없음) |
-| UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 1 · `langs [ko,en,ja]` · 151키×3언어) → `assets/rtdb-i18n.js`가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON → ④ `build.py`가 `js/daily-express-fallback.js`에 심는 내장 `I18N_BUILTIN` 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
+| 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `audio/`(890 MP3)·`data/`·`assets/` 는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(git 중복 커밋 0건). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → Vite 정적 폴백(`data/expressions.json?url`) → 빌드 번들 사본 순으로 읽는다 |
+| Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름 **`daily-express-sw-v26`** (변경 시 상향 필수, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
+| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 890개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
+| UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 1 · `langs [ko,en,ja]` · 151키×3언어) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
+| 배포 | `.github/workflows/deploy-pages.yml` — `main` 푸시/`workflow_dispatch` → `build` job(`npm ci` → `typecheck` → `vite build` → `upload-pages-artifact@v3 path: dist`) → `deploy` job(`needs: build` → `deploy-pages@v4`). `ci-vite.yml` 은 `dev` 푸시·`main` PR 에서 타입체크·빌드·dist(890 MP3·sw.js) 검증만 한다 |
 | 현재 데이터 규모 (2026-12-20 기준) | `data/expressions.json`: **총 445개** — 영어(`trackId:"en"`) **143개**(id `01`~`143`), 일본어(`trackId:"ja"`) **302개**(id `01`~`302`) |
 | 현재 MP3 | **890개** = 영어 286개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 604개(`audio/ja/…`) |
 | 1차 목표 | 표현 **1,000개** (대시보드 `goalProgress` 게이지용 — `data/dashboard.json` 쪽 값) |
@@ -51,23 +52,26 @@
 ### 2.1 저장소 추적 파일 (`git ls-files` 기준)
 
 ```text
-DailyEnglishExpress/                    (로컬 폴더 이름: english-expressions-practice/)
-├── AGENTS.md                           # (이 문서) 정본 지침서
-├── CLAUDE.md                           # AGENTS.md 연결 문서
-├── LICENSE                             # MIT (Copyright (c) 2026 Joshua Park) — 유지
-├── README.md                           # 프로젝트 소개·실행·배포
-├── index.html                          # ★ 순수 HTML 마크업(약 460줄) — head FOUC 5줄 인라인 스크립트 + css link + 하단 script 조립
-├── css/
-│   └── daily-express.css               # ★ 스타일시트(약 2,678줄) — 인라인 <style> 전체 분리
-├── js/
-│   ├── daily-express-fallback.js       # ★ build.py 생성(내장 DATA 143 · BROWSE_KEYWORDS · I18N_BUILTIN). 직접 편집 금지
-│   ├── daily-express-app.js            # ★ 메인 앱 스크립트(약 4,742줄) — 상태·카드·퀴즈·지식맵·PDF·로더·initApp
-│   └── daily-express-ui-init.js        # ★ 초기화 스크립트(스플래시 타이머 · PickleFontSize · PrjBtnStyle · SW 등록 · FontSelect)
-├── build.py                            # ★ 내장 폴백 생성기 — data 정본을 읽어 js/daily-express-fallback.js 재생성 (index.html 미덮어씀)
-├── sw.js                               # Service Worker. CACHE_NAME = 'daily-express-sw-v25'
-├── manifest.webmanifest                # name "Daily Express — Everyday English Idioms", theme #0b8f7a
+DailyEnglishExpress/                    (git 클론: /workspace/daily-english-express-repo · 로컬 작업 사본: english-expressions-practice/)
+├── index.html                          # ★ 유일한 Vite 엔트리 — OG/Twitter · manifest · 아이콘 · iOS 스플래시 12종 · 첫 페인트 테마 스크립트 · #root + /src/main.tsx
+├── package.json · package-lock.json    # React 19 · Vite 6 · TypeScript 5.7 (npm ci / npm run typecheck / npm run build / npm run preview)
+├── tsconfig.json · vite.config.ts      # base '/DailyEnglishExpress/' · closeBundle 이 루트 audio/·data/·assets/ 를 dist/ 로 복사
+├── AGENTS.md · CLAUDE.md · README.md · LICENSE
+├── src/                                # ★ React + TypeScript 앱 소스 (Vite 번들)
+│   ├── main.tsx                        #   엔트리 — 스타일 import · createRoot · Service Worker 등록(`${BASE_URL}sw.js`)
+│   ├── App.tsx                         #   상태·내비게이션·핸들러·시트 조합
+│   ├── components/                     #   Header · TrackBar · FlashCard · BrowseSheet · KnowledgeMap3D · QuizSheet · MoreSheet · ReviewSheet · FontSelectModal · FontSizeToggle · ShareToast · PwaSplash · WheelPicker
+│   ├── hooks/                          #   useDeckData · useRtdbI18n · useAudioPlayer · useProgress · useTheme · useLangCycle · useFontSelect · useFontSize · usePrjBtnStyle
+│   ├── config/                         #   decks.ts (DECK_META·STORAGE_KEYS) · firebase.ts (joshua-24f46 공개 설정·REST/RTDB 주소)
+│   ├── styles/                         #   daily-express.css · font-size.css · prj-btn.css · font-select.css
+│   └── types/ · utils/                 #   express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
+├── public/                             # ★ Vite 가 dist/ 루트로 그대로 복사하는 정적 자산
+│   ├── sw.js                           #   Service Worker. CACHE_NAME = 'daily-express-sw-v26' → dist/sw.js (해시 없음)
+│   ├── manifest.webmanifest            #   name "Daily Express — Everyday English Idioms", theme #0b8f7a
+│   ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
+│   └── assets/splash/                  #   iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
+├── build.py                            # ★ 데이터 정본 점검기 — data/expressions.json · i18n JSON · MP3 개수 검증(파일 미생성, exit 0/1)
 ├── generate_audio.py                   # 신경망 TTS(edge-tts) MP3 생성. --deck en|ja, 신규·누락분만 증분 생성
-├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
 ├── data/
 │   ├── expressions.json                # ★ 단일 정본 데이터 (445항목 · version 2 · schema unified-iso-639-1)
 │   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 1 · ko/en/ja 151키)
@@ -76,59 +80,62 @@ DailyEnglishExpress/                    (로컬 폴더 이름: english-expressio
 ├── audio/
 │   ├── {id}-e.mp3 / {id}-ex.mp3        # 영어 286개 (표현 / 예문)
 │   └── ja/{id}-e.mp3 / ja/{id}-ex.mp3  # 일본어 604개
-├── assets/
-│   ├── og-thumbnail.png                # 1200×630 OG 썸네일
-│   ├── font-select.js                  # FontSelect (storageKey 'daily-express:font-v1', default 'gaegu')
-│   ├── font-size-toggle.js             # PickleFontSize (storageKey 'dee:font-size-step')
-│   ├── lang-cycle-toggle.js            # PickleLangToggle (공통 HUD 다국어 순환 토글 컴포넌트; 현재 UI 언어는 #menuLangPills가 담당)
-│   ├── prj-btn-style.js                # PrjBtnStyle 투명 에메랄드 유리 버튼
-│   ├── firebase-media-cache.js         # DeFirebaseMedia — MP3 영구 캐시 IndexedDB(de_audio_cache_v1 · store audio · keyPath path) + Storage→GitHub 폴백
-│   ├── firebase-data-cache.js          # DeFirebaseData — Firestore expressions/meta·track_* 읽기(metaKey 동일 시 1회 읽기, 실패는 status만)
-│   ├── rtdb-i18n.js                    # RtdbI18n — localStorage 캐시 + Firebase RTDB /i18n/{projectId} 버전 비교 + 정적 JSON·내장 사전 폴백
-│   ├── app-icon-raw.png                # 아이콘 원본(로컬 전용, 저장소 미추적)
-│   └── splash/                         # iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
+├── assets/                             # closeBundle 이 dist/assets/ 로 복사 (og-thumbnail.png · splash/ · 레거시 공용 JS)
+│   ├── og-thumbnail.png                # 1200×630 OG 썸네일 (CSS 배경으로도 사용)
+│   ├── font-select.js / font-size-toggle.js / lang-cycle-toggle.js / prj-btn-style.js   # (레거시 바닐라 — React 는 src/hooks 의 훅으로 이관)
+│   ├── firebase-media-cache.js / firebase-data-cache.js / rtdb-i18n.js                  # (레거시 바닐라 — React 는 useAudioPlayer · useDeckData · useRtdbI18n)
+│   └── splash/                         # iOS 런치 이미지 12종 (public/assets/splash/ 와 같은 파일)
 ├── scripts/
 │   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-5 계산·적용 (표준 라이브러리)
-│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → 빌드) + 선택 Firebase 동기화
+│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 선택 Firebase 동기화
 │   ├── sync_firebase_media.py          # audio/ 890 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
-│   └── validate_deck.py                # 덱·출처·토큰·MP3 검증기
-├── validate_i18n.py                # i18n 검증기(스키마·언어 간 키/placeholder·t() 참조·내장 사본) — 정본은 pickle-prjs-dash-board/scripts/
-└── sync_rtdb_i18n.py               # data/*_i18n.json → RTDB /i18n/{projectId} 동기화(--bump·--diff·--deploy·--verify·--validate) — 정본은 pickle-prjs-dash-board/scripts/
+│   ├── validate_deck.py                # 덱·출처·토큰·MP3 검증기
+│   ├── validate_i18n.py                # i18n 검증기(스키마·언어 간 키/placeholder·index.html + src/**/*.tsx 의 t() 참조) — 정본은 pickle-prjs-dash-board/scripts/
+│   └── sync_rtdb_i18n.py               # data/*_i18n.json → RTDB /i18n/{projectId} 동기화(--bump·--diff·--deploy·--verify·--validate) — 정본은 pickle-prjs-dash-board/scripts/
+├── .github/workflows/
+│   ├── ci-vite.yml                     # dev 푸시 · main 대상 PR → npm ci · typecheck · build · dist 검증(890 MP3 · sw.js)
+│   └── deploy-pages.yml                # main 푸시 · workflow_dispatch → build 아티팩트(upload-pages-artifact@v3) → deploy-pages@v4 (2-job)
 └── .agents/
     ├── rules/00-design-ui.md · 01-deploy-and-verify.md
     └── skills/verify-mobile-390/SKILL.md · add-multilingual-expressions/SKILL.md
 ```
 
+> 2026-12-20 Step 5 에서 바닐라 전용 파일 `css/daily-express.css` · `js/daily-express-app.js` · `js/daily-express-ui-init.js` · `js/daily-express-fallback.js` 와 `index.vite.html` 은 삭제됐다. `dist/` · `node_modules/` · `.vite/` 는 `.gitignore` 대상이라 커밋하지 않는다.
+
 ### 2.2 저장소에 **없는** 로컬 전용 파일(실수로 올리지 않는다)
 
-`generate_app.py`(초기 48개 DATA 상수 — `build.py` 임포트용), `docs/`(2026-12-11~16 스냅샷 문서, 현재 코드와 어긋남), `scripts/compute_similarity.py`, `scripts/verbs_part1.py`, `scripts/verbs_part2.py`, `scripts/verify_*.py`, `__pycache__/`, `assets/app-icon-raw.png`.
+`docs/`(2026-12-11~16 스냅샷 문서, 현재 코드와 어긋남), `scripts/compute_similarity.py`, `scripts/verbs_part1.py`, `scripts/verbs_part2.py`, `scripts/verify_*.py`, `__pycache__/`, `assets/app-icon-raw.png`.
 
-> `build.py`는 원래 `from generate_app import DATA, BROWSE_KEYWORDS`에 의존했는데, `generate_app.py`가 저장소에 없어 클론 직후 `python3 build.py`가 `ModuleNotFoundError`로 실패했다. 2026-12-19에 **`generate_app.py`가 없으면 `data/expressions.json`에서 대체값을 읽고, 그것도 없으면 빈 목록으로 진행**하도록 폴백을 넣었다(임베드되는 `DATA`는 런타임에 `expressions.json`이 즉시 대체하므로 폴백 값은 첫 렌더 전 임시값일 뿐이다).
+> 2026-12-20 Step 5 부터 `build.py` 는 `data/expressions.json`·`data/daily-english-express_i18n.json`·MP3 개수를 점검만 하는 안전 점검기다(파일을 쓰지 않는다). 예전의 `generate_app.py` 임포트·`js/daily-express-fallback.js` 생성은 폐기됐다 — React 앱이 `data/` JSON 을 Vite 빌드에 직접 번들·해시 URL 로 읽기 때문이다.
 
 ---
 
 ## 3. 아키텍처
 
-### 3.1 빌드·런타임 데이터 흐름
+### 3.1 빌드·런타임 데이터 흐름 (React 19 + Vite 6 + TypeScript 5.7)
 
 ```text
-data/expressions.json  ──(fetch, cache:'no-cache')──▶  브라우저 런타임 (index.html + css/ + js/)
-        ▲                                                  │ 즉시 localStorage 캐시에 저장
-        │ ① cosSimilarityCalcAndApply.py                   │ (daily-express:expressions-unified-v2)
-        │ ② generate_audio.py --deck en / ja               ▼
-        │ ③ validate_deck.py                         ALL_UNIFIED_ITEMS → trackId별 DECK_ITEMS_CACHE.en / .ja
-        │ ④ build.py ──▶ js/daily-express-fallback.js  DATA = 현재 덱 항목들 (내장 영어 폴백)
-generate_app.py(로컬 전용, expressions.json 없을 때만)
+data/expressions.json ─┬─ import (Vite 번들 사본) ─────────▶ src/hooks/useDeckData.ts (즉시 표시 폴백)
+                       ├─ ?url (assets/expressions-<hash>.json) ─▶ 정적 폴백 fetch
+                       └─ sync_firebase_data.py ──▶ Firestore expressions/meta · track_en · track_ja ──▶ 런타임
+data/daily-english-express_i18n.json ─┬─ import (번들 사본) ──▶ src/hooks/useRtdbI18n.ts
+                                      ├─ ?url ──▶ 정적 폴백 fetch
+                                      └─ sync_rtdb_i18n.py ──▶ RTDB /i18n/daily-english-express ──▶ 런타임
+audio/**/*.mp3 ──▶ (closeBundle 이 dist/audio 로 복사) ──▶ GitHub Pages ./audio ──▶ src/hooks/useAudioPlayer.ts
+                                                      └─ sync_firebase_media.py ──▶ Firebase Storage daily-express/audio/** ──▶ IndexedDB de_audio_cache_v1
+scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_audio.py --deck en/ja → ③ validate_deck.py → ④ build.py(데이터 점검) → ⑤(선택) Firebase 동기화
+빌드: npm run build = tsc --noEmit && vite build → dist/index.html + dist/assets/index-<hash>.{js,css} + public/ + closeBundle(audio·data·assets)
 ```
 
-- 부팅 시 `localStorage['de_expressions_cache_v1']`(→ 레거시 `daily-express:expressions-unified-v2`)이 있으면 그 데이터로 즉시 카드를 그리고, `fetchAndSyncExpressions`가 **Firestore `expressions`**(meta 문서 1회 비교 → 바뀐 경우에만 `track_en`·`track_ja` 읽기) → 실패/미적재 시 **`data/expressions.json`** 정적 폴백 → 그것도 실패하면 `build.py`가 `js/daily-express-fallback.js`에 내장한 영어 `DATA` 순으로 최신 데이터를 찾는다. 내용이 다르면 현재 위치를 유지한 채 다시 그린다.
+- **부팅 데이터 로더(`src/hooks/useDeckData.ts`)**: ① `localStorage['de_expressions_cache_v1']`(→ 레거시 `daily-express:expressions-unified-v2`)이 있으면 즉시 그 데이터로 카드를 그리고, 캐시가 없으면 번들 사본(`import data/expressions.json`)으로 즉시 표시 → ② **Firestore `expressions`**(`expressions/meta` 1회 비교 → `metaKey` 가 다르면 `track_en`·`track_ja` REST 읽기, `src/config/firebase.ts`) → ③ 실패·미적재 시 **정적 폴백** (`data/expressions.json?url` — Vite 가 `assets/expressions-<hash>.json` 으로 내보낸 URL) → ④ 그것도 실패하면 번들 사본 유지. 내용이 다르면 현재 위치를 유지한 채 다시 그린다.
 - `de_expressions_cache_v1` 봉투: `{version, schema, updatedAt, contentHash, metaKey, source:'firestore'|'static', syncedAt, itemCount, items}`. Firestore meta의 `metaKey`가 캐시와 같으면 `status:'unchanged'`로 트랙 문서를 읽지 않는다(재방문 1회 읽기).
-- **UI i18n 흐름**: UI 문구 사전은 `data/daily-english-express_i18n.json`이 정본이고, `build.py`가 `js/daily-express-fallback.js`의 `const I18N_BUILTIN = {...}`(내장 기본 사전)으로 심는다. 런타임 `assets/rtdb-i18n.js`(`window.RtdbI18n`)가 ① `localStorage['daily-english-express_i18n_v1']`을 **동기**로 읽어 첫 렌더 전에 적용 → ② 백그라운드에서 RTDB `/i18n/daily-english-express/version.json`을 조회해 캐시와 버전이 다르면 `/i18n/daily-english-express.json` 전체를 받아 캐시 갱신 후 `onUpdate`(→ `UI_I18N` 교체 + `setLanguage(currentLang, false)` 재렌더) → ③ RTDB 실패·미적재 시 `./data/daily-english-express_i18n.json` 정적 fetch → ④ 내장 `I18N_BUILTIN`. 실패는 콘솔 에러 없이 `__deI18n.getStatus()/getSource()`로만 기록한다.
+- **UI i18n 흐름(`src/hooks/useRtdbI18n.ts`)**: UI 문구 사전은 `data/daily-english-express_i18n.json`이 정본이다. ① `localStorage['daily-english-express_i18n_v1']`을 **동기**로 읽어 첫 렌더 전에 적용 → ② 백그라운드에서 RTDB `/i18n/daily-english-express/version.json`을 조회해 캐시와 버전이 다르면 `/i18n/daily-english-express.json` 전체를 받아 캐시 갱신 후 UI 즉시 반영 → ③ RTDB 실패·미적재 시 정적 `?url` JSON(`assets/daily-english-express_i18n-<hash>.json`) fetch → ④ 마지막은 번들 사본(`import`). 실패는 콘솔 에러 없이 `status`/`source` 상태로만 기록한다. 컴포넌트에서는 `const { t } = useRtdbI18n(lang)` 후 `t('key')` 로 참조한다.
 - `data/eng_expressions.json`·`data/jap_expressions.json`은 레거시 경로다. `generate_audio.py`는 `expressions.json`이 있으면 그 파일의 `trackId` 필터로 MP3를 만든다.
-- **UI·로직 소스 파일(직접 편집)**: `index.html`(마크업) · `css/daily-express.css` · `js/daily-express-app.js` · `js/daily-express-ui-init.js`. **`js/daily-express-fallback.js`는 `build.py` 산출물**이므로 직접 편집하지 않고, `data/expressions.json`·`data/daily-english-express_i18n.json`을 고친 뒤 `python3 build.py`로 다시 생성한다. (2026-12-20 분리 이전의 단일 파일 `build.py` 템플릿 방식은 폐기.)
-- **스크립트 로드 순서**(`index.html` 하단): `assets/firebase-media-cache.js` → `assets/firebase-data-cache.js` → `assets/rtdb-i18n.js` → `assets/lang-cycle-toggle.js` → `assets/font-size-toggle.js` → `assets/prj-btn-style.js` → `assets/font-select.js` → `js/daily-express-fallback.js` → `js/daily-express-app.js` → `js/daily-express-ui-init.js`. 모든 스크립트는 클래식 스크립트로 전역 렉시컬 환경을 공유한다(`let DATA`·`let BROWSE_KEYWORDS`는 app에서 재할당되므로 `let` 유지, `I18N_BUILTIN`은 `const`).
-- 오디오 재생 우선순위(`assets/firebase-media-cache.js` · `window.DeFirebaseMedia.resolve(path)`): ① IndexedDB **`de_audio_cache_v1`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>` 폴백(성공 시 IndexedDB 저장) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.)
+- **소스 파일(직접 편집)**: `index.html`(Vite 엔트리 마크업) · `src/**/*.{ts,tsx}`(컴포넌트·훅·스타일·유틸) · `public/sw.js` · `vite.config.ts` · `.github/workflows/*.yml`. 데이터 정본은 `data/expressions.json`·`data/daily-english-express_i18n.json` 하나이며 `build.py`는 점검만 한다(생성 산출물 없음).
+- **스타일 import 순서(`src/main.tsx`)**: `styles/daily-express.css` → `styles/font-size.css` → `styles/prj-btn.css` → `styles/font-select.css` (Step 4 이전에 공통 스크립트가 런타임에 주입하던 순서와 동일). 첫 페인트 테마는 `index.html` `<head>` 인라인 스크립트가 `english-expressions-practice:theme` → 레거시 `de_theme` 순으로 읽어 `html[data-theme]`을 먼저 설정한다.
+- **초기화·전역 동작의 React 이관**: `PwaSplash.tsx`(680ms 페이드아웃 · 380ms 제거 · 2800ms 폴백) · `useFontSize.ts` + `FontSizeToggle.tsx`(`dee:font-size-step`, 0/+2/+4/+6px) · `useFontSelect.ts` + `FontSelectModal.tsx`(`daily-express:font-v1`, 기본 `gaegu`) · `usePrjBtnStyle.ts`(`.prj-btn` — `button` 전체 + `className` 재작성 후에도 클래스 유지) · `main.tsx` 의 `serviceWorker.register(`${BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만). 구 바닐라 `assets/*.js` 는 레거시로 남아 있을 뿐 엔트리에서 로드하지 않는다.
+- **오디오 재생 우선순위(`src/hooks/useAudioPlayer.ts`)**: ① IndexedDB **`de_audio_cache_v1`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>`(`audio/...` 는 `dist/audio/` 로 복사된 파일) 폴백(성공 시 IndexedDB 저장) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.)
 
 ### 3.2 화면·DOM 인벤토리 (ID 전체)
 
@@ -193,10 +200,9 @@ generate_app.py(로컬 전용, expressions.json 없을 때만)
 | `primaryBtn` / `primaryBtnFit` / `primaryBtnKr` / `primaryBtnSep` / `primaryBtnEn` | 주요 행동 버튼(`.btn-primary`, 뜻 보기/다시 보기 등) |
 | `dockListenBtn` / `dockCopyBtn` | 하단 듣기·복사 |
 
-**찾아보기 (`#browseView`)**
+**찾아보기 시트 (`BrowseSheet.tsx`)**
 
-`btnBackToCards` · `browseHeading` · `browseDesc` · `browseInput` · `browseFilterRow` · `filterAllBtn` · `filterLikedBtn` · `browseCountLabel` · `browseResults`.
-**인라인 시트**: `browseSheetOverlay`(`browseSheetTitle`, `browseSheetCloseBtn`, `sheetBrowseInput`, `sheetBrowseFilterRow`, `sheetDeckCycleBtn`(순환 덱 필터), `sheetFilterLikedBtn`, `sheetBrowseCountLabel`, `sheetBrowseResults`).
+`browseSheetOverlay`(`browseSheetTitle`, `browseSheetCloseBtn`, `sheetBrowseInput`, `sheetBrowseFilterRow`, `sheetDeckCycleBtn`(순환 덱 필터), `sheetFilterLikedBtn`, `sheetBrowseCountLabel`, `sheetBrowseResults`). Step 3 에서 별도 `#browseView` 페이지를 바텀시트 하나로 합쳤다.
 
 **지식맵 (`#wordCloudView`, `role="dialog"`)**
 
@@ -208,11 +214,10 @@ generate_app.py(로컬 전용, expressions.json 없을 때만)
 |---|---|
 | `browseSheetOverlay` | 위 찾아보기 인라인 시트 |
 | `quizSheet` | `quizTitle`, `quizCloseBtn`, `quizBody`, `quizFeedback`, `quizNextBtn`, `btnPlayAgain`, `btnBackCards` |
-| `listSheet` | `listTitle`, `listCloseBtn`, `listBody` |
 | `reviewModal` | `reviewTitle`, `reviewCloseBtn`, `reviewBody`, `reviewYearPrev`, `reviewYearLabel`, `reviewYearNext`, `reviewEmpty`(`reviewEmptyTitle`, `reviewEmptyHint`), `reviewCompareTitle`, `reviewCompareSub`, `reviewCompareGrid`, `reviewChartTitle`, `reviewChartSub`, `reviewChart`, `reviewChartHint`, `reviewSummaryTitle`, `reviewSummarySub`, `reviewSummaryGrid`, `reviewShareTitle`, `reviewCardCreate`, `reviewCardPreviewWrap`, `reviewCardPreview`, `reviewCardShare`, `reviewCardSave` |
 | — | `shareToast` (`role="status" aria-live="polite"`) |
 
-**초기화 스크립트(문서 끝)**: `PickleFontSize.mount('#menuFontSizeSlot', {compact:true, storageKey:'dee:font-size-step', exclude:['.topbar','.bottom-dock','.btn-listen','.btn-example-listen']})`, `PrjBtnStyle.init({selector:'button', primarySelector:'.btn-primary', soundEnabled})`, `serviceWorker.register('./sw.js')`(https/localhost에서만), `FontSelect.init({button:'#menuFontSelect', storageKey:'daily-express:font-v1', defaultFontId:'gaegu', cssVar:'--app-font'})`.
+**초기화(React 이관, Step 4~5)**: `app.useFontSize`(0/+2/+4/+6px · `dee:font-size-step` · `FontSizeToggle`/`FontSizeBadge`) · `app.usePrjBtnStyle`(`button` 전체 `.prj-btn` + `.prj-btn-primary`/`.prj-btn-icon`, 물 수제비 3중 파동, G5 솔 음) · `app.useFontSelect`(`daily-express:font-v1`, 기본 `gaegu`, `--app-font`) · `main.tsx` 의 `serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만).
 
 ### 3.3 카드·UI 수치 불변식
 
@@ -222,16 +227,19 @@ generate_app.py(로컬 전용, expressions.json 없을 때만)
 - 지식맵 노드: 미학습 꽃(🌹/🌸), 본 것 열매(🍎/🍊); `cosSimilarity` Top-5 아크.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
 
-### 3.4 `sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v25'`)
+### 3.4 `public/sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v26'`)
 
-- **CORE_ASSETS**(설치 시 `cache.addAll`, 실패는 무시): `./`, `./index.html`, `./manifest.webmanifest`, `./assets/font-size-toggle.js`, `./assets/font-select.js`, `./assets/lang-cycle-toggle.js`, `./assets/prj-btn-style.js`, `./assets/firebase-media-cache.js`, `./assets/firebase-data-cache.js`, `./assets/rtdb-i18n.js`, `./css/daily-express.css`, `./js/daily-express-fallback.js`, `./js/daily-express-app.js`, `./js/daily-express-ui-init.js`, `./assets/og-thumbnail.png`, `./data/expressions.json`, `./data/daily-english-express_i18n.json`, `./icon-192.png`.
+> Step 5(2026-12-20)에서 루트 `sw.js` 가 `public/sw.js` 로 이동해 `dist/sw.js` 로 빌드된다(해시 없음). `src/main.tsx` 가 페이지 `load` 후 `${import.meta.env.BASE_URL}sw.js` = `/DailyEnglishExpress/sw.js` 로 등록한다.
+
+- **CORE_ASSETS**(설치 시 `cache.add`, 실패 항목은 무시): `./`, `./index.html`, `./manifest.webmanifest`, `./data/expressions.json`, `./data/daily-english-express_i18n.json`, `./assets/og-thumbnail.png`, `./icon-192.png`, `./icon-512.png`, `./apple-touch-icon.png`, `./favicon-32.png`.
+- **Vite 해시 자산 사전 캐시**: `install` 때 `./index.html` 을 받아 `src`/`href` 에서 `/assets/index-<hash>.js` · `index-<hash>.css` 를 찾아 함께 캐시한다(해시 파일명은 내용이 바뀌면 이름이 바뀌므로 충돌 없음). `expressions-<hash>.json` · `daily-english-express_i18n-<hash>.json` · `icon-192-<hash>.png` · `og-thumbnail-<hash>.png` · splash 는 요청 시점에 Cache-First 로 캐시된다.
 - **외부 요청 제외**: `url.origin !== self.location.origin`이면 즉시 return. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`joshua-24f46-default-rtdb.asia-southeast1.firebasedatabase.app`(i18n RTDB)·`www.gstatic.com`(SDK)·웹폰트는 가로채지도 캐싱하지도 않는다(`EXTERNAL_BYPASS_HOSTS` 명시).
-- `install`: 캐시 채우기 + `self.skipWaiting()`. `activate`: 현재 `CACHE_NAME`이 아닌 캐시 전부 삭제 + `self.clients.claim()`.
+- `install`: 코어+해시 자산 캐시 + `self.skipWaiting()`. `activate`: 현재 `CACHE_NAME`이 아닌 캐시 전부 삭제 + `self.clients.claim()`.
 - `fetch`(GET·same-origin만):
   - **Network-First**: `request.mode === 'navigate'` 또는 경로가 `/` · `/index.html` · `.json`으로 끝나면 네트워크 우선(200이면 캐시 갱신), 실패 시 캐시 → 없으면 `./index.html`.
-  - **Cache-First**: 그 밖의 정적 자산·MP3·아이콘. 캐시에 없으면 네트워크 후 200이면 캐시 저장.
-- **버전 상향 규칙**: `index.html`, `css/*.css`, `js/*.js`, `data/expressions.json`, `assets/*.js`, `manifest`, 아이콘 등 캐시되는 어떤 파일이든 내용이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v25`처럼 **올린다**. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
-- 파일 상단 `CORE_ASSETS`에 새 정적 자산을 추가하면 그 파일도 배포 대상이다.
+  - **Cache-First**: 그 밖의 정적 자산(해시 JS/CSS 포함)·MP3·아이콘. 캐시에 없으면 네트워크 후 200이면 캐시 저장.
+- **버전 상향 규칙**: `public/sw.js` 의 `CORE_ASSETS`·캐시 전략·`data/expressions.json`·`data/daily-english-express_i18n.json`·`public/` 자산·`manifest`·아이콘 등이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v26`처럼 **올린다**. Vite 번들(`src/**`)만 바뀐 경우 해시 파일명이 바뀌어 HTML 이 새 자산을 가리키지만, 새 배포 직후 옛 캐시 정리를 위해 버전 상향을 습관화한다. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
+- 파일 상단 `CORE_ASSETS`에 새 정적 자산을 추가하면 그 파일도 `dist/`(public/ 또는 closeBundle 복사)에 있어야 한다.
 
 ---
 
@@ -240,21 +248,21 @@ generate_app.py(로컬 전용, expressions.json 없을 때만)
 UI 문구·라벨·토스트·aria 문구를 **추가하거나 고칠 때는 같은 작업에서 i18n 정본을 반드시 함께 갱신**한다. 빠뜨리면 `validate_i18n.py`가 미등록 키/언어 누락으로 실패시킨다.
 
 1. `data/daily-english-express_i18n.json`에 키를 추가·수정한다 — `strings.ko`·`strings.en`·`strings.ja` **3개 언어 모두** 채우고, `{placeholder}` 이름은 언어 간 동일하게 맞춘다(런타임 치환은 `{n}` 형식).
-2. `js/daily-express-app.js`(또는 `js/daily-express-ui-init.js`)에서 `t('key')`로 참조한다(`UI_I18N` 직접 편집 금지 — 정본은 JSON).
+2. `src/**/*.tsx`·`src/**/*.ts` 에서 `const { t } = useRtdbI18n(lang)` 후 `t('key')` 로 참조한다(`UI_I18N` 직접 편집 금지 — 정본은 JSON).
 3. 아래 순서로 검증·반영한다 (스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/`에 같은 사본):
 
 ```bash
 # 1) 내용 변경 시 version +1 · updatedAt(KST) 자동 갱신 → RTDB 반영 → 공개 GET 검증
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify
-# 2) js/daily-express-fallback.js 재생성(내장 I18N_BUILTIN = data 정본 JSON)
-python3 build.py
-# 3) 전체 검증 — 스키마 · 언어 간 키/빈 값/{placeholder} · t('key') 미등록 참조 · 내장 사본 일치
+# 2) 전체 검증 — 스키마 · 언어 간 키/빈 값/{placeholder} · t('key') 미등록 참조(index.html · src/**/*.{ts,tsx})
 python3 scripts/validate_i18n.py --project daily-english-express
+# 3) (데이터 점검) build.py 는 파일을 쓰지 않는다 — Vite 빌드가 data/ JSON 을 번들 import 하므로 내장 사본(I18N_BUILTIN)은 없다
+python3 build.py
 ```
 
-4. `sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v25`) `main`에 배포한다.
+4. `public/sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v26`) `main`에 배포한다(`deploy-pages.yml` 이 자동 빌드·배포).
 5. 검증 스크립트(클론 단독 실행 가능, `Path(__file__)` 기준 상대경로):
-   - `python3 scripts/validate_i18n.py --project daily-english-express` — 스키마/정합성/참조 스캔(`js/daily-express-app.js`)/내장 사본 검사(`js/daily-express-fallback.js`) (exit 0/1).
+   - `python3 scripts/validate_i18n.py --project daily-english-express` — 스키마/정합성/참조 스캔(`index.html` · `src/**/*.{ts,tsx}`)/내장 사본 검사(없음 → skip) (exit 0/1).
    - `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff` — 로컬 정본 vs RTDB 차이.
    - `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --verify` — 공개 REST HTTP 200·version·본문 확인(인증 불필요).
    - 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 절대 넣지 않는다 — `GOOGLE_APPLICATION_CREDENTIALS` 또는 `~/.config/firebase/joshua-24f46-adminsdk.json`.
@@ -340,7 +348,7 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 | `daily-express:selected-deck` | `"en"` \| `"ja"` | 선택된 학습 덱(`KEY_SELECTED_DECK`) |
 | `de_expressions_cache_v1` | `{version, schema, updatedAt, contentHash, metaKey, source, syncedAt, itemCount, items}` JSON | **Firebase 1차 표현 캐시**(즉시 렌더·오프라인 폴백). Firestore meta `metaKey`와 비교해 읽기 횟수를 줄인다 |
 | `daily-express:expressions-unified-v2` | `{version, schema, items}` JSON | 레거시 통합 표현 데이터 캐시(호환용 미러 — 새 캐시와 함께 갱신) |
-| `daily-english-express_i18n_v1` | `{projectId, version, updatedAt, defaultLang, langs, strings, _source, _syncedAt}` JSON | **UI i18n 기기 캐시**(`assets/rtdb-i18n.js`). 부팅 시 동기 로드(0ms), RTDB `/i18n/daily-english-express` version 과 다르면 자동 갱신. 🧹 로컬캐시 초기화는 지우지 않는다 |
+| `daily-english-express_i18n_v1` | `{projectId, version, updatedAt, defaultLang, langs, strings, _source, _syncedAt}` JSON | **UI i18n 기기 캐시**(`src/hooks/useRtdbI18n.ts`). 부팅 시 동기 로드(0ms), RTDB `/i18n/daily-english-express` version 과 다르면 자동 갱신. 🧹 로컬캐시 초기화는 지우지 않는다 |
 | `de_daily_log_v1` | `{ "YYYY-MM-DD": { "enSeen":n, "jaSeen":n, "known":n, "quiz":n } }` | 학습 회고·월간 비교·연간 카드의 일별 활동 로그 |
 | `daily-express:font-v1` | 글씨체 id (`gaegu` 기본, `ryuryu` `kyobo2022` `nanum-pen` `hi-melody` `gamja` `system`) | `FontSelect` → `--app-font` |
 | `dee:font-size-step` | `"0"`~`"3"` | `PickleFontSize` 0/+2/+4/+6px |
@@ -365,14 +373,15 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 
 ## 6. 스크립트 · 명령
 
-### 6.1 `build.py` (내장 폴백 생성기)
+### 6.1 `build.py` (데이터 정본 점검기)
 
 ```bash
-python3 build.py          # js/daily-express-fallback.js 재생성 (경로: Path(__file__).resolve().parent / 'js' / 'daily-express-fallback.js')
+python3 build.py          # 파일을 새로 쓰지 않는다 — 데이터 정본 점검만 (Path(__file__).resolve().parent 기준)
 ```
-- Python 표준 라이브러리만 사용. `data/expressions.json`의 영어 트랙(`DATA` 143개)·`BROWSE_KEYWORDS`와 `data/daily-english-express_i18n.json`(`I18N_BUILTIN`)을 읽어 `js/daily-express-fallback.js`를 다시 쓴다. `generate_app.py`가 없으면 `data/expressions.json`으로 폴백한다(2026-12-19). `__pycache__`는 커밋하지 않는다.
-- **`index.html`·`css/daily-express.css`·`js/daily-express-app.js`·`js/daily-express-ui-init.js`는 덮어쓰지 않는다** — 이 파일들이 UI·로직 소스다.
-- 성공 출력: `Generated …/js/daily-express-fallback.js successfully! (DATA 143 · BROWSE_KEYWORDS 143 · I18N_BUILTIN v1)`.
+- Python 표준 라이브러리만 사용. React + Vite 전환(Step 5)으로 앱이 `data/expressions.json`·`data/daily-english-express_i18n.json` 을 Vite 빌드에서 직접 번들·`?url` 로 읽으므로, 바닐라 시절의 `js/daily-express-fallback.js` 내장 폴백 생성기는 폐기됐다.
+- 검사 내용: `data/expressions.json` 이 읽히고 `items` 가 비어 있지 않은지(트랙별 en/ja 개수) · `audio/*.mp3`·`audio/ja/*.mp3` 개수 · `data/daily-english-express_i18n.json` 최소 스키마(`projectId == 'daily-english-express'`, `version`, `langs`, `strings` 각 언어).
+- 성공 출력: `OK build.py data check: data/expressions.json 445 items (en 143 · ja 302) · MP3 890 (en 286 · ja 604) · data/daily-english-express_i18n.json v1 (ko/en/ja 151 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
+- `scripts/sync_after_add.py` 4/4 단계와 07:00 아침 말씀 자동화가 그대로 호출할 수 있게 안전 점검기로 유지한다.
 
 ### 6.2 `generate_audio.py` (신경망 MP3, `edge-tts`)
 
@@ -405,7 +414,7 @@ python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체
 ```bash
 python3 scripts/sync_after_add.py
 ```
-1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py` → 4/4 `build.py` → 5/5(선택) `sync_firebase_data.py` + `sync_firebase_media.py`(인증·패키지가 없으면 건너뛰고 안내만 출력). 중간 실패 시 `check=True`로 즉시 중단. `ROOT = Path(__file__).resolve().parent.parent` 기준.
+1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py` → 4/4 `build.py`(Vite 데이터 정본 점검) → 5/5(선택) `sync_firebase_data.py` + `sync_firebase_media.py`(인증·패키지가 없으면 건너뛰고 안내만 출력). 중간 실패 시 `check=True`로 즉시 중단. `ROOT = Path(__file__).resolve().parent.parent` 기준.
 
 ### 6.4b Firebase 동기화 스크립트 (수동 실행)
 
@@ -430,7 +439,7 @@ python3 scripts/validate_deck.py
 ### 6.6 i18n 검증 · RTDB 동기화 (`scripts/validate_i18n.py` · `scripts/sync_rtdb_i18n.py`)
 
 ```bash
-python3 scripts/validate_i18n.py --project daily-english-express      # 스키마·언어 정합성·참조·내장 사본 검증 (exit 0/1)
+python3 scripts/validate_i18n.py --project daily-english-express      # 스키마·언어 정합성·참조(index.html + src/**/*.{ts,tsx}) 검증 (exit 0/1)
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff      # 로컬 vs RTDB (같으면 exit 0)
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --verify    # 공개 REST GET HTTP 200·version·본문
@@ -447,12 +456,12 @@ python3 scripts/sync_rtdb_i18n.py --project daily-english-express --verify    # 
 | 단계 | 무엇을 | 정본 |
 |---|---|---|
 | 1 | 자료 수집·표현 추출·중복 검사·항목 작성 | `add-multilingual-expressions` 스킬 1~3단계 |
-| 2 | `python3 scripts/sync_after_add.py` (유사도→MP3→검증→`js/daily-express-fallback.js` 재생성) | 같은 스킬 4단계 |
-| 3 | `sw.js` 캐시 버전 상향(캐시 대상 파일이 바뀌었으면) | 같은 스킬 5단계 |
+| 2 | `python3 scripts/sync_after_add.py` (유사도→MP3→검증→`build.py` 데이터 점검) | 같은 스킬 4단계 |
+| 3 | `public/sw.js` 캐시 버전 상향(캐시 대상·`public/` 자산이 바뀌었으면) | 같은 스킬 5단계 |
 | 4 | 390×844 로컬 검증 | `verify-mobile-390` 스킬 |
-| 5 | `main` 커밋·푸시 → raw MD5·라이브 HTTP 200·Playwright 라이브 | `01-deploy-and-verify.md`, `verify-mobile-390` 스킬 |
+| 5 | `dev` 커밋·푸시 → `dev → main` PR → 소유자 머지 → `deploy-pages.yml` 자동 빌드·배포 → raw MD5·라이브 HTTP 200·Playwright 라이브 | `01-deploy-and-verify.md`, `verify-mobile-390` 스킬 |
 | 6 | `pickle-prjs-dash-board/data/dashboard.json` 동기화 | `add-multilingual-expressions` 스킬 7단계 |
-| 7 | UI 문구를 바꿨다면 i18n 후속 절차(JSON 갱신 → `--bump --deploy --verify` → `build.py`(fallback 재생성) → `validate_i18n.py`) | §3.5, `00-design-ui.md` §10 |
+| 7 | UI 문구를 바꿨다면 i18n 후속 절차(JSON 갱신 → `--bump --deploy --verify` → `validate_i18n.py` PASS · `build.py` 데이터 점검) | §3.5, `00-design-ui.md` §10 |
 
 ---
 
@@ -462,31 +471,38 @@ python3 scripts/sync_rtdb_i18n.py --project daily-english-express --verify    # 
 git clone https://github.com/GithubJoshuaPark/DailyEnglishExpress.git
 cd DailyEnglishExpress
 
-# 1) 클론 직후 기본 검증 (edge-tts 없이도 동작)
-python3 scripts/validate_deck.py
+# 1) 의존성 설치 (Node 22 · package-lock.json 고정)
+npm ci
 
-# 2) 데이터·i18n 정본을 바꿨다면 내장 폴백 재생성 (UI/로직은 index.html·css·js 소스를 직접 편집)
-python3 build.py
+# 2) 개발 서버 → http://localhost:5173/DailyEnglishExpress/
+npm run dev
 
-# 3) 표현 추가 후 전체 후처리 (유사도 + MP3 + 검증 + 빌드) — 네트워크 + edge-tts 필요
+# 3) 타입체크 · 프로덕션 빌드 · 미리보기 (http://localhost:4173/DailyEnglishExpress/)
+npm run typecheck          # tsc --noEmit (0 errors)
+npm run build              # tsc --noEmit && vite build → dist/(index.html · sw.js · audio 890 · data · assets)
+npm run preview
+
+# 4) Python 검증 (Node 없이도 동작)
+python3 scripts/validate_deck.py    # 데이터 0건
+python3 scripts/validate_i18n.py --project daily-english-express   # i18n PASS
+python3 build.py                    # 데이터 정본 점검 (exit 0)
+
+# 5) 표현 추가 후 전체 후처리 (유사도 + MP3 + 검증 + 데이터 점검) — 네트워크 + edge-tts 필요
 pip install edge-tts
 python3 scripts/sync_after_add.py
-
-# 4) 로컬 미리보기 → http://localhost:8000/
-python3 -m http.server 8000
 ```
 
-> **주의**: `js/daily-express-fallback.js`는 `build.py` 산출물이므로 직접 편집하지 않는다. `data/expressions.json`·`data/daily-english-express_i18n.json`을 고친 뒤 `python3 build.py`로 재생성하고, `sw.js` `CACHE_NAME`을 올린다. UI·로직은 `index.html`·`css/daily-express.css`·`js/daily-express-app.js`·`js/daily-express-ui-init.js`를 직접 고친다.
+> **주의**: `data/expressions.json`·`data/daily-english-express_i18n.json` 이 데이터 정본이다(직접 편집). `build.py` 는 점검만 하고 파일을 쓰지 않는다. `public/sw.js` `CACHE_NAME` 을 올리고, 커밋 후 `dev` 푸시 → `dev → main` PR(머지는 소유자) → `deploy-pages.yml` 이 `dist/` 를 배포한다.
 
 ---
 
 ## 9. 알려진 제약 · 주의
 
-- **테마 첫 페인트 키 불일치**: `<head>` 스크립트가 `de_theme`를 읽고 본 코드는 `english-expressions-practice:theme`에 저장한다. 다크 저장 사용자도 첫 프레임은 라이트로 보일 수 있다(곧 본 코드가 적용). 손볼 때는 `index.html` `<head>`의 인라인 스크립트를 고치고 `sw.js` 버전을 올린다.
+- **테마 첫 페인트**: `index.html` `<head>` 인라인 스크립트가 `english-expressions-practice:theme` → 레거시 `de_theme` 순서로 읽어 `html[data-theme]`을 먼저 설정한다(Step 4 Vite 엔트리에서 통합). `useTheme` 은 `english-expressions-practice:theme` 에 저장한다.
 - **레거시 `data/eng_expressions.json`·`jap_expressions.json`**은 참고용 원본이다. 새 데이터는 반드시 `expressions.json`에만 넣는다(이중 수정 금지).
 - **`docs/ARCHITECTURE_AND_UPGRADE.md`·`docs/COMMIT_HISTORY.md`**는 2026-12-11~16의 48개 시절 스냅샷이라 현재와 어긋난다. 사실은 이 `AGENTS.md`와 실제 파일이 정본이다(저장소 미추적).
-- **`assets/lang-cycle-toggle.js`**는 로드되지만 UI 언어 전환은 `#menuLangPills`가 담당한다. `sw.js` `CORE_ASSETS`에 들어 있으므로 삭제하지 않는다.
+- **레거시 `assets/*.js`**(`font-select.js`·`font-size-toggle.js`·`lang-cycle-toggle.js`·`prj-btn-style.js`·`firebase-*.js`·`rtdb-i18n.js`)는 Step 4~5에서 `src/hooks` 로 이관됐고 엔트리 `index.html`·`src/main.tsx` 가 로드하지 않는다. `assets/og-thumbnail.png`·`assets/splash/` 는 CSS·스플래시가 쓰며 `closeBundle` 이 `dist/assets/` 로 복사한다.
 - **Firebase 미적재/권한 상태**: Firestore `expressions` 읽기 규칙이 게시되지 않았거나 시드 전이면 `DeFirebaseData.summary().status`가 `permission-denied`/`missing`이 되고, 런타임은 `data/expressions.json` 정적 폴백(→ 내장 DATA)으로 자동 전환한다. Storage 버킷이 비어 있으면 각 MP3의 Storage 요청이 404를 받고 GitHub `./audio`로 폴백한다(브라우저 네트워크 로그에 404가 찍히며, 시드 후에는 사라진다).
-- **내장 `DATA`**: `build.py`가 `data/expressions.json`의 영어 트랙을 `js/daily-express-fallback.js`에 압축 JSON으로 심는다. 캐시·Firestore·정적 JSON이 모두 실패했을 때만 영어 덱 143개가 보인다.
+- **번들 사본 폴백**: Vite 빌드가 `data/expressions.json`·`data/daily-english-express_i18n.json` 을 번들에 import 한 사본을 갖는다(캐시·Firestore·정적 JSON 이 모두 실패했을 때의 마지막 폴백). 예전 `js/daily-express-fallback.js`(내장 `DATA`·`I18N_BUILTIN`)는 Step 5에서 삭제됐다.
 - **인증 없는 GitHub API 호출**은 대시보드 쪽에만 있다(여기와 무관). `edge-tts`는 온라인 서비스이므로 실패 시 3회 재시도 후 예외로 멈춘다.
 - **PDF·지식맵·회고**는 외부 라이브러리 없이 인라인 구현이다. 새 라이브러리를 CDN으로 붙이지 않는다.
