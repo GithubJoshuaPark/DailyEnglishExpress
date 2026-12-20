@@ -69,6 +69,7 @@ export const STORAGE_KEYS = {
   legacyUnifiedCache: 'daily-express:expressions-unified-v2',
   dailyLog: 'de_daily_log_v1',
   i18nCache: 'daily-english-express_i18n_v1',
+  cardOrder: 'de_card_order',
 } as const;
 
 /** Leitner 간격(일) — box 0..4 */

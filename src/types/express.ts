@@ -22,6 +22,9 @@ export type UiLang = 'ko' | 'en' | 'ja';
 /** 테마 — `english-expressions-practice:theme` · `html[data-theme]` 값 */
 export type ThemeMode = 'light' | 'dark';
 
+/** 카드 노출 순서 순환 모드 — `de_card_order` 저장값 (`최신 → 래거시 → 미열람 → 최신`) */
+export type CardOrderMode = 'latest' | 'legacy' | 'unseen';
+
 /** 오디오 종류 — 표현(`-e.mp3`) / 예문(`-ex.mp3`) */
 export type AudioKind = 'e' | 'ex';
 

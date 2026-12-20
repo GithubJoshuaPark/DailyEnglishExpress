@@ -4,6 +4,9 @@ export type { UseThemeResult } from './useTheme';
 export { useLangCycle, LANG_STORAGE_KEY, CYCLE_LANGS, LANG_META, resolveInitialLang, nextLangOf } from './useLangCycle';
 export type { UseLangCycleResult } from './useLangCycle';
 
+export { useCardOrder } from './useCardOrder';
+export type { UseCardOrderResult } from './useCardOrder';
+
 export { useRtdbI18n, I18N_CACHE_KEY, I18N_STATIC_URL, normalizeI18nPayload } from './useRtdbI18n';
 export type { UseRtdbI18nResult, I18nStatus } from './useRtdbI18n';
 

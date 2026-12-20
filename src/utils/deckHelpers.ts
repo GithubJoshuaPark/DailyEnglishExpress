@@ -1,5 +1,8 @@
-import { DECK_META } from '../config/decks';
-import type { ExpressionItem, LeitnerMap, TrackId } from '../types/express';
+import { DECK_META, STORAGE_KEYS } from '../config/decks';
+import type { CardOrderMode, ExpressionItem, LeitnerMap, TrackId } from '../types/express';
+
+/** 카드 순서 순환 순서 — `최신 → 래거시 → 미열람 → 최신` */
+export const CARD_ORDER_CYCLE: readonly CardOrderMode[] = ['latest', 'legacy', 'unseen'] as const;
 
 /** 라이브 `getItemId()` — 비어 있으면 1-기반 2자리 제로패딩 인덱스. */
 export function getItemId(item: ExpressionItem | null | undefined, fallbackIdx: number): string {
@@ -43,6 +46,64 @@ export function priorityOrder(
     return Array.from({ length: items.length }, (_, i) => i);
   }
   return due.concat(unseen, seen);
+}
+
+export function isCardOrderMode(value: unknown): value is CardOrderMode {
+  return value === 'latest' || value === 'legacy' || value === 'unseen';
+}
+
+/** `de_card_order` 저장값을 읽는다. 저장소 불가·손상·미지 값은 기본값 `latest` 로 방어한다. */
+export function readCardOrderMode(): CardOrderMode {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.cardOrder);
+    if (isCardOrderMode(saved)) return saved;
+  } catch {
+    /* 저장소 사용 불가 → 기본값 */
+  }
+  return 'latest';
+}
+
+/** `de_card_order` 에 현재 모드를 저장한다. */
+export function writeCardOrderMode(mode: CardOrderMode): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.cardOrder, mode);
+  } catch {
+    /* 저장소 사용 불가 → 현재 세션만 적용 */
+  }
+}
+
+/** 다음 모드 — `latest → legacy → unseen → latest` */
+export function nextCardOrderMode(mode: CardOrderMode): CardOrderMode {
+  const idx = CARD_ORDER_CYCLE.indexOf(mode);
+  return CARD_ORDER_CYCLE[(idx + 1) % CARD_ORDER_CYCLE.length];
+}
+
+function numericItemId(item: ExpressionItem | undefined, index: number): number {
+  const n = Number(getItemId(item, index));
+  return Number.isFinite(n) ? n : index + 1;
+}
+
+/**
+ * 카드 순서 모드별 인덱스 배열을 만든다.
+ *   · `latest` — 숫자 ID 내림차순 (EN 143 → 142 → … · JA 302 → 301 → …)
+ *   · `legacy` — 숫자 ID 오름차순 (1 → 2 → …)
+ *   · `unseen` — 기존 `priorityOrder()` (복습 예정 → 아직 안 본 카드 → 본 카드)
+ */
+export function buildCardOrder(
+  items: ExpressionItem[],
+  mode: CardOrderMode,
+  seenIds: Iterable<string>,
+  leitner: LeitnerMap,
+): number[] {
+  if (mode === 'unseen') return priorityOrder(items, seenIds, leitner);
+  const direction = mode === 'legacy' ? 1 : -1;
+  const indices = Array.from({ length: items.length }, (_, i) => i);
+  indices.sort((a, b) => {
+    const diff = numericItemId(items[a], a) - numericItemId(items[b], b);
+    if (diff !== 0) return diff * direction;
+    return a - b;
+  });
+  return indices;
 }
 
 /** Fisher-Yates 셔플 (원본 불변). */
