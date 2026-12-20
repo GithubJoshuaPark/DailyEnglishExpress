@@ -1,0 +1,274 @@
+import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import appIconUrl from '../../icon-192.png';
+import { LANG_META } from '../hooks/useLangCycle';
+import type {
+  I18nVars,
+  StudyStats,
+  TrackId,
+  UiLang,
+} from '../types/express';
+import { playTap } from '../utils/sound';
+
+/**
+ * 더보기 메뉴 — 라이브 `index.html` `#moreMenu` 드롭다운 · `setLanguage()` · `loadSoundSetting()` 이식.
+ *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(Step 4 연결 예정)
+ *   · 글씨체/글자 크기(Step 4 연결 예정 슬롯) · 테마 · UI 언어 한/En/日 · 공유
+ *   · 종이 소리 · PDF(Step 4 연결 예정) · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
+ */
+
+export interface MoreSheetProps {
+  open: boolean;
+  onClose: () => void;
+  lang: UiLang;
+  t: (key: string, vars?: I18nVars) => string;
+  isDark: boolean;
+  toggleTheme: () => void;
+  setLang: (next: UiLang, persist?: boolean) => void;
+  deck: TrackId;
+  itemCount: number;
+  stats: StudyStats;
+  /** TrackBar(fill) — 학습 언어 전환 */
+  trackToggle: ReactNode;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onOpenQuiz: () => void;
+  onOpenKnowledgeMap: () => void;
+  onShare: () => void;
+  onResetSeen: () => void;
+  onClearCache: () => void;
+  /** Step 4에서 이어질 항목(연간 회고 · 글씨체 · PDF)의 임시 안내 */
+  onPlaceholder: (kind: 'review' | 'font' | 'pdf') => void;
+}
+
+const UI_LANGS: UiLang[] = ['ko', 'en', 'ja'];
+
+function deckSelectLabel(lang: UiLang): string {
+  if (lang === 'en') return 'Learning Deck';
+  return '학습 언어 · Deck';
+}
+
+function soundLabel(lang: UiLang, enabled: boolean): string {
+  if (enabled) {
+    if (lang === 'en') return '♪ Page sound on';
+    if (lang === 'ja') return '♪ ページ音 オン';
+    return '♪ 종이 소리 켜짐 · Page sound on';
+  }
+  if (lang === 'en') return '♪ Page sound off';
+  if (lang === 'ja') return '♪ ページ音 オフ';
+  return '♪ 종이 소리 꺼짐 · Page sound off';
+}
+
+export function MoreSheet({
+  open,
+  onClose,
+  lang,
+  t,
+  isDark,
+  toggleTheme,
+  setLang,
+  deck,
+  itemCount,
+  stats,
+  trackToggle,
+  soundEnabled,
+  onToggleSound,
+  onOpenQuiz,
+  onOpenKnowledgeMap,
+  onShare,
+  onResetSeen,
+  onClearCache,
+  onPlaceholder,
+}: MoreSheetProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (rootRef.current && rootRef.current.contains(target)) return;
+      if (typeof target.closest === 'function' && target.closest('#moreBtn')) return;
+      onClose();
+    };
+    document.addEventListener('click', onDocClick);
+    return () => document.removeEventListener('click', onDocClick);
+  }, [open, onClose]);
+
+  const quizText =
+    stats.lastQuizScore !== null
+      ? `${t('quizLabel')}: ${stats.lastQuizScore} / ${stats.lastQuizTotal ?? 10}`
+      : t('quizNotStarted');
+
+  const closeThen = (fn: () => void) => () => {
+    onClose();
+    fn();
+  };
+
+  return (
+    <div className={`more-menu${open ? ' open' : ''}`} id="moreMenu" role="menu" ref={rootRef}>
+      {/* Deck Selector (SelectStudyLangToggleBtn: fill) */}
+      <div className="menu-deck-box" id="menuDeckBox">
+        <div className="menu-deck-title">
+          <span id="deckSelectLabel">{deckSelectLabel(lang)}</span>
+          <span
+            id="deckActiveBadge"
+            style={{
+              fontSize: '10px',
+              padding: '1px 6px',
+              borderRadius: '6px',
+              background: 'var(--accent-soft)',
+              color: 'var(--accent)',
+              fontWeight: 800,
+            }}
+          >
+            {deck === 'ja' ? 'JA' : 'EN'}
+          </span>
+        </div>
+        <div id="menuStudyLangSlot">{trackToggle}</div>
+      </div>
+
+      <button type="button" className="menu-item" id="menuQuiz" onClick={closeThen(onOpenQuiz)}>
+        <span>{t('menuQuiz')}</span>
+      </button>
+      <button type="button" className="menu-item" id="menuWordCloud" onClick={closeThen(onOpenKnowledgeMap)}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+          <img
+            src={appIconUrl}
+            alt=""
+            width={18}
+            height={18}
+            style={{ borderRadius: '5px', flexShrink: 0 }}
+          />
+          지식맵 · Knowledge Map
+        </span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        id="menuReview"
+        onClick={closeThen(() => onPlaceholder('review'))}
+      >
+        <span id="menuReviewLabel">{t('menuReview')}</span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        id="menuFontSelect"
+        onClick={() => onPlaceholder('font')}
+      >
+        <span>
+          ✍️ 글씨체 ·{' '}
+          <strong id="menuFontCurrent" style={{ color: 'var(--accent)' }}>
+            개구쟁이
+          </strong>
+        </span>
+      </button>
+
+      <div className="menu-divider" />
+
+      <button
+        type="button"
+        className="menu-item"
+        id="menuThemeBtn"
+        aria-pressed={isDark}
+        onClick={() => {
+          toggleTheme();
+          playTap();
+        }}
+      >
+        <span id="menuThemeLabel">{t('menuThemeLabel')}</span>
+        <span className="menu-ctl-chip" id="menuThemeState">
+          {t(isDark ? 'menuThemeDark' : 'menuThemeLight')}
+        </span>
+      </button>
+
+      <div className="menu-ctl-row">
+        <span className="menu-ctl-label" id="menuFontSizeLabel">
+          {t('menuFontSizeLabel')}
+        </span>
+        <div className="menu-ctl-slot" id="menuFontSizeSlot" />
+      </div>
+
+      <div className="menu-ctl-row">
+        <span className="menu-ctl-label" id="menuLangLabel">
+          {t('menuLangLabel')}
+        </span>
+        <div className="menu-lang-pills" id="menuLangPills" role="group" aria-label="UI Language">
+          {UI_LANGS.map((code) => {
+            const on = code === lang;
+            return (
+              <button
+                key={code}
+                type="button"
+                className={`menu-lang-pill${on ? ' active' : ''}`}
+                data-lang={code}
+                aria-pressed={on}
+                onClick={() => {
+                  if (code !== lang) {
+                    playTap();
+                    setLang(code, true);
+                  }
+                }}
+              >
+                {LANG_META[code].short}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className="menu-item"
+        id="menuShareBtn"
+        title={t('shareTitle')}
+        aria-label={t('shareAria')}
+        onClick={onShare}
+      >
+        <span id="menuShareLabel">{t('menuShareLabel')}</span>
+      </button>
+
+      <div className="menu-divider" />
+
+      <button
+        type="button"
+        className={`menu-item${soundEnabled ? ' on' : ''}`}
+        id="soundToggle"
+        aria-pressed={soundEnabled}
+        onClick={onToggleSound}
+      >
+        <span id="soundLabel">{soundLabel(lang, soundEnabled)}</span>
+      </button>
+      <button
+        type="button"
+        className="menu-item"
+        id="downloadPdf"
+        onClick={closeThen(() => onPlaceholder('pdf'))}
+      >
+        <span>{t('downloadPdf')}</span>
+      </button>
+      <button type="button" className="menu-item" id="resetSeen" onClick={closeThen(onResetSeen)}>
+        <span id="resetSeenLabel">{t('resetSeen')}</span>
+      </button>
+      <button type="button" className="menu-item" id="menuClearCache" onClick={closeThen(onClearCache)}>
+        <span id="menuClearCacheLabel">{t('menuClearCache')}</span>
+      </button>
+
+      <div className="menu-divider" />
+
+      <div className="menu-stat" id="menuStats">
+        <span id="statSeen">
+          {stats.seen} / {itemCount} {t('seenUnit')}
+        </span>{' '}
+        ·{' '}
+        <span id="statKnow">
+          {stats.known} {t('knownUnit')}
+          {stats.due > 0 ? ` · ${t('dueUnit')} ${stats.due}` : ''}
+        </span>
+        <br />
+        <span id="statQuiz">{quizText}</span>
+      </div>
+    </div>
+  );
+}

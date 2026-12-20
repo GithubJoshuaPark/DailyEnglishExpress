@@ -1,0 +1,74 @@
+import type { TrackId, UiLang } from '../types/express';
+
+/**
+ * 학습 트랙 바 — 라이브 `SelectStudyLangToggleBtn()` (`js/daily-express-app.js`) 이식.
+ *
+ *   · `compact` — 하단 독 `#dockStudyLangSlot` 의 🇺🇸 EN / 🇯🇵 JP 전환 버튼
+ *   · `fill`    — 더보기 메뉴 `#menuStudyLangSlot` 의 "🌐 학습 언어 · Deck" 전체 폭 버튼
+ *
+ * 두 버튼 모두 라이브와 같은 클래스(`prj-btn study-lang-toggle is-*`)와 문구·aria 를 사용한다.
+ * 진행률(`seenCount`)과 트랙별 건수(`counts`)는 `data-*` 속성으로 노출해 더보기 통계·진행 표시와 동기화한다.
+ */
+
+const STUDY_LANG_OPTIONS: Array<{
+  deck: TrackId;
+  flag: string;
+  code: string;
+  labels: Record<UiLang, string>;
+}> = [
+  { deck: 'en', flag: '🇺🇸', code: 'EN', labels: { ko: '영어', en: 'English', ja: '英語' } },
+  { deck: 'ja', flag: '🇯🇵', code: 'JP', labels: { ko: '일본어', en: 'Japanese', ja: '日本語' } },
+];
+
+export interface TrackBarProps {
+  variant: 'compact' | 'fill';
+  deck: TrackId;
+  lang: UiLang;
+  counts: Record<TrackId, number>;
+  /** 현재 덱에서 본 기록(seen) 수 — 진행률 칩 표시용 */
+  seenCount: number;
+  onSwitchDeck: (next: TrackId) => void;
+}
+
+export function TrackBar({ variant, deck, lang, counts, seenCount, onSwitchDeck }: TrackBarProps) {
+  const activeOpt = STUDY_LANG_OPTIONS.find((item) => item.deck === deck) || STUDY_LANG_OPTIONS[0];
+  const langLabel = activeOpt.labels[lang] || activeOpt.labels.ko;
+  const ariaSwitch =
+    lang === 'en' ? 'Switch study language' : lang === 'ja' ? '学習言語を切り替え' : '학습 언어 전환';
+  const nextOpt: TrackId = activeOpt.deck === 'ja' ? 'en' : 'ja';
+  const total = counts[activeOpt.deck] || 0;
+  const progress = `${seenCount} / ${total}`;
+
+  return (
+    <button
+      type="button"
+      id={variant === 'compact' ? 'dockStudyLangToggleBtn' : 'menuStudyLangToggleBtn'}
+      className={`prj-btn study-lang-toggle is-${variant}`}
+      data-display={variant}
+      data-deck={deck}
+      data-count={total}
+      data-seen={seenCount}
+      data-progress={progress}
+      aria-label={`${ariaSwitch}: ${langLabel} (${progress})`}
+      title={`${ariaSwitch} (${langLabel}) · ${progress}`}
+      onClick={() => onSwitchDeck(nextOpt)}
+    >
+      {variant === 'compact' ? (
+        <>
+          <span className="slt-flag">{activeOpt.flag}</span>
+          <span className="slt-code">{activeOpt.code}</span>
+        </>
+      ) : (
+        <>
+          <span className="slt-main">
+            <span className="slt-flag">{activeOpt.flag}</span>
+            <span className="slt-label">{langLabel}</span>
+          </span>
+          <span className="slt-cycle" aria-hidden="true">
+            ⇄
+          </span>
+        </>
+      )}
+    </button>
+  );
+}
