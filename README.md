@@ -9,7 +9,7 @@
 - **라이선스**: MIT (`LICENSE`)
 - **앱 스택**: React 19 + Vite 6 + TypeScript 5.7 (2026-12-20 Step 5 라이브 전환 완료 · GitHub Actions `deploy-pages.yml` 2-job 배포)
 
-> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker `daily-express-sw-v29`(`public/sw.js` → `dist/sw.js`)
+> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker `daily-express-sw-v30`(`public/sw.js` → `dist/sw.js`)
 
 ---
 
@@ -57,7 +57,7 @@ flowchart LR
 
 - **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
 - **React 19 + Vite 6 + TypeScript 5.7 구조(2026-12-20 Step 5)**: 유일한 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`)이고 앱 소스는 `src/`의 컴포넌트·훅·스타일·유틸입니다. `src/main.tsx`가 스타일을 import하고 `createRoot`로 `App`을 렌더한 뒤 `public/sw.js`를 등록합니다. `public/`(sw.js · manifest · 아이콘 · splash)은 Vite가 `dist/` 루트로 그대로 복사하고, 루트 `audio/`(890 MP3) · `data/` · `assets/`는 `vite.config.ts`의 `closeBundle` 플러그인이 `dist/`로 복사합니다(git에 MP3 중복 커밋 0건). 바닐라 시절의 `css/` · `js/` · `index.vite.html` · 루트 `sw.js`는 삭제됐고, `build.py`는 데이터 정본 점검기로만 남았습니다.
-- `public/sw.js`(`daily-express-sw-v29` → `dist/sw.js`): HTML·JSON은 Network-First, MP3·아이콘·Vite 해시 자산은 Cache-First. `install` 시 `index.html`이 참조하는 해시 JS/CSS도 미리 캐시합니다. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않습니다.
+- `public/sw.js`(`daily-express-sw-v30` → `dist/sw.js`): HTML·JSON은 Network-First, MP3·아이콘·Vite 해시 자산은 Cache-First. `install` 시 `index.html`이 참조하는 해시 JS/CSS도 미리 캐시합니다. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않습니다.
 - 오디오 재생 순서: IndexedDB `de_audio_cache_v1` 히트 → Firebase Storage → GitHub `./audio` 폴백. (자세한 구조·스키마는 `AGENTS.md` §3.1·§6.4b)
 - 데이터 스키마·DOM ID·`localStorage` 키·캐싱 전략 전체는 [`AGENTS.md`](AGENTS.md)가 정본입니다.
 
@@ -78,7 +78,7 @@ DailyEnglishExpress/                  (git 클론: /workspace/daily-english-expr
 │   ├── styles/                       # daily-express.css · font-size.css · prj-btn.css · font-select.css
 │   └── types/ · utils/               # express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
 ├── public/
-│   ├── sw.js                         # Service Worker (daily-express-sw-v29) → dist/sw.js
+│   ├── sw.js                         # Service Worker (daily-express-sw-v30) → dist/sw.js
 │   ├── manifest.webmanifest          # PWA 매니페스트
 │   ├── apple-touch-icon.png · icon-192.png · icon-512.png · favicon-32.png
 │   └── assets/splash/                # iOS 런치 이미지 12종
