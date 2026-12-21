@@ -43,6 +43,8 @@ export interface MoreSheetProps {
   /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) */
   fontName: string;
   onOpenFontSelect: () => void;
+  /** 현재 적용된 글자 크기 delta(0/2/4/6px) — 라벨 옆 ` · +2` 표시용 */
+  fontSizeDelta: number;
   /** `#menuFontSizeSlot` 에 들어가는 글자 크기 토글(FontSizeToggle) */
   fontSizeToggle: ReactNode;
   onShare: () => void;
@@ -96,6 +98,7 @@ export function MoreSheet({
   onOpenReview,
   fontName,
   onOpenFontSelect,
+  fontSizeDelta,
   fontSizeToggle,
   onShare,
   onResetSeen,
@@ -228,9 +231,12 @@ export function MoreSheet({
         </button>
       </div>
 
-      <div className="menu-ctl-row">
+      <div className="menu-ctl-row" id="menuFontSizeRow">
         <span className="menu-ctl-label" id="menuFontSizeLabel">
-          {t('menuFontSizeLabel')}
+          {t('menuFontSizeLabel')}{' '}
+          <strong id="menuFontSizeValue" style={{ color: 'var(--accent)' }}>
+            · +{fontSizeDelta}
+          </strong>
         </span>
         <div className="menu-ctl-slot" id="menuFontSizeSlot">
           {fontSizeToggle}
