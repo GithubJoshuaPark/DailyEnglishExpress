@@ -26,7 +26,7 @@
 | 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main` 배포 · `dev` 작업 브랜치 → `dev → main` PR) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
 | 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `audio/`(890 MP3)·`data/`·`assets/` 는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(git 중복 커밋 0건). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → Vite 정적 폴백(`data/expressions.json?url`) → 빌드 번들 사본 순으로 읽는다 |
-| Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름 **`daily-express-sw-v27`** (변경 시 상향 필수, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
+| Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름 **`daily-express-sw-v29`** (변경 시 상향 필수, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
 | Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 890개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
 | UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 2 · `langs [ko,en,ja]` · 156키×3언어) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
 | 배포 | `.github/workflows/deploy-pages.yml` — `main` 푸시/`workflow_dispatch` → `build` job(`npm ci` → `typecheck` → `vite build` → `upload-pages-artifact@v3 path: dist`) → `deploy` job(`needs: build` → `deploy-pages@v4`). `ci-vite.yml` 은 `dev` 푸시·`main` PR 에서 타입체크·빌드·dist(890 MP3·sw.js) 검증만 한다 |
@@ -66,7 +66,7 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   ├── styles/                         #   daily-express.css · font-size.css · prj-btn.css · font-select.css
 │   └── types/ · utils/                 #   express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
 ├── public/                             # ★ Vite 가 dist/ 루트로 그대로 복사하는 정적 자산
-│   ├── sw.js                           #   Service Worker. CACHE_NAME = 'daily-express-sw-v27' → dist/sw.js (해시 없음)
+│   ├── sw.js                           #   Service Worker. CACHE_NAME = 'daily-express-sw-v29' → dist/sw.js (해시 없음)
 │   ├── manifest.webmanifest            #   name "Daily Express — Everyday English Idioms", theme #0b8f7a
 │   ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
 │   └── assets/splash/                  #   iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
@@ -134,7 +134,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 - `data/eng_expressions.json`·`data/jap_expressions.json`은 레거시 경로다. `generate_audio.py`는 `expressions.json`이 있으면 그 파일의 `trackId` 필터로 MP3를 만든다.
 - **소스 파일(직접 편집)**: `index.html`(Vite 엔트리 마크업) · `src/**/*.{ts,tsx}`(컴포넌트·훅·스타일·유틸) · `public/sw.js` · `vite.config.ts` · `.github/workflows/*.yml`. 데이터 정본은 `data/expressions.json`·`data/daily-english-express_i18n.json` 하나이며 `build.py`는 점검만 한다(생성 산출물 없음).
 - **스타일 import 순서(`src/main.tsx`)**: `styles/daily-express.css` → `styles/font-size.css` → `styles/prj-btn.css` → `styles/font-select.css` (Step 4 이전에 공통 스크립트가 런타임에 주입하던 순서와 동일). 첫 페인트 테마는 `index.html` `<head>` 인라인 스크립트가 `english-expressions-practice:theme` → 레거시 `de_theme` 순으로 읽어 `html[data-theme]`을 먼저 설정한다.
-- **초기화·전역 동작의 React 이관**: `PwaSplash.tsx`(680ms 페이드아웃 · 380ms 제거 · 2800ms 폴백) · `useFontSize.ts` + `FontSizeToggle.tsx`(`dee:font-size-step`, 0/+2/+4/+6px) · `useFontSelect.ts` + `FontSelectModal.tsx`(`daily-express:font-v1`, 기본 `gaegu`) · `usePrjBtnStyle.ts`(`.prj-btn` — `button` 전체 + `className` 재작성 후에도 클래스 유지) · `main.tsx` 의 `serviceWorker.register(`${BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만). 구 바닐라 `assets/*.js` 는 레거시로 남아 있을 뿐 엔트리에서 로드하지 않는다.
+- **초기화·전역 동작의 React 이관**: `PwaSplash.tsx`(680ms 페이드아웃 · 380ms 제거 · 2800ms 폴백) · `useFontSize.ts` + `FontSizeToggle.tsx`(`dee:font-size-step`, 0/+2/+4/+6px · 저장 값이 없을 때 기본 step 1(+2px)) · `useFontSelect.ts` + `FontSelectModal.tsx`(`daily-express:font-v1`, 기본 `gaegu`) · `usePrjBtnStyle.ts`(`.prj-btn` — `button` 전체 + `className` 재작성 후에도 클래스 유지) · `main.tsx` 의 `serviceWorker.register(`${BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만). 구 바닐라 `assets/*.js` 는 레거시로 남아 있을 뿐 엔트리에서 로드하지 않는다.
 - **오디오 재생 우선순위(`src/hooks/useAudioPlayer.ts`)**: ① IndexedDB **`de_audio_cache_v1`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>`(`audio/...` 는 `dist/audio/` 로 복사된 파일) 폴백(성공 시 IndexedDB 저장) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.)
 
 ### 3.2 화면·DOM 인벤토리 (ID 전체)
@@ -218,7 +218,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 | `reviewModal` | `reviewTitle`, `reviewCloseBtn`, `reviewBody`, `reviewYearPrev`, `reviewYearLabel`, `reviewYearNext`, `reviewEmpty`(`reviewEmptyTitle`, `reviewEmptyHint`), `reviewCompareTitle`, `reviewCompareSub`, `reviewCompareGrid`, `reviewChartTitle`, `reviewChartSub`, `reviewChart`, `reviewChartHint`, `reviewSummaryTitle`, `reviewSummarySub`, `reviewSummaryGrid`, `reviewShareTitle`, `reviewCardCreate`, `reviewCardPreviewWrap`, `reviewCardPreview`, `reviewCardShare`, `reviewCardSave` |
 | — | `shareToast` (`role="status" aria-live="polite"`) |
 
-**초기화(React 이관, Step 4~5)**: `app.useFontSize`(0/+2/+4/+6px · `dee:font-size-step` · `FontSizeToggle`/`FontSizeBadge`) · `app.usePrjBtnStyle`(`button` 전체 `.prj-btn` + `.prj-btn-primary`/`.prj-btn-icon`, 물 수제비 3중 파동, G5 솔 음) · `app.useFontSelect`(`daily-express:font-v1`, 기본 `gaegu`, `--app-font`) · `main.tsx` 의 `serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만).
+**초기화(React 이관, Step 4~5)**: `app.useFontSize`(0/+2/+4/+6px · 기본 step 1(+2px) · `dee:font-size-step` · `FontSizeToggle`/`FontSizeBadge`) · `app.usePrjBtnStyle`(`button` 전체 `.prj-btn` + `.prj-btn-primary`/`.prj-btn-icon`, 물 수제비 3중 파동, G5 솔 음) · `app.useFontSelect`(`daily-express:font-v1`, 기본 `gaegu`, `--app-font`) · `main.tsx` 의 `serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만).
 
 ### 3.3 카드·UI 수치 불변식
 
@@ -228,7 +228,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 - 지식맵 노드: 미학습 꽃(🌹/🌸), 본 것 열매(🍎/🍊); `cosSimilarity` Top-5 아크.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
 
-### 3.4 `public/sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v27'`)
+### 3.4 `public/sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v29'`)
 
 > Step 5(2026-12-20)에서 루트 `sw.js` 가 `public/sw.js` 로 이동해 `dist/sw.js` 로 빌드된다(해시 없음). `src/main.tsx` 가 페이지 `load` 후 `${import.meta.env.BASE_URL}sw.js` = `/DailyEnglishExpress/sw.js` 로 등록한다.
 
@@ -239,7 +239,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 - `fetch`(GET·same-origin만):
   - **Network-First**: `request.mode === 'navigate'` 또는 경로가 `/` · `/index.html` · `.json`으로 끝나면 네트워크 우선(200이면 캐시 갱신), 실패 시 캐시 → 없으면 `./index.html`.
   - **Cache-First**: 그 밖의 정적 자산(해시 JS/CSS 포함)·MP3·아이콘. 캐시에 없으면 네트워크 후 200이면 캐시 저장.
-- **버전 상향 규칙**: `public/sw.js` 의 `CORE_ASSETS`·캐시 전략·`data/expressions.json`·`data/daily-english-express_i18n.json`·`public/` 자산·`manifest`·아이콘 등이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v27`처럼 **올린다**. Vite 번들(`src/**`)만 바뀐 경우 해시 파일명이 바뀌어 HTML 이 새 자산을 가리키지만, 새 배포 직후 옛 캐시 정리를 위해 버전 상향을 습관화한다. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
+- **버전 상향 규칙**: `public/sw.js` 의 `CORE_ASSETS`·캐시 전략·`data/expressions.json`·`data/daily-english-express_i18n.json`·`public/` 자산·`manifest`·아이콘 등이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v29`처럼 **올린다**. Vite 번들(`src/**`)만 바뀐 경우 해시 파일명이 바뀌어 HTML 이 새 자산을 가리키지만, 새 배포 직후 옛 캐시 정리를 위해 버전 상향을 습관화한다. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
 - 파일 상단 `CORE_ASSETS`에 새 정적 자산을 추가하면 그 파일도 `dist/`(public/ 또는 closeBundle 복사)에 있어야 한다.
 
 ---
@@ -261,7 +261,7 @@ python3 scripts/validate_i18n.py --project daily-english-express
 python3 build.py
 ```
 
-4. `public/sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v27`) `main`에 배포한다(`deploy-pages.yml` 이 자동 빌드·배포).
+4. `public/sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v29`) `main`에 배포한다(`deploy-pages.yml` 이 자동 빌드·배포).
 5. 검증 스크립트(클론 단독 실행 가능, `Path(__file__)` 기준 상대경로):
    - `python3 scripts/validate_i18n.py --project daily-english-express` — 스키마/정합성/참조 스캔(`index.html` · `src/**/*.{ts,tsx}`)/내장 사본 검사(없음 → skip) (exit 0/1).
    - `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff` — 로컬 정본 vs RTDB 차이.
@@ -352,7 +352,7 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 | `daily-english-express_i18n_v1` | `{projectId, version, updatedAt, defaultLang, langs, strings, _source, _syncedAt}` JSON | **UI i18n 기기 캐시**(`src/hooks/useRtdbI18n.ts`). 부팅 시 동기 로드(0ms), RTDB `/i18n/daily-english-express` version 과 다르면 자동 갱신. 🧹 로컬캐시 초기화는 지우지 않는다 |
 | `de_daily_log_v1` | `{ "YYYY-MM-DD": { "enSeen":n, "jaSeen":n, "known":n, "quiz":n } }` | 학습 회고·월간 비교·연간 카드의 일별 활동 로그 |
 | `daily-express:font-v1` | 글씨체 id (`gaegu` 기본, `ryuryu` `kyobo2022` `nanum-pen` `hi-melody` `gamja` `system`) | `FontSelect` → `--app-font` |
-| `dee:font-size-step` | `"0"`~`"3"` | `PickleFontSize` 0/+2/+4/+6px |
+| `dee:font-size-step` | `"0"`~`"3"` | `PickleFontSize` 0/+2/+4/+6px (값이 없을 때 첫 진입 기본은 `1` = +2px, 2026-12-21 PR #7) |
 | `de_card_order` | `"latest"` \| `"legacy"` \| `"unseen"` | 카드 노출 순서 모드(기본 `latest`, 손상·미지 값은 `latest` 로 방어). `latest`=숫자 ID 내림차순(143→1 · JA 302→1), `legacy`=오름차순(1→143 · JA 1→302), `unseen`=`priorityOrder()` 기반 미열람 우선 |
 | `english-expressions-practice:expressions-cache-v1` | (레거시) 영어 덱 캐시 | `DECK_CONFIG.en.cacheKey` |
 | `english-expressions-practice:seen` | JSON 배열(item id) | 영어 본 기록 |
