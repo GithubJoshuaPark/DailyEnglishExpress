@@ -12,6 +12,7 @@ import type {
   AudioResolveSource,
   AudioStatus,
   ExpressionItem,
+  ListenPlaybackSpeed,
   ResolvedAudio,
   TrackId,
 } from '../types/express';
@@ -232,8 +233,10 @@ export interface UseAudioPlayerResult {
   lastPath: string | null;
   /** MP3·TTS 모두 실패했을 때만 값이 있다 */
   error: string | null;
-  play: (item: ExpressionItem, kind?: AudioKind) => Promise<void>;
-  toggle: (item: ExpressionItem, kind?: AudioKind) => void;
+  /** 마지막으로 선택한 듣기 배속 (기본 1 — ListenVerse 패턴 이식, 2026-12-21 PR #10) */
+  playbackSpeed: ListenPlaybackSpeed;
+  play: (item: ExpressionItem, kind?: AudioKind, speed?: ListenPlaybackSpeed) => Promise<void>;
+  toggle: (item: ExpressionItem, kind?: AudioKind, speed?: ListenPlaybackSpeed) => void;
   stop: () => void;
   isActive: (item: ExpressionItem, kind?: AudioKind) => boolean;
 }
@@ -244,6 +247,7 @@ export function useAudioPlayer(): UseAudioPlayerResult {
   const [lastSource, setLastSource] = useState<AudioPlaySource | null>(null);
   const [lastPath, setLastPath] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [playbackSpeed, setPlaybackSpeed] = useState<ListenPlaybackSpeed>(1);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const seqRef = useRef(0);
@@ -251,6 +255,8 @@ export function useAudioPlayer(): UseAudioPlayerResult {
   statusRef.current = status;
   const playingKeyRef = useRef<string | null>(null);
   playingKeyRef.current = playingKey;
+  const playbackSpeedRef = useRef<ListenPlaybackSpeed>(1);
+  playbackSpeedRef.current = playbackSpeed;
 
   const stop = useCallback(() => {
     seqRef.current += 1;
@@ -275,10 +281,17 @@ export function useAudioPlayer(): UseAudioPlayerResult {
     setPlayingKey(null);
   }, []);
 
-  const play = useCallback(async (item: ExpressionItem, kind: AudioKind = 'e'): Promise<void> => {
+  const play = useCallback(
+    async (item: ExpressionItem, kind: AudioKind = 'e', speed?: ListenPlaybackSpeed): Promise<void> => {
     const key = audioKeyOf(item, kind);
     const relPath = audioRelPathOf(item, kind);
     const seq = ++seqRef.current;
+    /* 배속을 인자로 받으면 상태에도 반영한다(미지정 시 마지막 선택 배속 유지) */
+    const activeSpeed: ListenPlaybackSpeed = speed ?? playbackSpeedRef.current;
+    if (speed !== undefined && speed !== playbackSpeedRef.current) {
+      playbackSpeedRef.current = speed;
+      setPlaybackSpeed(speed);
+    }
 
     const prevAudio = audioRef.current;
     if (prevAudio) {
@@ -321,7 +334,8 @@ export function useAudioPlayer(): UseAudioPlayerResult {
       }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = item.trackId === 'ja' ? 'ja-JP' : 'en-US';
-      utter.rate = item.trackId === 'ja' ? 0.95 : 0.94;
+      /* TTS 폴백도 선택한 배속을 곱해 말한다 (ListenVerse 패턴) */
+      utter.rate = (item.trackId === 'ja' ? 0.95 : 0.94) * activeSpeed;
       const bestVoice = pickBestVoice(item.trackId);
       if (bestVoice) utter.voice = bestVoice;
       utter.onend = () => {
@@ -364,6 +378,16 @@ export function useAudioPlayer(): UseAudioPlayerResult {
 
     const audio = new Audio(resolved.url);
     audioRef.current = audio;
+    /* MP3 도 선택한 배속으로 즉시 재생 — defaultPlaybackRate 는 메타데이터 로드 시에도 유지된다 */
+    audio.defaultPlaybackRate = activeSpeed;
+    audio.playbackRate = activeSpeed;
+    const pitchAudio = audio as HTMLAudioElement & { preservesPitch?: boolean };
+    if ('preservesPitch' in pitchAudio) pitchAudio.preservesPitch = true;
+    audio.onloadedmetadata = () => {
+      if (seq !== seqRef.current) return;
+      audio.defaultPlaybackRate = activeSpeed;
+      audio.playbackRate = activeSpeed;
+    };
     let fellBack = false;
     const fallbackOnce = (): void => {
       if (fellBack || seq !== seqRef.current) return;
@@ -388,13 +412,13 @@ export function useAudioPlayer(): UseAudioPlayerResult {
   }, []);
 
   const toggle = useCallback(
-    (item: ExpressionItem, kind: AudioKind = 'e'): void => {
+    (item: ExpressionItem, kind: AudioKind = 'e', speed?: ListenPlaybackSpeed): void => {
       const key = audioKeyOf(item, kind);
       if (playingKeyRef.current === key && (statusRef.current === 'playing' || statusRef.current === 'tts')) {
         stop();
         return;
       }
-      void play(item, kind);
+      void play(item, kind, speed);
     },
     [play, stop],
   );
@@ -429,5 +453,5 @@ export function useAudioPlayer(): UseAudioPlayerResult {
     };
   }, []);
 
-  return { status, playingKey, lastSource, lastPath, error, play, toggle, stop, isActive };
+  return { status, playingKey, lastSource, lastPath, error, playbackSpeed, play, toggle, stop, isActive };
 }

@@ -7,6 +7,9 @@ export type { TrackBarProps } from './TrackBar';
 export { FlashCard } from './FlashCard';
 export type { FlashCardProps } from './FlashCard';
 
+export { ListenSpeedButton } from './ListenSpeedButton';
+export type { ListenSpeedButtonProps, ListenSpeedAnchor } from './ListenSpeedButton';
+
 export { WheelPicker } from './WheelPicker';
 export type { WheelPickerProps, WheelRow } from './WheelPicker';
 

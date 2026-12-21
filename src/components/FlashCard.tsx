@@ -15,6 +15,8 @@ import type {
   UiLang,
 } from '../types/express';
 import { copyTextSafe } from '../utils/clipboard';
+import { ListenSpeedButton } from './ListenSpeedButton';
+import type { ListenSpeedAnchor } from './ListenSpeedButton';
 import { WheelPicker } from './WheelPicker';
 import type { WheelRow } from './WheelPicker';
 
@@ -22,6 +24,8 @@ import type { WheelRow } from './WheelPicker';
  * 플래시카드 + 하단 독 — 라이브 `index.html` `#flashcardView` · `js/daily-express-app.js` `renderCard()` 이식.
  *  · 앞/뒤 3D 플립(`.card-flipper.flipped`) · 읽기(`r`) · 뜻(`m`/`k`) · 와/왜(`w`) · 예문(`x`) · `source`
  *  · `cosSimilarity` Top-5 연관 표현 휠 피커 점프 · 표현/예문 MP3 (`useAudioPlayer`)
+ *  · 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)은 `ListenSpeedButton`
+ *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
  *  · 좋아요/알아요/섞기 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
  *  · 하단 독: ‹ / 트랙 전환(TrackBar) / 뜻 보기·다음 / 듣기 / 복사 / › / 카운터·스와이프 힌트
  */
@@ -134,16 +138,39 @@ export function FlashCard({
   const [copiedEx, setCopiedEx] = useState(false);
   const dockCopyTimer = useRef<number | null>(null);
   const exCopyTimer = useRef<number | null>(null);
+  /* 듣기 속도 팝오버는 3곳(front/ex/dock) 중 한 곳에만 열린다 — 바깥 포인터·Esc·카드 전환 시 닫힘 */
+  const [speedAnchor, setSpeedAnchor] = useState<ListenSpeedAnchor | null>(null);
 
   const itemId = item ? String(item.id) : '';
   const isSeen = item ? progress.isSeen(itemId) : false;
   const isKnown = item ? progress.isKnown(itemId) : false;
   const isLiked = item ? progress.isLiked(itemId) : false;
 
-  const exprSpeaking = item ? audio.isActive(item, 'e') : false;
-  const exSpeaking = item ? audio.isActive(item, 'ex') : false;
   const dockKind: AudioKind = flipped ? 'ex' : 'e';
-  const dockSpeaking = item ? audio.isActive(item, dockKind) : false;
+
+  /* ── 듣기 속도 팝오버: 카드 플립·이동·덱/언어 변경 시 자동 닫힘 ── */
+  useEffect(() => {
+    setSpeedAnchor(null);
+  }, [flipped, itemId, pos, deck, lang]);
+
+  /* ── 듣기 속도 팝오버: 바깥 포인터 다운 / Escape 키로 닫힘 ── */
+  useEffect(() => {
+    if (!speedAnchor) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (target && typeof target.closest === 'function' && target.closest('.listen-speed-anchor')) return;
+      setSpeedAnchor(null);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSpeedAnchor(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [speedAnchor]);
 
   /* ── 연관 표현(cosSimilarity Top-5) → 휠 피커 행 ── */
   const similarRows = useMemo<WheelRow<{ trackId: TrackId; itemId: string }>[]>(() => {
@@ -325,16 +352,10 @@ export function FlashCard({
     onShuffle();
   };
 
-  const handleSpeak = (kind: AudioKind) => (e: ReactMouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    if (!item) return;
-    audio.toggle(item, kind);
-  };
-
-  const handleDockListen = (e: ReactMouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    if (!item) return;
-    audio.toggle(item, dockKind);
+  /* 듣기 버튼 탭 동작(팝오버 열기 / 재생 중 재탭 시 정지 / 속도 선택 즉시 재생)은
+     ListenSpeedButton 이 맡는다 — 여기서는 단일 팝오버 열림 상태만 관리한다. */
+  const handleSpeedOpenChange = (anchor: ListenSpeedAnchor) => (nextOpen: boolean) => {
+    setSpeedAnchor(nextOpen ? anchor : null);
   };
 
   const handleDockCopy = async (e: ReactMouseEvent<HTMLButtonElement>) => {
@@ -532,13 +553,20 @@ export function FlashCard({
               {titleText}
             </div>
             <div className="front-listen-wrap no-flip">
-              <button
-                type="button"
-                className={`btn-listen no-flip${exprSpeaking ? ' speaking' : ''}`}
+              <ListenSpeedButton
+                anchor="front"
                 id="btnSpeakFront"
-                aria-label="Listen expression"
+                className="btn-listen no-flip"
+                ariaLabel="Listen expression"
+                item={item}
+                kind="e"
+                lang={lang}
+                t={t}
+                audio={audio}
+                open={speedAnchor === 'front'}
+                onOpenChange={handleSpeedOpenChange('front')}
+                disabled={!hasItem}
                 style={{ display: hasItem ? undefined : 'none' }}
-                onClick={handleSpeak('e')}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -554,7 +582,7 @@ export function FlashCard({
                   <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                 </svg>
                 <span id="listenFrontLabel">{listenLabel}</span>
-              </button>
+              </ListenSpeedButton>
             </div>
             <div className="hint" id="frontHint">
               {hintText}
@@ -676,13 +704,20 @@ export function FlashCard({
                     <div className="sub-heading" id="backExampleLabel">
                       {exampleLabel}
                     </div>
-                    <button
-                      type="button"
-                      className={`btn-listen no-flip${exSpeaking ? ' speaking' : ''}`}
+                    <ListenSpeedButton
+                      anchor="ex"
                       id="btnSpeakExample"
-                      aria-label="Listen example"
+                      className="btn-listen no-flip"
+                      ariaLabel="Listen example"
+                      item={item}
+                      kind="ex"
+                      lang={lang}
+                      t={t}
+                      audio={audio}
+                      open={speedAnchor === 'ex'}
+                      onOpenChange={handleSpeedOpenChange('ex')}
+                      disabled={!hasItem}
                       style={{ display: hasItem ? undefined : 'none' }}
-                      onClick={handleSpeak('ex')}
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -698,7 +733,7 @@ export function FlashCard({
                         <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                       </svg>
                       <span id="listenExLabel">{listenLabel}</span>
-                    </button>
+                    </ListenSpeedButton>
                   </div>
                   <div className="body-text" id="backExample">
                     {backExample}
@@ -791,15 +826,21 @@ export function FlashCard({
               <span id="primaryBtnEn">{hasItem ? '' : t('comingSoonSub')}</span>
             </span>
           </button>
-          <button
-            type="button"
-            className={`btn-dock-sub${dockSpeaking ? ' speaking' : ''}`}
+          <ListenSpeedButton
+            anchor="dock"
             id="dockListenBtn"
-            aria-label={t('dockListen')}
+            className="btn-dock-sub no-flip"
+            ariaLabel={t('dockListen')}
             title={t('dockListen')}
+            item={item}
+            kind={dockKind}
+            lang={lang}
+            t={t}
+            audio={audio}
+            open={speedAnchor === 'dock'}
+            onOpenChange={handleSpeedOpenChange('dock')}
             disabled={!hasItem}
             style={hasItem ? undefined : { opacity: 0.35, pointerEvents: 'none' }}
-            onClick={handleDockListen}
           >
             <svg
               className="speaker-svg"
@@ -817,7 +858,7 @@ export function FlashCard({
               <path className="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
-          </button>
+          </ListenSpeedButton>
           <button
             type="button"
             className={`btn-dock-copy${copiedDock ? ' copied' : ''}`}
