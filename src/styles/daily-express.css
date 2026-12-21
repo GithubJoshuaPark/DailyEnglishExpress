@@ -1476,6 +1476,179 @@ html[data-theme="dark"] .wc-popover {
   margin-top: 18px;
 }
 
+/* Listen speed picker — 《Daily Bible Touch 60》 ListenVerse 패턴 이식 (2026-12-21 PR #10)
+ * idle 상태에서 듣기 버튼을 탭하면 버튼 위쪽에 둥근 유리 알약(x0.7 · x1.0 · x1.2)이 열리고,
+ * 속도를 고르면 즉시 그 배속으로 재생한다. 재생 중이면 버튼을 다시 탭해 정지한다. */
+.listen-speed-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.listen-speed-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  max-width: calc(100vw - 20px);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.68) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+  box-shadow:
+    0 12px 28px -8px rgba(11, 143, 122, 0.26),
+    0 3px 8px -2px rgba(15, 23, 42, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+  animation: listenSpeedPop 0.14s ease-out;
+}
+/* 뒷면 예문 듣기 버튼은 카드 오른쪽 끝에 있어 중앙 정렬하면 .back-scroll 오른쪽에서 잘린다 — 오른쪽 끝 정렬 */
+.listen-speed-popover--end {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@keyframes listenSpeedPop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.listen-speed-opt {
+  min-width: 44px;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+.listen-speed-opt:active { transform: scale(0.95); }
+.listen-speed-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* PrjBtnStyle(.prj-btn)은 prj-btn.css 에서 .listen-speed-opt 를 배경 규칙에서 제외한다 —
+ * 여기서는 기본(투명) 상태와 x1.0 기본 강조 스타일을 명시한다. */
+.prj-btn.listen-speed-opt:not(.is-default) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.listen-speed-opt.is-default,
+.prj-btn.listen-speed-opt.is-default {
+  background: linear-gradient(135deg, #0b8f7a 0%, #16a88d 100%);
+  border-color: transparent;
+  color: var(--on-accent);
+  box-shadow: 0 3px 10px rgba(11, 143, 122, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+html[data-theme="dark"] .listen-speed-popover {
+  border-color: rgba(62, 201, 174, 0.34);
+  background: linear-gradient(135deg, rgba(23, 28, 36, 0.92) 0%, rgba(30, 36, 47, 0.84) 100%);
+  box-shadow:
+    0 14px 30px -8px rgba(0, 0, 0, 0.56),
+    0 3px 8px -2px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .listen-speed-popover {
+    border-color: rgba(62, 201, 174, 0.34);
+    background: linear-gradient(135deg, rgba(23, 28, 36, 0.92) 0%, rgba(30, 36, 47, 0.84) 100%);
+    box-shadow:
+      0 14px 30px -8px rgba(0, 0, 0, 0.56),
+      0 3px 8px -2px rgba(0, 0, 0, 0.42),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.14);
+  }
+}
+html[data-theme="dark"] .prj-btn.listen-speed-opt.is-default {
+  background: linear-gradient(135deg, #2fb79d 0%, #3ec9ae 100%);
+  box-shadow: 0 3px 12px rgba(62, 201, 174, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prj-btn.listen-speed-opt.is-default {
+    background: linear-gradient(135deg, #2fb79d 0%, #3ec9ae 100%);
+    box-shadow: 0 3px 12px rgba(62, 201, 174, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+}
+
+/* 재생 중 && 배속 != 1.0 — 라벨 옆(앞·예문 버튼) 또는 도크 듣기 버튼 모서리 배지 */
+.listen-speed-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 143, 122, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-theme="dark"] .listen-speed-badge {
+  border-color: rgba(62, 201, 174, 0.36);
+  background: rgba(15, 18, 24, 0.46);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .listen-speed-badge {
+    border-color: rgba(62, 201, 174, 0.36);
+    background: rgba(15, 18, 24, 0.46);
+  }
+}
+/* 하단 독 듣기 버튼 — 레이아웃 밀림 없는 코너 배지 */
+.listen-speed-badge--corner {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 3;
+  padding: 1px 4px;
+  border: 1.5px solid var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 6px rgba(11, 143, 122, 0.34);
+  font-size: 9px;
+}
+html[data-theme="dark"] .listen-speed-badge--corner {
+  border-color: var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .listen-speed-badge--corner {
+    border-color: var(--surface);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+}
+
 .example-box {
   background: var(--accent-soft);
   border: 1px solid rgba(11, 143, 122, 0.22);

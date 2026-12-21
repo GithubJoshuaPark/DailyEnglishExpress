@@ -128,15 +128,15 @@ python3 scripts/sync_after_add.py
 ## 5. `public/sw.js` 캐시 버전 상향
 
 ```bash
-grep -n "CACHE_NAME" public/sw.js      # 현재 daily-express-sw-v31
+grep -n "CACHE_NAME" public/sw.js      # 현재 daily-express-sw-v32
 ```
-- 캐시 대상(`index.html`, `data/expressions.json`, `data/daily-english-express_i18n.json`, `public/` 자산, `manifest.webmanifest`, 아이콘, OG)이나 Vite 번들 내용이 바뀌면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v31` → `v32`).
+- 캐시 대상(`index.html`, `data/expressions.json`, `data/daily-english-express_i18n.json`, `public/` 자산, `manifest.webmanifest`, 아이콘, OG)이나 Vite 번들 내용이 바뀌면 `CACHE_NAME`을 **다음 번호**로 올린다(예: `daily-express-sw-v32` → `v32`).
 - 데이터 추가 배포에서는 `data/expressions.json`이 바뀌고 Vite 번들 해시가 바뀌므로 **원칙적으로 매번 올린다**.
 - 새 정적 자산(새 JS·OG 등)을 추가했다면 `CORE_ASSETS`에도 추가한다(파일은 `public/` 또는 closeBundle 복사 대상 `audio/`·`data/`·`assets/`에). MP3는 `CORE_ASSETS`에 넣지 않는다(런타임 cache-first 자동 캐시).
 
 ## 6. 로컬 검증 → 배포 → 라이브 검증
 
-1. `npm run build` → `npm run preview -- --host 127.0.0.1 --port 4175` → [`../verify-mobile-390/SKILL.md`](../verify-mobile-390/SKILL.md)의 스크립트 실행(`http://127.0.0.1:4175/DailyEnglishExpress/`). 신규 표현 카드의 앞/뒤·출처·MP3·유사 표현·넘침 0px·로컬 404 0·콘솔 에러 0건·SW `daily-express-sw-v31+` 를 확인한다.
+1. `npm run build` → `npm run preview -- --host 127.0.0.1 --port 4175` → [`../verify-mobile-390/SKILL.md`](../verify-mobile-390/SKILL.md)의 스크립트 실행(`http://127.0.0.1:4175/DailyEnglishExpress/`). 신규 표현 카드의 앞/뒤·출처·MP3·유사 표현·넘침 0px·로컬 404 0·콘솔 에러 0건·SW `daily-express-sw-v32+` 를 확인한다.
 2. 변경 파일을 `dev` 브랜치에 커밋·푸시한다(셸 push 403 시 GitHub 웹 `/upload/dev`·`/delete/dev`): `data/expressions.json`, 신규 `audio/**` MP3, `public/sw.js`, `build.py`/`scripts/*`(바뀐 경우), 문서. GitHub 웹 업로드 시 100파일 제한 → 신규 MP3가 많으면 배치 분할. `dev → main` PR 생성(머지 금지 — 소유자), `CI · Vite + React + TS` success 확인.
 3. `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/dev/<path>`(PR) / `main/<path>`(머지 후) HTTP 200 + MD5 일치(특히 `index.html`, `data/expressions.json`, `public/sw.js`, 표본 MP3), 라이브 URL HTTP 200 + `sw.js` 첫 줄의 새 `CACHE_NAME` 확인.
 4. 소유자 머지 후 `Deploy to GitHub Pages`(deploy-pages.yml) 성공 → 라이브 URL로 verify 스크립트 재실행(신규 카드 보임·콘솔 에러 0).
@@ -188,5 +188,5 @@ UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 �
 1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `src/**/*.tsx` 에서 `useRtdbI18n(lang)` 의 `t('key')` 로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
 3. `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0) · `python3 build.py` 데이터 점검(React 는 JSON 을 번들 import 하므로 내장 `I18N_BUILTIN` 없음).
-4. `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v31`) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+4. `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v32`) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.

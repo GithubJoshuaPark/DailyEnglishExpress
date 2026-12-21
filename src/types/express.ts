@@ -227,6 +227,19 @@ export type AudioStatus = 'idle' | 'loading' | 'playing' | 'tts' | 'error';
 
 export type AudioPlaySource = AudioResolveSource | 'tts';
 
+/** 듣기 재생 속도 — 《Daily Bible Touch 60》 ListenVerse 패턴 (`x0.7 · x1.0 · x1.2`) */
+export type ListenPlaybackSpeed = 0.7 | 1 | 1.2;
+
+/** 듣기 속도 선택 팝오버의 고정 옵션 순서 */
+export const LISTEN_SPEED_OPTIONS: ReadonlyArray<{
+  value: ListenPlaybackSpeed;
+  label: string;
+}> = [
+  { value: 0.7, label: 'x0.7' },
+  { value: 1, label: 'x1.0' },
+  { value: 1.2, label: 'x1.2' },
+];
+
 /* ────────────────────────────── window 전역 (assets/*.js) ────────────────────────────── */
 
 export interface DeFirebaseDataLoadResult {
