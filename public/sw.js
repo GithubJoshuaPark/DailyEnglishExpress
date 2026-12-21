@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daily-express-sw-v33';
+const CACHE_NAME = 'daily-express-sw-v34';
 // Step 5(2026-12-20) — React + Vite 라이브 전환으로 public/sw.js 에서 서빙된다(dist/sw.js, 해시 없음).
 // Vite 해시 자산(/assets/index-<hash>.js · index-<hash>.css)은 index.html 이 Network-First 로 갱신되고,
 // 해시가 붙은 정적 자산은 Cache-First 로 요청 시점에 캐시된다(내용이 바뀌면 파일명 자체가 바뀌므로 충돌 없음).
