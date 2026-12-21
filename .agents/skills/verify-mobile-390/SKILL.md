@@ -184,7 +184,7 @@ python3 /tmp/verify390-dee/verify_dee_390.py http://127.0.0.1:4175/DailyEnglishE
 python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/DailyEnglishExpress/   # 배포 후
 ```
 
-> 위 템플릿은 기본 골격이다. Step 4~5 검증에서는 `BASE` 를 루트(`/DailyEnglishExpress/`)로 두고, 요청 URL 에 삭제된 바닐라 자산(`daily-express-app.js`·`daily-express-fallback.js`·`css/daily-express.css`·`index.vite.html`)이 0건인지, Vite 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`)만 로드되는지, `navigator.serviceWorker.ready` 의 scope/script, `caches.keys()` 가 `['daily-express-sw-v33']` 뿐인지, `CORE_ASSETS`·해시 자산이 캐시에 있는지, 외부 Firebase/폰트 URL 이 캐시 키에 없는지도 함께 확인한다.
+> 위 템플릿은 기본 골격이다. Step 4~5 검증에서는 `BASE` 를 루트(`/DailyEnglishExpress/`)로 두고, 요청 URL 에 삭제된 바닐라 자산(`daily-express-app.js`·`daily-express-fallback.js`·`css/daily-express.css`·`index.vite.html`)이 0건인지, Vite 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`)만 로드되는지, `navigator.serviceWorker.ready` 의 scope/script, `caches.keys()` 가 `['daily-express-sw-YYYYMMDD-HHmmss-shortSha']` 하나뿐인지, `CORE_ASSETS`·해시 자산이 캐시에 있는지, 외부 Firebase/폰트 URL 이 캐시 키에 없는지도 함께 확인한다.
 
 ## 3. 합격 기준 · 확인 매트릭스
 
@@ -209,14 +209,14 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 17 | 오디오 IDB 캐시(Step 1) | `window.DeFirebaseMedia` 로드, `resolve('audio/01-e.mp3')` → IndexedDB `de_audio_cache_v1` store `audio`(keyPath `path`)에 Blob 저장. `resetMemoryCache()` 후 재호출 시 `source:'indexeddb'`·네트워크 요청 0건. 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치 |
 | 18 | Storage→GitHub 폴백(Step 1) | 미스 시 요청 순서가 `firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2Faudio%2F…?alt=media` → `./audio/…` (Storage 404/오류 시 GitHub 200 → IDB에 `source:'github'` 저장). Storage를 route fulfill 200으로 모의하면 `source:'storage'`로 저장. 둘 다 실패 시 null → TTS |
 | 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·445개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 143) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
-| 20 | SW 등록 · 외부 요청 제외 · 캐시 버전 | `navigator.serviceWorker.ready` scope `/DailyEnglishExpress/` · script `/DailyEnglishExpress/sw.js`, `caches.keys()`에 `daily-express-sw-v33`만, 캐시에 `CORE_ASSETS`(index.html · manifest · data/expressions.json · data/daily-english-express_i18n.json · assets/og-thumbnail.png · icon-192.png 등)와 Vite 해시 자산(`assets/index-<hash>.js|css`) 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
+| 20 | SW 등록 · 외부 요청 제외 · 캐시 버전 | `navigator.serviceWorker.ready` scope `/DailyEnglishExpress/` · script `/DailyEnglishExpress/sw.js`, `caches.keys()`에 `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 하나만, 캐시에 `CORE_ASSETS`(index.html · manifest · data/expressions.json · data/daily-english-express_i18n.json · assets/og-thumbnail.png · icon-192.png 등)와 Vite 해시 자산(`assets/index-<hash>.js|css`) 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
 | 21 | 듣기 속도 선택 (PR #10 · ListenVerse 패턴) | `#btnSpeakFront`·`#btnSpeakExample`(플립 후)·`#dockListenBtn` 탭 시 `.listen-speed-popover`(`role="group"`, `x0.7·x1.0·x1.2`, `x1.0` `.is-default`)가 버튼 위 8px에 열림(예문은 `--end` 오른쪽 정렬 — 잘림 0), 카드 뒤집힘 0, 바깥 포인터/Esc/플립/이동 시 닫힘, 한 번에 하나만. 옵션 탭 → 즉시 재생(MP3 `audio.playbackRate/defaultPlaybackRate == 0.7/1/1.2`, TTS 폴백 `utter.rate == (ja?0.95:0.94)×배속`) + 비-1.0 재생 시 `.listen-speed-badge`(도크 `--corner`), 재생 중 재탭 → 팝오버 없이 즉시 정지 |
 | 22 | 📲 앱 설치 안내 (PR #11 · `PwaInstallSheet`) | 더보기 `[data-testid="more-pwa-install"]`(`#menuPwaInstall`) 노출·탭 시 메뉴 닫힘 + `#pwaInstallBackdrop.open`(`role="dialog"` · `aria-modal="true"` · 화면 맨 아래 밀착 28px 라운드 · 라이트/다크 그라디언트). `🍎 iOS` ↔ `🤖 Android` 탭 전환(카드 3종/4종), `🔗 현재 주소 복사` → 클립보드 + `#shareToast`, `beforeinstallprompt` 스텁 → `#pwa-native-install` 원클릭 설치(`prompt()` 1회 · `accepted` 토스트 · 버튼 소멸), `standalone` 컨텍스트에서 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지, Escape/배경/닫기 동작, `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 에 `prj-btn` 없음, 한/En/日 문구, 콘솔 에러 0 · 넘침 0px |
 
 ## 4. 배포 후 라이브 검증
 
 1. 같은 스크립트에 라이브 URL을 넘긴다. `sw.js`가 network-first(HTML·JSON)이므로 새 버전이 바로 와야 하지만, 기존 방문 컨텍스트에는 옛 캐시가 남을 수 있다 — 새 컨텍스트(스크립트의 `new_context`)로 여는 것으로 충분하다.
-2. `sw.js`가 `daily-express-sw-v33` 이상인지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | head -1`.
+2. `sw.js`의 `CACHE_NAME` 이 `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 자동 주입 형식인지 응답 본문에서 확인한다: `curl -s https://githubjoshuapark.github.io/DailyEnglishExpress/sw.js | grep -n "const CACHE_NAME"`.
 3. 응답 HTML 의 Vite 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`)과 로컬 `dist/index.html` 을 비교한다(→ `../../rules/01-deploy-and-verify.md` E).
 4. 신규 MP3가 있다면 표본 2~3개를 `curl -sI`로 200 확인한다.
 
@@ -237,5 +237,5 @@ UI 문구·라벨을 추가·수정하면 같은 작업에서 반드시 함께 �
 1. `data/daily-english-express_i18n.json`의 `strings.ko/en/ja` **3개 언어 모두** 키를 채운다(빈 값 금지, `{placeholder}` 이름 동일). `src/**/*.tsx` 에서 `useRtdbI18n(lang)` 의 `t('key')` 로 참조한다.
 2. `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → (변경 시 `version` +1·`updatedAt` 갱신) RTDB `/i18n/daily-english-express` 반영 + 공개 GET 확인.
 3. `python3 scripts/validate_i18n.py --project daily-english-express` PASS(exit 0) · `python3 build.py` 데이터 점검(파일 미생성 — React 는 JSON 을 번들 import 하므로 `I18N_BUILTIN` 재생성 없음).
-4. `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v33`) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
+4. `public/sw.js` — 새 정적 자산은 `CORE_ASSETS` 에 반영(`CACHE_NAME` 은 빌드 시 자동 주입) 후 `dev → main` PR 배포. 라이브 390×844에서 `localStorage['daily-english-express_i18n_v1']` 기록·RTDB `version.json` HTTP 200을 확인한다.
 5. 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 넣지 않는다. 스크립트 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.
