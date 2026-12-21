@@ -26,7 +26,7 @@
 | 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main` 배포 · `dev` 작업 브랜치 → `dev → main` PR) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
 | 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `audio/`(890 MP3)·`data/`·`assets/` 는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(git 중복 커밋 0건). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → Vite 정적 폴백(`data/expressions.json?url`) → 빌드 번들 사본 순으로 읽는다 |
-| Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름 **`daily-express-sw-v30`** (변경 시 상향 필수, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
+| Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름 **`daily-express-sw-v31`** (변경 시 상향 필수, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
 | Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 890개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
 | UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 2 · `langs [ko,en,ja]` · 156키×3언어) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
 | 배포 | `.github/workflows/deploy-pages.yml` — `main` 푸시/`workflow_dispatch` → `build` job(`npm ci` → `typecheck` → `vite build` → `upload-pages-artifact@v3 path: dist`) → `deploy` job(`needs: build` → `deploy-pages@v4`). `ci-vite.yml` 은 `dev` 푸시·`main` PR 에서 타입체크·빌드·dist(890 MP3·sw.js) 검증만 한다 |
@@ -42,7 +42,7 @@
 - **3D 지식맵(`#wordCloudView`)**: 검색·회전·확대, 미학습=꽃(영어 🌹 / 일본어 🌸), 본 것=열매(🍎 / 🍊), 검색 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 하단 범례 토글(순환 필터: 전체→미학습→본 것), 노드 팝오버(표현·읽기·뜻·연결 링크·듣기·이동).
 - **퀴즈(`#quizSheet`)**: 10문항, 미학습 가중, 오답 목록·다시 풀기.
 - **학습 회고 · 월간 비교(`#reviewModal`)**: 연도 선택 `‹ YYYY ›`, 이번 달 vs 지난 달 비교 카드, 12개월 막대 그래프(막대 탭으로 비교 월 변경), 연간 요약, **연간 회고 카드(1080×1350 PNG) 미리보기·공유·저장**. 데이터 원천은 `de_daily_log_v1`.
-- **더보기 시트(`#moreMenu`)**: 학습 언어(Deck) `#menuStudyLangSlot`, 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환토글(`최신 → 래거시 → 미열람`, `#menuCardOrderBtn` · `de_card_order`), 글자 크기(`PickleFontSize`), UI 언어(`한/En/日` pills), 공유하기, 종이 소리, PDF 다운받기, 본 기록 초기화, 🧹 로컬캐시 초기화, 학습 통계.
+- **더보기 시트(`#moreMenu`)**: 학습 언어(Deck) `#menuStudyLangSlot`, 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환토글(`최신 → 래거시 → 미열람`, `#menuCardOrderBtn` · `de_card_order`), 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), UI 언어(`한/En/日` pills), 공유하기, 종이 소리, PDF 다운받기, 본 기록 초기화, 🧹 로컬캐시 초기화, 학습 통계.
 - **PDF 내보내기**: 브라우저에서 A4 표지·2단 목차·카드 페이지 생성(외부 라이브러리 없음).
 
 ---
@@ -66,7 +66,7 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   ├── styles/                         #   daily-express.css · font-size.css · prj-btn.css · font-select.css
 │   └── types/ · utils/                 #   express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
 ├── public/                             # ★ Vite 가 dist/ 루트로 그대로 복사하는 정적 자산
-│   ├── sw.js                           #   Service Worker. CACHE_NAME = 'daily-express-sw-v30' → dist/sw.js (해시 없음)
+│   ├── sw.js                           #   Service Worker. CACHE_NAME = 'daily-express-sw-v31' → dist/sw.js (해시 없음)
 │   ├── manifest.webmanifest            #   name "Daily Express — Everyday English Idioms", theme #0b8f7a
 │   ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
 │   └── assets/splash/                  #   iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
@@ -161,7 +161,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 | `menuFontSelect` / `menuFontCurrent` | ✍️ 글씨체 고르기 → `FontSelect` 시트 |
 | `menuThemeBtn` / `menuThemeLabel` / `menuThemeState` | 🎨 테마(☀️ 라이트 ↔ 🌙 다크) 순환 |
 | `menuCardOrderRow` / `menuCardOrderLabel` / `menuCardOrderBtn` / `menuCardOrderState` | 🃏 카드 순서 순환토글 — `최신(latest) → 래거시(legacy) → 미열람(unseen) → 최신`, 현재 모드 라벨 표시(`data-order`) · `de_card_order` 저장 |
-| `menuFontSizeLabel` / `menuFontSizeSlot` | 🔠 글자 크기 `PickleFontSize.mount('#menuFontSizeSlot', {compact:true, storageKey:'dee:font-size-step'})` |
+| `menuFontSizeRow` / `menuFontSizeLabel` / `menuFontSizeValue` / `menuFontSizeSlot` | 🔠 글자 크기 라벨 옆 `#menuFontSizeValue`에 현재 delta(` · +0` / ` · +2` / ` · +4` / ` · +6`, `var(--accent)`) 표시 · `#menuFontSizeSlot`에 `FontSizeToggle`(`dee:font-size-step`, 기본 step 1 = `+2`) |
 | `menuLangLabel` / `menuLangPills` | 🌐 UI 언어 pills `button.menu-lang-pill[data-lang=ko|en|ja]` (`한`/`En`/`日`) |
 | `menuShareBtn` / `menuShareLabel` | 📤 공유하기(초대 문구+링크 복사) |
 | `soundToggle` / `soundLabel` | ♪ 종이 소리 on/off (`.on`, `aria-pressed`) |
@@ -228,7 +228,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 - 지식맵 노드: 미학습 꽃(🌹/🌸), 본 것 열매(🍎/🍊); `cosSimilarity` Top-5 아크.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
 
-### 3.4 `public/sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v30'`)
+### 3.4 `public/sw.js` 캐싱 전략 (현재 `CACHE_NAME = 'daily-express-sw-v31'`)
 
 > Step 5(2026-12-20)에서 루트 `sw.js` 가 `public/sw.js` 로 이동해 `dist/sw.js` 로 빌드된다(해시 없음). `src/main.tsx` 가 페이지 `load` 후 `${import.meta.env.BASE_URL}sw.js` = `/DailyEnglishExpress/sw.js` 로 등록한다.
 
@@ -239,7 +239,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 - `fetch`(GET·same-origin만):
   - **Network-First**: `request.mode === 'navigate'` 또는 경로가 `/` · `/index.html` · `.json`으로 끝나면 네트워크 우선(200이면 캐시 갱신), 실패 시 캐시 → 없으면 `./index.html`.
   - **Cache-First**: 그 밖의 정적 자산(해시 JS/CSS 포함)·MP3·아이콘. 캐시에 없으면 네트워크 후 200이면 캐시 저장.
-- **버전 상향 규칙**: `public/sw.js` 의 `CORE_ASSETS`·캐시 전략·`data/expressions.json`·`data/daily-english-express_i18n.json`·`public/` 자산·`manifest`·아이콘 등이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v30`처럼 **올린다**. Vite 번들(`src/**`)만 바뀐 경우 해시 파일명이 바뀌어 HTML 이 새 자산을 가리키지만, 새 배포 직후 옛 캐시 정리를 위해 버전 상향을 습관화한다. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
+- **버전 상향 규칙**: `public/sw.js` 의 `CORE_ASSETS`·캐시 전략·`data/expressions.json`·`data/daily-english-express_i18n.json`·`public/` 자산·`manifest`·아이콘 등이 바뀌면 `CACHE_NAME`을 `daily-express-sw-v31`처럼 **올린다**. Vite 번들(`src/**`)만 바뀐 경우 해시 파일명이 바뀌어 HTML 이 새 자산을 가리키지만, 새 배포 직후 옛 캐시 정리를 위해 버전 상향을 습관화한다. 새 MP3는 cache-first이므로 파일이 추가되면 기존 사용자 캐시에 없어서 자동으로 네트워크에서 받는다(단, 같은 파일명 내용을 바꾼 경우 버전 상향 필요).
 - 파일 상단 `CORE_ASSETS`에 새 정적 자산을 추가하면 그 파일도 `dist/`(public/ 또는 closeBundle 복사)에 있어야 한다.
 
 ---
@@ -261,7 +261,7 @@ python3 scripts/validate_i18n.py --project daily-english-express
 python3 build.py
 ```
 
-4. `public/sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v30`) `main`에 배포한다(`deploy-pages.yml` 이 자동 빌드·배포).
+4. `public/sw.js` `CACHE_NAME`을 올리고(현재 `daily-express-sw-v31`) `main`에 배포한다(`deploy-pages.yml` 이 자동 빌드·배포).
 5. 검증 스크립트(클론 단독 실행 가능, `Path(__file__)` 기준 상대경로):
    - `python3 scripts/validate_i18n.py --project daily-english-express` — 스키마/정합성/참조 스캔(`index.html` · `src/**/*.{ts,tsx}`)/내장 사본 검사(없음 → skip) (exit 0/1).
    - `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff` — 로컬 정본 vs RTDB 차이.

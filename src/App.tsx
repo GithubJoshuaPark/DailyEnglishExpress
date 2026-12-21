@@ -542,6 +542,7 @@ export default function App() {
               onOpenReview={handleOpenReview}
               fontName={fontSelect.currentFont.name}
               onOpenFontSelect={handleOpenFontSelect}
+              fontSizeDelta={fontSize.delta}
               fontSizeToggle={
                 <FontSizeToggle step={fontSize.step} label={fontSize.label} onCycle={fontSize.cycle} />
               }

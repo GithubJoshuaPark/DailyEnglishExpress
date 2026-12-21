@@ -95,7 +95,7 @@
 - [ ] 9. 카드 뒷면에 출처(#backSource)가 보이는가? 숫자를 아이콘·문구에 하드코딩하지 않았는가?
 - [ ] 10. 🧹 로컬캐시 초기화가 localStorage·IndexedDB를 지우지 않는가?
 - [ ] 11. data/ 정본(표현·i18n)을 바꿨다면 `python3 build.py`(데이터 점검)와 `validate_deck.py`·`validate_i18n.py` 가 통과하는가? (앱 소스는 `index.html`·`src/**`·`public/sw.js` 를 직접 편집)
-- [ ] 12. public/sw.js 캐시 대상·public 자산·data 가 바뀌었으면 `CACHE_NAME`(현재 `daily-express-sw-v30`)을 올렸는가?
+- [ ] 12. public/sw.js 캐시 대상·public 자산·data 가 바뀌었으면 `CACHE_NAME`(현재 `daily-express-sw-v31`)을 올렸는가?
 - [ ] 13. verify-mobile-390 스킬(콘솔 에러 0 · 넘침 0px · 스크린샷)을 통과했는가?
 ```
 
@@ -109,6 +109,6 @@ UI 문구·라벨·토스트·aria 문구를 **추가·수정할 때는 같은 �
 - [ ] `UI_I18N` 리터럴을 직접 고치지 않는다 — 정본 JSON(`data/daily-english-express_i18n.json`)을 고친다. Vite 빌드가 이 JSON 을 번들 import 하므로 별도 내장 사본(`I18N_BUILTIN`)은 없다. `src/**/*.tsx` 에서 `const { t } = useRtdbI18n(lang)` 후 `t('key')` 로 참조한다.
 - [ ] 키를 추가·수정·삭제했으면 **`version`을 올린다**: `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` (내용이 바뀌었을 때만 `version` +1 · `updatedAt` KST 자동 갱신 → RTDB `/i18n/daily-english-express` PUT → 공개 GET HTTP 200·version·본문 일치 확인).
 - [ ] `python3 scripts/validate_i18n.py --project daily-english-express` → `[PASS]`(exit 0): 스키마 · 언어 간 키 누락/추가 · 빈 값 · `{placeholder}` 불일치 · `t('key')` 미등록 참조(`index.html` + `src/**/*.{ts,tsx}` 스캔) · 내장 사본 없음(skip).
-- [ ] `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v30`) 후 배포(`dev → main` PR · 머지는 소유자 · `deploy-pages.yml` 자동 빌드·배포). 기기 캐시(`localStorage['daily-english-express_i18n_v1']`)는 RTDB 버전 비교로 자동 최신화되고, `🧹 로컬캐시 초기화`는 이 키를 지우지 않는다.
+- [ ] `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v31`) 후 배포(`dev → main` PR · 머지는 소유자 · `deploy-pages.yml` 자동 빌드·배포). 기기 캐시(`localStorage['daily-english-express_i18n_v1']`)는 RTDB 버전 비교로 자동 최신화되고, `🧹 로컬캐시 초기화`는 이 키를 지우지 않는다.
 - [ ] 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 절대 넣지 않는다(`GOOGLE_APPLICATION_CREDENTIALS` → `~/.config/firebase/joshua-24f46-adminsdk.json`). 스크립트는 `Path(__file__)` 기준 상대경로. 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.
 - [ ] RTDB `/i18n` 규칙은 `.read: true` · `.write: false` · `.validate: "false"`(공개 읽기 전용) — 클라이언트 쓰기는 차단되고 Admin SDK 동기화 스크립트만 쓴다.

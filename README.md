@@ -9,7 +9,7 @@
 - **라이선스**: MIT (`LICENSE`)
 - **앱 스택**: React 19 + Vite 6 + TypeScript 5.7 (2026-12-20 Step 5 라이브 전환 완료 · GitHub Actions `deploy-pages.yml` 2-job 배포)
 
-> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker `daily-express-sw-v30`(`public/sw.js` → `dist/sw.js`)
+> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker `daily-express-sw-v31`(`public/sw.js` → `dist/sw.js`)
 
 ---
 
@@ -21,7 +21,7 @@
 - **3D 지식맵**: 미학습=꽃(🌹/🌸), 본 것=열매(🍎/🍊). 검색 시 해당 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 노드 팝오버에서 듣기·이동.
 - **퀴즈 · 학습 회고**: 10문항 퀴즈(미학습 가중), 월간 비교·연간 요약·연간 회고 카드(1080×1350 PNG) 공유/저장.
 - **A4 PDF 내보내기**: 표지·2단 목차·카드 페이지를 브라우저에서 생성(외부 라이브러리 없음).
-- **더보기(`···`)**: 학습 언어(Deck), 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환(`최신 → 래거시 → 미열람`), 글자 크기(`PickleFontSize`), UI 언어, 공유, 종이 소리, PDF, 본 기록 초기화, `🧹 로컬캐시 초기화`(학습 기록·설정은 보존하고 캐시·SW만 정리).
+- **더보기(`···`)**: 학습 언어(Deck), 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환(`최신 → 래거시 → 미열람`), 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), UI 언어, 공유, 종이 소리, PDF, 본 기록 초기화, `🧹 로컬캐시 초기화`(학습 기록·설정은 보존하고 캐시·SW만 정리).
 - **PWA**: 홈 화면 아이콘 4종, iOS 네이티브 스플래시 12종 + 앱 내 2단 스플래시, 오프라인 Service Worker(`public/sw.js`), 390px 모바일 우선, 더블 탭 확대 방지.
 - **Firebase 캐시 고도화(2026-12-19)**: MP3는 IndexedDB `de_audio_cache_v1`(store `audio` · keyPath `path`)에 영구 캐시하고, 미스 시 **Firebase Storage → GitHub Pages `./audio` 폴백**으로 받습니다(`src/hooks/useAudioPlayer.ts`). 표현 데이터는 `localStorage` `de_expressions_cache_v1` → **Firestore `expressions`**(meta 1회 비교 · 변경 시 `track_en`/`track_ja`) → Vite 정적 폴백(`data/expressions.json?url`) → 빌드 번들 사본 순으로 읽습니다(`src/hooks/useDeckData.ts`).
 - **UI i18n (2026-12-19)**: UI 문구 정본은 `data/daily-english-express_i18n.json`(ko/en/ja 156키)이고 `src/hooks/useRtdbI18n.ts`가 ① 기기 `localStorage` 캐시(`daily-english-express_i18n_v1`) 동기 로드 → ② Firebase RTDB `/i18n/daily-english-express` 버전 비교 후 최신 strings → ③ `data/daily-english-express_i18n.json?url` 정적 폴백 → ④ 빌드 번들 사본 순으로 적용합니다. RTDB는 공개 읽기 전용이며 `scripts/sync_rtdb_i18n.py --bump --deploy --verify`로만 올립니다(`scripts/validate_i18n.py`로 검증).
@@ -57,7 +57,7 @@ flowchart LR
 
 - **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
 - **React 19 + Vite 6 + TypeScript 5.7 구조(2026-12-20 Step 5)**: 유일한 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`)이고 앱 소스는 `src/`의 컴포넌트·훅·스타일·유틸입니다. `src/main.tsx`가 스타일을 import하고 `createRoot`로 `App`을 렌더한 뒤 `public/sw.js`를 등록합니다. `public/`(sw.js · manifest · 아이콘 · splash)은 Vite가 `dist/` 루트로 그대로 복사하고, 루트 `audio/`(890 MP3) · `data/` · `assets/`는 `vite.config.ts`의 `closeBundle` 플러그인이 `dist/`로 복사합니다(git에 MP3 중복 커밋 0건). 바닐라 시절의 `css/` · `js/` · `index.vite.html` · 루트 `sw.js`는 삭제됐고, `build.py`는 데이터 정본 점검기로만 남았습니다.
-- `public/sw.js`(`daily-express-sw-v30` → `dist/sw.js`): HTML·JSON은 Network-First, MP3·아이콘·Vite 해시 자산은 Cache-First. `install` 시 `index.html`이 참조하는 해시 JS/CSS도 미리 캐시합니다. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않습니다.
+- `public/sw.js`(`daily-express-sw-v31` → `dist/sw.js`): HTML·JSON은 Network-First, MP3·아이콘·Vite 해시 자산은 Cache-First. `install` 시 `index.html`이 참조하는 해시 JS/CSS도 미리 캐시합니다. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않습니다.
 - 오디오 재생 순서: IndexedDB `de_audio_cache_v1` 히트 → Firebase Storage → GitHub `./audio` 폴백. (자세한 구조·스키마는 `AGENTS.md` §3.1·§6.4b)
 - 데이터 스키마·DOM ID·`localStorage` 키·캐싱 전략 전체는 [`AGENTS.md`](AGENTS.md)가 정본입니다.
 
@@ -78,7 +78,7 @@ DailyEnglishExpress/                  (git 클론: /workspace/daily-english-expr
 │   ├── styles/                       # daily-express.css · font-size.css · prj-btn.css · font-select.css
 │   └── types/ · utils/               # express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
 ├── public/
-│   ├── sw.js                         # Service Worker (daily-express-sw-v30) → dist/sw.js
+│   ├── sw.js                         # Service Worker (daily-express-sw-v31) → dist/sw.js
 │   ├── manifest.webmanifest          # PWA 매니페스트
 │   ├── apple-touch-icon.png · icon-192.png · icon-512.png · favicon-32.png
 │   └── assets/splash/                # iOS 런치 이미지 12종
