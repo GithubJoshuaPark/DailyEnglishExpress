@@ -5,7 +5,7 @@ import type { UiLang } from '../types/express';
  * PickleFontSize — 공통 HUD 4단계 글자 크기 토글 훅 (라이브 `assets/font-size-toggle.js` 이관, Step 4)
  *
  *  라이브와 같은 것:
- *   - `localStorage` 키 `dee:font-size-step` · 단계 [0, +2, +4, +6]px
+ *   - `localStorage` 키 `dee:font-size-step` · 단계 [0, +2, +4, +6]px · 저장 값이 없을 때의 기본 단계는 1(step 1 = +2px, PR #7)
  *   - `html` 의 `--fs-delta` 변수 · `data-fs-step` 속성 · DOM 텍스트 노드를 직접 스케일
  *   - 제외 선택자 `.pkl-fs-btn`, `.pkl-fs-badge`, `[data-fs-lock]` + Daily Express 제외
  *     `.topbar`, `.bottom-dock`, `.btn-listen`, `.btn-example-listen`
@@ -16,6 +16,8 @@ import type { UiLang } from '../types/express';
  */
 
 export const FONT_SIZE_STEPS = [0, 2, 4, 6] as const;
+/** 저장 값이 없을 때(첫 진입)의 기본 step — 1 = +2px (2026-12-21 PR #7) */
+export const FONT_SIZE_DEFAULT_STEP = 1;
 export const FONT_SIZE_STORAGE_KEY = 'dee:font-size-step';
 export const FONT_SIZE_BASE_EXCLUDE = ['.pkl-fs-btn', '.pkl-fs-badge', '[data-fs-lock]'];
 export const FONT_SIZE_EXPRESS_EXCLUDE = ['.topbar', '.bottom-dock', '.btn-listen', '.btn-example-listen'];
@@ -118,12 +120,15 @@ export function fontSizeBadgeText(delta: number, lang: string): string {
 
 function readStoredStep(storageKey: string): number {
   try {
-    const saved = parseInt(localStorage.getItem(storageKey) || '0', 10);
+    const raw = localStorage.getItem(storageKey);
+    // 저장 값이 없을 때만 기본 step(+2px). 사용자가 저장한 "0"~"3"은 그대로 유지한다.
+    if (raw === null) return FONT_SIZE_DEFAULT_STEP;
+    const saved = parseInt(raw, 10);
     if (saved >= 0 && saved < FONT_SIZE_STEPS.length) return saved;
   } catch {
-    /* 저장소 사용 불가 → 0단계 */
+    /* 저장소 사용 불가 → 기본 단계(+2px) */
   }
-  return 0;
+  return FONT_SIZE_DEFAULT_STEP;
 }
 
 export interface UseFontSizeOptions {
