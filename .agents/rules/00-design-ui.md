@@ -59,6 +59,7 @@
 
 - [ ] 모든 버튼·칩·토글은 `usePrjBtnStyle`(`src/hooks/usePrjBtnStyle.ts` · `src/styles/prj-btn.css`)의 투명 에메랄드 유리 스타일(눌림 `.prj-pressed`, 0/90/180ms 3중 물 수제비 파동, Web Audio G5 `783.99Hz` 솔 음)을 유지한다. 새 버튼에 별도 글래스 CSS를 만들지 않는다.
 - [ ] `usePrjBtnStyle` 의 `{ selector: 'button', primarySelector: '.prj-btn-primary', soundEnabled }` 옵션을 유지한다. 주요 행동은 `.prj-btn-primary` 하나(`#primaryBtn`).
+- [ ] `📲 앱 설치 안내` 시트(`PwaInstallSheet` · `.pwa-*`)의 둥근 카드 버튼 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 iOS풍 카드로 직접 그리므로 `usePrjBtnStyle` selector 에서 제외한다(PR #11 — 유리 사각형이 덮이지 않게).
 - [ ] 사운드는 사용자 제스처 뒤에만. 종이 소리 설정(`#soundToggle`, `english-expressions-practice:page-sound`)을 존중한다.
 
 ---
@@ -95,9 +96,10 @@
 - [ ] 9. 카드 뒷면에 출처(#backSource)가 보이는가? 숫자를 아이콘·문구에 하드코딩하지 않았는가?
 - [ ] 10. 🧹 로컬캐시 초기화가 localStorage·IndexedDB를 지우지 않는가?
 - [ ] 11. data/ 정본(표현·i18n)을 바꿨다면 `python3 build.py`(데이터 점검)와 `validate_deck.py`·`validate_i18n.py` 가 통과하는가? (앱 소스는 `index.html`·`src/**`·`public/sw.js` 를 직접 편집)
-- [ ] 12. public/sw.js 캐시 대상·public 자산·data 가 바뀌었으면 `CACHE_NAME`(현재 `daily-express-sw-v32`)을 올렸는가?
+- [ ] 12. public/sw.js 캐시 대상·public 자산·data 가 바뀌었으면 `CACHE_NAME`(현재 `daily-express-sw-v33`)을 올렸는가?
 - [ ] 13. verify-mobile-390 스킬(콘솔 에러 0 · 넘침 0px · 스크린샷)을 통과했는가?
 - [ ] 14. 듣기 속도 팝오버(`.listen-speed-popover` · `x0.7·x1.0·x1.2`, `x1.0` 기본 강조)를 새로 만들거나 고쳤다면: 버튼 위 8px·`no-flip`+`stopPropagation`·한 번에 하나·바깥 포인터/Esc/플립/이동 닫힘·비-1.0 배지(`.listen-speed-badge`)·라이트/다크·390px 잘림 0을 확인했는가? (`ListenSpeedButton.tsx`)
+- [ ] 15. 📲 앱 설치 안내 시트(`PwaInstallSheet` · `#pwaInstallBackdrop`)를 새로 만들거나 고쳤다면: 더보기 `📲 앱 설치 안내`(`#menuPwaInstall` · `data-testid="more-pwa-install"`) 행으로 열림·`🍎 iOS` ↔ `🤖 Android` 탭 전환·`🔗 현재 주소 복사`·`beforeinstallprompt` 원클릭 설치(`#pwa-native-install`)·`standalone` 배지·Escape/배경/닫기·`.pwa-*` 의 `prj-btn` 제외·한/En/日·라이트/다크·390px 잘림 0·콘솔 에러 0을 확인했는가?
 ```
 
 ---
@@ -110,6 +112,6 @@ UI 문구·라벨·토스트·aria 문구를 **추가·수정할 때는 같은 �
 - [ ] `UI_I18N` 리터럴을 직접 고치지 않는다 — 정본 JSON(`data/daily-english-express_i18n.json`)을 고친다. Vite 빌드가 이 JSON 을 번들 import 하므로 별도 내장 사본(`I18N_BUILTIN`)은 없다. `src/**/*.tsx` 에서 `const { t } = useRtdbI18n(lang)` 후 `t('key')` 로 참조한다.
 - [ ] 키를 추가·수정·삭제했으면 **`version`을 올린다**: `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` (내용이 바뀌었을 때만 `version` +1 · `updatedAt` KST 자동 갱신 → RTDB `/i18n/daily-english-express` PUT → 공개 GET HTTP 200·version·본문 일치 확인).
 - [ ] `python3 scripts/validate_i18n.py --project daily-english-express` → `[PASS]`(exit 0): 스키마 · 언어 간 키 누락/추가 · 빈 값 · `{placeholder}` 불일치 · `t('key')` 미등록 참조(`index.html` + `src/**/*.{ts,tsx}` 스캔) · 내장 사본 없음(skip).
-- [ ] `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v32`) 후 배포(`dev → main` PR · 머지는 소유자 · `deploy-pages.yml` 자동 빌드·배포). 기기 캐시(`localStorage['daily-english-express_i18n_v1']`)는 RTDB 버전 비교로 자동 최신화되고, `🧹 로컬캐시 초기화`는 이 키를 지우지 않는다.
+- [ ] `public/sw.js` `CACHE_NAME` 상향(현재 `daily-express-sw-v33`) 후 배포(`dev → main` PR · 머지는 소유자 · `deploy-pages.yml` 자동 빌드·배포). 기기 캐시(`localStorage['daily-english-express_i18n_v1']`)는 RTDB 버전 비교로 자동 최신화되고, `🧹 로컬캐시 초기화`는 이 키를 지우지 않는다.
 - [ ] 인증 키(`joshua-24f46-adminsdk.json`)·토큰은 저장소에 절대 넣지 않는다(`GOOGLE_APPLICATION_CREDENTIALS` → `~/.config/firebase/joshua-24f46-adminsdk.json`). 스크립트는 `Path(__file__)` 기준 상대경로. 정본은 `pickle-prjs-dash-board/scripts/`, 이 저장소 `scripts/` 사본과 동일하게 유지한다.
 - [ ] RTDB `/i18n` 규칙은 `.read: true` · `.write: false` · `.validate: "false"`(공개 읽기 전용) — 클라이언트 쓰기는 차단되고 Admin SDK 동기화 스크립트만 쓴다.

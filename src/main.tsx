@@ -6,6 +6,8 @@ import './styles/daily-express.css';
 import './styles/font-size.css';
 import './styles/prj-btn.css';
 import './styles/font-select.css';
+// PR #11 — 📲 앱 설치 안내 공용 바텀시트(PwaInstallSheet). font-select.css 다음에 import 해 .fs-backdrop 규칙을 덮는다.
+import './styles/pwa-install.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

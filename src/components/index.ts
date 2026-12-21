@@ -36,5 +36,8 @@ export type { FontSizeToggleProps, FontSizeBadgeProps } from './FontSizeToggle';
 
 export { PwaSplash } from './PwaSplash';
 
+export { default as PwaInstallSheet } from './PwaInstallSheet';
+export type { PwaInstallSheetProps, PwaInstallTab, PwaInstallToastType } from './PwaInstallSheet';
+
 export { ReviewSheet } from './ReviewSheet';
 export type { ReviewSheetProps } from './ReviewSheet';

@@ -6,6 +6,7 @@ import { FontSizeBadge, FontSizeToggle } from './components/FontSizeToggle';
 import { Header } from './components/Header';
 import { KnowledgeMap3D } from './components/KnowledgeMap3D';
 import { MoreSheet } from './components/MoreSheet';
+import PwaInstallSheet from './components/PwaInstallSheet';
 import { PwaSplash } from './components/PwaSplash';
 import { QuizSheet } from './components/QuizSheet';
 import { ReviewSheet } from './components/ReviewSheet';
@@ -21,10 +22,11 @@ import {
   useLangCycle,
   useProgress,
   usePrjBtnStyle,
+  usePwaInstall,
   useRtdbI18n,
   useTheme,
 } from './hooks';
-import type { ExpressionItem, TrackId } from './types/express';
+import type { ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
 import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
@@ -41,7 +43,8 @@ import type { BrowseFilter } from './utils/search';
  *  컴포넌트: PwaSplash · Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
  *            BrowseSheet(단어장 검색 바텀시트) · KnowledgeMap3D(3D 지식맵 Canvas) ·
  *            QuizSheet(4지선다 퀴즈) · MoreSheet(더보기 설정·통계) · ReviewSheet(학습 회고) ·
- *            FontSelectModal(글씨체 시트) · FontSizeToggle/FontSizeBadge(글자 크기) · ShareToast
+ *            FontSelectModal(글씨체 시트) · FontSizeToggle/FontSizeBadge(글자 크기) · ShareToast ·
+ *            PwaInstallSheet(📲 앱 설치 안내 — 더보기 `📲 앱 설치 안내` 행 · beforeinstallprompt 원클릭 설치 · PR #11)
  */
 
 const SOUND_KEY = STORAGE_KEYS.sound;
@@ -96,6 +99,10 @@ export default function App() {
   const fontSelect = useFontSelect();
   const fontSize = useFontSize({ lang });
 
+  /* ── PR #11 — 📲 앱 설치(홈 화면 추가) 안내 시트 + beforeinstallprompt 캡처 ── */
+  const { isPwaInstallOpen, openPwaInstall, closePwaInstall, canNativeInstall, promptNativeInstall } =
+    usePwaInstall();
+
   /* ── 토스트 ── */
   const toastTimerRef = useRef<number | null>(null);
   const showToast = useCallback((message: string) => {
@@ -126,8 +133,10 @@ export default function App() {
   historyRef.current = history;
 
   // PrjBtnStyle.init({ selector: 'button', primarySelector: '.btn-primary', soundEnabled }) 이식
+  // 📲 앱 설치 안내 시트의 둥근 카드 버튼(.pwa-*)은 prj-btn 유리 사각형을 입히지 않는다 (PR #11).
   usePrjBtnStyle({
-    selector: 'button',
+    selector:
+      'button:not(.pwa-close):not(.pwa-tab):not(.pwa-native-btn):not(.pwa-copy-btn)',
     primarySelector: '.btn-primary',
     soundEnabled: () => soundRef.current,
   });
@@ -397,6 +406,12 @@ export default function App() {
     setReviewOpen(true);
   }, []);
 
+  // PR #11 — 더보기 `📲 앱 설치 안내` 행 → 시트를 닫고 PwaInstallSheet 를 연다
+  const handleOpenPwaInstall = useCallback(() => {
+    setMoreOpen(false);
+    openPwaInstall();
+  }, [openPwaInstall]);
+
   const handleOpenFontSelect = useCallback(() => {
     setMoreOpen(false);
     fontSelect.openPicker();
@@ -493,7 +508,8 @@ export default function App() {
     [playAudio],
   );
 
-  const keyboardActive = !moreOpen && !browseOpen && !quizOpen && !mapOpen && !reviewOpen && !fontSelect.open;
+  const keyboardActive =
+    !moreOpen && !browseOpen && !quizOpen && !mapOpen && !reviewOpen && !fontSelect.open && !isPwaInstallOpen;
 
   return (
     <>
@@ -540,6 +556,7 @@ export default function App() {
               onOpenQuiz={handleOpenQuiz}
               onOpenKnowledgeMap={handleOpenKnowledgeMap}
               onOpenReview={handleOpenReview}
+              onOpenPwaInstall={handleOpenPwaInstall}
               fontName={fontSelect.currentFont.name}
               onOpenFontSelect={handleOpenFontSelect}
               fontSizeDelta={fontSize.delta}
@@ -634,6 +651,20 @@ export default function App() {
         currentId={fontSelect.fontId}
         onSelect={fontSelect.applyFont}
         onClose={fontSelect.closePicker}
+      />
+
+      <PwaInstallSheet
+        open={isPwaInstallOpen}
+        onClose={closePwaInstall}
+        t={(key, vars) => t(key, vars as I18nVars)}
+        lang={lang}
+        canNativeInstall={canNativeInstall}
+        onNativeInstall={async () => {
+          const outcome = await promptNativeInstall();
+          if (outcome === 'accepted') showToast(t('pwaNativeInstallAccepted'));
+          return outcome;
+        }}
+        onToast={(text) => showToast(text)}
       />
 
       <FontSizeBadge badge={fontSize.badge} />
