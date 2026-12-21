@@ -15,6 +15,7 @@ import { playTap } from '../utils/sound';
  * 더보기 메뉴 — 라이브 `index.html` `#moreMenu` 드롭다운 · `setLanguage()` · `loadSoundSetting()` 이식.
  *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(ReviewSheet)
  *   · 글씨체(FontSelectModal) · 글자 크기(FontSizeToggle 슬롯) · 테마 · 카드 순서 순환 · UI 언어 한/En/日 · 공유
+ *   · 📲 앱 설치 안내(`#menuPwaInstall` · `data-testid="more-pwa-install"` → PwaInstallSheet · PR #11)
  *   · 종이 소리 · PDF 내보내기 · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
  */
 
@@ -40,6 +41,8 @@ export interface MoreSheetProps {
   onOpenQuiz: () => void;
   onOpenKnowledgeMap: () => void;
   onOpenReview: () => void;
+  /** 📲 앱 설치 안내(PwaInstallSheet) 열기 — 더보기 메뉴를 닫고 공용 시트를 띄운다 (PR #11) */
+  onOpenPwaInstall: () => void;
   /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) */
   fontName: string;
   onOpenFontSelect: () => void;
@@ -96,6 +99,7 @@ export function MoreSheet({
   onOpenQuiz,
   onOpenKnowledgeMap,
   onOpenReview,
+  onOpenPwaInstall,
   fontName,
   onOpenFontSelect,
   fontSizeDelta,
@@ -280,6 +284,18 @@ export function MoreSheet({
         onClick={onShare}
       >
         <span id="menuShareLabel">{t('menuShareLabel')}</span>
+      </button>
+
+      {/* PR #11 — 📲 앱 설치 안내(홈 화면에 바로가기 아이콘 추가) — iOS·Android 주요 브라우저별 안내 시트 */}
+      <button
+        type="button"
+        className="menu-item"
+        id="menuPwaInstall"
+        data-testid="more-pwa-install"
+        title={t('morePwaInstallDesc')}
+        onClick={closeThen(onOpenPwaInstall)}
+      >
+        <span id="menuPwaInstallLabel">{t('morePwaInstall')}</span>
       </button>
 
       <div className="menu-divider" />
