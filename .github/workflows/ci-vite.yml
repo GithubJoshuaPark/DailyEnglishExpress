@@ -3,6 +3,8 @@ name: CI · Vite + React + TS
 # dev 푸시와 main 대상 PR마다 타입체크(tsc --noEmit)와 Vite 프로덕션 빌드를 실제로 검증한다.
 # package-lock.json 을 커밋해 두었으므로 npm ci 로 설치한다(Step 5부터).
 # 이 워크플로우는 검증만 한다 — 배포는 .github/workflows/deploy-pages.yml 이 맡는다.
+# SW 캐시 버전: daily-express-sw-v32 (public/sw.js CACHE_NAME — PR #10 듣기 속도 선택과 함께 v31→v32 상향).
+# CACHE_NAME 을 올렸으면 아래 "Verify Service Worker cache version" 스텝의 버전도 함께 올린다.
 
 on:
   push:
@@ -56,3 +58,8 @@ jobs:
           echo "dist/audio MP3 $dist_mp3 (source $src_mp3)"
           ls -la dist
           ls -la dist/assets
+
+      - name: Verify Service Worker cache version (daily-express-sw-v32)
+        run: |
+          grep -q "const CACHE_NAME = 'daily-express-sw-v32';" dist/sw.js
+          head -1 dist/sw.js
