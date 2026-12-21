@@ -22,7 +22,7 @@
 
 - [ ] **공유 미리보기**: `index.html`의 `og:title`, `og:description`, `og:image`(`https://githubjoshuapark.github.io/DailyEnglishExpress/assets/og-thumbnail.png?v=2`, 1200×630), `og:url`, `twitter:card=summary_large_image`, `twitter:image` 유지.
 - [ ] **홈 화면 아이콘 세트**: `public/`의 `apple-touch-icon.png`(180), `icon-192.png`, `icon-512.png`, `favicon-32.png`, `manifest.webmanifest`, `apple-mobile-web-app-title`, `theme-color`. iOS 네이티브 스플래시 12종(`public/assets/splash/`, light/dark × 6해상도 → `dist/assets/splash/`)과 앱 내 2단 스플래시(`#pwaSplash`, `PwaSplash.tsx`) 유지. 아이콘·썸네일에 숫자/고정 수치 금지.
-- [ ] **Service Worker 캐시 버전**: `public/sw.js`의 `CACHE_NAME`을 올린다. 현재 **`daily-express-sw-v33`** → `public/` 자산·`data/expressions.json`·`data/daily-english-express_i18n.json`·캐시 전략 중 하나라도 바뀌면 상향. 새 정적 자산을 추가하면 `CORE_ASSETS`에도 넣는다(파일은 `public/` 또는 closeBundle 복사 대상 `audio/`·`data/`·`assets/`에 있어야 `dist/`에 포함된다). (새 MP3는 cache-first로 자동 네트워크 로드되지만, 같은 파일명 내용이 바뀌면 버전 상향 필요.)
+- [ ] **Service Worker 캐시 버전(자동)**: `CACHE_NAME` 은 `vite.config.ts` 의 `sw-cache-version` 플러그인이 빌드 시 `dist/sw.js` 에 **`daily-express-sw-YYYYMMDD-HHmmss-shortSha`**(UTC + git short SHA)로 자동 주입한다 — **수동 범프 불필요**(`public/sw.js` 기본값 `daily-express-sw-dev`). 새 정적 자산을 추가하면 `public/sw.js` `CORE_ASSETS`에도 넣는다(파일은 `public/` 또는 closeBundle 복사 대상 `audio/`·`data/`·`assets/`에 있어야 `dist/`에 포함된다). `activate` 는 현재 `CACHE_NAME` 외 이전 `daily-express-sw-*` 캐시만 삭제한다.
 - [ ] **극단적 UI·390×844·화이트 기본/다크·`--app-font` 상속·`PrjBtnStyle`·`🧹 로컬캐시 초기화` 사용자 데이터 보존**: `.agents/rules/00-design-ui.md` 체크리스트 통과.
 - [ ] **모션/터치**: 더블 탭 확대 방지, `prefers-reduced-motion` 장식 모션 축소, iOS `AudioContext.resume()` 재시도.
 - [ ] **다국어/CJK**: UI 언어(`한/En/日`)와 학습 덱(`trackId`) 분리, 일본어 `r`·CJK 타이포·`Noto Sans JP` 유지.
@@ -58,7 +58,7 @@
 
 - [ ] **로컬 빌드·검증**: `npm ci`(또는 `npm install`) → `npm run typecheck`(0 errors) → `npm run build` → `npm run preview`(`http://localhost:4173/DailyEnglishExpress/`) → 390×844 Playwright로 라이트/다크, 카드 앞/뒤, 신규 카드, 지식맵, 더보기, 콘솔 에러 0, 로컬 404 0, 가로 넘침 0px, SW 등록·캐시 버전(→ `../skills/verify-mobile-390/SKILL.md`). 데이터를 바꿨다면 `python3 scripts/validate_deck.py` 와 `python3 build.py`(데이터 점검)도 통과해야 한다.
 - [ ] **원격 파일**: `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/dev/<path>`(PR 단계) / `main/<path>`(머지 후) HTTP 200 + 로컬 파일 MD5 일치. 최소 대상: `index.html`, `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `src/**`(변경분), `public/sw.js`, `data/expressions.json`, `data/daily-english-express_i18n.json`, `build.py`, `scripts/*.py`, `.github/workflows/ci-vite.yml`, `.github/workflows/deploy-pages.yml`, `AGENTS.md`, `CLAUDE.md`, `README.md`, `.agents/rules/*.md`, `.agents/skills/**/SKILL.md`.
-- [ ] **라이브**: `https://githubjoshuapark.github.io/DailyEnglishExpress/` HTTP 200 + `dist/index.html` 과 응답 HTML 의 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`) 존재 + `sw.js` 첫 줄의 새 `CACHE_NAME` 일치, 390×844 Playwright로 핵심 동작 + 콘솔 에러 0. 신규 표현이 라이브에서 보이는지, MP3가 200으로 로드되는지 확인.
+- [ ] **라이브**: `https://githubjoshuapark.github.io/DailyEnglishExpress/` HTTP 200 + `dist/index.html` 과 응답 HTML 의 해시 자산(`/DailyEnglishExpress/assets/index-<hash>.js|css`) 존재 + `sw.js` 의 `CACHE_NAME`(자동 주입 `daily-express-sw-YYYYMMDD-HHmmss-shortSha`) 일치, 390×844 Playwright로 핵심 동작 + 콘솔 에러 0. 신규 표현이 라이브에서 보이는지, MP3가 200으로 로드되는지 확인.
 - [ ] 결과(HTTP 코드·바이트 수·MD5·스크린샷 경로·실패 원인)를 최종 보고에 남긴다. 확인 못 한 것은 숨기지 않는다.
 
 ---
@@ -70,7 +70,7 @@
 - [ ] npm ci → npm run typecheck(0 errors) → npm run build 성공 · dist/index.html · dist/sw.js · dist/audio 890 MP3 · dist/data · dist/assets
 - [ ] 데이터 변경 시: sync_after_add.py 완료(유사도→MP3 en/ja→validate_deck→build.py 데이터 점검) + Firebase에 반영할 변경이면 `sync_firebase_data.py`·`sync_firebase_media.py` 실행(인증 없으면 건너뛰고 보고)
 - [ ] python3 scripts/validate_deck.py → en/ja 모두 0건 · python3 build.py exit 0
-- [ ] public/sw.js CACHE_NAME 상향(현재 daily-express-sw-v33 → 다음 번호), CORE_ASSETS에 새 정적 자산 포함
+- [ ] public/sw.js — 새 정적 자산은 CORE_ASSETS에 포함 (`CACHE_NAME` 은 빌드 시 자동 주입 · 수동 범프 불필요)
 - [ ] git status에 dist/·node_modules/·tmp/·검증 스크립트·__pycache__·로컬 전용 파일·비밀 정보 없음
 - [ ] AGENTS.md·README.md·CLAUDE.md·.agents/* 가 이번 변경과 일치
 - [ ] 0단계: OG/아이콘/스플래시/다국어·CJK/--app-font/PrjBtnStyle/🧹로컬캐시 보존 확인

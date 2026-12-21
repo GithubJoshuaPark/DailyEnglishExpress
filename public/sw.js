@@ -1,4 +1,7 @@
-const CACHE_NAME = 'daily-express-sw-v34';
+// CACHE_NAME 은 빌드할 때마다 vite.config.ts(sw-cache-version 플러그인)가 dist/sw.js 의 값을
+// 'daily-express-sw-YYYYMMDD-HHmmss-shortSha' 로 자동 치환한다 — 수동 버전 범프는 필요 없다.
+// (public/sw.js 의 이 값은 개발/미빌드 상태용 기본값 — CI 가 dist/sw.js 의 자동 주입 형식을 정규식으로 검증한다.)
+const CACHE_NAME = 'daily-express-sw-dev';
 // Step 5(2026-12-20) — React + Vite 라이브 전환으로 public/sw.js 에서 서빙된다(dist/sw.js, 해시 없음).
 // Vite 해시 자산(/assets/index-<hash>.js · index-<hash>.css)은 index.html 이 Network-First 로 갱신되고,
 // 해시가 붙은 정적 자산은 Cache-First 로 요청 시점에 캐시된다(내용이 바뀌면 파일명 자체가 바뀌므로 충돌 없음).
@@ -68,7 +71,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k.startsWith('daily-express-sw-'))
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
