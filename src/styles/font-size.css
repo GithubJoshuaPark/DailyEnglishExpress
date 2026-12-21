@@ -56,6 +56,9 @@
 html[data-theme="dark"] .pkl-fs-dot {
   background: rgba(255, 255, 255, 0.22);
 }
+html[data-theme="dark"] .pkl-fs-dot.active {
+  background: var(--accent, #0f766e);
+}
 .pkl-fs-dot.active {
   background: var(--accent, #0f766e);
   transform: scale(1.18);
