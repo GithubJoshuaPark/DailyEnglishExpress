@@ -36,7 +36,7 @@ import {
   playFlipSound,
   preloadBookFlipAudio,
 } from './utils/flipSound';
-import { getAudioContext, playPageTurn, playTap, unlockAudio } from './utils/sound';
+import { getAudioContext, playTap, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
 
 /**
@@ -57,12 +57,12 @@ const SOUND_KEY = STORAGE_KEYS.sound;
 
 /* ── PR #15 — 카드 넘김 소리 3종(기본 · 책 넘김 · 빗자루): 독립 모듈 기본값을 이 앱에 맞춰 연결 ──
  *  · 저장 키 `dee_flip_sound_v1` · 책 넘김 파일 `${BASE_URL}audio/flip-book.mp3`
- *  · `default` 는 기존 Daily Express 페이지 넘김 소리(playPageTurn)를 그대로 쓴다. */
+ *  · PR #18 — `default` 는 `defaultPlayer` 주입 없이 모듈 내장 《세 줄 일기》 2단 종이 넘김 합성음
+ *    (~215ms · 1단 사각 2.4kHz + 2단 슥- 1.0k→3.2k→1.5kHz 스윕)을 그대로 쓴다. */
 configureFlipSound({
   storageKey: STORAGE_KEYS.flipSound,
   audioUrl: `${import.meta.env.BASE_URL}audio/flip-book.mp3`,
   getContext: getAudioContext,
-  defaultPlayer: (direction) => playPageTurn(direction ?? 1),
 });
 
 function readSoundEnabled(): boolean {
