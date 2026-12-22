@@ -335,6 +335,19 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   animation: menuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* PR #20 — 더보기 메뉴(#moreMenu) 내부 텍스트는 선택한 글씨체와 상관없이 그 폰트의 Bold(700)로 또렷하게.
+ *  · Gaegu 처럼 700 웨이트가 있는 폰트는 진짜 Bold 페이스(wght@400;700)가, 400 단일 웨이트 폰트
+ *    (하이멜로디 · 감자꽃 · 나눔손글씨 펜 · 온글잎 류류체 · 교보 손글씨 김혜남)는 브라우저 합성 굵게가 쓰인다.
+ *  · #moreMenu ID 선택자라 .study-lang-toggle .slt-count 같은 클래스 규칙(0,2,0)보다 항상 우선한다.
+ *  · 범위는 #moreMenu 안쪽만 — 본문 카드 · 헤더 · 다른 시트는 건드리지 않는다. */
+#moreMenu {
+  font-synthesis: weight;
+  font-synthesis-weight: auto;
+}
+#moreMenu *:not(img) {
+  font-weight: 700;
+}
+
 /* PR #14·#16 — 글자 크기 +4/+6px에서는 더보기 메뉴를 조금 넓혀 긴 라벨이 어색하게 꺾이지 않게 한다 (390px에서 가로 넘침 0) */
 html[data-fs-step="2"] .more-menu,
 html[data-fs-step="3"] .more-menu {
@@ -423,7 +436,8 @@ html[data-fs-step="3"] .more-menu {
 }
 .menu-item-value {
   flex-shrink: 0;
-  max-width: 46%;
+  /* PR #20 — Bold(700) 로 글씨체 이름이 넓어져 +6px · ja(`Ongleip リュリュ体`) · en(`Kyobo Handwriting`) 에서 말줄임으로 잘리지 않도록 46% → 60% */
+  max-width: 60%;
   font-size: 12.5px;
   font-weight: 800;
   color: var(--accent);
