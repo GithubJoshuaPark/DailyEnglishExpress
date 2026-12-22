@@ -415,6 +415,95 @@ html[data-fs-step="3"] .more-menu {
   align-items: center;
   flex-shrink: 0;
 }
+/* PR #15 — 🃏 카드 넘김 소리: 종이 소리 바로 아래 컴팩트 1줄 순환 행 (FlipSoundRow) */
+.menu-item.flip-sound-row {
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 14px;
+  background: var(--surface2);
+}
+.menu-item.flip-sound-row:hover,
+.menu-item.flip-sound-row:focus {
+  background: var(--accent-soft);
+}
+html[data-theme="dark"] .menu-item.flip-sound-row {
+  background: var(--surface2);
+}
+html[data-theme="dark"] .menu-item.flip-sound-row:hover,
+html[data-theme="dark"] .menu-item.flip-sound-row:focus {
+  background: var(--accent-soft);
+}
+.flip-sound-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+}
+.flip-sound-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.flip-sound-icon {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+.flip-sound-title {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.flip-sound-desc {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.flip-sound-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 143, 122, 0.22);
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+html[data-theme="dark"] .flip-sound-badge {
+  border-color: rgba(62, 201, 174, 0.32);
+}
+.flip-sound-name {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.flip-sound-step {
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+  white-space: nowrap;
+}
 /* 카드 순서 순환토글 — 최신 → 래거시 → 미열람 → 최신 (PrjBtnStyle 유리 버튼) */
 .card-order-toggle {
   height: 34px;

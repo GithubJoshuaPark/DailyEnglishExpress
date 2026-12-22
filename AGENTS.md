@@ -44,6 +44,7 @@
 - **학습 회고 · 월간 비교(`#reviewModal`)**: 연도 선택 `‹ YYYY ›`, 이번 달 vs 지난 달 비교 카드, 12개월 막대 그래프(막대 탭으로 비교 월 변경), 연간 요약, **연간 회고 카드(1080×1350 PNG) 미리보기·공유·저장**. 데이터 원천은 `de_daily_log_v1`.
 - **더보기 시트(`#moreMenu`)**: 학습 언어(Deck) `#menuStudyLangSlot`, 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환토글(`최신 → 래거시 → 미열람`, `#menuCardOrderBtn` · `de_card_order`), 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), UI 언어(`한/En/日` pills), 공유하기, 📲 앱 설치 안내(`#menuPwaInstall` → `PwaInstallSheet`), 종이 소리, PDF 다운받기, 본 기록 초기화, 🧹 로컬캐시 초기화, 학습 통계.
 - **더보기 메뉴 글자 크기 연동(PR #14)**: 더보기 드롭다운(`#moreMenu` · `.more-menu`)은 `.topbar` 안에 있어도 `useFontSize` `FONT_SIZE_REINCLUDE`(`.more-menu`)로 스케일 대상에 들어 메뉴 항목·라벨·통계가 `0/+2/+4/+6px`를 실시간으로 따라간다. `[data-fs-lock]`·`.pkl-fs-btn`·`.pkl-fs-badge`는 스코프 안에서도 고정 — `Aa` 토글, `한/En/日` pills(`#menuLangPills`), 덱 `EN/JA` 배지(`#deckActiveBadge`) 고정, 상단 HUD(`.topbar` 브랜드·🔍·❤️····)는 `.topbar` 제외 유지. `+4/+6px`에서는 `.more-menu` 폭 `320px`(390px 화면 가로 넘침 0) · `.menu-ctl-label` 줄바꿈 · 메뉴는 세로 스크롤. base 캡처는 두 패스(부모 inline 적용 전에 자식 base 캡처)라 저장된 `+6px` 새로고침에서도 중첩 텍스트가 +12px로 부풀지 않는다.
+- **🃏 카드 넘김 소리 3종(PR #15)**: 《세 줄 일기》 PR #31·#32의 카드 넘김 소리(`default` · `book` · `broom`)를 독립 모듈 `src/utils/flipSound.ts`(저장 키 `dee_flip_sound_v1`, `configureFlipSound` · `get/set/cycleFlipSound` · `playFlipSound` · `preloadBookFlipAudio`, `book`은 `audio/flip-book.mp3`를 `AudioBuffer` 1회 프리로드로 0ms 재생·실패 시 합성 폴백)와 독립 컴포넌트 `src/components/FlipSoundRow.tsx`(`data-testid="flip-sound-cycle"`, `1/3 · 2/3 · 3/3` 배지, 아이콘·배지는 `[data-fs-lock]`)로 분리해 이식했다. 더보기 메뉴의 `♪ 종이 소리` 바로 아래(`Page sound` ON일 때만) 표시, 탭마다 `기본 → 책 넘김 → 빗자루 → 기본` 순환 + 즉시 미리 듣기 + 토스트, 카드 앞/뒤 뒤집기(`handleFlip`)·이전/다음(`navigate`)에서 선택한 소리 재생(`Page sound` OFF면 무음). `default`는 기존 `playPageTurn`을 주입해 유지, `public/sw.js` `CORE_ASSETS`에 `./audio/flip-book.mp3` 추가, i18n `flipSound*` 6키 × ko/en/ja(version 5).
 - **📲 앱 설치 안내(`PwaInstallSheet.tsx` · PR #11)**: 세 줄 일기 PR #19의 공용 바텀시트를 그대로 복사(`usePwaInstall.ts` 훅 + `styles/pwa-install.css`). 더보기 메뉴의 `📲 앱 설치 안내` 행(`#menuPwaInstall` · `data-testid="more-pwa-install"`)을 탭하면 메뉴가 닫히고 `#pwaInstallBackdrop` 바텀시트가 열린다. `🍎 iOS` ↔ `🤖 Android` 2세그먼트 탭(기종 UA 자동 선택), `🔗 현재 주소 복사`(클립보드 + 토스트), 전역 `beforeinstallprompt` 캡처(`canNativeInstall`) 시 `📲 지금 바로 홈 화면에 추가하기` 원클릭 설치 버튼(`promptNativeInstall` → `accepted/dismissed/unavailable`), `display-mode: standalone` 이면 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지. Escape · 배경 클릭 · 닫기 버튼으로 닫히며 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 `usePrjBtnStyle` selector 에서 제외한다.
 - **PDF 내보내기**: 브라우저에서 A4 표지·2단 목차·카드 페이지 생성(외부 라이브러리 없음).
 
@@ -62,11 +63,11 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 ├── src/                                # ★ React + TypeScript 앱 소스 (Vite 번들)
 │   ├── main.tsx                        #   엔트리 — 스타일 import · createRoot · Service Worker 등록(`${BASE_URL}sw.js`)
 │   ├── App.tsx                         #   상태·내비게이션·핸들러·시트 조합
-│   ├── components/                     #   Header · TrackBar · FlashCard · ListenSpeedButton · BrowseSheet · KnowledgeMap3D · QuizSheet · MoreSheet · PwaInstallSheet · ReviewSheet · FontSelectModal · FontSizeToggle · ShareToast · PwaSplash · WheelPicker
+│   ├── components/                     #   Header · TrackBar · FlashCard · ListenSpeedButton · BrowseSheet · KnowledgeMap3D · QuizSheet · MoreSheet · FlipSoundRow(PR #15) · PwaInstallSheet · ReviewSheet · FontSelectModal · FontSizeToggle · ShareToast · PwaSplash · WheelPicker
 │   ├── hooks/                          #   useDeckData · useRtdbI18n · useAudioPlayer · useProgress · useTheme · useLangCycle · useCardOrder · useFontSelect · useFontSize · usePrjBtnStyle · usePwaInstall
 │   ├── config/                         #   decks.ts (DECK_META·STORAGE_KEYS) · firebase.ts (joshua-24f46 공개 설정·REST/RTDB 주소)
 │   ├── styles/                         #   daily-express.css · font-size.css · prj-btn.css · font-select.css · pwa-install.css
-│   └── types/ · utils/                 #   express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · review · reviewCard · search · sound
+│   └── types/ · utils/                 #   express.ts · globals.d.ts · clipboard · deckHelpers · exportPdf · flipSound(PR #15 3종 카드 넘김 소리 독립 모듈) · review · reviewCard · search · sound
 ├── public/                             # ★ Vite 가 dist/ 루트로 그대로 복사하는 정적 자산
 │   ├── sw.js                           #   Service Worker. CACHE_NAME 은 빌드 시 dist/sw.js 에서 'daily-express-sw-YYYYMMDD-HHmmss-shortSha' 로 자동 주입 (기본값 daily-express-sw-dev)
 │   ├── manifest.webmanifest            #   name "Daily Express — Everyday English Idioms", theme #0b8f7a
@@ -168,6 +169,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 | `menuShareBtn` / `menuShareLabel` | 📤 공유하기(초대 문구+링크 복사) |
 | `menuPwaInstall` / `menuPwaInstallLabel` | 📲 앱 설치 안내 — `data-testid="more-pwa-install"`, 탭 시 메뉴를 닫고 `#pwaInstallBackdrop`(`PwaInstallSheet`)을 연다 (PR #11) |
 | `soundToggle` / `soundLabel` | ♪ 종이 소리 on/off (`.on`, `aria-pressed`) |
+| `flip-sound-cycle` (`FlipSoundRow` · `data-testid`) | 🃏 카드 넘김 소리 3종 순환 행 — `♪ 종이 소리` 바로 아래, `soundEnabled`일 때만 표시. `data-kind`(`default`/`book`/`broom`) · `data-step`(`1`~`3`) · `flip-sound-name`/`flip-sound-state` 배지(`1/3`~`3/3`) · `dee_flip_sound_v1` 저장 (PR #15) |
 | `downloadPdf` | ↓ 자료 다운받기 (PDF) |
 | `resetSeen` / `resetSeenLabel` | 본 기록 초기화 |
 | `menuClearCache` / `menuClearCacheLabel` | 🧹 로컬캐시 초기화 |
@@ -359,6 +361,7 @@ python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각
 | `de_daily_log_v1` | `{ "YYYY-MM-DD": { "enSeen":n, "jaSeen":n, "known":n, "quiz":n } }` | 학습 회고·월간 비교·연간 카드의 일별 활동 로그 |
 | `daily-express:font-v1` | 글씨체 id (`gaegu` 기본, `ryuryu` `kyobo2022` `nanum-pen` `hi-melody` `gamja` `system`) | `FontSelect` → `--app-font` |
 | `dee:font-size-step` | `"0"`~`"3"` | `PickleFontSize` 0/+2/+4/+6px (값이 없을 때 첫 진입 기본은 `1` = +2px, 2026-12-21 PR #7) |
+| `dee_flip_sound_v1` | `"default"` \| `"book"` \| `"broom"` | 카드 넘김 소리 3종 선택(기본 `default`, 없거나 알 수 없는 값은 `default`). `FlipSoundRow`/`flipSound.ts` (PR #15) |
 | `de_card_order` | `"latest"` \| `"legacy"` \| `"unseen"` | 카드 노출 순서 모드(기본 `latest`, 손상·미지 값은 `latest` 로 방어). `latest`=숫자 ID 내림차순(143→1 · JA 302→1), `legacy`=오름차순(1→143 · JA 1→302), `unseen`=`priorityOrder()` 기반 미열람 우선 |
 | `english-expressions-practice:expressions-cache-v1` | (레거시) 영어 덱 캐시 | `DECK_CONFIG.en.cacheKey` |
 | `english-expressions-practice:seen` | JSON 배열(item id) | 영어 본 기록 |

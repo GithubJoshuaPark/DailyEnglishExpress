@@ -70,6 +70,7 @@ export const STORAGE_KEYS = {
   dailyLog: 'de_daily_log_v1',
   i18nCache: 'daily-english-express_i18n_v1',
   cardOrder: 'de_card_order',
+  flipSound: 'dee_flip_sound_v1',
 } as const;
 
 /** Leitner 간격(일) — box 0..4 */
