@@ -14,6 +14,16 @@ export const FONT_SELECT_STORAGE_KEY = 'daily-express:font-v1';
 export const FONT_SELECT_DEFAULT_ID = 'gaegu';
 export const FONT_SELECT_CSS_VAR = '--app-font';
 export const FONT_SELECT_SCALE_VAR = '--font-scale';
+/** PR #20 — 손글씨체 6종 활성 시 `html[data-handwriting="1"]` 로 앱 전체 기본 Bold(700) + 합성 굵게 */
+export const FONT_SELECT_HANDWRITING_ATTR = 'data-handwriting';
+export const FONT_SELECT_HANDWRITING_IDS = [
+  'gaegu',
+  'hi-melody',
+  'gamja',
+  'nanum-pen',
+  'ryuryu',
+  'kyobo2022',
+] as const;
 export const FONT_SELECT_GOOGLE_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gamja+Flower&family=Hi+Melody&family=Nanum+Pen+Script&display=swap';
 
@@ -117,6 +127,11 @@ export function fontDisplayDesc(font: FontOption, t: (key: string) => string): s
   return localized && localized !== font.descKey ? localized : font.desc;
 }
 
+/** 손글씨체 여부 — `system`(기본 정자체)만 제외한 등록 손글씨 6종 */
+export function isHandwritingFont(id: string | null | undefined): boolean {
+  return (FONT_SELECT_HANDWRITING_IDS as readonly string[]).includes(id ?? '');
+}
+
 /** 라이브 findFont — 없는 id 는 FONTS[0](온글잎 류류체) 로 떨어진다 */
 export function findFont(id: string | null | undefined): FontOption {
   for (let i = 0; i < FONT_SELECT_FONTS.length; i++) {
@@ -179,10 +194,18 @@ export function useFontSelect(options: UseFontSelectOptions = {}): UseFontSelect
   }, []);
 
   // 라이브 apply(currentId, false) 와 같은 시점(첫 페인트 전)에 CSS 변수를 심는다.
+  // PR #20 — 손글씨체 6종이면 `html[data-handwriting="1"]` 로 앱 전체 기본 Bold(700),
+  // `system`(기본 정자체)이면 속성을 제거해 본문은 원래 400/600/700/800 위계를 유지한다.
   useLayoutEffect(() => {
     const font = findFont(fontId);
-    document.documentElement.style.setProperty(cssVar, font.family);
-    document.documentElement.style.setProperty(scaleVar, String(font.scale || 1));
+    const root = document.documentElement;
+    root.style.setProperty(cssVar, font.family);
+    root.style.setProperty(scaleVar, String(font.scale || 1));
+    if (isHandwritingFont(font.id)) {
+      root.setAttribute(FONT_SELECT_HANDWRITING_ATTR, '1');
+    } else {
+      root.removeAttribute(FONT_SELECT_HANDWRITING_ATTR);
+    }
   }, [fontId, cssVar, scaleVar]);
 
   const openPicker = useCallback(() => setOpen(true), []);

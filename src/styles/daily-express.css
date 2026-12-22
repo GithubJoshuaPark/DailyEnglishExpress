@@ -348,6 +348,22 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   font-weight: 700;
 }
 
+/* PR #20 — 손글씨체 6종(개구쟁이 · 하이멜로디 · 감자꽃 · 나눔손글씨 펜 · 온글잎 류류체 · 교보 손글씨 김혜남)이
+ * 선택되면(`html[data-handwriting="1"]`, useFontSelect.ts) 앱 전체 텍스트를 그 폰트의 Bold(700)로 또렷하게.
+ *  · 400 단일 웨이트 손글씨체는 `font-synthesis: weight` 로 브라우저 합성 굵게(faux bold)를 허용한다.
+ *  · `system`(기본 정자체) 선택 시 이 속성이 제거되어 본문은 원래 400/600/700/800 위계 그대로다.
+ *  · `#moreMenu` 안쪽은 폰트와 무관하게 위 규칙대로 항상 700 을 유지한다.
+ *  · 인라인 fontWeight(퀴즈 · 찾아보기 빈 상태/읽기 등)도 덮도록 손글씨 활성 시에만 !important. */
+html[data-handwriting="1"] {
+  font-synthesis: weight;
+  font-synthesis-weight: auto;
+}
+html[data-handwriting="1"] *:not(img) {
+  font-synthesis: weight;
+  font-synthesis-weight: auto;
+  font-weight: 700 !important;
+}
+
 /* PR #14·#16 — 글자 크기 +4/+6px에서는 더보기 메뉴를 조금 넓혀 긴 라벨이 어색하게 꺾이지 않게 한다 (390px에서 가로 넘침 0) */
 html[data-fs-step="2"] .more-menu,
 html[data-fs-step="3"] .more-menu {
