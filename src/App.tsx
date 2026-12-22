@@ -36,7 +36,7 @@ import {
   playFlipSound,
   preloadBookFlipAudio,
 } from './utils/flipSound';
-import { getAudioContext, playTap, unlockAudio } from './utils/sound';
+import { getAudioContext, playTap, recoverAudio, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
 
 /**
@@ -173,8 +173,10 @@ export default function App() {
     const prev = navRef.current;
     const pending = pendingJumpRef.current;
     let targetPos = 0;
+    let jumped = false;
     if (pending && pending.trackId === deck) {
       pendingJumpRef.current = null;
+      jumped = true;
       const idx = deckItems.findIndex((it) => String(it.id) === String(pending.id));
       const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
       targetPos = fp >= 0 ? fp : 0;
@@ -189,12 +191,24 @@ export default function App() {
         }
       }
     }
+    /* PR #21 — 첫 로드 1초 내 비동기 동기화(같은 덱 데이터 갱신)가 도착해도, 보고 있던 카드가 그대로면
+     * (동일 카드 id) 뒤집힘 상태와 재생 중인 오디오를 유지한다. 덱 변경 · 카드 id 변경 · pendingJump 일 때만 초기화. */
+    const prevItem = prev.order.length > 0 ? prev.items[prev.order[prev.pos]] : undefined;
+    const nextItem = baseOrder.length > 0 ? deckItems[baseOrder[targetPos]] : undefined;
+    const keepCardView =
+      !jumped &&
+      prev.deck === deck &&
+      prevItem != null &&
+      nextItem != null &&
+      String(prevItem.id) === String(nextItem.id);
     const nextNav: NavState = { deck, items: deckItems, order: baseOrder, pos: targetPos };
     navRef.current = nextNav;
     setNav(nextNav);
-    flippedRef.current = false;
-    setFlipped(false);
-    stopAudio();
+    if (!keepCardView) {
+      flippedRef.current = false;
+      setFlipped(false);
+      stopAudio();
+    }
   }, [baseOrder, deck, deckItems, stopAudio]);
 
   /* ── 현재 표시 카드(덱 전환 직후 effect 이전 한 프레임도 올바른 카드로) ── */
@@ -233,15 +247,36 @@ export default function App() {
     document.documentElement.setAttribute('data-deck', deck);
   }, [deck]);
 
-  /* ── 첫 사용자 제스처에 Web Audio 컨텍스트 잠금 해제 + 책 넘김 파일 프리로드(PR #15) ── */
+  /* ── PR #21 — Web Audio 잠금 해제 · 복구(iOS interrupted 포함) + 책 넘김 파일 프리로드 ──
+   *  · iOS 터치의 pointerdown 은 user activation 이 아니다 → pointerup · touchend · mousedown · click · keydown 을
+   *    capture 단계에서 지속 감시한다(`running` 이면 즉시 early return — 백그라운드 · 통화 복귀 후 다시 잠겨도 다음 제스처에서 복구).
+   *  · 화면 복귀(visibilitychange visible · pageshow)와 컨텍스트 statechange 는 sound.ts 복구 핸들러가 함께 본다. */
   useEffect(() => {
     const unlock = () => {
       unlockAudio();
       if (soundRef.current) preloadBookFlipAudio();
     };
-    const events: Array<'pointerdown' | 'touchend' | 'click' | 'keydown'> = ['pointerdown', 'touchend', 'click', 'keydown'];
-    events.forEach((ev) => document.addEventListener(ev, unlock, { once: true, passive: true }));
-    return () => events.forEach((ev) => document.removeEventListener(ev, unlock));
+    const events: Array<'pointerup' | 'touchend' | 'mousedown' | 'click' | 'keydown'> = [
+      'pointerup',
+      'touchend',
+      'mousedown',
+      'click',
+      'keydown',
+    ];
+    const listenOptions: AddEventListenerOptions = { capture: true, passive: true };
+    events.forEach((ev) => document.addEventListener(ev, unlock, listenOptions));
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') recoverAudio();
+    };
+    const onPageShow = () => recoverAudio();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      const removeOptions: EventListenerOptions = { capture: true };
+      events.forEach((ev) => document.removeEventListener(ev, unlock, removeOptions));
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pageshow', onPageShow);
+    };
   }, []);
 
   /* ── 카드 이력(뒤로 가기) ── */
