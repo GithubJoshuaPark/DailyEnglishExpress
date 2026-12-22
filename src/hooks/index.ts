@@ -46,6 +46,8 @@ export {
   FONT_SELECT_GOOGLE_FONTS_URL,
   FONT_SELECT_FONTS,
   findFont,
+  fontDisplayName,
+  fontDisplayDesc,
   injectFontSelectAssets,
 } from './useFontSelect';
 export type { FontOption, UseFontSelectOptions, UseFontSelectResult } from './useFontSelect';
