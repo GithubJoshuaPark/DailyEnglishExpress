@@ -758,7 +758,7 @@ html[data-theme="dark"] .flip-sound-badge {
   display: none;
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   margin-top: 2px;
   margin-bottom: 6px;
 }
@@ -819,7 +819,8 @@ html[data-theme="dark"] .flip-sound-badge {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(255, 255, 255, 0.86);
+  /* PR #22 1안 — 앞면 깨끗한 화이트 ↔ 뒷면 은은한 민트 틴트 */
+  background: #ffffff;
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border-radius: 28px;
@@ -847,6 +848,8 @@ html[data-theme="dark"] .flip-sound-badge {
   align-items: center;
   justify-content: center;
   text-align: center;
+  background: #ffffff;
+  border-color: var(--line);
 }
 
 .face-front .tag-seen {
@@ -981,11 +984,22 @@ html[data-theme="dark"] .flip-sound-badge {
   color: var(--accent);
 }
 html[data-theme="dark"] .face {
-  background: rgba(23, 28, 36, 0.84);
+  background: #171c24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face {
+    background: #171c24;
+  }
 }
 html[data-theme="dark"] .face::before,
 html[data-theme="dark"] .face::after {
   background: rgba(255, 255, 255, 0.035);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face::before,
+  :root:not([data-theme="light"]) .face::after {
+    background: rgba(255, 255, 255, 0.035);
+  }
 }
 html[data-theme="dark"] .card-action-btn,
 html[data-theme="dark"] .btn-like {
@@ -1044,13 +1058,50 @@ html[data-deck="ja"] .browse-item .bi-expr {
   letter-spacing: -0.01em;
 }
 
-/* Back face */
+/* Back face — PR #22 1안: 라이트 민트 틴트(#EEF7F5) ↔ 다크 딥 틸(#162F2D)
+ * 라이트 민트 위에서도 글자 대비(AA)를 지키도록 뒷면 전용 accent·muted 를 살짝 깊게 둔다.
+ * 다크는 앞면(#171C24)과 한눈에 구분되도록 딥 틸 + 민트 테두리(rgba 0.36)를 쓴다. */
 .face-back {
+  --back-accent: #087766;
+  --back-muted: #5f6774;
+  background: #eef7f5;
+  border-color: rgba(11, 143, 122, 0.24);
   transform: rotateY(180deg);
   text-align: left;
   justify-content: flex-start;
   padding-top: 12px;
   padding-bottom: 34px;
+}
+html[data-theme="dark"] .face-back {
+  --back-accent: #3ec9ae;
+  --back-muted: #9aa3b2;
+  background: #162f2d;
+  border-color: rgba(62, 201, 174, 0.36);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back {
+    --back-accent: #3ec9ae;
+    --back-muted: #9aa3b2;
+    background: #162f2d;
+    border-color: rgba(62, 201, 174, 0.36);
+  }
+}
+.face-back::before,
+.face-back::after {
+  background: rgba(11, 143, 122, 0.05);
+  border-color: rgba(11, 143, 122, 0.16);
+}
+html[data-theme="dark"] .face-back::before,
+html[data-theme="dark"] .face-back::after {
+  background: rgba(62, 201, 174, 0.07);
+  border-color: rgba(62, 201, 174, 0.20);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back::before,
+  :root:not([data-theme="light"]) .face-back::after {
+    background: rgba(62, 201, 174, 0.07);
+    border-color: rgba(62, 201, 174, 0.20);
+  }
 }
 
 .face-back .expr-title {
@@ -1076,7 +1127,7 @@ html[data-deck="ja"] .browse-item .bi-expr {
 .face-back .mean-ko {
   font-size: 17px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   margin-bottom: 18px;
 }
 
@@ -1085,7 +1136,7 @@ html[data-deck="ja"] .browse-item .bi-expr {
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--back-muted, var(--muted));
   margin-bottom: 4px;
 }
 
@@ -1102,7 +1153,7 @@ html[data-deck="ja"] .browse-item .bi-expr {
   padding-top: 0;
   font-size: 11px;
   line-height: 1.3;
-  color: var(--muted);
+  color: var(--back-muted, var(--muted));
   opacity: 0.72;
   text-align: right;
   letter-spacing: -0.01em;
@@ -1114,6 +1165,17 @@ html[data-deck="ja"] .browse-item .bi-expr {
 }
 .card-source-footer.visible {
   display: block;
+}
+/* PR #22 — 다크 뒷면 출처 텍스트 WCAG AA (opacity 0.72 → 1, 밝은 muted) */
+html[data-theme="dark"] .face-back .card-source-footer {
+  color: #aab4c3;
+  opacity: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .card-source-footer {
+    color: #aab4c3;
+    opacity: 1;
+  }
 }
 
 /* Back scroll area: keeps similar chips + source footer pinned inside the card */
@@ -1154,7 +1216,15 @@ html[data-deck="ja"] .browse-item .bi-expr {
   display: none;
   margin-top: 8px;
   padding-top: 7px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px dashed rgba(11, 143, 122, 0.22);
+}
+html[data-theme="dark"] .face-back .similar-box {
+  border-top-color: rgba(62, 201, 174, 0.24);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .similar-box {
+    border-top-color: rgba(62, 201, 174, 0.24);
+  }
 }
 .similar-box.visible {
   display: block;
@@ -1252,8 +1322,11 @@ html[data-theme="dark"] .wheel-picker-lens {
   flex-shrink: 0;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   opacity: 0.92;
+}
+.face-back .wheel-picker-item .sim-score {
+  opacity: 1;
 }
 .wheel-picker-item.is-center {
   font-weight: 700;
@@ -1280,6 +1353,31 @@ html[data-theme="dark"] .wheel-picker-lens {
   opacity: 0.24;
   transform: perspective(360px) rotateX(-42deg) scale(0.84);
 }
+/* PR #22 — 다크 뒷면 유사 표현 휠 대비 AA (near 0.56→0.80 · far 0.24→0.68 · 유리 알약 배경 합성 기준) */
+html[data-theme="dark"] .face-back .wheel-picker-item.is-near-up,
+html[data-theme="dark"] .face-back .wheel-picker-item.is-near-down {
+  opacity: 0.80;
+}
+html[data-theme="dark"] .face-back .wheel-picker-item.is-far-up,
+html[data-theme="dark"] .face-back .wheel-picker-item.is-far-down {
+  opacity: 0.68;
+}
+html[data-theme="dark"] .face-back .wheel-picker-item .sim-score {
+  color: #6fe2cc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .wheel-picker-item.is-near-up,
+  :root:not([data-theme="light"]) .face-back .wheel-picker-item.is-near-down {
+    opacity: 0.80;
+  }
+  :root:not([data-theme="light"]) .face-back .wheel-picker-item.is-far-up,
+  :root:not([data-theme="light"]) .face-back .wheel-picker-item.is-far-down {
+    opacity: 0.68;
+  }
+  :root:not([data-theme="light"]) .face-back .wheel-picker-item .sim-score {
+    color: #6fe2cc;
+  }
+}
 .similar-chip {
   display: inline-flex;
   align-items: center;
@@ -1303,7 +1401,7 @@ html[data-theme="dark"] .wheel-picker-lens {
 .similar-chip .sim-score {
   font-size: 10px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   opacity: 0.9;
   flex-shrink: 0;
 }
@@ -1640,7 +1738,7 @@ html[data-theme="dark"] .wc-popover {
   border-radius: 999px;
   border: 1px solid rgba(11, 143, 122, 0.28);
   background: var(--surface);
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
@@ -1861,17 +1959,26 @@ html[data-theme="dark"] .listen-speed-badge--corner {
 }
 
 .example-box {
-  background: var(--accent-soft);
-  border: 1px solid rgba(11, 143, 122, 0.22);
-  border-left: 3.5px solid var(--accent);
+  /* PR #22 — 민트 뒷면 위에서 예문 박스가 또렷한 흰 판으로 떠 보이게 (라이트 0.72 / 다크 0.05) */
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(11, 143, 122, 0.20);
+  border-left: 3.5px solid var(--back-accent, var(--accent));
   border-radius: 14px;
   padding: 12px 14px;
   margin-top: 2px;
 }
 
 html[data-theme="dark"] .example-box {
-  border-color: rgba(62, 201, 174, 0.28);
-  border-left-color: var(--accent);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(62, 201, 174, 0.30);
+  border-left-color: var(--back-accent, var(--accent));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .example-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(62, 201, 174, 0.30);
+    border-left-color: var(--back-accent, var(--accent));
+  }
 }
 html[data-theme="dark"] .btn-listen {
   border-color: rgba(62, 201, 174, 0.32);
@@ -1947,7 +2054,17 @@ html[data-theme="dark"] .btn-listen.prj-btn.speaking {
 
 .example-box .sub-heading {
   margin-bottom: 0;
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
+}
+
+/* PR #22 — 다크 뒷면 예문 듣기 버튼 라벨: 유리 배경 위 accent(#3ec9ae) 대비 3.6:1 → 밝은 민트로 AA 확보 */
+html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
+  color: #8ff5df;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .btn-listen.prj-btn:not(.speaking) {
+    color: #8ff5df;
+  }
 }
 
 .example-box .body-text {
@@ -1967,7 +2084,7 @@ html[data-theme="dark"] .btn-listen.prj-btn.speaking {
   border-radius: 999px;
   border: 1px solid rgba(11, 143, 122, 0.24);
   background: rgba(255, 255, 255, 0.85);
-  color: var(--accent);
+  color: var(--back-accent, var(--accent));
   display: inline-flex;
   align-items: center;
   justify-content: center;
