@@ -22,7 +22,8 @@ import { playTap } from '../utils/sound';
 /**
  * 더보기 메뉴 — PR #16 iOS 설정 스타일 4그룹 카드 + 1줄 슬림 개편.
  *   · 학습 · 이동: 학습 언어(Deck) · 🧠 퀴즈 · 지식맵 · 학습 회고
- *   · 화면 · 감각: ✍️ 글씨체 · 🔠 글자 크기(FontSizeToggle 슬롯) · 🎨 테마 · 🃏 카드 순서 순환 · 🌐 UI 언어 한/En/日
+ *   · 화면 · 감각: 글씨체 · 글자 크기(FontSizeToggle 슬롯) · 테마 · 카드 순서 순환 · UI 언어 한/En/日
+ *     (PR #17 — 이 그룹 5행 왼쪽 이모지 제거 · 오른쪽 상태 칩 `☀️ 라이트`/`🌙 다크` 등은 유지)
  *   · 소리 · 효과: ♪ 종이 소리 + 🃏 카드 넘김 소리(`FlipSoundRow` · `data-testid="flip-sound-cycle"` · PR #15)
  *   · 공유 · 앱: 📤 공유 · PDF 내보내기 · 📲 앱 설치 안내(PR #11) · 본 기록 초기화 · 🧹 로컬캐시 초기화
  *   · 하단 요약: 학습 통계(`#menuStats`)
@@ -55,7 +56,7 @@ export interface MoreSheetProps {
   onOpenReview: () => void;
   /** 📲 앱 설치 안내(PwaInstallSheet) 열기 — 더보기 메뉴를 닫고 공용 시트를 띄운다 (PR #11) */
   onOpenPwaInstall: () => void;
-  /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) */
+  /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) — UI 언어로 현지화된 값 (PR #17) */
   fontName: string;
   onOpenFontSelect: () => void;
   /** 현재 적용된 글자 크기 delta(0/2/4/6px) — 라벨 옆 ` · +2` 표시용 */
@@ -243,9 +244,6 @@ export function MoreSheet({
             onClick={onOpenFontSelect}
           >
             <span className="menu-item-main">
-              <span className="menu-item-icon" aria-hidden="true" data-fs-lock="1">
-                ✍️
-              </span>
               <span className="menu-item-text">{t('menuFontLabel')}</span>
             </span>
             <strong id="menuFontCurrent" className="menu-item-value">

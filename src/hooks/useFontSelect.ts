@@ -19,8 +19,14 @@ export const FONT_SELECT_GOOGLE_FONTS_URL =
 
 export interface FontOption {
   id: string;
+  /** 한국어 기본 표시 이름(폴백) */
   name: string;
+  /** 한국어 기본 설명(폴백) */
   desc: string;
+  /** i18n 표시 이름 키 (PR #17 — UI 언어별 현지화, 폰트 선택·저장 id 는 그대로) */
+  nameKey: string;
+  /** i18n 표시 설명 키 */
+  descKey: string;
   family: string;
   previewFamily: string;
   scale: number;
@@ -31,6 +37,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'ryuryu',
     name: '온글잎 류류체',
     desc: '연필로 사각사각 적은 따뜻한 손글씨',
+    nameKey: 'fontNameRyuryu',
+    descKey: 'fontDescRyuryu',
     family: "'OngleipRyuryu', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'OngleipRyuryu', sans-serif",
     scale: 1.08,
@@ -39,6 +47,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'kyobo2022',
     name: '교보 손글씨 김혜남',
     desc: '또렷한 볼펜 손편지 느낌 (완성형)',
+    nameKey: 'fontNameKyobo',
+    descKey: 'fontDescKyobo',
     family: "'KyoboHandwriting2022khn', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'KyoboHandwriting2022khn', sans-serif",
     scale: 1.02,
@@ -47,6 +57,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'nanum-pen',
     name: '나눔손글씨 펜',
     desc: '가는 펜 다이어리의 정석',
+    nameKey: 'fontNameNanumPen',
+    descKey: 'fontDescNanumPen',
     family: "'Nanum Pen Script', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'Nanum Pen Script', sans-serif",
     scale: 1.16,
@@ -55,6 +67,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'gaegu',
     name: '개구쟁이',
     desc: '동글동글 친근한 연필 노트',
+    nameKey: 'fontNameGaegu',
+    descKey: 'fontDescGaegu',
     family: "'Gaegu', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'Gaegu', sans-serif",
     scale: 1.08,
@@ -63,6 +77,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'hi-melody',
     name: '하이멜로디',
     desc: '여백이 넉넉한 가벼운 손글씨',
+    nameKey: 'fontNameHiMelody',
+    descKey: 'fontDescHiMelody',
     family: "'Hi Melody', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'Hi Melody', sans-serif",
     scale: 1.12,
@@ -71,6 +87,8 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'gamja',
     name: '감자꽃',
     desc: '귀엽고 자연스러운 손글씨',
+    nameKey: 'fontNameGamja',
+    descKey: 'fontDescGamja',
     family: "'Gamja Flower', 'Pretendard', -apple-system, sans-serif",
     previewFamily: "'Gamja Flower', sans-serif",
     scale: 1.08,
@@ -79,11 +97,25 @@ export const FONT_SELECT_FONTS: FontOption[] = [
     id: 'system',
     name: '기본 정자체',
     desc: '깔끔한 산세리프 고딕',
+    nameKey: 'fontNameSystem',
+    descKey: 'fontDescSystem',
     family: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
     previewFamily: "'Pretendard', -apple-system, sans-serif",
     scale: 1.0,
   },
 ];
+
+/** 표시 이름 현지화 — UI 언어 i18n 값이 있으면 그것을, 없으면 한국어 기본 이름을 쓴다 (PR #17) */
+export function fontDisplayName(font: FontOption, t: (key: string) => string): string {
+  const localized = t(font.nameKey);
+  return localized && localized !== font.nameKey ? localized : font.name;
+}
+
+/** 표시 설명 현지화 — UI 언어 i18n 값이 있으면 그것을, 없으면 한국어 기본 설명을 쓴다 (PR #17) */
+export function fontDisplayDesc(font: FontOption, t: (key: string) => string): string {
+  const localized = t(font.descKey);
+  return localized && localized !== font.descKey ? localized : font.desc;
+}
 
 /** 라이브 findFont — 없는 id 는 FONTS[0](온글잎 류류체) 로 떨어진다 */
 export function findFont(id: string | null | undefined): FontOption {

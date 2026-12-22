@@ -20,6 +20,7 @@ import {
   useFontSelect,
   useFontSize,
   useLangCycle,
+  fontDisplayName,
   useProgress,
   usePrjBtnStyle,
   usePwaInstall,
@@ -578,7 +579,7 @@ export default function App() {
               onOpenKnowledgeMap={handleOpenKnowledgeMap}
               onOpenReview={handleOpenReview}
               onOpenPwaInstall={handleOpenPwaInstall}
-              fontName={fontSelect.currentFont.name}
+              fontName={fontDisplayName(fontSelect.currentFont, t)}
               onOpenFontSelect={handleOpenFontSelect}
               fontSizeDelta={fontSize.delta}
               fontSizeToggle={
@@ -672,6 +673,7 @@ export default function App() {
         currentId={fontSelect.fontId}
         onSelect={fontSelect.applyFont}
         onClose={fontSelect.closePicker}
+        t={t}
       />
 
       <PwaInstallSheet
