@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 4,
-  "updatedAt": "2026-12-21T22:58:55+09:00",
+  "version": 5,
+  "updatedAt": "2026-12-22T14:41:58+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -202,7 +202,13 @@
       "pwaAndroidInappStep2": "「다른 브라우저(Chrome)로 열기」 후 Chrome 순서대로 추가해요",
       "pwaCopyUrlBtn": "🔗 현재 주소 복사",
       "pwaCopyUrlOk": "주소를 복사했어요 — 다른 브라우저에 붙여넣어 열어 주세요",
-      "pwaCopyUrlFail": "복사에 실패했어요 — 주소를 길게 눌러 복사해 주세요"
+      "pwaCopyUrlFail": "복사에 실패했어요 — 주소를 길게 눌러 복사해 주세요",
+      "flipSoundTitle": "카드 넘김 소리",
+      "flipSoundDesc": "탭해 변경 · 바로 미리 듣기",
+      "flipSoundDefault": "기본",
+      "flipSoundBook": "책 넘김",
+      "flipSoundBroom": "빗자루",
+      "flipSoundToast": "넘김 소리 · {name}"
     },
     "en": {
       "shareTitle": "Share",
@@ -397,7 +403,13 @@
       "pwaAndroidInappStep2": "Tap “Open in another browser (Chrome)”, then follow the Chrome steps",
       "pwaCopyUrlBtn": "🔗 Copy current address",
       "pwaCopyUrlOk": "Address copied — paste it into another browser to open",
-      "pwaCopyUrlFail": "Copy failed — press and hold the address to copy it"
+      "pwaCopyUrlFail": "Copy failed — press and hold the address to copy it",
+      "flipSoundTitle": "Card Flip Sound",
+      "flipSoundDesc": "Tap to switch & preview",
+      "flipSoundDefault": "Default",
+      "flipSoundBook": "Book Page",
+      "flipSoundBroom": "Broom",
+      "flipSoundToast": "Flip sound · {name}"
     },
     "ja": {
       "shareTitle": "共有",
@@ -592,7 +604,13 @@
       "pwaAndroidInappStep2": "「他のブラウザ（Chrome）で開く」を押して、Chrome の手順で追加します",
       "pwaCopyUrlBtn": "🔗 現在のアドレスをコピー",
       "pwaCopyUrlOk": "アドレスをコピーしました — 他のブラウザに貼り付けて開いてください",
-      "pwaCopyUrlFail": "コピーに失敗しました — アドレスを長押ししてコピーしてください"
+      "pwaCopyUrlFail": "コピーに失敗しました — アドレスを長押ししてコピーしてください",
+      "flipSoundTitle": "カードめくり音",
+      "flipSoundDesc": "タップで切替・試聴",
+      "flipSoundDefault": "デフォルト",
+      "flipSoundBook": "ページめくり",
+      "flipSoundBroom": "ほうき",
+      "flipSoundToast": "めくり音 · {name}"
     }
   }
 }

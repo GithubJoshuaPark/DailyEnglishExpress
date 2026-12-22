@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import appIconUrl from '../../icon-192.png';
+import { FlipSoundRow } from './FlipSoundRow';
 import { LANG_META } from '../hooks/useLangCycle';
 import type {
   CardOrderMode,
@@ -9,6 +10,13 @@ import type {
   TrackId,
   UiLang,
 } from '../types/express';
+import {
+  cycleFlipSound,
+  getFlipSound,
+  playFlipSound,
+  preloadBookFlipAudio,
+  type FlipSoundKind,
+} from '../utils/flipSound';
 import { playTap } from '../utils/sound';
 
 /**
@@ -16,7 +24,8 @@ import { playTap } from '../utils/sound';
  *   · 학습 언어(Deck) 전환(TrackBar fill) · 퀴즈 · 지식맵 · 학습 회고(ReviewSheet)
  *   · 글씨체(FontSelectModal) · 글자 크기(FontSizeToggle 슬롯) · 테마 · 카드 순서 순환 · UI 언어 한/En/日 · 공유
  *   · 📲 앱 설치 안내(`#menuPwaInstall` · `data-testid="more-pwa-install"` → PwaInstallSheet · PR #11)
- *   · 종이 소리 · PDF 내보내기 · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
+ *   · 종이 소리 + 🃏 카드 넘김 소리(`FlipSoundRow` · `data-testid="flip-sound-cycle"` · 기본 → 책 넘김 → 빗자루 · PR #15)
+ *   · PDF 내보내기 · 본 기록 초기화 · 로컬캐시 초기화 · 학습 통계
  */
 
 export interface MoreSheetProps {
@@ -38,6 +47,8 @@ export interface MoreSheetProps {
   trackToggle: ReactNode;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  /** 토스트 표시 — 카드 넘김 소리 순환 피드백(PR #15) */
+  onToast: (message: string) => void;
   onOpenQuiz: () => void;
   onOpenKnowledgeMap: () => void;
   onOpenReview: () => void;
@@ -96,6 +107,7 @@ export function MoreSheet({
   trackToggle,
   soundEnabled,
   onToggleSound,
+  onToast,
   onOpenQuiz,
   onOpenKnowledgeMap,
   onOpenReview,
@@ -123,6 +135,29 @@ export function MoreSheet({
     document.addEventListener('click', onDocClick);
     return () => document.removeEventListener('click', onDocClick);
   }, [open, onClose]);
+
+  /* ── PR #15 — 🃏 카드 넘김 소리: 저장된 종류(기본 'default') · 탭 시 순환 + 바로 미리 듣기 ── */
+  const [flipKind, setFlipKind] = useState<FlipSoundKind>(() => getFlipSound());
+  const flipLabelOf = (kind: FlipSoundKind): string => {
+    if (kind === 'book') return t('flipSoundBook');
+    if (kind === 'broom') return t('flipSoundBroom');
+    return t('flipSoundDefault');
+  };
+  const handleCycleFlipSound = () => {
+    const next = cycleFlipSound();
+    setFlipKind(next);
+    // 미리 듣기 — 카드 넘김/뒤집기와 같은 함수에 방금 고른 종류를 넘긴다
+    playFlipSound(next);
+    const name = flipLabelOf(next);
+    const raw = t('flipSoundToast', { name });
+    onToast(raw && raw !== 'flipSoundToast' ? raw : `넘김 소리 · ${name}`);
+  };
+
+  // PR #15 — 더보기 메뉴를 여는 순간 책 넘김 녹음 파일(약 12KB)을 미리 받아 디코드해 두어 0ms 재생
+  useEffect(() => {
+    if (!open || !soundEnabled) return;
+    preloadBookFlipAudio();
+  }, [open, soundEnabled]);
 
   const cardOrderText = cardOrderModeLabel(t, cardOrderMode);
   const cardOrderAria = t('cardOrderCycleAria', { mode: cardOrderText });
@@ -311,6 +346,16 @@ export function MoreSheet({
       >
         <span id="soundLabel">{soundLabel(lang, soundEnabled)}</span>
       </button>
+      {/* PR #15 — 🃏 카드 넘김 소리: 종이 소리가 켜져 있을 때만 바로 아래에 보이는 컴팩트 1줄 순환 행 */}
+      <FlipSoundRow
+        kind={flipKind}
+        enabled={soundEnabled}
+        label={t('flipSoundTitle')}
+        desc={t('flipSoundDesc')}
+        valueLabel={flipLabelOf(flipKind)}
+        onCycle={handleCycleFlipSound}
+        ariaLabel={`${t('flipSoundTitle')} — ${t('flipSoundDesc')}`}
+      />
       <button
         type="button"
         className="menu-item"

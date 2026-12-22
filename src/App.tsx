@@ -30,7 +30,12 @@ import type { ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
 import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
-import { playPageTurn, playTap, unlockAudio } from './utils/sound';
+import {
+  configureFlipSound,
+  playFlipSound,
+  preloadBookFlipAudio,
+} from './utils/flipSound';
+import { getAudioContext, playPageTurn, playTap, unlockAudio } from './utils/sound';
 import type { BrowseFilter } from './utils/search';
 
 /**
@@ -48,6 +53,16 @@ import type { BrowseFilter } from './utils/search';
  */
 
 const SOUND_KEY = STORAGE_KEYS.sound;
+
+/* ── PR #15 — 카드 넘김 소리 3종(기본 · 책 넘김 · 빗자루): 독립 모듈 기본값을 이 앱에 맞춰 연결 ──
+ *  · 저장 키 `dee_flip_sound_v1` · 책 넘김 파일 `${BASE_URL}audio/flip-book.mp3`
+ *  · `default` 는 기존 Daily Express 페이지 넘김 소리(playPageTurn)를 그대로 쓴다. */
+configureFlipSound({
+  storageKey: STORAGE_KEYS.flipSound,
+  audioUrl: `${import.meta.env.BASE_URL}audio/flip-book.mp3`,
+  getContext: getAudioContext,
+  defaultPlayer: (direction) => playPageTurn(direction ?? 1),
+});
 
 function readSoundEnabled(): boolean {
   try {
@@ -217,9 +232,12 @@ export default function App() {
     document.documentElement.setAttribute('data-deck', deck);
   }, [deck]);
 
-  /* ── 첫 사용자 제스처에 Web Audio 컨텍스트 잠금 해제 ── */
+  /* ── 첫 사용자 제스처에 Web Audio 컨텍스트 잠금 해제 + 책 넘김 파일 프리로드(PR #15) ── */
   useEffect(() => {
-    const unlock = () => unlockAudio();
+    const unlock = () => {
+      unlockAudio();
+      if (soundRef.current) preloadBookFlipAudio();
+    };
     const events: Array<'pointerdown' | 'touchend' | 'click' | 'keydown'> = ['pointerdown', 'touchend', 'click', 'keydown'];
     events.forEach((ev) => document.addEventListener(ev, unlock, { once: true, passive: true }));
     return () => events.forEach((ev) => document.removeEventListener(ev, unlock));
@@ -256,7 +274,8 @@ export default function App() {
       setNav(nextNav);
       flippedRef.current = false;
       setFlipped(false);
-      if (soundRef.current) playPageTurn(delta);
+      // PR #15 — 카드 넘김 소리 3종(기본 · 책 넘김 · 빗자루) 선택값으로 재생 · Page sound OFF 면 무음
+      if (soundRef.current) playFlipSound(undefined, { direction: delta });
     },
     [pushHistory, stopAudio],
   );
@@ -268,6 +287,7 @@ export default function App() {
     const next = !flippedRef.current;
     flippedRef.current = next;
     setFlipped(next);
+    if (soundRef.current) playFlipSound(undefined, { direction: next ? 1 : -1 });
     if (next) {
       const cur = itemsRef.current[orderRef.current[posRef.current]];
       if (cur) {
@@ -553,6 +573,7 @@ export default function App() {
               }
               soundEnabled={soundEnabled}
               onToggleSound={handleToggleSound}
+              onToast={showToast}
               onOpenQuiz={handleOpenQuiz}
               onOpenKnowledgeMap={handleOpenKnowledgeMap}
               onOpenReview={handleOpenReview}

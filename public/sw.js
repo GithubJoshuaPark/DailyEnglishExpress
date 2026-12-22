@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './data/expressions.json',
   './data/daily-english-express_i18n.json',
   './assets/og-thumbnail.png',
+  './audio/flip-book.mp3',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
