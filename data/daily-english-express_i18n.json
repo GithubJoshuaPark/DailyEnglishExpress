@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 5,
-  "updatedAt": "2026-12-22T14:41:58+09:00",
+  "version": 7,
+  "updatedAt": "2026-12-22T18:44:43+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -16,14 +16,14 @@
       "shareCopied": "초대 문구와 링크를 복사했어요! 바로 붙여넣기 하세요 💚",
       "shareFailed": "복사에 실패했어요. 주소를 직접 복사해 주세요.",
       "menuCards": "플래시카드 · Flashcards",
-      "menuQuiz": "퀴즈 · Quiz",
+      "menuQuiz": "퀴즈",
       "menuBrowse": "찾아보기 · Browse",
       "listenBtn": "▶ 듣기 · Listen",
       "markKnow": "✓ 알아요 · I know this",
       "markLearn": "아직 배우는 중 · Still learning",
       "shuffleBtn": "⇄ 섞기 · Shuffle",
       "downloadPdf": "↓ 자료 다운받기 (PDF)",
-      "resetSeen": "본 기록 초기화 · Reset seen",
+      "resetSeen": "본 기록 초기화",
       "menuClearCache": "🧹 로컬캐시 초기화",
       "cacheClearToast": "캐시를 비우고 새로고침합니다",
       "seenUnit": "seen",
@@ -83,7 +83,7 @@
       "leitnerKnownToast": "Box {box} · {days}일 뒤 다시 복습해요! 🧠",
       "leitnerLearnToast": "Box 1 · 오늘 다시 복습 목록에 넣었어요! 🔁",
       "dueUnit": "복습",
-      "menuReview": "📊 학습 회고 · 월간 비교",
+      "menuReview": "학습 회고",
       "menuThemeLabel": "🎨 테마",
       "menuThemeLight": "☀️ 라이트",
       "menuThemeDark": "🌙 다크",
@@ -208,7 +208,16 @@
       "flipSoundDefault": "기본",
       "flipSoundBook": "책 넘김",
       "flipSoundBroom": "빗자루",
-      "flipSoundToast": "넘김 소리 · {name}"
+      "flipSoundToast": "넘김 소리 · {name}",
+      "menuGroupLearn": "학습 · 이동",
+      "menuGroupDisplay": "화면 · 감각",
+      "menuGroupSound": "소리 · 효과",
+      "menuGroupShare": "공유 · 앱",
+      "menuDeckLabel": "학습 언어",
+      "menuWordCloud": "지식맵",
+      "menuFontLabel": "글씨체",
+      "menuSoundOn": "♪ 종이 소리 켜짐",
+      "menuSoundOff": "♪ 종이 소리 꺼짐"
     },
     "en": {
       "shareTitle": "Share",
@@ -284,7 +293,7 @@
       "leitnerKnownToast": "Box {box} · Next review in {days}d! 🧠",
       "leitnerLearnToast": "Box 1 · Queued for today’s review! 🔁",
       "dueUnit": "due",
-      "menuReview": "📊 Study Review · Monthly",
+      "menuReview": "Study Review",
       "menuThemeLabel": "🎨 Theme",
       "menuThemeLight": "☀️ Light",
       "menuThemeDark": "🌙 Dark",
@@ -409,7 +418,16 @@
       "flipSoundDefault": "Default",
       "flipSoundBook": "Book Page",
       "flipSoundBroom": "Broom",
-      "flipSoundToast": "Flip sound · {name}"
+      "flipSoundToast": "Flip sound · {name}",
+      "menuGroupLearn": "Learn & Move",
+      "menuGroupDisplay": "Display & Feel",
+      "menuGroupSound": "Sound & Effects",
+      "menuGroupShare": "Share & App",
+      "menuDeckLabel": "Learning Deck",
+      "menuWordCloud": "Knowledge Map",
+      "menuFontLabel": "Font",
+      "menuSoundOn": "♪ Page sound on",
+      "menuSoundOff": "♪ Page sound off"
     },
     "ja": {
       "shareTitle": "共有",
@@ -485,7 +503,7 @@
       "leitnerKnownToast": "Box {box} · {days}日後に復習します！ 🧠",
       "leitnerLearnToast": "Box 1 · 今日の復習リストに追加しました！ 🔁",
       "dueUnit": "復習",
-      "menuReview": "📊 学習振り返り · 月別比較",
+      "menuReview": "学習振り返り",
       "menuThemeLabel": "🎨 テーマ",
       "menuThemeLight": "☀️ ライト",
       "menuThemeDark": "🌙 ダーク",
@@ -610,7 +628,16 @@
       "flipSoundDefault": "デフォルト",
       "flipSoundBook": "ページめくり",
       "flipSoundBroom": "ほうき",
-      "flipSoundToast": "めくり音 · {name}"
+      "flipSoundToast": "めくり音 · {name}",
+      "menuGroupLearn": "学習・移動",
+      "menuGroupDisplay": "画面・感覚",
+      "menuGroupSound": "サウンド・効果",
+      "menuGroupShare": "共有・アプリ",
+      "menuDeckLabel": "学習言語",
+      "menuWordCloud": "ナレッジマップ",
+      "menuFontLabel": "書体",
+      "menuSoundOn": "♪ ページ音 オン",
+      "menuSoundOff": "♪ ページ音 オフ"
     }
   }
 }
