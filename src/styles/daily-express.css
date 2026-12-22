@@ -1448,6 +1448,41 @@ html[data-theme="dark"] #wordCloudView {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* PR #23 — 지식맵 헤더 필터된 표현 수 알약 배지 (라이트/다크 공통 선명한 대비 · tabular-nums) */
+.wc-title .wc-filter-count {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(11, 143, 122, 0.12);
+  border: 1px solid rgba(11, 143, 122, 0.30);
+  color: #075a4d;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-theme="dark"] .wc-title .wc-filter-count {
+  background: rgba(45, 212, 191, 0.20);
+  border-color: rgba(94, 234, 212, 0.46);
+  color: #b5fbee;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wc-title .wc-filter-count {
+    background: rgba(45, 212, 191, 0.20);
+    border-color: rgba(94, 234, 212, 0.46);
+    color: #b5fbee;
+  }
+}
 .wc-actions {
   display: flex;
   align-items: center;

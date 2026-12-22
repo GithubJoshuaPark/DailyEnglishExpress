@@ -27,7 +27,7 @@ import {
   useRtdbI18n,
   useTheme,
 } from './hooks';
-import type { ExpressionItem, I18nVars, TrackId } from './types/express';
+import type { AudioKind, ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
 import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
@@ -93,10 +93,23 @@ export default function App() {
   const { orderMode, cycleOrderMode } = useCardOrder();
   const { t } = useRtdbI18n(lang);
   const deckData = useDeckData();
-  const audio = useAudioPlayer();
   const { deck, meta, deckItems, allItems, counts, setDeck } = deckData;
   const progress = useProgress(deck, deckItems);
   const { stats } = progress;
+  /* ── 최신 progress ref (듣기 완료 콜백·플립 seen 등에서 최신 상태를 읽는다) ── */
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  /* ── PR #23 — 듣기 정상 완료 시 학습 상태 반영 (지식맵에서 다른 트랙을 들어도 그 트랙 저장소에 기록) ── */
+  const [mapSeenTick, setMapSeenTick] = useState(0);
+  const handlePlayComplete = useCallback((item: ExpressionItem, _kind: AudioKind) => {
+    const tid: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
+    const res = progressRef.current.recordListenComplete(String(item.id), tid);
+    /* 본 것/알아요 변화(특히 지식맵에서 다른 트랙을 들은 경우)를 지식맵 노드·필터 숫자에 바로 반영 */
+    if (res.becameSeen || res.becameKnown) {
+      setMapSeenTick((v) => v + 1);
+    }
+  }, []);
+  const audio = useAudioPlayer({ onPlayComplete: handlePlayComplete });
   const { stop: stopAudio, play: playAudio } = audio;
 
   /* ── UI 상태 ── */
@@ -135,8 +148,6 @@ export default function App() {
   }, []);
 
   /* ── 최신 값 ref (라이브 전역 변수와 동일한 역할) ── */
-  const progressRef = useRef(progress);
-  progressRef.current = progress;
   const deckRef = useRef(deck);
   deckRef.current = deck;
   const itemsRef = useRef(deckItems);
@@ -685,6 +696,7 @@ export default function App() {
           allItems={allItems}
           currentDeck={deck}
           seenIdsCurrent={progress.seenIds}
+          seenTick={mapSeenTick}
           lang={lang}
           t={t}
         />

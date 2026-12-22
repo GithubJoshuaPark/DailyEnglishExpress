@@ -25,11 +25,12 @@ export {
 export type { UseDeckDataResult } from './useDeckData';
 
 export { useAudioPlayer, resolveAudio, storageUrlFor, AUDIO_DB_NAME, AUDIO_STORE_NAME } from './useAudioPlayer';
-export type { UseAudioPlayerResult } from './useAudioPlayer';
+export type { UseAudioPlayerOptions, UseAudioPlayerResult } from './useAudioPlayer';
 
 export {
   useProgress,
   DAILY_LOG_KEY,
+  LISTEN_KNOWN_THRESHOLD,
   getLocalDateKey,
   emptyDailyBucket,
   sanitizeDailyBucket,
