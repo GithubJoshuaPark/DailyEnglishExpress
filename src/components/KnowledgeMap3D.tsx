@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import appIconUrl from '../../icon-192.png';
 import type {
   CosSimilarityEdge,
@@ -50,6 +50,8 @@ export interface KnowledgeMap3DProps {
   allItems: ExpressionItem[];
   currentDeck: TrackId;
   seenIdsCurrent: string[];
+  /** 다른 트랙 듣기 완료 등으로 본 것 기록이 바뀔 때마다 증가하는 값 (PR #23) */
+  seenTick?: number;
   lang: UiLang;
   t: (key: string, vars?: I18nVars) => string;
 }
@@ -86,6 +88,38 @@ function nextLegendStatus(current: WcStatus, kind: 'seen' | 'unseen'): WcStatus 
   const idx = cyc.indexOf(current);
   if (idx === -1) return cyc[0];
   return idx + 1 < cyc.length ? cyc[idx + 1] : 'all';
+}
+
+/** 지식맵 검색어 매칭 — 표현·한국어 뜻·영문 뜻(기존 검색과 동일 필드) */
+function wcMatchesQuery(item: ExpressionItem, q: string): boolean {
+  if (!q) return true;
+  const e = (item.e || '').toLowerCase();
+  const k = (item.k || '').toLowerCase();
+  const m = (item.m || '').toLowerCase();
+  return e.includes(q) || k.includes(q) || m.includes(q);
+}
+
+/** 지식맵 장면에 배치되는 노드 풀 — 범위·범례 상태·검색어를 모두 반영한 단일 필터.
+ *  `buildScene` 과 헤더 숫자 배지(#wcFilterCount)가 같은 필터를 쓰도록 한 곳에 둔다 (PR #23). */
+function wcFilterPool(
+  allItems: ExpressionItem[],
+  scope: WcScope,
+  status: WcStatus,
+  query: string,
+  enSeen: Set<string>,
+  jaSeen: Set<string>,
+): ExpressionItem[] {
+  const stInfo = parseWcStatus(status);
+  const q = String(query ?? '').trim().toLowerCase();
+  return allItems.filter((it) => {
+    const tid: TrackId = it.trackId === 'ja' ? 'ja' : 'en';
+    if (scope !== 'all' && tid !== scope) return false;
+    if (stInfo.track !== 'all' && tid !== stInfo.track) return false;
+    const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+    if (stInfo.kind === 'seen' && !seen) return false;
+    if (stInfo.kind === 'unseen' && seen) return false;
+    return wcMatchesQuery(it, q);
+  });
 }
 
 function getAppFontFamilyForCanvas(): string {
@@ -217,6 +251,7 @@ export function KnowledgeMap3D({
   allItems,
   currentDeck,
   seenIdsCurrent,
+  seenTick,
   lang,
   t,
 }: KnowledgeMap3DProps) {
@@ -243,6 +278,7 @@ export function KnowledgeMap3D({
   const selectedKeyRef = useRef<string | null>(null);
   const scopeRef = useRef<WcScope>('all');
   const statusRef = useRef<WcStatus>('all');
+  const searchQueryRef = useRef('');
   const drawFrameRef = useRef<() => void>(() => {});
 
   const [scope, setScope] = useState<WcScope>('all');
@@ -259,7 +295,8 @@ export function KnowledgeMap3D({
       if (trackId === currentDeck) return new Set(seenIdsCurrent.map(String));
       return new Set(readDeckSeenIds(trackId));
     },
-    [currentDeck, seenIdsCurrent],
+    // seenTick — 다른 트랙 듣기 완료로 localStorage 가 바뀌어도 새로 읽게 한다 (PR #23)
+    [currentDeck, seenIdsCurrent, seenTick],
   );
 
   /* ── 카메라가 노드를 정면 중앙으로 향하도록 회전 ── */
@@ -277,7 +314,12 @@ export function KnowledgeMap3D({
 
   /* ── Fibonacci Sphere 장면 구성 ── */
   const buildScene = useCallback(
-    (nextScope: WcScope = scopeRef.current, nextStatus: WcStatus = statusRef.current, focusItem: ExpressionItem | null = null) => {
+    (
+      nextScope: WcScope = scopeRef.current,
+      nextStatus: WcStatus = statusRef.current,
+      focusItem: ExpressionItem | null = null,
+      query: string = searchQueryRef.current,
+    ) => {
       const canvas = canvasRef.current;
       const stage = stageRef.current;
       if (!canvas || !stage) return;
@@ -289,16 +331,7 @@ export function KnowledgeMap3D({
 
       const enSeen = getSeenSetForTrack('en');
       const jaSeen = getSeenSetForTrack('ja');
-      const stInfo = parseWcStatus(nextStatus);
-      const pool = allItems.filter((it) => {
-        const tid: TrackId = it.trackId === 'ja' ? 'ja' : 'en';
-        if (nextScope !== 'all' && tid !== nextScope) return false;
-        if (stInfo.track !== 'all' && tid !== stInfo.track) return false;
-        const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
-        if (stInfo.kind === 'seen' && !seen) return false;
-        if (stInfo.kind === 'unseen' && seen) return false;
-        return true;
-      });
+      const pool = wcFilterPool(allItems, nextScope, nextStatus, query, enSeen, jaSeen);
       if (!pool.length) {
         nodesRef.current = [];
         return;
@@ -788,21 +821,33 @@ export function KnowledgeMap3D({
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
     const q = value.trim().toLowerCase();
+    searchQueryRef.current = q;
+    selectedKeyRef.current = null;
+    setSelectedKey(null);
+    /* PR #23 — 검색어가 장면 노드 풀에도 반영되어 #wcFilterCount 와 실제 노드 수가 일치한다 */
+    buildScene(scopeRef.current, statusRef.current, null, q);
     if (!q) return;
-    let best: WcNode | null = null;
-    for (const nd of nodesRef.current) {
-      const e = (nd.item.e || '').toLowerCase();
-      const k = (nd.item.k || '').toLowerCase();
-      const m = (nd.item.m || '').toLowerCase();
-      if (e.includes(q) || k.includes(q) || m.includes(q)) {
-        best = nd;
-        break;
-      }
-    }
+    /* 필터링된 풀에서 첫 일치 노드를 정면으로 회전·선택(기존 검색 동작 유지) */
+    const best: WcNode | null = nodesRef.current[0] ?? null;
     if (best) selectNode(best);
   };
 
+  const handleSearchClear = () => {
+    setSearchValue('');
+    searchQueryRef.current = '';
+    selectedKeyRef.current = null;
+    setSelectedKey(null);
+    buildScene(scopeRef.current, statusRef.current, null, '');
+  };
+
   /* ── 파생 UI ── */
+  /* PR #23 — 헤더 필터 숫자: 현재 범위·범례 필터·검색어를 반영한 실제 장면 노드 수 */
+  const filteredCount = useMemo(() => {
+    const enSeen = getSeenSetForTrack('en');
+    const jaSeen = getSeenSetForTrack('ja');
+    return wcFilterPool(allItems, scope, status, searchValue, enSeen, jaSeen).length;
+  }, [allItems, scope, status, searchValue, getSeenSetForTrack]);
+
   const stInfo = parseWcStatus(status);
   let unseenLabel = t('wcLegendUnseen');
   let seenLabel = t('wcLegendSeen');
@@ -909,6 +954,15 @@ export function KnowledgeMap3D({
             }}
           />
           <span>{t('wcTitle')}</span>
+          <span
+            className="wc-filter-count"
+            id="wcFilterCount"
+            data-fs-lock="1"
+            data-count={filteredCount}
+            aria-label={`${t('wcTitle')} ${filteredCount}`}
+          >
+            {filteredCount}
+          </span>
         </div>
         <div className="wc-actions">
           <button
@@ -954,7 +1008,7 @@ export function KnowledgeMap3D({
             id="wcSearchClear"
             aria-label={t('wcSearchClearAria')}
             style={{ display: searchValue.trim() ? 'inline-block' : 'none' }}
-            onClick={() => setSearchValue('')}
+            onClick={handleSearchClear}
           >
             ✕
           </button>

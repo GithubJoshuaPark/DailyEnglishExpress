@@ -7,6 +7,8 @@ import type {
   ExpressionItem,
   LeitnerEntry,
   LeitnerMap,
+  ListenCompleteResult,
+  ListenCountMap,
   QuizMistake,
   QuizRecord,
   StudyStats,
@@ -22,15 +24,24 @@ import type {
  *     · likes    `english-expressions-practice:en:likes`    / `…:ja:likes`
  *     · quiz     `english-expressions-practice:quiz-history`/ `…:ja:quiz-history`
  *     · leitner  `english-expressions-practice:en:leitner`  / `…:ja:leitner`
+ *     · listenCounts `english-expressions-practice:listen-counts` / `…:ja:listen-counts` (PR #23)
  *   일일 활동 로그: `de_daily_log_v1` (`{ "YYYY-MM-DD": { enSeen, jaSeen, known, quiz } }`)
  *
  *   값 모양:
  *     · seen·known·likes — item.id 문자열 배열 (과거 숫자 인덱스는 item.id 로 이관)
  *     · quiz-history    — 최신순 최대 10개 `{ date, score, total:10, mistakes:[{id,e,k}] }`
  *     · leitner         — `{ [item.id]: { box: 1..4, nextDue: epoch ms } }`
+ *     · listen-counts   — `{ [item.id]: number }` 듣기 정상 완료 누적 횟수 (PR #23)
+ *
+ *   PR #23 — 듣기 완료 기반 3단계 학습 상태:
+ *     · 1회 완료 → seen(본 것) 자동 등록 · 5회 이상 완료 → known(알아요) 자동 등록 + Leitner 갱신
+ *     · 카드 뒤집기 seen 등록 · 수동 toggleKnown 은 기존대로 유지
  */
 
 export const DAILY_LOG_KEY = STORAGE_KEYS.dailyLog;
+
+/** 듣기 정상 완료 5회에 도달하면 `알아요(known)` 자동 등록 (PR #23) */
+export const LISTEN_KNOWN_THRESHOLD = 5;
 
 function readJson(key: string): unknown {
   try {
@@ -148,6 +159,18 @@ function loadLeitner(key: string): LeitnerMap {
   return out;
 }
 
+/** 듣기 완료 횟수 저장소 — `{ [item.id]: number }` 만 남긴다 (PR #23). */
+function loadListenCounts(key: string): ListenCountMap {
+  const parsed = readJson(key);
+  const out: ListenCountMap = {};
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+  Object.entries(parsed as Record<string, unknown>).forEach(([id, value]) => {
+    const n = Number(value);
+    if (id && Number.isFinite(n) && n > 0) out[id] = Math.floor(n);
+  });
+  return out;
+}
+
 function loadQuizHistory(key: string): QuizRecord[] {
   const parsed = readJson(key);
   if (!Array.isArray(parsed)) return [];
@@ -175,6 +198,23 @@ function computeCurrentStreak(dailyLog: DailyLogMap): number {
   return streak;
 }
 
+/** 다른 트랙(지식맵에서 재생 등)을 위한 문자열 id 배열 읽기 — 기존 문자열 id 는 그대로 보존. */
+function loadRawIdList(key: string): string[] {
+  const parsed = readJson(key);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  if (!Array.isArray(parsed)) return out;
+  for (const value of parsed) {
+    if (typeof value !== 'string') continue;
+    const trimmed = value.trim();
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
 interface DeckProgress {
   deck: TrackId;
   seen: string[];
@@ -182,6 +222,7 @@ interface DeckProgress {
   liked: Set<string>;
   leitner: LeitnerMap;
   quizHistory: QuizRecord[];
+  listenCounts: ListenCountMap;
 }
 
 function loadDeckProgress(deck: TrackId, items: ExpressionItem[]): DeckProgress {
@@ -193,6 +234,7 @@ function loadDeckProgress(deck: TrackId, items: ExpressionItem[]): DeckProgress 
     liked: new Set(loadIdList(meta.likesKey, items)),
     leitner: loadLeitner(meta.leitnerKey),
     quizHistory: loadQuizHistory(meta.quizKey),
+    listenCounts: loadListenCounts(meta.listenCountsKey),
   };
 }
 
@@ -260,6 +302,7 @@ export interface UseProgressResult {
   likedIds: Set<string>;
   leitner: LeitnerMap;
   quizHistory: QuizRecord[];
+  listenCounts: ListenCountMap;
   dailyLog: DailyLogMap;
   stats: StudyStats;
   isSeen: (id: string) => boolean;
@@ -279,6 +322,10 @@ export interface UseProgressResult {
   bumpDailyLog: (field: DailyLogField, delta?: number) => void;
   /** 현재 덱의 본 기록 초기화 (라이브 resetSeen 과 동일: 키 삭제) */
   resetSeen: () => void;
+  /** 듣기 완료 횟수 조회 (trackId 미지정 시 현재 덱) — PR #23 */
+  getListenCount: (id: string, trackId?: TrackId) => number;
+  /** 듣기 정상 완료 1회 기록 — counts+1 → 미등록이면 seen · 5회 이상이면 known+Leitner (PR #23) */
+  recordListenComplete: (id: string, trackId?: TrackId) => ListenCompleteResult;
 }
 
 export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgressResult {
@@ -417,6 +464,70 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     commitProgress({ ...cur, seen: [] });
   }, [commitProgress]);
 
+  /* ── PR #23 — 듣기 완료 기반 3단계 학습 상태 ──
+   * 1) listen-counts[id] += 1 저장
+   * 2) 아직 seen 이 아니면 markSeen — 본 것 등록 + 일일 로그 enSeen/jaSeen +1
+   * 3) count >= 5 이고 아직 known 이 아니면 known 자동 등록 + Leitner 갱신 + 일일 로그 known +1
+   * 기존 seen/known 데이터와 수동 toggleKnown 은 그대로 보존·동작한다.
+   * trackId 가 현재 덱과 다르면(지식맵에서 다른 트랙 재생) 그 트랙의 저장소에 직접 기록한다. */
+  const recordListenComplete = useCallback(
+    (id: string, trackId?: TrackId): ListenCompleteResult => {
+      if (!id) return { count: 0, becameSeen: false, becameKnown: false };
+      const cur = progressRef.current;
+      const target: TrackId = trackId === 'ja' || trackId === 'en' ? trackId : cur.deck;
+      const meta = DECK_META[target];
+      const isCurrent = target === cur.deck;
+
+      const counts: ListenCountMap = isCurrent ? { ...cur.listenCounts } : loadListenCounts(meta.listenCountsKey);
+      const count = Math.max(0, Math.floor(Number(counts[id]) || 0)) + 1;
+      counts[id] = count;
+      writeJson(meta.listenCountsKey, counts);
+      if (isCurrent) commitProgress({ ...cur, listenCounts: counts });
+
+      let becameSeen = false;
+      if (isCurrent) {
+        if (!progressRef.current.seen.includes(id)) becameSeen = markSeen(id);
+      } else {
+        const seenList = loadRawIdList(meta.seenKey);
+        if (!seenList.includes(id)) {
+          writeJson(meta.seenKey, [...seenList, id]);
+          bumpDailyLog(target === 'ja' ? 'jaSeen' : 'enSeen', 1);
+          becameSeen = true;
+        }
+      }
+
+      let becameKnown = false;
+      if (count >= LISTEN_KNOWN_THRESHOLD) {
+        if (isCurrent) {
+          if (!progressRef.current.known.has(id)) becameKnown = toggleKnown(id);
+        } else {
+          const knownList = loadRawIdList(meta.knownKey);
+          if (!knownList.includes(id)) {
+            writeJson(meta.knownKey, [...knownList, id]);
+            const now = Date.now();
+            const nextLeitnerMap: LeitnerMap = loadLeitner(meta.leitnerKey);
+            nextLeitnerMap[id] = nextLeitnerEntry(nextLeitnerMap[id], true, now);
+            writeJson(meta.leitnerKey, nextLeitnerMap);
+            bumpDailyLog('known', 1);
+            becameKnown = true;
+          }
+        }
+      }
+
+      return { count, becameSeen, becameKnown };
+    },
+    [bumpDailyLog, commitProgress, markSeen, toggleKnown],
+  );
+
+  const getListenCount = useCallback((id: string, trackId?: TrackId): number => {
+    if (!id) return 0;
+    const cur = progressRef.current;
+    const target: TrackId = trackId === 'ja' || trackId === 'en' ? trackId : cur.deck;
+    if (target === cur.deck) return Math.max(0, Math.floor(Number(cur.listenCounts[id]) || 0));
+    const map = loadListenCounts(DECK_META[target].listenCountsKey);
+    return Math.max(0, Math.floor(Number(map[id]) || 0));
+  }, []);
+
   // 리렌더마다 Set 참조가 바뀌지 않도록 effective 기준으로 메모한다.
   const seenSet = useMemo(() => new Set(effective.seen), [effective.seen]);
 
@@ -453,6 +564,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     likedIds: effective.liked,
     leitner: effective.leitner,
     quizHistory: effective.quizHistory,
+    listenCounts: effective.listenCounts,
     dailyLog,
     stats,
     isSeen,
@@ -465,5 +577,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     recordQuiz,
     bumpDailyLog,
     resetSeen,
+    getListenCount,
+    recordListenComplete,
   };
 }

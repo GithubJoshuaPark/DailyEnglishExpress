@@ -223,6 +223,12 @@ function audioRelPathOf(item: ExpressionItem, kind: AudioKind): string {
   return `${prefix}${item.id}-${kind}.mp3`;
 }
 
+/** PR #23 — 정상 재생 완료 콜백 옵션 (기존 `useAudioPlayer()` 호출부와 호환) */
+export interface UseAudioPlayerOptions {
+  /** `audio.onended` · TTS `utter.onend` 정상 완료 시 호출 — 중간 정지 · 카드 전환 · 에러 제외 */
+  onPlayComplete?: (item: ExpressionItem, kind: AudioKind) => void;
+}
+
 export interface UseAudioPlayerResult {
   status: AudioStatus;
   /** 현재 로딩·재생 중인 키 `${trackId}:${id}:${kind}` */
@@ -241,7 +247,9 @@ export interface UseAudioPlayerResult {
   isActive: (item: ExpressionItem, kind?: AudioKind) => boolean;
 }
 
-export function useAudioPlayer(): UseAudioPlayerResult {
+export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPlayerResult {
+  const onPlayCompleteRef = useRef<UseAudioPlayerOptions['onPlayComplete']>(options.onPlayComplete);
+  onPlayCompleteRef.current = options.onPlayComplete;
   const [status, setStatus] = useState<AudioStatus>('idle');
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [lastSource, setLastSource] = useState<AudioPlaySource | null>(null);
@@ -342,6 +350,8 @@ export function useAudioPlayer(): UseAudioPlayerResult {
         if (seq !== seqRef.current) return;
         setStatus('idle');
         setPlayingKey(null);
+        /* PR #23 — TTS 폴백도 정상 완료 시에만 듣기 완료 콜백 */
+        onPlayCompleteRef.current?.(item, kind);
       };
       utter.onerror = () => {
         if (seq !== seqRef.current) return;
@@ -399,6 +409,8 @@ export function useAudioPlayer(): UseAudioPlayerResult {
       audioRef.current = null;
       setStatus('idle');
       setPlayingKey(null);
+      /* PR #23 — MP3 정상 종료 시에만 듣기 완료 콜백 (중간 정지·카드 전환·에러 제외) */
+      onPlayCompleteRef.current?.(item, kind);
     };
     audio.onerror = fallbackOnce;
     try {

@@ -142,6 +142,8 @@ export interface DeckMeta {
   quizKey: string;
   leitnerKey: string;
   likesKey: string;
+  /** 듣기 완료 횟수 저장 키 (PR #23 — EN `…:listen-counts` · JA `…:ja:listen-counts`) */
+  listenCountsKey: string;
   audioPrefix: string;
   idbKeyPrefix: string;
   ttsLang: string;
@@ -177,6 +179,16 @@ export interface LeitnerEntry {
 }
 
 export type LeitnerMap = Record<string, LeitnerEntry>;
+
+/** 듣기 완료 횟수 — `{ [item.id]: number }` (PR #23) */
+export type ListenCountMap = Record<string, number>;
+
+/** `recordListenComplete()` 결과 — 완료 후 누적 횟수와 이번에 새로 생긴 상태 */
+export interface ListenCompleteResult {
+  count: number;
+  becameSeen: boolean;
+  becameKnown: boolean;
+}
 
 export interface DailyLogBucket {
   enSeen: number;
