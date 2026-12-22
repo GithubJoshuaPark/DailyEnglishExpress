@@ -145,6 +145,7 @@ export function MoreSheet({
           <span id="deckSelectLabel">{deckSelectLabel(lang)}</span>
           <span
             id="deckActiveBadge"
+            data-fs-lock="1"
             style={{
               fontSize: '10px',
               padding: '1px 6px',
@@ -251,7 +252,8 @@ export function MoreSheet({
         <span className="menu-ctl-label" id="menuLangLabel">
           {t('menuLangLabel')}
         </span>
-        <div className="menu-lang-pills" id="menuLangPills" role="group" aria-label="UI Language">
+        {/* PR #14 — 한/En/日 작은 알약 칩은 글자 크기 스케일에서 고정 ([data-fs-lock]) */}
+        <div className="menu-lang-pills" id="menuLangPills" role="group" aria-label="UI Language" data-fs-lock="1">
           {UI_LANGS.map((code) => {
             const on = code === lang;
             return (

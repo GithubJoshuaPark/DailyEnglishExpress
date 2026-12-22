@@ -49,7 +49,7 @@
 
 - [ ] 글씨체는 `useFontSelect` + `FontSelectModal`(`src/hooks/useFontSelect.ts` · `src/components/FontSelectModal.tsx`, `storageKey: 'daily-express:font-v1'`, 기본 `gaegu`, `cssVar: '--app-font'`)가 관리한다.
 - [ ] **`button`, `input`, `textarea`, `select`, `a`를 포함한 모든 텍스트 요소가 `font-family: inherit` 또는 `var(--app-font, …)`를 상속해야 한다.** iOS Safari에서 버튼·시트 내부가 시스템 서체로 남지 않게 새 요소마다 확인한다.
-- [ ] 글자 크기는 `useFontSize` + `FontSizeToggle`/`FontSizeBadge`(`src/hooks/useFontSize.ts` · `src/components/FontSizeToggle.tsx`, `storageKey: 'dee:font-size-step'`, 0/+2/+4/+6px, 저장 값이 없을 때 기본 step 1(+2px), `--fs-delta`)가 `#menuFontSizeSlot`에 마운트되고 `exclude: ['.topbar','.bottom-dock','.btn-listen','.btn-example-listen']`로 동작한다. 새 텍스트 영역이 스케일에서 빠지지 않았는지 확인.
+- [ ] 글자 크기는 `useFontSize` + `FontSizeToggle`/`FontSizeBadge`(`src/hooks/useFontSize.ts` · `src/components/FontSizeToggle.tsx`, `storageKey: 'dee:font-size-step'`, 0/+2/+4/+6px, 저장 값이 없을 때 기본 step 1(+2px), `--fs-delta`)가 `#menuFontSizeSlot`에 마운트되고 `exclude: ['.topbar','.bottom-dock','.btn-listen','.btn-example-listen']`로 동작한다. 더보기 메뉴 `.more-menu`는 `FONT_SIZE_REINCLUDE`로 `.topbar` 제외를 무시하고 스케일하며(`PR #14`), `[data-fs-lock]`·`.pkl-fs-btn`·`.pkl-fs-badge`(Aa 토글·배지, `한/En/日` pills, 덱 `EN/JA` 배지)는 스코프 안에서도 항상 고정한다. 새 텍스트 영역이 스케일에서 빠지지 않았는지 확인.
 - [ ] **다국어(i18n) 분리**: UI 언어(`한/En/日`, `#menuLangPills`, `KEY_LANG`)와 학습 콘텐츠(덱 `trackId`·`selected-deck`)는 **완전히 분리**한다. UI 언어를 바꿔도 학습 덱이 바뀌면 안 된다.
 - [ ] **CJK 타이포**: 일본어·중국어 본문에 `word-break: keep-all`을 쓰지 않는다 → `word-break: normal; line-break: strict; overflow-wrap: anywhere;`, 길이별 자동 폰트 스케일링(13자↑/22자↑), `Noto Sans JP`/`Noto Sans SC`. CJK 항목은 읽기 `r`을 카드·목록·검색·지식맵·PDF에 표시한다.
 

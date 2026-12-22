@@ -335,6 +335,12 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   animation: menuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* PR #14 — 글자 크기 +4/+6px에서는 더보기 메뉴를 조금 넓혀 긴 라벨이 어색하게 꺾이지 않게 한다 (390px에서 가로 넘침 0) */
+html[data-fs-step="2"] .more-menu,
+html[data-fs-step="3"] .more-menu {
+  width: min(320px, calc(100vw - 28px));
+}
+
 @keyframes menuPop {
   from { opacity: 0; transform: scale(0.95) translateY(-6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
@@ -395,14 +401,14 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   padding: 8px 16px;
   min-height: 44px;
 }
+/* PR #14 — 더보기 메뉴 글자 크기 연동(+6px)에서도 라벨이 잘리지 않고 줄바꿈되도록 nowrap/ellipsis 해제 */
 .menu-ctl-label {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .menu-ctl-slot {
   display: inline-flex;

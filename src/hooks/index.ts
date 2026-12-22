@@ -59,6 +59,7 @@ export {
   FONT_SIZE_STORAGE_KEY,
   FONT_SIZE_BASE_EXCLUDE,
   FONT_SIZE_EXPRESS_EXCLUDE,
+  FONT_SIZE_REINCLUDE,
 } from './useFontSize';
 export type { UseFontSizeOptions, UseFontSizeResult, FontSizeBadgeState } from './useFontSize';
 
