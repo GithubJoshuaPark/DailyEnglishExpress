@@ -28,7 +28,7 @@
 | 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `audio/`(890 MP3)·`data/`·`assets/` 는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(git 중복 커밋 0건). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 `localStorage` 캐시 → Firestore `expressions` → Vite 정적 폴백(`data/expressions.json?url`) → 빌드 번들 사본 순으로 읽는다 |
 | Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름은 **빌드 시 자동 주입**(`vite.config.ts` `sw-cache-version` 플러그인이 `dist/sw.js` 의 `CACHE_NAME` 을 **`daily-express-sw-YYYYMMDD-HHmmss-shortSha`** 로 치환 · `public/sw.js` 기본값 `daily-express-sw-dev` · 수동 범프 불필요, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
 | Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(MP3 890개 업로드 스크립트) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
-| UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 4 · `langs [ko,en,ja]` · 193키×3언어 · PwaInstallSheet 36키 포함) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
+| UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 7 · `langs [ko,en,ja]` · 208키×3언어 · PwaInstallSheet 36키 포함) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
 | 배포 | `.github/workflows/deploy-pages.yml` — `main` 푸시/`workflow_dispatch` → `build` job(`npm ci` → `typecheck` → `vite build` → `upload-pages-artifact@v3 path: dist`) → `deploy` job(`needs: build` → `deploy-pages@v4`). `ci-vite.yml` 은 `dev` 푸시·`main` PR 에서 타입체크·빌드·dist(890 MP3·sw.js) 검증만 한다 |
 | 현재 데이터 규모 (2026-12-20 기준) | `data/expressions.json`: **총 445개** — 영어(`trackId:"en"`) **143개**(id `01`~`143`), 일본어(`trackId:"ja"`) **302개**(id `01`~`302`) |
 | 현재 MP3 | **890개** = 영어 286개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 604개(`audio/ja/…`) |
@@ -42,9 +42,10 @@
 - **3D 지식맵(`#wordCloudView`)**: 검색·회전·확대, 미학습=꽃(영어 🌹 / 일본어 🌸), 본 것=열매(🍎 / 🍊), 검색 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 하단 범례 토글(순환 필터: 전체→미학습→본 것), 노드 팝오버(표현·읽기·뜻·연결 링크·듣기·이동).
 - **퀴즈(`#quizSheet`)**: 10문항, 미학습 가중, 오답 목록·다시 풀기.
 - **학습 회고 · 월간 비교(`#reviewModal`)**: 연도 선택 `‹ YYYY ›`, 이번 달 vs 지난 달 비교 카드, 12개월 막대 그래프(막대 탭으로 비교 월 변경), 연간 요약, **연간 회고 카드(1080×1350 PNG) 미리보기·공유·저장**. 데이터 원천은 `de_daily_log_v1`.
-- **더보기 시트(`#moreMenu`)**: 학습 언어(Deck) `#menuStudyLangSlot`, 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환토글(`최신 → 래거시 → 미열람`, `#menuCardOrderBtn` · `de_card_order`), 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), UI 언어(`한/En/日` pills), 공유하기, 📲 앱 설치 안내(`#menuPwaInstall` → `PwaInstallSheet`), 종이 소리, PDF 다운받기, 본 기록 초기화, 🧹 로컬캐시 초기화, 학습 통계.
-- **더보기 메뉴 글자 크기 연동(PR #14)**: 더보기 드롭다운(`#moreMenu` · `.more-menu`)은 `.topbar` 안에 있어도 `useFontSize` `FONT_SIZE_REINCLUDE`(`.more-menu`)로 스케일 대상에 들어 메뉴 항목·라벨·통계가 `0/+2/+4/+6px`를 실시간으로 따라간다. `[data-fs-lock]`·`.pkl-fs-btn`·`.pkl-fs-badge`는 스코프 안에서도 고정 — `Aa` 토글, `한/En/日` pills(`#menuLangPills`), 덱 `EN/JA` 배지(`#deckActiveBadge`) 고정, 상단 HUD(`.topbar` 브랜드·🔍·❤️····)는 `.topbar` 제외 유지. `+4/+6px`에서는 `.more-menu` 폭 `320px`(390px 화면 가로 넘침 0) · `.menu-ctl-label` 줄바꿈 · 메뉴는 세로 스크롤. base 캡처는 두 패스(부모 inline 적용 전에 자식 base 캡처)라 저장된 `+6px` 새로고침에서도 중첩 텍스트가 +12px로 부풀지 않는다.
-- **🃏 카드 넘김 소리 3종(PR #15)**: 《세 줄 일기》 PR #31·#32의 카드 넘김 소리(`default` · `book` · `broom`)를 독립 모듈 `src/utils/flipSound.ts`(저장 키 `dee_flip_sound_v1`, `configureFlipSound` · `get/set/cycleFlipSound` · `playFlipSound` · `preloadBookFlipAudio`, `book`은 `audio/flip-book.mp3`를 `AudioBuffer` 1회 프리로드로 0ms 재생·실패 시 합성 폴백)와 독립 컴포넌트 `src/components/FlipSoundRow.tsx`(`data-testid="flip-sound-cycle"`, `1/3 · 2/3 · 3/3` 배지, 아이콘·배지는 `[data-fs-lock]`)로 분리해 이식했다. 더보기 메뉴의 `♪ 종이 소리` 바로 아래(`Page sound` ON일 때만) 표시, 탭마다 `기본 → 책 넘김 → 빗자루 → 기본` 순환 + 즉시 미리 듣기 + 토스트, 카드 앞/뒤 뒤집기(`handleFlip`)·이전/다음(`navigate`)에서 선택한 소리 재생(`Page sound` OFF면 무음). `default`는 기존 `playPageTurn`을 주입해 유지, `public/sw.js` `CORE_ASSETS`에 `./audio/flip-book.mp3` 추가, i18n `flipSound*` 6키 × ko/en/ja(version 5).
+- **더보기 시트(`#moreMenu`)**: **PR #16 iOS 설정 스타일 4그룹 카드** + 1줄 슬림. ① **학습 · 이동** — 학습 언어(Deck) `#menuDeckBox`/`#menuStudyLangSlot`, 🧠 퀴즈(`#menuQuiz`), 지식맵(`#menuWordCloud`), 📊 학습 회고(`#menuReview`). ② **화면 · 감각** — ✍️ 글씨체(`#menuFontSelect`, 현재 글씨체 값 `#menuFontCurrent`), 🔠 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), 🎨 테마(`☀️ 라이트 ↔ 🌙 다크`), 🃏 카드 순서 순환토글(`최신 → 래거시 → 미열람`, `#menuCardOrderBtn` · `de_card_order`), 🌐 UI 언어(`한/En/日` pills). ③ **소리 · 효과** — ♪ 종이 소리(`#soundToggle`), 🃏 카드 넘김 소리(`FlipSoundRow` · `♪ 종이 소리` ON일 때만). ④ **공유 · 앱** — 📤 공유하기(`#menuShareBtn`), ↓ PDF 다운받기(`#downloadPdf`), 📲 앱 설치 안내(`#menuPwaInstall` → `PwaInstallSheet`), 본 기록 초기화(`#resetSeen`), 🧹 로컬캐시 초기화(`#menuClearCache`). 하단 요약 `#menuStats`(본 수 / 알아요 수 / 퀴즈). 각 그룹은 얇은 소제목(`.menu-group-title` · `#menuGroupLearn`/`#menuGroupDisplay`/`#menuGroupSound`/`#menuGroupShare`) + 둥근 카드(`.menu-card`, `var(--surface2)`, 13px) + 항목 사이 1px 헤어라인(`.menu-card > * + *`). base 폭 336px(`+4/+6px` 356px), 항목 최소 높이 38px.
+- **더보기 메뉴 글자 크기 연동(PR #14)**: 더보기 드롭다운(`#moreMenu` · `.more-menu`)은 `.topbar` 안에 있어도 `useFontSize` `FONT_SIZE_REINCLUDE`(`.more-menu`)로 스케일 대상에 들어 메뉴 항목·라벨·통계가 `0/+2/+4/+6px`를 실시간으로 따라간다. `[data-fs-lock]`·`.pkl-fs-btn`·`.pkl-fs-badge`는 스코프 안에서도 고정 — `Aa` 토글, `한/En/日` pills(`#menuLangPills`), 덱 `EN/JA` 배지(`#deckActiveBadge`) 고정, 상단 HUD(`.topbar` 브랜드·🔍·❤️····)는 `.topbar` 제외 유지. `+4/+6px`에서는 `.more-menu` 폭 `356px`(기본 336px · 390px 화면 가로 넘침 0) · `.menu-ctl-label` 줄바꿈 · 메뉴는 세로 스크롤. base 캡처는 두 패스(부모 inline 적용 전에 자식 base 캡처)라 저장된 `+6px` 새로고침에서도 중첩 텍스트가 +12px로 부풀지 않는다.
+- **🃏 카드 넘김 소리 3종(PR #15)**: 《세 줄 일기》 PR #31·#32의 카드 넘김 소리(`default` · `book` · `broom`)를 독립 모듈 `src/utils/flipSound.ts`(저장 키 `dee_flip_sound_v1`, `configureFlipSound` · `get/set/cycleFlipSound` · `playFlipSound` · `preloadBookFlipAudio`, `book`은 `audio/flip-book.mp3`를 `AudioBuffer` 1회 프리로드로 0ms 재생·실패 시 합성 폴백)와 독립 컴포넌트 `src/components/FlipSoundRow.tsx`(`data-testid="flip-sound-cycle"`, `1/3 · 2/3 · 3/3` 배지, 아이콘·배지는 `[data-fs-lock]`)로 분리해 이식했다. 더보기 메뉴의 `♪ 종이 소리` 바로 아래(`Page sound` ON일 때만) 표시, 탭마다 `기본 → 책 넘김 → 빗자루 → 기본` 순환 + 즉시 미리 듣기 + 토스트, 카드 앞/뒤 뒤집기(`handleFlip`)·이전/다음(`navigate`)에서 선택한 소리 재생(`Page sound` OFF면 무음). `default`는 기존 `playPageTurn`을 주입해 유지, `public/sw.js` `CORE_ASSETS`에 `./audio/flip-book.mp3` 추가, i18n `flipSound*` 6키 × ko/en/ja.
+- **더보기 메뉴 4그룹 카드 + 1줄 슬림(PR #16)**: `MoreSheet.tsx` 를 iOS 설정 스타일 4그룹 카드(위 소제목 라벨 · 둥근 카드 · 1px 헤어라인)로 재배치하고 `Share`·`Install app guide` 를 맨 아래 `공유 · 앱` 그룹으로 옮겼다. `FlipSoundRow` 는 `.flip-sound-desc{display:none}` 로 설명을 숨겨 제목 1줄 + 우측 `값 N/3` 배지(간격 12px)로 슬림화하고, 회색 이중 박스(`background:var(--surface2)` · 좌우 margin)를 없애 그룹 카드 헤어라인 안에 녹였다(높이 46→38px, +6px 63.6→42px, 제목 줄바꿈 0). 라벨 혼용 정리 — `menuQuiz`(퀴즈/Quiz/クイズ), `menuReview`, `resetSeen`, `menuWordCloud`, `menuFontLabel`, `menuDeckLabel`, `menuSoundOn`/`menuSoundOff`, 그룹 소제목 4키 추가(`en`/`ja`/`ko` 3언어 · version 7 · 208키 · RTDB 동기화 완료). 기존 ID·`data-testid`·`data-fs-lock` 100% 보존, 글자 크기 `+0/+2/+4/+6` 연동·가로 넘침 0px 유지.
 - **📲 앱 설치 안내(`PwaInstallSheet.tsx` · PR #11)**: 세 줄 일기 PR #19의 공용 바텀시트를 그대로 복사(`usePwaInstall.ts` 훅 + `styles/pwa-install.css`). 더보기 메뉴의 `📲 앱 설치 안내` 행(`#menuPwaInstall` · `data-testid="more-pwa-install"`)을 탭하면 메뉴가 닫히고 `#pwaInstallBackdrop` 바텀시트가 열린다. `🍎 iOS` ↔ `🤖 Android` 2세그먼트 탭(기종 UA 자동 선택), `🔗 현재 주소 복사`(클립보드 + 토스트), 전역 `beforeinstallprompt` 캡처(`canNativeInstall`) 시 `📲 지금 바로 홈 화면에 추가하기` 원클릭 설치 버튼(`promptNativeInstall` → `accepted/dismissed/unavailable`), `display-mode: standalone` 이면 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지. Escape · 배경 클릭 · 닫기 버튼으로 닫히며 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 `usePrjBtnStyle` selector 에서 제외한다.
 - **PDF 내보내기**: 브라우저에서 A4 표지·2단 목차·카드 페이지 생성(외부 라이브러리 없음).
 
@@ -77,7 +78,7 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 ├── generate_audio.py                   # 신경망 TTS(edge-tts) MP3 생성. --deck en|ja, 신규·누락분만 증분 생성
 ├── data/
 │   ├── expressions.json                # ★ 단일 정본 데이터 (445항목 · version 2 · schema unified-iso-639-1)
-│   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 4 · ko/en/ja 193키 · listenSpeedGroup · PwaInstallSheet 36키 포함)
+│   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 7 · ko/en/ja 208키 · listenSpeedGroup · PwaInstallSheet 36키 포함)
 │   ├── eng_expressions.json            # (레거시) 영어 덱 원본. 런타임은 expressions.json을 읽는다
 │   └── jap_expressions.json            # (레거시) 일본어 덱 원본
 ├── audio/
@@ -153,14 +154,15 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 | `moreMenu` | 더보기 드롭다운(`role="menu"`) — 항목 목록은 아래 표 |
 | `pwaSplash` | 앱 내 2단 스플래시 오버레이 |
 
-**더보기 메뉴(`#moreMenu`) 내부**
+**더보기 메뉴(`#moreMenu`) 내부** — PR #16 부터 4개 `.menu-group`(소제목 + `.menu-card`) 구조
 
 | ID | 역할 |
 |---|---|
+| `menuGroupLearn` / `menuGroupDisplay` / `menuGroupSound` / `menuGroupShare` | 그룹 소제목 라벨(① 학습 · 이동 / ② 화면 · 감각 / ③ 소리 · 효과 / ④ 공유 · 앱) — `role="group"` 의 `aria-labelledby` |
 | `menuDeckBox` / `deckSelectLabel` / `deckActiveBadge` / `menuStudyLangSlot` | 학습 언어(Deck) 선택 상자. `menuStudyLangSlot`에 `SelectStudyLangToggleBtn`(fill) 마운트, `deckActiveBadge`에 `EN`/`JP` |
-| `menuQuiz` | 퀴즈 열기 → `#quizSheet` |
+| `menuQuiz` | 🧠 퀴즈 열기 → `#quizSheet` (`아이콘 .menu-item-icon[data-fs-lock]` + 라벨) |
 | `menuWordCloud` | 지식맵 열기 → `#wordCloudView` |
-| `menuReview` / `menuReviewLabel` | 📊 학습 회고 · 월간 비교 → `#reviewModal` |
+| `menuReview` / `menuReviewLabel` | 📊 학습 회고 → `#reviewModal` |
 | `menuFontSelect` / `menuFontCurrent` | ✍️ 글씨체 고르기 → `FontSelect` 시트 |
 | `menuThemeBtn` / `menuThemeLabel` / `menuThemeState` | 🎨 테마(☀️ 라이트 ↔ 🌙 다크) 순환 |
 | `menuCardOrderRow` / `menuCardOrderLabel` / `menuCardOrderBtn` / `menuCardOrderState` | 🃏 카드 순서 순환토글 — `최신(latest) → 래거시(legacy) → 미열람(unseen) → 최신`, 현재 모드 라벨 표시(`data-order`) · `de_card_order` 저장 |
@@ -169,7 +171,7 @@ scripts/sync_after_add.py: ① cosSimilarityCalcAndApply.py → ② generate_aud
 | `menuShareBtn` / `menuShareLabel` | 📤 공유하기(초대 문구+링크 복사) |
 | `menuPwaInstall` / `menuPwaInstallLabel` | 📲 앱 설치 안내 — `data-testid="more-pwa-install"`, 탭 시 메뉴를 닫고 `#pwaInstallBackdrop`(`PwaInstallSheet`)을 연다 (PR #11) |
 | `soundToggle` / `soundLabel` | ♪ 종이 소리 on/off (`.on`, `aria-pressed`) |
-| `flip-sound-cycle` (`FlipSoundRow` · `data-testid`) | 🃏 카드 넘김 소리 3종 순환 행 — `♪ 종이 소리` 바로 아래, `soundEnabled`일 때만 표시. `data-kind`(`default`/`book`/`broom`) · `data-step`(`1`~`3`) · `flip-sound-name`/`flip-sound-state` 배지(`1/3`~`3/3`) · `dee_flip_sound_v1` 저장 (PR #15) |
+| `flip-sound-cycle` (`FlipSoundRow` · `data-testid`) | 🃏 카드 넘김 소리 3종 순환 행 — `소리 · 효과` 그룹 카드 안 `♪ 종이 소리` 바로 아래, `soundEnabled`일 때만 표시. `data-kind`(`default`/`book`/`broom`) · `data-step`(`1`~`3`) · `flip-sound-name`/`flip-sound-state` 배지(`1/3`~`3/3`) · `dee_flip_sound_v1` 저장. PR #16: 설명(`.flip-sound-desc`) 숨김 1줄 슬림 · 배지 우측 12px (PR #15) |
 | `downloadPdf` | ↓ 자료 다운받기 (PDF) |
 | `resetSeen` / `resetSeenLabel` | 본 기록 초기화 |
 | `menuClearCache` / `menuClearCacheLabel` | 🧹 로컬캐시 초기화 |
@@ -391,7 +393,7 @@ python3 build.py          # 파일을 새로 쓰지 않는다 — 데이터 정�
 ```
 - Python 표준 라이브러리만 사용. React + Vite 전환(Step 5)으로 앱이 `data/expressions.json`·`data/daily-english-express_i18n.json` 을 Vite 빌드에서 직접 번들·`?url` 로 읽으므로, 바닐라 시절의 `js/daily-express-fallback.js` 내장 폴백 생성기는 폐기됐다.
 - 검사 내용: `data/expressions.json` 이 읽히고 `items` 가 비어 있지 않은지(트랙별 en/ja 개수) · `audio/*.mp3`·`audio/ja/*.mp3` 개수 · `data/daily-english-express_i18n.json` 최소 스키마(`projectId == 'daily-english-express'`, `version`, `langs`, `strings` 각 언어).
-- 성공 출력: `OK build.py data check: data/expressions.json 445 items (en 143 · ja 302) · MP3 890 (en 286 · ja 604) · data/daily-english-express_i18n.json v4 (ko/en/ja 193 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
+- 성공 출력: `OK build.py data check: data/expressions.json 463 items (en 157 · ja 306) · MP3 927 (en 315 · ja 612) · data/daily-english-express_i18n.json v7 (ko/en/ja 208 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
 - `scripts/sync_after_add.py` 4/4 단계와 07:00 아침 말씀 자동화가 그대로 호출할 수 있게 안전 점검기로 유지한다.
 
 ### 6.2 `generate_audio.py` (신경망 MP3, `edge-tts`)

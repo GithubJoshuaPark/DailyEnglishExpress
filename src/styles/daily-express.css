@@ -309,13 +309,13 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   transform: scale(0.96);
 }
 
-/* More menu dropdown */
+/* More menu dropdown — PR #16 iOS 설정 스타일 4그룹 카드 + 1줄 슬림 */
 .more-menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 272px;
-  max-width: calc(100vw - 28px);
+  width: min(336px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 88px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -325,7 +325,7 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: var(--shadow);
-  padding: 8px 0;
+  padding: 6px 8px 2px;
   z-index: 50;
   display: none;
 }
@@ -335,10 +335,11 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   animation: menuPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* PR #14 — 글자 크기 +4/+6px에서는 더보기 메뉴를 조금 넓혀 긴 라벨이 어색하게 꺾이지 않게 한다 (390px에서 가로 넘침 0) */
+/* PR #14·#16 — 글자 크기 +4/+6px에서는 더보기 메뉴를 조금 넓혀 긴 라벨이 어색하게 꺾이지 않게 한다 (390px에서 가로 넘침 0) */
 html[data-fs-step="2"] .more-menu,
 html[data-fs-step="3"] .more-menu {
-  width: min(320px, calc(100vw - 28px));
+  width: min(356px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
 }
 
 @keyframes menuPop {
@@ -346,47 +347,103 @@ html[data-fs-step="3"] .more-menu {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+/* PR #16 — 그룹 소제목(얇은 라벨) + 둥근 카드 · 항목 사이 1px 헤어라인 */
+.menu-group {
+  margin-top: 6px;
+}
+.menu-group:first-child {
+  margin-top: 0;
+}
+.menu-group-title {
+  padding: 0 6px 3px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.menu-card {
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
 .menu-item {
   width: 100%;
   text-align: left;
   background: transparent;
   border: 0;
-  padding: 10px 16px;
+  padding: 7px 12px;
+  min-height: 38px;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   transition: background 0.12s ease;
 }
 
 .menu-item:hover, .menu-item:focus {
-  background: var(--surface2);
+  background: var(--accent-soft);
 }
 
 .menu-item.on {
   color: var(--accent);
 }
 
-.menu-divider {
-  height: 1px;
-  background: var(--line);
-  margin: 6px 0;
+.menu-item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.menu-item-icon {
+  flex-shrink: 0;
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1;
+}
+.menu-item-icon-img {
+  flex-shrink: 0;
+  display: block;
+  border-radius: 5px;
+}
+.menu-item-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.menu-item-value {
+  flex-shrink: 0;
+  max-width: 46%;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .menu-stat {
-  padding: 8px 16px;
-  font-size: 12px;
+  padding: 6px 8px 4px;
+  font-size: 11px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.4;
+  text-align: center;
 }
 .menu-ctl-chip {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
@@ -397,14 +454,15 @@ html[data-fs-step="3"] .more-menu {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 16px;
-  min-height: 44px;
+  gap: 8px;
+  padding: 3px 12px;
+  min-height: 36px;
 }
 /* PR #14 — 더보기 메뉴 글자 크기 연동(+6px)에서도 라벨이 잘리지 않고 줄바꿈되도록 nowrap/ellipsis 해제 */
 .menu-ctl-label {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
   white-space: normal;
   overflow-wrap: anywhere;
@@ -415,23 +473,22 @@ html[data-fs-step="3"] .more-menu {
   align-items: center;
   flex-shrink: 0;
 }
-/* PR #15 — 🃏 카드 넘김 소리: 종이 소리 바로 아래 컴팩트 1줄 순환 행 (FlipSoundRow) */
+/* PR #15·#16 — 🃏 카드 넘김 소리: 그룹 카드 헤어라인 안에 녹인 컴팩트 1줄 순환 행 (FlipSoundRow) */
 .menu-item.flip-sound-row {
-  width: calc(100% - 12px);
-  margin: 0 6px;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 7px 10px 7px 12px;
-  border-radius: 14px;
-  background: var(--surface2);
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 12px;
+  background: transparent;
 }
 .menu-item.flip-sound-row:hover,
 .menu-item.flip-sound-row:focus {
   background: var(--accent-soft);
 }
 html[data-theme="dark"] .menu-item.flip-sound-row {
-  background: var(--surface2);
+  background: transparent;
 }
 html[data-theme="dark"] .menu-item.flip-sound-row:hover,
 html[data-theme="dark"] .menu-item.flip-sound-row:focus {
@@ -439,9 +496,9 @@ html[data-theme="dark"] .menu-item.flip-sound-row:focus {
 }
 .flip-sound-main {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   flex: 1 1 auto;
   text-align: left;
@@ -449,17 +506,19 @@ html[data-theme="dark"] .menu-item.flip-sound-row:focus {
 .flip-sound-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
 }
 .flip-sound-icon {
   flex-shrink: 0;
-  font-size: 13px;
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
   line-height: 1;
 }
 .flip-sound-title {
@@ -467,22 +526,16 @@ html[data-theme="dark"] .menu-item.flip-sound-row:focus {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* PR #16 — 설명 문구는 숨겨 제목·배지 1줄 유지 (aria-label·title 로 유지) */
 .flip-sound-desc {
-  min-width: 0;
-  max-width: 100%;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--muted);
-  white-space: normal;
-  overflow-wrap: anywhere;
+  display: none;
 }
 .flip-sound-badge {
   flex-shrink: 0;
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid rgba(11, 143, 122, 0.22);
   background: var(--accent-soft);
@@ -493,7 +546,7 @@ html[data-theme="dark"] .flip-sound-badge {
   border-color: rgba(62, 201, 174, 0.32);
 }
 .flip-sound-name {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -506,8 +559,8 @@ html[data-theme="dark"] .flip-sound-badge {
 }
 /* 카드 순서 순환토글 — 최신 → 래거시 → 미열람 → 최신 (PrjBtnStyle 유리 버튼) */
 .card-order-toggle {
-  height: 34px;
-  padding: 0 11px 0 13px;
+  height: 32px;
+  padding: 0 10px 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: inherit;
@@ -552,22 +605,30 @@ html[data-theme="dark"] .flip-sound-badge {
   justify-content: center;
 }
 
+/* 학습 언어(Deck) — 그룹 카드 첫 행에 깔끔하게 배치 */
 .menu-deck-box {
-  padding: 10px 12px 12px;
-  margin: 4px 10px 8px;
-  background: var(--surface2);
-  border-radius: 14px;
-  border: 1px solid var(--line);
+  padding: 7px 10px 8px;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  border: 0;
 }
 .menu-deck-title {
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.3px;
-  margin-bottom: 7px;
+  margin-bottom: 4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.menu-deck-box .study-lang-toggle.is-fill {
+  height: 34px;
+}
+/* PR #16 — 카드 안 항목 사이 1px 헤어라인 (menu-item 의 border:0 뒤에 와야 이김) */
+.menu-card > * + * {
+  border-top: 1px solid var(--line);
 }
 /* SelectStudyLangToggleBtn (fill | compact) */
 .study-lang-toggle {
