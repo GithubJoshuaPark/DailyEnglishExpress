@@ -179,7 +179,7 @@ export function MoreSheet({
                   borderRadius: '6px',
                   background: 'var(--accent-soft)',
                   color: 'var(--accent)',
-                  fontWeight: 800,
+                  /* PR #20 — 굵기는 #moreMenu 규칙(700 · 합성 굵게 포함)을 따른다 */
                 }}
               >
                 {deck === 'ja' ? 'JA' : 'EN'}
