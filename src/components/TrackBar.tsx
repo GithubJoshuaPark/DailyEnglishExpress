@@ -8,6 +8,10 @@ import type { TrackId, UiLang } from '../types/express';
  *
  * 두 버튼 모두 라이브와 같은 클래스(`prj-btn study-lang-toggle is-*`)와 문구·aria 를 사용한다.
  * 진행률(`seenCount`)과 트랙별 건수(`counts`)는 `data-*` 속성으로 노출해 더보기 통계·진행 표시와 동기화한다.
+ *
+ * PR #19 — fill(더보기 메뉴) 버튼 안, 우측 `⇄` 바로 앞에 **현재 덱 등록 콘텐츠 수 배지**(`#menuStudyLangCount` ·
+ * `data-fs-lock="1"`)를 표시한다. 상단 헤더 `{개수} Eng` / `{개수} Jpn` 과 같은 소스(`counts[deck]` = `deckItems.length`)라
+ * 학습 언어를 바꾸면 헤더와 버튼 안 숫자가 즉시 함께 바뀐다. 하드코딩 없음 · i18n 문구 없음(순수 숫자).
  */
 
 const STUDY_LANG_OPTIONS: Array<{
@@ -64,8 +68,14 @@ export function TrackBar({ variant, deck, lang, counts, seenCount, onSwitchDeck 
             <span className="slt-flag">{activeOpt.flag}</span>
             <span className="slt-label">{langLabel}</span>
           </span>
-          <span className="slt-cycle" aria-hidden="true">
-            ⇄
+          <span className="slt-meta">
+            {/* PR #19 — 현재 덱 등록 콘텐츠 수(상단 헤더 `{개수} Eng` / `{개수} Jpn` 과 같은 counts[deck]) · 배지는 글자 크기 고정 */}
+            <span className="slt-count" id="menuStudyLangCount" data-fs-lock="1">
+              {total}
+            </span>
+            <span className="slt-cycle" aria-hidden="true">
+              ⇄
+            </span>
           </span>
         </>
       )}
