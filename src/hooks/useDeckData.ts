@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import bundledExpressionsJson from '../../data/expressions.json';
-import bundledExpressionsUrl from '../../data/expressions.json?url';
 import {
   EXPRESSIONS_COLLECTION,
   EXPRESSIONS_META_DOC,
@@ -13,22 +11,29 @@ import type {
   DeckMeta,
   ExpressionItem,
   ExpressionsCacheEnvelope,
+  ExpressionsCacheSource,
   ExpressionsPayload,
   FirestoreExpressionsMeta,
   TrackId,
 } from '../types/express';
+import { readCatalogEnvelope, writeCatalogEnvelope } from '../utils/catalogCache';
 
 /**
- * 덱 데이터 훅 — 라이브 `js/daily-express-app.js` 의 통합 표현 로더와 100% 호환.
+ * 덱 데이터 훅 — PR #27(P0-1~P0-3) 카탈로그 IDB 이전 · JS 번들 인라인 제거.
  *
- *   1) localStorage 캐시 `de_expressions_cache_v1` (봉투) → 없으면 레거시 `daily-express:expressions-unified-v2`
- *        · 첫 렌더 전에 동기 로드(캐시가 있으면 즉시 표시)
- *        · 캐시가 없으면 `data/expressions.json` 의 빌드 번들 사본으로 즉시 표시
- *   2) Firestore `expressions/meta` → `metaKey` 비교
+ *   1) 첫 렌더 전 동기: 구 `localStorage` 캐시 `de_expressions_cache_v1` (→ 레거시
+ *      `daily-express:expressions-unified-v2`)가 있으면 즉시 그 데이터로 렌더한다.
+ *      캐시가 없으면 빈 항목 + 로딩 상태(`loading`)로 시작한다(JS 번들에 `expressions.json` 사본 없음).
+ *   2) 마운트 후 비동기: IndexedDB `de_catalog_cache_v1`(`src/utils/catalogCache.ts`) 확인 → 있으면 사용.
+ *      구 `localStorage` 캐시만 있고 IDB 가 비어 있으면 IDB 로 1회 이전 완료 후 구 키 2종을 정리한다.
+ *   3) Firestore `expressions/meta` → `metaKey` 비교
  *        · 캐시와 같으면 트랙 문서를 읽지 않는다(`unchanged`)
- *        · 다르면 `meta.tracks[].doc(·docs)` 문서의 `itemsJson` 을 읽어 교체 + 캐시 갱신
- *   3) 실패·미적재 시 `data/expressions.json` 정적 폴백 (Vite 가 내보낸 같은 파일 URL) → 캐시 갱신
- *   4) 그것도 실패하면 번들 사본 유지
+ *        · 다르면 `meta.tracks[].docs` 문서의 `itemsJson` 을 읽어 교체 + IDB 저장
+ *          (IDB 저장 성공 후 `de_expressions_cache_v1` · `daily-express:expressions-unified-v2` removeItem)
+ *   4) 실패·미적재 시 정적 폴백 `./data/expressions.json` fetch → IDB 저장
+ *   5) 둘 다 실패하면 캐시가 있으면 유지, 없으면 `error` 상태(UI 가 재시도 버튼 표시)
+ *   6) IDB 사용 불가 환경(프라이빗 브라우징·차단 등)에서만 `localStorage['de_expressions_cache_v1']`
+ *      단일 키로 안전 폴백한다(레거시 이중 쓰기 없음 — P0-1).
  *
  *  트랙 전환(`setDeck`)은 `daily-express:selected-deck` + `?deck=` 를 라이브와 동일하게 맞춘다.
  */
@@ -36,8 +41,8 @@ import type {
 export const EXPRESSIONS_CACHE_KEY = STORAGE_KEYS.expressionsCache;
 export const EXPRESSIONS_LEGACY_CACHE_KEY = STORAGE_KEYS.legacyUnifiedCache;
 export const SELECTED_DECK_KEY = STORAGE_KEYS.selectedDeck;
-/** Vite 가 `data/expressions.json?url` 로 내보낸 정적 폴백 URL (라이브의 `./data/expressions.json` 자리) */
-export const EXPRESSIONS_STATIC_URL = bundledExpressionsUrl;
+/** 정적 폴백 URL — `closeBundle` 이 복사한 `dist/data/expressions.json` 단일 경로 (P0-3) */
+export const EXPRESSIONS_STATIC_URL = './data/expressions.json';
 
 const FIRESTORE_TIMEOUT_MS = 9000;
 const STATIC_TIMEOUT_MS = 8000;
@@ -90,44 +95,53 @@ export function normalizeExpressionsPayload(raw: unknown): ExpressionsPayload | 
   };
 }
 
-const BUNDLED_PAYLOAD: ExpressionsPayload = normalizeExpressionsPayload(bundledExpressionsJson as unknown) ?? {
-  version: 2,
-  schema: 'unified-iso-639-1',
-  items: [],
-};
-
-/* ───────────────────────────── localStorage 캐시 ───────────────────────────── */
+/* ───────────────────────────── 카탈로그 캐시 ───────────────────────────── */
 
 interface CachedExpressions {
   items: ExpressionItem[];
   metaKey: string;
+  envelope: ExpressionsCacheEnvelope;
 }
 
-function readCachedExpressions(): CachedExpressions | null {
-  // 1) Firebase 캐시(de_expressions_cache_v1) — 라이브와 같은 봉투 구조
+function sanitizeEnvelope(raw: unknown, fallbackSource: ExpressionsCacheSource): ExpressionsCacheEnvelope | null {
+  if (!isRecord(raw)) return null;
+  const items = normalizeItems(raw.items);
+  if (items.length === 0) return null;
+  const src = raw.source;
+  const source: ExpressionsCacheSource =
+    src === 'firestore' || src === 'static' || src === 'cache' ? src : fallbackSource;
+  return {
+    version: typeof raw.version === 'number' ? raw.version : 2,
+    schema: typeof raw.schema === 'string' ? raw.schema : 'unified-iso-639-1',
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
+    contentHash: typeof raw.contentHash === 'string' ? raw.contentHash : null,
+    metaKey: typeof raw.metaKey === 'string' ? raw.metaKey : '',
+    source,
+    syncedAt:
+      typeof raw.syncedAt === 'number' && Number.isFinite(raw.syncedAt) ? raw.syncedAt : Date.now(),
+    itemCount: items.length,
+    items,
+  };
+}
+
+/** 구 `localStorage` 카탈로그 캐시 2종(`de_expressions_cache_v1` → 레거시 통합 캐시) 동기 읽기. */
+function readCachedLocalExpressions(): CachedExpressions | null {
+  // 1) Firebase 캐시(de_expressions_cache_v1) — 봉투 구조
   try {
     const raw = localStorage.getItem(EXPRESSIONS_CACHE_KEY);
     if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (isRecord(parsed)) {
-        const items = normalizeItems(parsed.items);
-        if (items.length > 0) {
-          return { items, metaKey: typeof parsed.metaKey === 'string' ? parsed.metaKey : '' };
-        }
-      }
+      const envelope = sanitizeEnvelope(JSON.parse(raw) as unknown, 'cache');
+      if (envelope) return { items: envelope.items, metaKey: envelope.metaKey ?? '', envelope };
     }
   } catch {
     /* 손상된 캐시 → 레거시 다음 */
   }
-  // 2) 레거시 캐시(daily-express:expressions-unified-v2)
+  // 2) 레거시 캐시(daily-express:expressions-unified-v2) — 구버전 사용자 1회 마이그레이션용 유지
   try {
     const raw = localStorage.getItem(EXPRESSIONS_LEGACY_CACHE_KEY);
     if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (isRecord(parsed)) {
-        const items = normalizeItems(parsed.items);
-        if (items.length > 0) return { items, metaKey: '' };
-      }
+      const envelope = sanitizeEnvelope(JSON.parse(raw) as unknown, 'cache');
+      if (envelope) return { items: envelope.items, metaKey: '', envelope: { ...envelope, metaKey: '' } };
     }
   } catch {
     /* 손상된 레거시 캐시 무시 */
@@ -135,30 +149,83 @@ function readCachedExpressions(): CachedExpressions | null {
   return null;
 }
 
-export function saveCachedExpressions(
-  payload: { version: number; schema: string; updatedAt: string | null; contentHash: string | null; metaKey: string | null; items: ExpressionItem[] },
-  source: 'firestore' | 'static',
-): void {
+/** 구 카탈로그 `localStorage` 키 2종 삭제 — IDB 저장 성공 후에만 호출한다. */
+function clearLocalCatalogKeys(): void {
   try {
-    const envelope: ExpressionsCacheEnvelope = {
-      version: payload.version || 2,
-      schema: payload.schema || 'unified-iso-639-1',
-      updatedAt: payload.updatedAt || null,
-      contentHash: payload.contentHash || null,
-      metaKey: payload.metaKey || null,
-      source,
-      syncedAt: Date.now(),
-      itemCount: payload.items.length,
-      items: payload.items,
-    };
+    localStorage.removeItem(EXPRESSIONS_CACHE_KEY);
+  } catch {
+    /* 저장소 사용 불가 무시 */
+  }
+  try {
+    localStorage.removeItem(EXPRESSIONS_LEGACY_CACHE_KEY);
+  } catch {
+    /* 저장소 사용 불가 무시 */
+  }
+}
+
+/** IDB 사용 불가 시 단일 `localStorage` 키 폴백(P0-1 — 레거시 이중 쓰기 없음). */
+function writeLocalCatalogFallback(envelope: ExpressionsCacheEnvelope): boolean {
+  try {
     localStorage.setItem(EXPRESSIONS_CACHE_KEY, JSON.stringify(envelope));
-    // 레거시 키도 최신 내용으로 유지(이전 버전 앱·롤백 호환)
-    localStorage.setItem(
-      EXPRESSIONS_LEGACY_CACHE_KEY,
-      JSON.stringify({ version: envelope.version, schema: envelope.schema, items: payload.items }),
-    );
+    return true;
   } catch {
     /* 저장소 용량 초과·사용 불가 → 메모리 상태만 유지 */
+    return false;
+  }
+}
+
+function buildEnvelope(
+  payload: {
+    version: number;
+    schema: string;
+    updatedAt: string | null;
+    contentHash: string | null;
+    metaKey: string | null;
+    items: ExpressionItem[];
+  },
+  source: 'firestore' | 'static',
+): ExpressionsCacheEnvelope {
+  return {
+    version: payload.version || 2,
+    schema: payload.schema || 'unified-iso-639-1',
+    updatedAt: payload.updatedAt || null,
+    contentHash: payload.contentHash || null,
+    metaKey: payload.metaKey || null,
+    source,
+    syncedAt: Date.now(),
+    itemCount: payload.items.length,
+    items: payload.items,
+  };
+}
+
+/**
+ * 카탈로그 저장 — IDB(`de_catalog_cache_v1`)에 먼저 저장하고 성공하면 구 `localStorage` 키 2종을 정리한다.
+ * IDB 가 불가능할 때만 `localStorage['de_expressions_cache_v1']` 단일 키로 폴백한다.
+ */
+async function persistCatalogEnvelope(envelope: ExpressionsCacheEnvelope): Promise<void> {
+  const ok = await writeCatalogEnvelope(envelope);
+  if (ok) {
+    clearLocalCatalogKeys();
+  } else {
+    writeLocalCatalogFallback(envelope);
+  }
+}
+
+export async function saveCachedExpressions(
+  payload: {
+    version: number;
+    schema: string;
+    updatedAt: string | null;
+    contentHash: string | null;
+    metaKey: string | null;
+    items: ExpressionItem[];
+  },
+  source: 'firestore' | 'static',
+): Promise<void> {
+  try {
+    await persistCatalogEnvelope(buildEnvelope(payload, source));
+  } catch {
+    /* 저장소 실패 → 메모리 상태만 유지 */
   }
 }
 
@@ -291,12 +358,14 @@ export interface UseDeckDataResult {
   counts: Record<TrackId, number>;
   total: number;
   firstItem: ExpressionItem | null;
+  /** 첫 로드(표시할 항목 0 · 동기화 진행 중) — 가벼운 로딩 UI용 */
   loading: boolean;
   refreshing: boolean;
-  /** 현재 화면 데이터의 출처 — cache | firestore | static | bundled */
+  /** 현재 화면 데이터의 출처 — cache | firestore | static | none | error */
   source: DeckDataSource;
-  /** 마지막 동기화 결과 — ok | unchanged | static | bundled | error */
+  /** 마지막 동기화 결과 — idle | loading | ok | unchanged | static | error */
   syncStatus: string;
+  /** 표시할 항목이 없을 때의 로드 실패 메시지(캐시가 있으면 null) */
   error: string | null;
   updatedAt: string | null;
   setDeck: (next: TrackId) => void;
@@ -304,7 +373,7 @@ export interface UseDeckDataResult {
   refresh: () => Promise<void>;
 }
 
-type DeckSyncStatus = 'idle' | 'loading' | 'ok' | 'unchanged' | 'static' | 'bundled' | 'error';
+type DeckSyncStatus = 'idle' | 'loading' | 'ok' | 'unchanged' | 'static' | 'error';
 
 interface DeckState {
   items: ExpressionItem[];
@@ -317,7 +386,7 @@ interface DeckState {
 }
 
 function createInitialDeckState(): DeckState {
-  const cached = readCachedExpressions();
+  const cached = readCachedLocalExpressions();
   if (cached) {
     return {
       items: cached.items,
@@ -330,12 +399,12 @@ function createInitialDeckState(): DeckState {
     };
   }
   return {
-    items: BUNDLED_PAYLOAD.items,
-    source: 'bundled',
+    items: [],
+    source: 'none',
     metaKey: '',
     updatedAt: null,
     refreshing: true,
-    syncStatus: 'idle',
+    syncStatus: 'loading',
     error: null,
   };
 }
@@ -347,12 +416,54 @@ export function useDeckData(): UseDeckDataResult {
   stateRef.current = state;
   const abortRef = useRef<AbortController | null>(null);
   const inflightRef = useRef<Promise<void> | null>(null);
+  /** IDB 카탈로그 확인(+구 localStorage 1회 마이그레이션)을 마쳤는지 */
+  const catalogHydratedRef = useRef(false);
 
   const load = useCallback(async (signal: AbortSignal): Promise<void> => {
     setState((prev) => ({ ...prev, refreshing: true, error: null, syncStatus: 'loading' }));
-    const { metaKey: cachedMetaKey, items: cachedItems } = stateRef.current;
+    let activeItems = stateRef.current.items;
+    let activeMetaKey = stateRef.current.metaKey;
 
-    // 1) Firestore expressions/meta → (metaKey 가 다르면) 트랙 문서들
+    /* 0) IndexedDB 카탈로그 캐시 확인 · 구 localStorage 캐시 1회 이전 (마운트 후 1회) */
+    if (!catalogHydratedRef.current) {
+      let hydrated = false;
+      try {
+        const idbEnvelope = await readCatalogEnvelope();
+        if (signal.aborted) return;
+        if (idbEnvelope && Array.isArray(idbEnvelope.items) && idbEnvelope.items.length > 0) {
+          const items = normalizeItems(idbEnvelope.items);
+          if (items.length > 0) {
+            activeItems = items;
+            activeMetaKey = typeof idbEnvelope.metaKey === 'string' ? idbEnvelope.metaKey : '';
+            setState((prev) => ({
+              ...prev,
+              items,
+              source: 'cache',
+              metaKey: activeMetaKey,
+              refreshing: true,
+              syncStatus: 'loading',
+              error: null,
+            }));
+            /* IDB 에 유효한 카탈로그가 있으면 구 localStorage 중복 사본 정리 */
+            clearLocalCatalogKeys();
+          }
+        } else {
+          /* IDB 캐시 없음 → 구 localStorage 캐시가 있으면 IDB 로 1회 이전 */
+          const local = readCachedLocalExpressions();
+          if (local) {
+            const migrated = await writeCatalogEnvelope(local.envelope);
+            if (signal.aborted) return;
+            if (migrated) clearLocalCatalogKeys();
+          }
+        }
+        hydrated = true;
+      } catch {
+        /* IDB 불가 → 최초 localStorage 값 유지(폴백 쓰기 사용) */
+      }
+      if (hydrated) catalogHydratedRef.current = true;
+    }
+
+    /* 1) Firestore expressions/meta → (metaKey 가 다르면) 트랙 문서들 */
     try {
       const metaDoc = await fetchJsonWithTimeout(
         fsDocUrl(EXPRESSIONS_META_DOC),
@@ -361,10 +472,13 @@ export function useDeckData(): UseDeckDataResult {
       );
       const meta = parseFirestoreMeta(metaDoc);
       if (!meta) throw new Error('invalid-meta');
-      if (cachedMetaKey && cachedMetaKey === meta.metaKey && cachedItems.length > 0) {
+      if (activeMetaKey && activeMetaKey === meta.metaKey && activeItems.length > 0) {
         // 메타가 그대로면 트랙 문서를 읽지 않는다(재방문 1회 읽기).
         setState((prev) => ({
           ...prev,
+          items: activeItems,
+          source: prev.source === 'firestore' || prev.source === 'static' ? prev.source : 'cache',
+          metaKey: activeMetaKey,
           updatedAt: meta.updatedAt,
           refreshing: false,
           syncStatus: 'unchanged',
@@ -381,7 +495,7 @@ export function useDeckData(): UseDeckDataResult {
       for (const trackDoc of trackDocs) items.push(...parseTrackItems(trackDoc));
       if (items.length === 0) throw new Error('empty-firestore-items');
       if (signal.aborted) return;
-      saveCachedExpressions(
+      await saveCachedExpressions(
         {
           version: meta.version,
           schema: meta.schema,
@@ -392,6 +506,7 @@ export function useDeckData(): UseDeckDataResult {
         },
         'firestore',
       );
+      if (signal.aborted) return;
       setState({
         items,
         source: 'firestore',
@@ -407,14 +522,14 @@ export function useDeckData(): UseDeckDataResult {
       /* Firestore 실패 → 정적 폴백 */
     }
 
-    // 2) 정적 `data/expressions.json` 폴백
+    /* 2) 정적 `./data/expressions.json` 폴백 */
     try {
       const stat = normalizeExpressionsPayload(
         await fetchJsonWithTimeout(EXPRESSIONS_STATIC_URL, signal, STATIC_TIMEOUT_MS),
       );
       if (!stat) throw new Error('invalid-static-json');
       if (signal.aborted) return;
-      saveCachedExpressions(
+      await saveCachedExpressions(
         {
           version: stat.version,
           schema: stat.schema,
@@ -425,6 +540,7 @@ export function useDeckData(): UseDeckDataResult {
         },
         'static',
       );
+      if (signal.aborted) return;
       setState({
         items: stat.items,
         source: 'static',
@@ -437,14 +553,15 @@ export function useDeckData(): UseDeckDataResult {
       return;
     } catch {
       if (signal.aborted) return;
-      /* 정적 JSON 도 실패 → 번들 사본 유지 */
+      /* 정적 JSON 도 실패 → 캐시 유지 또는 재시도 안내 */
     }
 
-    // 3) 번들 사본 유지
+    /* 3) 둘 다 실패 — 캐시가 있으면 그대로 유지, 없으면 오류 상태(UI 재시도 버튼) */
     setState((prev) => ({
       ...prev,
       refreshing: false,
-      syncStatus: 'bundled',
+      syncStatus: 'error',
+      source: prev.items.length > 0 ? prev.source : 'error',
       error: prev.items.length > 0 ? null : '표현 데이터를 불러오지 못했습니다.',
     }));
   }, []);

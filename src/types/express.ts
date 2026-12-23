@@ -69,8 +69,8 @@ export interface ExpressionsPayload {
   items: ExpressionItem[];
 }
 
-/** `de_expressions_cache_v1` 봉투 (Firestore·정적 폴백 캐시) */
-export type ExpressionsCacheSource = 'firestore' | 'static';
+/** 카탈로그 캐시 봉투(`de_catalog_cache_v1` IDB · 폴백 `de_expressions_cache_v1`)의 데이터 출처 */
+export type ExpressionsCacheSource = 'firestore' | 'static' | 'cache';
 
 export interface ExpressionsCacheEnvelope {
   version: number;
@@ -102,8 +102,8 @@ export interface FirestoreExpressionsMeta {
   metaKey: string;
 }
 
-/** `useDeckData` 가 반환하는 데이터 출처 */
-export type DeckDataSource = 'cache' | 'firestore' | 'static' | 'bundled';
+/** `useDeckData` 가 반환하는 데이터 출처 — `none` = 첫 로딩 중(표시할 항목 없음) · `error` = 로드 실패 */
+export type DeckDataSource = 'cache' | 'firestore' | 'static' | 'none' | 'error';
 
 /* ────────────────────────────── UI i18n ────────────────────────────── */
 
