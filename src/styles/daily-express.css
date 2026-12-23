@@ -329,6 +329,27 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   text-overflow: ellipsis;
 }
 
+/* PR #31 — 긴 안내 문구(예: PDF 안전 상한 안내)는 말줄임 없이 줄바꿈해 전체를 보여준다.
+ * 기존 1줄 유리 알약(999px · nowrap · ellipsis)은 그대로 두고, wrap 인 토스트만 둥근 카드(20px)로 펼친다. */
+.share-toast.share-toast-wrap {
+  border-radius: 20px;
+  padding: 9px 18px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.share-toast-wrap .share-toast-line {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 /* PR #28 — 토스트 완전 플로팅: PR #25 의 뒷면 본문 padding-top 80px 밀림 보정을 제거했다.
  * 토스트가 떠도 앞·뒷면 본문은 그대로 두어 레이아웃 시프트 0px 를 유지한다. */
 

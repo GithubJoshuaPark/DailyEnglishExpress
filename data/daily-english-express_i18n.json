@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 14,
-  "updatedAt": "2026-12-23T16:48:00+09:00",
+  "version": 15,
+  "updatedAt": "2026-12-23T16:59:09+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -76,6 +76,7 @@
       "browseFilterAll": "전체",
       "browseFilterLiked": "❤️ 좋아요 ({n})",
       "browseLoadMore": "더 보기 (+{n})",
+      "pdfCappedToast": "안전한 저장을 위해 {n}개 중 {max}개만 PDF로 만들었어요",
       "noLikedResults": "아직 좋아요한 표현이 없어요. 카드의 🤍 버튼을 눌러 보세요!",
       "dockListen": "듣기",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",
@@ -315,6 +316,7 @@
       "browseFilterAll": "All",
       "browseFilterLiked": "❤️ Favorites ({n})",
       "browseLoadMore": "Show more (+{n})",
+      "pdfCappedToast": "Included {max} of {n} expressions to keep PDF generation safe",
       "noLikedResults": "No favorites yet. Tap 🤍 on any card to save it!",
       "dockListen": "Listen",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",
@@ -554,6 +556,7 @@
       "browseFilterAll": "すべて",
       "browseFilterLiked": "❤️ お気に入り ({n})",
       "browseLoadMore": "もっと見る (+{n})",
+      "pdfCappedToast": "安全に作成するため、{n}件中{max}件をPDFに含めました",
       "noLikedResults": "まだお気に入りがありません。カードの 🤍 を押してみてください！",
       "dockListen": "再生",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",

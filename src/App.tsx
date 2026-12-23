@@ -32,7 +32,8 @@ import {
 import type { AudioKind, ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
 import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
-import { buildDeckPdfBlob, downloadPdfBlob } from './utils/exportPdf';
+import { buildDeckPdfBlob, downloadPdfBlob, MAX_PDF_ITEMS } from './utils/exportPdf';
+import type { PdfBuildMeta } from './utils/exportPdf';
 import {
   configureFlipSound,
   playFlipSound,
@@ -104,18 +105,20 @@ export default function App() {
   progressRef.current = progress;
 
   /* ── 토스트 (PR #24 — 유리 알약 + info/success/warning/error 톤 · PR #25 — 2줄 서브 문구 `sub`) ── */
-  const [toast, setToast] = useState<{ message: string; show: boolean; type: ToastType; sub?: string }>({
+  const [toast, setToast] = useState<{ message: string; show: boolean; type: ToastType; sub?: string; wrap?: boolean }>({
     message: '',
     show: false,
     type: 'info',
     sub: undefined,
+    wrap: false,
   });
   const toastTimerRef = useRef<number | null>(null);
-  /** `showToast(message)` 기존 호출 100% 호환 · 두 번째 인자로 톤 문자열 또는 `{ type, sub }` 옵션을 받는다 */
-  const showToast = useCallback((message: string, opts?: ToastType | { type?: ToastType; sub?: string }) => {
+  /** `showToast(message)` 기존 호출 100% 호환 · 두 번째 인자로 톤 문자열 또는 `{ type, sub, wrap }` 옵션을 받는다 */
+  const showToast = useCallback((message: string, opts?: ToastType | { type?: ToastType; sub?: string; wrap?: boolean }) => {
     const type: ToastType = typeof opts === 'string' ? opts : opts?.type ?? 'info';
     const sub = typeof opts === 'string' ? undefined : opts?.sub;
-    setToast({ message, show: true, type, sub });
+    const wrap = typeof opts === 'string' ? false : Boolean(opts?.wrap);
+    setToast({ message, show: true, type, sub, wrap });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => {
       setToast((prev) => ({ ...prev, show: false }));
@@ -534,9 +537,25 @@ export default function App() {
     }
     showToast(t('pdfGenerating'), 'info');
     try {
-      const blob = await buildDeckPdfBlob({ items, deck: currentDeck, lang, t });
-      downloadPdfBlob(blob, `daily-express-${currentDeck}-${items.length}-${lang}.pdf`);
-      showToast(t('pdfDone'), 'success');
+      /* PR #31 (P0-5) — 안전 상한 MAX_PDF_ITEMS(200)개 초과 시 앞쪽 200개만 PDF 로 만든다. */
+      const metaHolder: { value: PdfBuildMeta | null } = { value: null };
+      const blob = await buildDeckPdfBlob({
+        items,
+        deck: currentDeck,
+        lang,
+        t,
+        onMeta: (m) => {
+          metaHolder.value = m;
+        },
+      });
+      const meta = metaHolder.value;
+      const included = meta ? meta.includedCount : Math.min(items.length, MAX_PDF_ITEMS);
+      downloadPdfBlob(blob, `daily-express-${currentDeck}-${included}-${lang}.pdf`);
+      if (meta && meta.truncated) {
+        showToast(t('pdfCappedToast', { n: meta.originalCount, max: meta.includedCount }), { type: 'warning', wrap: true });
+      } else {
+        showToast(t('pdfDone'), 'success');
+      }
     } catch {
       /* 생성 실패 → 토스트만 멈춘다(라이브와 달리 미처리 예외 없음) */
     }
@@ -792,7 +811,7 @@ export default function App() {
       />
 
       <FontSizeBadge badge={fontSize.badge} />
-      <ShareToast message={toast.message} show={toast.show} type={toast.type} sub={toast.sub} />
+      <ShareToast message={toast.message} show={toast.show} type={toast.type} sub={toast.sub} wrap={toast.wrap} />
     </>
   );
 }

@@ -19,6 +19,8 @@ export interface ShareToastProps {
   type?: ToastType;
   /** 두 번째 줄(서브 문구) — 있으면 2줄 유리 카드(20px 라운드 · 작은 서브톤)로 표시한다. */
   sub?: string;
+  /** PR #31 — 긴 안내 문구를 말줄임 없이 줄바꿈해 전체를 보여준다(둥근 카드 · 최대 calc(100vw - 32px)). */
+  wrap?: boolean;
 }
 
 /** 카드 상단 헤더 밴드 높이(px) — `.face::before { height: 36px }` */
@@ -26,7 +28,7 @@ const CARD_HEADER_BAND = 36;
 /** 카드 헤더 하단과 토스트 상단 사이 간격(px) */
 const HEADER_GAP = 12;
 
-export function ShareToast({ message, show, type = 'info', sub }: ShareToastProps) {
+export function ShareToast({ message, show, type = 'info', sub, wrap }: ShareToastProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -41,11 +43,12 @@ export function ShareToast({ message, show, type = 'info', sub }: ShareToastProp
   }, [show]);
 
   const hasSub = Boolean(sub && sub.trim());
+  const wrapped = Boolean(wrap) && !hasSub;
 
   return (
     <div
       ref={ref}
-      className={`share-toast share-toast-${type}${show ? ' show' : ''}${hasSub ? ' share-toast-two-line' : ''}`}
+      className={`share-toast share-toast-${type}${show ? ' show' : ''}${hasSub ? ' share-toast-two-line' : ''}${wrapped ? ' share-toast-wrap' : ''}`}
       id="shareToast"
       role="status"
       aria-live="polite"
