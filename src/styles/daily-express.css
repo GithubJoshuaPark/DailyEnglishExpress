@@ -262,15 +262,18 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
 
 /* PR #24 — 공유/학습 피드백 토스트: 《세 줄 일기》 .tld-toast 유리 알약 차용 + .pk-toast-* 톤 색 체계
  *  · 라이트 rgba(255,255,255,.90) · 다크 rgba(30,36,47,.92) · backdrop-filter blur(16px) saturate(170%)
- *  · border-radius: 999px · box-shadow 0 12px 30px · translate(-50%, 10px) → 0 등장
- *  · 390×844 실측: 하단 독 top 742(높이 84) · 카드 안 `← 뒤로` 칩 top 713 → safe-area 포함 140px면
- *    토스트 bottom 704로 두 하단 컨트롤 위에 9~38px 여유를 두고 겹치지 않는다.
- *  · z-index 10050(시트·모달·PWA 시트 위, 스플래시 아래) · 기존 #shareToast · .show · role="status" aria-live="polite" 는 그대로 */
+ *  · border-radius: 999px · box-shadow 0 12px 30px · translate(-50%, -8px) → 0 등장(위에서 살짝 내려온다)
+ *  · z-index 10050(시트·모달·PWA 시트 위, 스플래시 아래) · 기존 #shareToast · .show · role="status" aria-live="polite" 는 그대로
+ * PR #25 — 위치를 "카드 헤더 바로 아래 가운데"로 이동(하단 독·뒤로 칩·시트와 겹치지 않는다)
+ *  · 카드 상단 50 + 헤더 밴드 36 + 간격 12 = 98px(390×844) · 가로 중앙 left 50% + translateX(-50%)
+ *  · ShareToast 가 카드 상단을 실측해 inline top 을 덮어쓴다(데스크톱 등 카드 top 이 다를 때도 12px 간격 유지)
+ *  · 2줄 변형(.share-toast-two-line): border-radius 20px · padding 10px 18px · 둘째 줄은 12px 서브톤
+ *  · 뒷면(.flipped)은 본문이 밴드 바로 아래(5px)부터 시작하므로 토스트가 뜬 동안만 뒷면 본문을 내려 겹침 0 유지 */
 .share-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(140px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 10px);
+  top: 98px;
+  transform: translate(-50%, -8px);
   z-index: 10050;
   max-width: calc(100vw - 44px);
   padding: 9px 16px;
@@ -297,6 +300,43 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
 .share-toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* PR #25 — 2줄 유리 카드(카운트다운 서브 문구): 둥글고 단정한 20px 라운드 + 작은 서브톤 */
+.share-toast.share-toast-two-line {
+  border-radius: 20px;
+  padding: 10px 18px;
+  line-height: 1.4;
+}
+.share-toast-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-toast-two-line .share-toast-line {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.share-toast-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  opacity: 0.9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* PR #25 — 뒷면 토스트: 헤더 밴드 바로 아래부터 본문이 시작하므로, 토스트가 떠 있는 동안만
+ * 뒷면 스크롤 영역의 위 여백을 늘려 토스트(2줄 실측 높이 64.6 → bottom 162.6) 아래로 본문을 내린다.
+ * 390×844 실측: backExpr top 63 + padding 80 + margin-top 28 = 171 → 토스트 하단과 8.4px 여유. */
+.face-back .back-scroll {
+  transition: padding-top 0.22s ease;
+}
+html:has(#shareToast.show) .card-flipper.flipped .face-back .back-scroll {
+  padding-top: 80px;
 }
 
 html[data-theme="dark"] .share-toast {
@@ -405,7 +445,8 @@ html[data-theme="dark"] .share-toast-error {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .share-toast {
+  .share-toast,
+  .face-back .back-scroll {
     transition-duration: 0.01ms;
   }
 }
