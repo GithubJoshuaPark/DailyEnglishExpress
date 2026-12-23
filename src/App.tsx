@@ -131,7 +131,9 @@ export default function App() {
    *  PR #24 — 1회 완료(본 것 자동 등록)는 info, 5회 완료(알아요 자동 등록)는 success 유리 알약 토스트.
    *  PR #25 — 1~4회 완료는 2줄 카운트다운 토스트(둘째 줄 `암기까지 -n 번 반복 ~ 화이팅 ~` · n = 5 - count),
    *          5회 완료(알아요 새 자동 등록)는 success 1줄 토스트 + 축하 팡파레·색종이 축포 1회 발화.
-   *          이미 known 인 카드의 재청취(count ≥ 5, becameKnown=false)는 조용히 횟수만 기록한다. ── */
+   *  PR #30 — 6회 이상(count ≥ 6) 정상 완료(이미 known 인 카드 포함)는 info 2줄 유리 토스트
+   *          (`🎧 {count}회 듣기 완료` / `반복은 장기기억의 필수 ~ 화이팅`)만 표시하고 팡파레·색종이 축포는 절대 발화하지 않는다.
+   *          이미 known 인 카드의 5회 재청취(count 5, becameKnown=false)는 기존처럼 조용히 횟수만 기록한다. ── */
   const [mapSeenTick, setMapSeenTick] = useState(0);
   const handlePlayComplete = useCallback(
     (item: ExpressionItem, _kind: AudioKind) => {
@@ -147,7 +149,12 @@ export default function App() {
         celebrateGoalComplete({ sound: soundRef.current });
         return;
       }
-      if (res.count >= 5) return; /* 이미 known — 중복 발화·토스트 없음 */
+      if (res.count >= 6) {
+        /* PR #30 — 6회 이상 반복 완료: info 2줄 유리 토스트만. 팡파레·색종이 축포는 절대 발화하지 않는다. */
+        showToast(t('listenProgressToast', { count: res.count }), { type: 'info', sub: t('listenRepeatBoostLine') });
+        return;
+      }
+      if (res.count >= 5) return; /* 이미 known(5회) — 중복 발화·토스트 없음 */
       const remaining = Math.max(0, 5 - res.count);
       const countdown = t('listenCountdownLine', { n: remaining });
       if (res.becameSeen) {
