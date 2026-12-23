@@ -112,8 +112,8 @@ python3 scripts/sync_after_add.py
 
 - 사전 조건: `pip install edge-tts` + 인터넷(Edge TTS). 네트워크 실패로 특정 MP3가 안 만들어지면 `validate_deck.py`가 누락을 잡는다 → 해당 항목만 `.mp3`를 지우거나 다시 실행.
 - 단계별로 따로 돌려도 된다: `python3 scripts/cosSimilarityCalcAndApply.py` → `python3 generate_audio.py --deck en` → `--deck ja` → `python3 scripts/validate_deck.py` → `python3 build.py`.
-- **빌드 확인(Node 22)**: `npm ci` → `npm run typecheck` → `npm run build` → `dist/` 에 새 `data/expressions.json` 이 복사되고 `assets/expressions-<hash>.json` 해시가 바뀌었는지 확인한다. (MP3 890개 기준이면 추가분만큼 늘어난다.)
-- **Firebase 동기화(선택 · 2026-12-19~)**: 인증(`gcloud auth application-default login` 또는 `--credentials`)과 `pip install google-cloud-storage google-cloud-firestore`가 준비된 기기면 `sync_after_add.py` 5/5가 `scripts/sync_firebase_data.py`(Firestore `expressions`)와 `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵)를 실행한다. 준비되지 않았으면 건너뛰고 안내만 출력한다. 수동 실행: `python3 scripts/sync_firebase_data.py` · `python3 scripts/sync_firebase_media.py` (둘 다 `--dry-run` 지원).
+- **빌드 확인(Node 22)**: `npm ci` → `npm run typecheck` → `npm run build` → `dist/` 에 새 `data/expressions.json` 이 복사되고 `assets/expressions-<hash>.json` 해시가 바뀌었는지 확인한다. (MP3 890개 기준이면 추가분만큼 늘어난다.) → PR #33 이후 `dist/audio/` 는 `flip-book.mp3` 1개만(학습 MP3 는 Firebase Storage 전용이라 `dist/` 파일 수는 늘지 않는다).
+- **Firebase 동기화(필수 · must — PR #33)**: `sync_after_add.py` 5/5가 `scripts/sync_firebase_data.py`(Firestore `expressions`)와 `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵)를 실행한다. **신규 MP3 는 Firebase Storage 업로드가 필수**이며 실패하면 스크립트가 0이 아닌 종료로 멈춘다 — 인증(`gcloud auth application-default login` 또는 `--credentials`)과 `pip install google-cloud-storage google-cloud-firestore`를 먼저 준비한다. 수동 실행: `python3 scripts/sync_firebase_data.py` · `python3 scripts/sync_firebase_media.py` (둘 다 `--dry-run` 지원). **신규 MP3 를 Git 에 커밋하지 않는다** — `.gitignore`(`audio/*.mp3` · `audio/ja/` · `!audio/flip-book.mp3`)가 막고, 0/5·최종 Git 가드가 학습 MP3 추적·스테이징 0건과 `audio/flip-book.mp3` 1개 추적을 확인한다.
 - `keywords` 타입·문법 오류가 나면 `validate_deck.py` 출력의 `[track:id]`를 보고 데이터를 고친 뒤 3/4·4/4만 다시 돌린다.
 - **표현 수·MP3 수 확인**(보고·대시보드용):
   ```bash
@@ -121,7 +121,7 @@ python3 scripts/sync_after_add.py
   import json, glob
   items = json.load(open('data/expressions.json', encoding='utf-8'))['items']
   print('total', len(items), {t: sum(1 for i in items if i['trackId']==t) for t in ('en','ja')})
-  print('mp3', len(glob.glob('audio/*.mp3')), '+', len(glob.glob('audio/ja/*.mp3')), '=', len(glob.glob('audio/**/*.mp3', recursive=True)))
+  print('mp3(local, gitignore)', len(glob.glob('audio/*.mp3')) - 1, '+', len(glob.glob('audio/ja/*.mp3')), '=', len(glob.glob('audio/**/*.mp3', recursive=True)) - 1, '· flip-book 1개 제외')
   PY
   ```
 
@@ -136,7 +136,7 @@ grep -n "CACHE_NAME" public/sw.js      # 기본값 daily-express-sw-dev · 빌�
 ## 6. 로컬 검증 → 배포 → 라이브 검증
 
 1. `npm run build` → `npm run preview -- --host 127.0.0.1 --port 4175` → [`../verify-mobile-390/SKILL.md`](../verify-mobile-390/SKILL.md)의 스크립트 실행(`http://127.0.0.1:4175/DailyEnglishExpress/`). 신규 표현 카드의 앞/뒤·출처·MP3·유사 표현·넘침 0px·로컬 404 0·콘솔 에러 0건·SW `CACHE_NAME` 이 `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 자동 주입 형식인지 확인한다.
-2. 변경 파일을 `dev` 브랜치에 커밋·푸시한다(셸 push 403 시 GitHub 웹 `/upload/dev`·`/delete/dev`): `data/expressions.json`, 신규 `audio/**` MP3, `public/sw.js`, `build.py`/`scripts/*`(바뀐 경우), 문서. GitHub 웹 업로드 시 100파일 제한 → 신규 MP3가 많으면 배치 분할. `dev → main` PR 생성(머지 금지 — 소유자), `CI · Vite + React + TS` success 확인.
+2. 변경 파일을 `dev` 브랜치에 커밋·푸시한다(셸 push 403 시 GitHub 웹 `/upload/dev`·`/delete/dev`): `data/expressions.json`, `public/sw.js`, `build.py`/`scripts/*`(바뀐 경우), 문서. **신규 `audio/**` MP3 는 커밋하지 않는다**(PR #33 — Firebase Storage `daily-express/audio/**` 업로드 필수 · `.gitignore` 대상 · `git ls-files audio` 는 `audio/flip-book.mp3` 1개만). `dev → main` PR 생성(머지 금지 — 소유자), `CI · Vite + React + TS` success 확인.
 3. `raw.githubusercontent.com/GithubJoshuaPark/DailyEnglishExpress/dev/<path>`(PR) / `main/<path>`(머지 후) HTTP 200 + MD5 일치(특히 `index.html`, `data/expressions.json`, `public/sw.js`, 표본 MP3), 라이브 URL HTTP 200 + `sw.js` 첫 줄의 새 `CACHE_NAME` 확인.
 4. 소유자 머지 후 `Deploy to GitHub Pages`(deploy-pages.yml) 성공 → 라이브 URL로 verify 스크립트 재실행(신규 카드 보임·콘솔 에러 0).
 
@@ -166,11 +166,11 @@ grep -n "CACHE_NAME" public/sw.js      # 기본값 daily-express-sw-dev · 빌�
 - [ ] 신규 MP3 파일 수 = 신규 항목 수 × 2 (트랙별 디렉터리 확인), 파일 크기 > 1KB
 - [ ] 표현 수·MP3 수를 실제 파일에서 세어 기록
 - [ ] public/sw.js — 새 정적 자산은 CORE_ASSETS에 반영 (`CACHE_NAME` 은 빌드 시 자동 주입 · 수동 범프 불필요)
-- [ ] Firebase 반영 시: sync_firebase_data.py · sync_firebase_media.py 완료(인증 없으면 건너뜀을 보고)
+- [ ] Firebase 반영 필수(must): sync_firebase_data.py · sync_firebase_media.py 완료(신규 MP3 Storage 업로드 · Git 추적 금지)
 
 [검증·배포]
 - [ ] 로컬 390×844: 신규 카드 앞/뒤·출처·MP3·넘침 0·콘솔 에러 0
-- [ ] dev 커밋·푸시 (100파일 초과 시 배치) + 커밋 해시 기록 → dev → main PR → CI success (머지는 소유자)
+- [ ] dev 커밋·푸시 (신규 MP3 제외 · `git ls-files audio` == `audio/flip-book.mp3` 1개) + 커밋 해시 기록 → dev → main PR → CI success (머지는 소유자)
 - [ ] npm ci → typecheck → build → vite preview 390×844 통과
 - [ ] raw HTTP 200 + MD5 일치 (index.html·src·public/sw.js·expressions.json·표본 MP3)
 - [ ] 라이브 HTTP 200 + Playwright 390×844 + sw.js 새 CACHE_NAME 확인

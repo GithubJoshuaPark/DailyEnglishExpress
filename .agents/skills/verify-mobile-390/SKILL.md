@@ -26,7 +26,7 @@ cd <repo-root>
 # 로컬 Node 22 필요 (예: PATH=/workspace/.cache/node22/bin:$PATH)
 npm ci
 npm run typecheck                # tsc --noEmit 0 errors
-npm run build                    # tsc --noEmit && vite build → dist/ (index.html · sw.js · audio 890 · data · assets)
+npm run build                    # tsc --noEmit && vite build → dist/ (index.html · sw.js · audio/flip-book.mp3 1개 · data · assets)
 python3 scripts/validate_deck.py # 데이터 0건 확인
 python3 build.py                 # 데이터 정본 점검 (파일 미생성)
 npm run preview -- --host 127.0.0.1 --port 4175   # → http://127.0.0.1:4175/DailyEnglishExpress/

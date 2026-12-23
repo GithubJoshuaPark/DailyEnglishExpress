@@ -14,8 +14,8 @@ import { defineConfig, type Plugin } from 'vite';
 //   - public/  (아이콘 · manifest.webmanifest · sw.js · assets/splash/) → Vite 가 dist/ 루트로 복사
 //   - 루트 data/ · assets/(og-thumbnail.png 등) → closeBundle 플러그인이 dist/ 로 복사
 //   - 루트 audio/flip-book.mp3 1개만 dist/audio/ 로 복사한다(책 넘김 효과음 · PR #32).
-//     학습 MP3 935개는 Firebase Storage(daily-express/audio/**) 전용이고 dist/·Git 에 복사하지 않는다
-//     (Git 원본 audio/ 935개는 롤백용으로 그대로 보존한다).
+//     학습 MP3 934개는 Firebase Storage(daily-express/audio/**) 전용이고 dist/·Git 에 복사하지 않는다
+//     (PR #33 에서 Git 추적도 해제 · .gitignore 대상 · Firebase Storage 객체는 그대로).
 //   - Service Worker 캐시 버전은 빌드마다 dist/sw.js 의 CACHE_NAME 을
 //     `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 로 자동 주입한다.
 
@@ -77,7 +77,7 @@ function swCacheVersionPlugin(): Plugin {
 /**
  * 빌드 산출물(dist/)에 런타임 정적 자산(data/ · assets/)을 원본 그대로 복사하고,
  * audio/ 에서는 책 넘김 효과음 flip-book.mp3 1개만 dist/audio/ 로 복사한다.
- * 학습 MP3 935개는 Firebase Storage 전용이므로 dist/ 에 넣지 않는다(원본 audio/ 는 보존).
+ * 학습 MP3 934개는 Firebase Storage 전용이므로 dist/ 에 넣지 않는다(Git 추적 해제 · PR #33).
  */
 function copyRuntimeAssetsPlugin(): Plugin {
   return {
