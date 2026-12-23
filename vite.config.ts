@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -12,13 +12,16 @@ import { defineConfig, type Plugin } from 'vite';
 //
 // 빌드 후 실행에 필요한 정적 자산:
 //   - public/  (아이콘 · manifest.webmanifest · sw.js · assets/splash/) → Vite 가 dist/ 루트로 복사
-//   - 루트 audio/(890 MP3) · data/ · assets/(og-thumbnail.png 등) → closeBundle 플러그인이 dist/ 로 복사
-//     (audio/ 890개 MP3 를 git에 중복 커밋하지 않기 위해 루트 원본을 그대로 쓴다.)
+//   - 루트 data/ · assets/(og-thumbnail.png 등) → closeBundle 플러그인이 dist/ 로 복사
+//   - 루트 audio/flip-book.mp3 1개만 dist/audio/ 로 복사한다(책 넘김 효과음 · PR #32).
+//     학습 MP3 935개는 Firebase Storage(daily-express/audio/**) 전용이고 dist/·Git 에 복사하지 않는다
+//     (Git 원본 audio/ 935개는 롤백용으로 그대로 보존한다).
 //   - Service Worker 캐시 버전은 빌드마다 dist/sw.js 의 CACHE_NAME 을
 //     `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 로 자동 주입한다.
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const RUNTIME_DIRS = ['audio', 'data', 'assets'] as const;
+const RUNTIME_DIRS = ['data', 'assets'] as const;
+const FLIP_BOOK_AUDIO = 'flip-book.mp3';
 const SW_PREFIX = 'daily-express-sw';
 
 function countFiles(dir: string, ext?: string): number {
@@ -71,7 +74,11 @@ function swCacheVersionPlugin(): Plugin {
   };
 }
 
-/** 빌드 산출물(dist/)에 런타임 정적 자산(audio/ · data/ · assets/)을 원본 그대로 복사한다. */
+/**
+ * 빌드 산출물(dist/)에 런타임 정적 자산(data/ · assets/)을 원본 그대로 복사하고,
+ * audio/ 에서는 책 넘김 효과음 flip-book.mp3 1개만 dist/audio/ 로 복사한다.
+ * 학습 MP3 935개는 Firebase Storage 전용이므로 dist/ 에 넣지 않는다(원본 audio/ 는 보존).
+ */
 function copyRuntimeAssetsPlugin(): Plugin {
   return {
     name: 'daily-express-copy-runtime-assets',
@@ -83,11 +90,17 @@ function copyRuntimeAssetsPlugin(): Plugin {
         if (!existsSync(src)) continue;
         cpSync(src, resolve(outDir, dir), { recursive: true });
       }
+      const flipBookSrc = resolve(ROOT, 'audio', FLIP_BOOK_AUDIO);
+      if (!existsSync(flipBookSrc)) {
+        throw new Error(`[copy-runtime-assets] audio/${FLIP_BOOK_AUDIO} 원본을 찾지 못했습니다.`);
+      }
+      mkdirSync(resolve(outDir, 'audio'), { recursive: true });
+      copyFileSync(flipBookSrc, resolve(outDir, 'audio', FLIP_BOOK_AUDIO));
       const mp3Count = countFiles(resolve(outDir, 'audio'), '.mp3');
       console.log(
-        `[copy-runtime-assets] copied ${RUNTIME_DIRS.join('/')} -> dist/ ` +
-          `(dist/audio MP3 ${mp3Count}개 · dist/data ${countFiles(resolve(outDir, 'data'))}개 · ` +
-          `dist/assets ${countFiles(resolve(outDir, 'assets'))}개)`,
+        `[copy-runtime-assets] copied ${RUNTIME_DIRS.join('/')} + audio/${FLIP_BOOK_AUDIO} -> dist/ ` +
+          `(dist/audio MP3 ${mp3Count}개 = ${FLIP_BOOK_AUDIO} 전용 · 학습 MP3는 Firebase Storage) · ` +
+          `dist/data ${countFiles(resolve(outDir, 'data'))}개 · dist/assets ${countFiles(resolve(outDir, 'assets'))}개`,
       );
     },
   };

@@ -9,7 +9,8 @@ name: Deploy to GitHub Pages
 # "Found 0 artifact(s)" 레이스가 발생하므로 build 와 deploy 를 분리한다.
 #
 # dist/ 구성: Vite 번들(index.html + assets/index-<hash>.js|css) + public/(아이콘 · manifest · sw.js · splash)
-#            + closeBundle 플러그인이 복사한 루트 audio/(890 MP3) · data/ · assets/.
+#            + closeBundle 플러그인이 복사한 루트 data/ · assets/ + audio/flip-book.mp3 1개.
+#            (학습 MP3 935개는 Firebase Storage CDN 전용 — dist/ 에 복사하지 않는다 · PR #32)
 
 on:
   push:
