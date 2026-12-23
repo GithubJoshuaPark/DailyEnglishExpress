@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 13,
-  "updatedAt": "2026-12-23T16:29:05+09:00",
+  "version": 14,
+  "updatedAt": "2026-12-23T16:48:00+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -71,6 +71,7 @@
       "listenKnownToast": "🎉 5회 듣기 완료! 알아요에 담았어요",
       "listenProgressToast": "🎧 {count}회 듣기 완료",
       "listenCountdownLine": "암기까지 -{n} 번 반복 ~ 화이팅 ~",
+      "listenRepeatBoostLine": "반복은 장기기억의 필수 ~ 화이팅",
       "shuffledToast": "카드를 무작위로 섞었어요 🔀",
       "browseFilterAll": "전체",
       "browseFilterLiked": "❤️ 좋아요 ({n})",
@@ -309,6 +310,7 @@
       "listenKnownToast": "🎉 5 listens done! Added to Known",
       "listenProgressToast": "🎧 Listen {count} done",
       "listenCountdownLine": "{n} more listens to memorize ~ Keep going ~",
+      "listenRepeatBoostLine": "Repetition builds long-term memory ~ Keep going",
       "shuffledToast": "Cards shuffled 🔀",
       "browseFilterAll": "All",
       "browseFilterLiked": "❤️ Favorites ({n})",
@@ -547,6 +549,7 @@
       "listenKnownToast": "🎉 5回聴けました！覚えたに追加しました",
       "listenProgressToast": "🎧 {count}回聴き終わりました",
       "listenCountdownLine": "暗記まであと{n}回〜ファイト〜",
+      "listenRepeatBoostLine": "繰り返しは長期記憶の鍵 ~ ファイト",
       "shuffledToast": "カードをシャッフルしました 🔀",
       "browseFilterAll": "すべて",
       "browseFilterLiked": "❤️ お気に入り ({n})",
