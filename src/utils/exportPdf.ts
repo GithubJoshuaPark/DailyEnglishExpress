@@ -131,15 +131,36 @@ export function createPdfFromJpegDataUrls(dataUrls: string[], widthPt: number, h
   return new Blob([bytes], { type: 'application/pdf' });
 }
 
+/**
+ * PR #31 (P0-5) — PDF 내보내기 안전 상한.
+ * iOS(Safari) 에서 300페이지대 캔버스 PDF 를 한 번에 만들면 OOM 으로 탭이 죽으므로
+ * 최신순/기존 정렬 앞쪽 200개(표지 1 + 목차 6 + 본문 67 = 최대 74p)만 생성한다.
+ */
+export const MAX_PDF_ITEMS = 200;
+
+/** `buildDeckPdfBlob` 이 실제로 만든 PDF 의 메타 정보 (PR #31) */
+export interface PdfBuildMeta {
+  /** 상한(MAX_PDF_ITEMS)보다 많아 잘렸는지 여부 */
+  truncated: boolean;
+  /** 호출 시 넘어온 원래 항목 수 */
+  originalCount: number;
+  /** 실제로 PDF 에 포함된 항목 수 (최대 MAX_PDF_ITEMS) */
+  includedCount: number;
+  /** 생성된 총 페이지 수 (표지 + 목차 + 본문) */
+  totalPages: number;
+}
+
 export interface BuildDeckPdfOptions {
   items: ExpressionItem[];
   deck: TrackId;
   lang: UiLang;
   t: I18nTFn;
+  /** PR #31 — 생성이 끝난 뒤 실제 포함 수·잘림 여부를 호출부에 알려준다(기존 호출부는 생략 가능). */
+  onMeta?: (meta: PdfBuildMeta) => void;
 }
 
 /** 라이브 `downloadPdf` 클릭 핸들러의 Canvas 생성 부분 — 완성된 PDF Blob 을 돌려준다. */
-export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions): Promise<Blob> {
+export async function buildDeckPdfBlob({ items, deck, t, onMeta }: BuildDeckPdfOptions): Promise<Blob> {
   if (document.fonts && document.fonts.ready) {
     try {
       await document.fonts.ready;
@@ -155,14 +176,21 @@ export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions):
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas-2d-unavailable');
 
+  // PR #31 (P0-5) — 안전 상한: 200개 초과 시 기존 정렬 앞쪽 200개만 생성 (최대 74p).
+  // 표지 제목·통계 박스·본문 머리글도 모두 "실제 포함된 수"로 정직하게 표시한다.
+  const originalCount = items.length;
+  const truncated = originalCount > MAX_PDF_ITEMS;
+  const pdfItems = truncated ? items.slice(0, MAX_PDF_ITEMS) : items;
+  const includedCount = pdfItems.length;
+
   const itemsPerPage = 3;
-  const bodyPages = Math.ceil(items.length / itemsPerPage);
+  const bodyPages = Math.ceil(includedCount / itemsPerPage);
   const tocPerPage = 36; // 2 columns x 18 rows
-  const tocPages = Math.ceil(items.length / tocPerPage);
+  const tocPages = Math.ceil(includedCount / tocPerPage);
   const totalPages = 1 + tocPages + bodyPages;
   const pageImages: string[] = [];
   const deckTitleTpl = deck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
-  const headerTitle = deckTitleTpl.replace('{n}', String(items.length));
+  const headerTitle = deckTitleTpl.replace('{n}', String(includedCount));
   const nowDate = new Date();
   const todayStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
 
@@ -212,7 +240,7 @@ export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions):
 
   // 3 Summary stat boxes
   const stats = [
-    { label: t('pdfCoverCount'), val: `${items.length}` },
+    { label: t('pdfCoverCount'), val: `${includedCount}` },
     { label: t('pdfCoverPages'), val: `${totalPages}p` },
     { label: t('pdfCoverDate'), val: todayStr },
   ];
@@ -263,7 +291,7 @@ export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions):
     ctx.stroke();
 
     const tocStart = tp * tocPerPage;
-    const tocSlice = items.slice(tocStart, tocStart + tocPerPage);
+    const tocSlice = pdfItems.slice(tocStart, tocStart + tocPerPage);
     const rowsPerCol = 18;
 
     tocSlice.forEach((item, idx) => {
@@ -337,7 +365,7 @@ export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions):
     ctx.stroke();
 
     const startIdx = p * itemsPerPage;
-    const pageItems = items.slice(startIdx, startIdx + itemsPerPage);
+    const pageItems = pdfItems.slice(startIdx, startIdx + itemsPerPage);
 
     let y = 195;
     pageItems.forEach((item, i) => {
@@ -426,6 +454,12 @@ export async function buildDeckPdfBlob({ items, deck, t }: BuildDeckPdfOptions):
     pageImages.push(dataUrl);
   }
 
+  const meta: PdfBuildMeta = { truncated, originalCount, includedCount, totalPages };
+  try {
+    onMeta?.(meta);
+  } catch {
+    /* 콜백 오류가 PDF 생성을 막지 않는다 */
+  }
   return createPdfFromJpegDataUrls(pageImages, 1240, 1754);
 }
 
