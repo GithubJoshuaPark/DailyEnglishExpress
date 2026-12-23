@@ -19,6 +19,12 @@ export type { BrowseSheetProps } from './BrowseSheet';
 export { KnowledgeMap3D } from './KnowledgeMap3D';
 export type { KnowledgeMap3DProps } from './KnowledgeMap3D';
 
+export { KnowledgeMapNN } from './KnowledgeMapNN';
+export type { KnowledgeMapNNProps, NNApi } from './KnowledgeMapNN';
+
+export { TabBar } from './TabBar';
+export type { TabBarItem, TabBarProps } from './TabBar';
+
 export { QuizSheet } from './QuizSheet';
 export type { QuizSheetProps } from './QuizSheet';
 

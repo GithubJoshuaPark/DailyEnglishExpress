@@ -8,7 +8,11 @@ import type {
   UiLang,
 } from '../types/express';
 import { readDeckSeenIds } from '../utils/deckHelpers';
+import { drawSphereNodeGlyph, getAppFontFamilyForCanvas, roundRectPath } from '../utils/knowledgeMapDraw';
 import { playTap } from '../utils/sound';
+import { KnowledgeMapNN } from './KnowledgeMapNN';
+import type { NNApi } from './KnowledgeMapNN';
+import { TabBar } from './TabBar';
 import { WheelPicker } from './WheelPicker';
 import type { WheelRow } from './WheelPicker';
 
@@ -26,6 +30,7 @@ import type { WheelRow } from './WheelPicker';
 
 type WcScope = 'all' | 'en' | 'ja';
 type WcStatus = 'all' | 'unseen' | 'unseen:ja' | 'unseen:en' | 'seen' | 'seen:ja' | 'seen:en';
+type KmapView = 'sphere' | 'nn';
 
 interface WcNode {
   key: string;
@@ -122,128 +127,6 @@ function wcFilterPool(
   });
 }
 
-function getAppFontFamilyForCanvas(): string {
-  try {
-    const ff = getComputedStyle(document.body).fontFamily;
-    if (ff && ff.trim()) return ff;
-  } catch {
-    /* 무시 */
-  }
-  return '"Plus Jakarta Sans", "Noto Sans KR", sans-serif';
-}
-
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
-}
-
-/** 노드 글리프 — 라이브 `drawSphereNodeGlyph` 이식 (미학습 🌸/🌹 · 본 것 🍊/🍎). */
-function drawSphereNodeGlyph(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  r: number,
-  trackId: TrackId,
-  isSeen: boolean,
-  alpha: number,
-): void {
-  ctx.save();
-  ctx.globalAlpha = Math.max(0.12, Math.min(1, alpha));
-  ctx.translate(x, y);
-  if (!isSeen) {
-    if (trackId === 'ja') {
-      // 🌸 Sakura: 5 soft pink petals + golden center
-      for (let p = 0; p < 5; p++) {
-        ctx.save();
-        ctx.rotate((p * Math.PI * 2) / 5 - Math.PI / 2);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(-r * 0.55, -r * 0.45, -r * 0.42, -r * 1.05, 0, -r * 0.88);
-        ctx.bezierCurveTo(r * 0.42, -r * 1.05, r * 0.55, -r * 0.45, 0, 0);
-        ctx.fillStyle = p % 2 === 0 ? '#f9a8d4' : '#fbcfe8';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(219, 39, 119, 0.35)';
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
-      ctx.fillStyle = '#fbbf24';
-      ctx.fill();
-    } else {
-      // 🌹 Rose: layered crimson petals + emerald sepal leaves
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.ellipse(-r * 0.48, r * 0.46, r * 0.36, r * 0.16, -0.5, 0, Math.PI * 2);
-      ctx.ellipse(r * 0.48, r * 0.46, r * 0.36, r * 0.16, 0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
-      ctx.fillStyle = '#e11d48';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(-r * 0.12, -r * 0.08, r * 0.54, 0, Math.PI * 2);
-      ctx.fillStyle = '#fb7185';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(r * 0.06, r * 0.04, r * 0.30, 0, Math.PI * 2);
-      ctx.fillStyle = '#be123c';
-      ctx.fill();
-    }
-  } else {
-    if (trackId === 'ja') {
-      // 🍊 Persimmon: warm orange-red rounded fruit + 4-leaf green calyx
-      const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 0.88);
-      grad.addColorStop(0, '#fdba74');
-      grad.addColorStop(0.45, '#f97316');
-      grad.addColorStop(1, '#c2410c');
-      ctx.beginPath();
-      ctx.ellipse(0, r * 0.08, r * 0.84, r * 0.74, 0, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.fillStyle = '#15803d';
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.52);
-      ctx.lineTo(-r * 0.44, -r * 0.72);
-      ctx.lineTo(-r * 0.14, -r * 0.42);
-      ctx.lineTo(0, -r * 0.84);
-      ctx.lineTo(r * 0.14, -r * 0.42);
-      ctx.lineTo(r * 0.44, -r * 0.72);
-      ctx.closePath();
-      ctx.fill();
-    } else {
-      // 🍎 Apple: glossy red apple + stem + green leaf
-      const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.22, r * 0.1, 0, 0, r * 0.88);
-      grad.addColorStop(0, '#fca5a5');
-      grad.addColorStop(0.35, '#ef4444');
-      grad.addColorStop(1, '#b91c1c');
-      ctx.beginPath();
-      ctx.arc(-r * 0.22, r * 0.08, r * 0.62, 0, Math.PI * 2);
-      ctx.arc(r * 0.22, r * 0.08, r * 0.62, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = Math.max(1.2, r * 0.16);
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.42);
-      ctx.lineTo(r * 0.08, -r * 0.86);
-      ctx.stroke();
-      ctx.fillStyle = '#22c55e';
-      ctx.beginPath();
-      ctx.ellipse(r * 0.34, -r * 0.66, r * 0.32, r * 0.16, -0.45, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
 export function KnowledgeMap3D({
   onClose,
   onJump,
@@ -280,15 +163,20 @@ export function KnowledgeMap3D({
   const statusRef = useRef<WcStatus>('all');
   const searchQueryRef = useRef('');
   const drawFrameRef = useRef<() => void>(() => {});
+  /* PR #26 — 탭 전환: 기존 Sphere 는 그대로, NN diagram 은 별도 캔버스(정적·on-demand) */
+  const viewRef = useRef<KmapView>('sphere');
+  const nnApiRef = useRef<NNApi | null>(null);
 
   const [scope, setScope] = useState<WcScope>('all');
   const [status, setStatus] = useState<WcStatus>('all');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [searchValue, setSearchValue] = useState('');
+  const [view, setView] = useState<KmapView>('sphere');
 
   scopeRef.current = scope;
   statusRef.current = status;
   selectedKeyRef.current = selectedKey;
+  viewRef.current = view;
 
   const getSeenSetForTrack = useCallback(
     (trackId: TrackId): Set<string> => {
@@ -628,7 +516,7 @@ export function KnowledgeMap3D({
       }
     });
 
-    rafRef.current = requestAnimationFrame(drawFrameRef.current);
+    rafRef.current = viewRef.current === 'sphere' ? requestAnimationFrame(drawFrameRef.current) : null;
   }, [projectPoint]);
 
   drawFrameRef.current = drawFrame;
@@ -669,6 +557,17 @@ export function KnowledgeMap3D({
       }
     };
   }, []);
+
+  /* ── Sphere ↔ NN diagram 탭 전환: Sphere RAF 는 Sphere 탭이 활성일 때만 돈다 ── */
+  useEffect(() => {
+    if (view === 'sphere') {
+      buildSceneRef.current();
+      if (rafRef.current === null) rafRef.current = requestAnimationFrame(drawFrameRef.current);
+    } else if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, [view]);
 
   /* ── allItems / 본 기록이 바뀌면 장면 재구성 (선택은 해제) ── */
   useEffect(() => {
@@ -816,6 +715,7 @@ export function KnowledgeMap3D({
     targetPitchRef.current = null;
     yawRef.current = 0.35;
     pitchRef.current = -0.18;
+    if (viewRef.current === 'nn') nnApiRef.current?.resetView();
   };
 
   const handleSearchChange = (value: string) => {
@@ -829,7 +729,10 @@ export function KnowledgeMap3D({
     if (!q) return;
     /* 필터링된 풀에서 첫 일치 노드를 정면으로 회전·선택(기존 검색 동작 유지) */
     const best: WcNode | null = nodesRef.current[0] ?? null;
-    if (best) selectNode(best);
+    if (best) {
+      selectNode(best);
+      if (viewRef.current === 'nn') nnApiRef.current?.focusKey(best.key);
+    }
   };
 
   const handleSearchClear = () => {
@@ -841,12 +744,15 @@ export function KnowledgeMap3D({
   };
 
   /* ── 파생 UI ── */
-  /* PR #23 — 헤더 필터 숫자: 현재 범위·범례 필터·검색어를 반영한 실제 장면 노드 수 */
-  const filteredCount = useMemo(() => {
-    const enSeen = getSeenSetForTrack('en');
-    const jaSeen = getSeenSetForTrack('ja');
-    return wcFilterPool(allItems, scope, status, searchValue, enSeen, jaSeen).length;
-  }, [allItems, scope, status, searchValue, getSeenSetForTrack]);
+  const enSeenSet = useMemo(() => getSeenSetForTrack('en'), [getSeenSetForTrack]);
+  const jaSeenSet = useMemo(() => getSeenSetForTrack('ja'), [getSeenSetForTrack]);
+  /* PR #23 — 헤더 필터 숫자 · PR #26 — NN diagram 노드 풀도 같은 단일 필터를 공유한다.
+     범위·범례 필터·검색어는 탭을 바꿔도 이 컴포넌트 상태에 그대로 남는다. */
+  const mapPool = useMemo(
+    () => wcFilterPool(allItems, scope, status, searchValue, enSeenSet, jaSeenSet),
+    [allItems, scope, status, searchValue, enSeenSet, jaSeenSet],
+  );
+  const filteredCount = mapPool.length;
 
   const stInfo = parseWcStatus(status);
   let unseenLabel = t('wcLegendUnseen');
@@ -873,7 +779,34 @@ export function KnowledgeMap3D({
   const scopeLabel =
     scope === 'en' ? t('wcScopeAriaEn') : scope === 'ja' ? t('wcScopeAriaJa') : t('wcScopeAriaAll');
 
-  const selectedNode = selectedKey ? nodesRef.current.find((n) => n.key === selectedKey) || null : null;
+  /* Sphere(nodesRef) · NN diagram 공통 선택 노드 — 필터 풀에 있으면 그대로, 없으면 allItems 에서 복원 */
+  const selectedNode: WcNode | null = (() => {
+    if (!selectedKey) return null;
+    const fromSphere = nodesRef.current.find((n) => n.key === selectedKey);
+    if (fromSphere) return fromSphere;
+    const [tidRaw, idRaw] = selectedKey.split(':');
+    const tid: TrackId = tidRaw === 'ja' ? 'ja' : 'en';
+    const item = allItems.find(
+      (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tid && String(it.id) === String(idRaw),
+    );
+    if (!item) return null;
+    const seen = tid === 'ja' ? jaSeenSet.has(String(item.id)) : enSeenSet.has(String(item.id));
+    return {
+      key: selectedKey,
+      trackId: tid,
+      item,
+      seen,
+      label: item.e || '',
+      sx: 0,
+      sy: 0,
+      sz: 0,
+      px: 0,
+      py: 0,
+      pz: 0,
+      scale: 1,
+      hitR: 22,
+    };
+  })();
 
   const popRows: WheelRow<{ sim: CosSimilarityEdge; target: ExpressionItem }>[] = [];
   if (selectedNode && Array.isArray(selectedNode.item.cosSimilarity)) {
@@ -908,8 +841,36 @@ export function KnowledgeMap3D({
       buildScene(nextScope, nextStatus, target);
       existing = nodesRef.current.find((n) => n.key === sim.key);
     }
-    if (existing) selectNode(existing);
+    if (existing) {
+      selectNode(existing);
+      if (viewRef.current === 'nn') nnApiRef.current?.focusKey(sim.key);
+    }
   };
+
+  /* ── NN diagram 선택 (같은 팝오버·같은 selectedKey 상태를 공유) ── */
+  const handleNnSelectKey = useCallback((key: string) => {
+    selectedKeyRef.current = key;
+    setSelectedKey(key);
+    playTap();
+  }, []);
+
+  const handleNnClearSelection = useCallback(() => {
+    selectedKeyRef.current = null;
+    setSelectedKey(null);
+  }, []);
+
+  /* 탭 라벨 — i18n 키가 아직 RTDB 에 없을 때(임시 브랜치 미배포) 원문 라벨로 안전 폴백 */
+  const rawSphereTab = t('kmapTabSphere');
+  const sphereTabLabel = rawSphereTab && rawSphereTab !== 'kmapTabSphere' ? rawSphereTab : 'Sphere';
+  const rawNnTab = t('kmapTabNn');
+  const nnTabLabel = rawNnTab && rawNnTab !== 'kmapTabNn' ? rawNnTab : 'NN diagram';
+  const kmapTabs = useMemo(
+    () => [
+      { id: 'sphere', label: sphereTabLabel, controls: 'wcStage' },
+      { id: 'nn', label: nnTabLabel, controls: 'wcStage' },
+    ],
+    [sphereTabLabel, nnTabLabel],
+  );
 
   const popFlag = selectedNode?.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
   const popStatusBadge = selectedNode
@@ -1014,8 +975,36 @@ export function KnowledgeMap3D({
           </button>
         </div>
       </div>
-      <div className="wc-stage" id="wcStage" ref={stageRef}>
-        <canvas id="wordCloudCanvas" ref={canvasRef} />
+      <div className="wc-tabbar-row">
+        <TabBar
+          items={kmapTabs}
+          value={view}
+          onChange={(id) => setView(id === 'nn' ? 'nn' : 'sphere')}
+          ariaLabel={t('wcTitle')}
+          idPrefix="wcView"
+          className="wc-tabbar"
+          data-testid="kmap-tabbar"
+        />
+      </div>
+      <div className="wc-stage" id="wcStage" ref={stageRef} role="tabpanel" aria-labelledby={`wcView-tab-${view}`}>
+        <canvas
+          id="wordCloudCanvas"
+          ref={canvasRef}
+          style={view === 'sphere' ? undefined : { display: 'none' }}
+        />
+        {view === 'nn' ? (
+          <KnowledgeMapNN
+            pool={mapPool}
+            enSeen={enSeenSet}
+            jaSeen={jaSeenSet}
+            status={status}
+            selectedKey={selectedKey}
+            onSelectKey={handleNnSelectKey}
+            onClearSelection={handleNnClearSelection}
+            apiRef={nnApiRef}
+            t={t}
+          />
+        ) : null}
         <div className="wc-zoom-pad">
           <button
             type="button"
@@ -1023,7 +1012,8 @@ export function KnowledgeMap3D({
             id="wcZoomInBtn"
             aria-label={t('wcZoomInAria')}
             onClick={() => {
-              targetZoomRef.current = Math.min(2.4, targetZoomRef.current + 0.25);
+              if (viewRef.current === 'nn') nnApiRef.current?.zoomBy(1);
+              else targetZoomRef.current = Math.min(2.4, targetZoomRef.current + 0.25);
             }}
           >
             +
@@ -1034,7 +1024,8 @@ export function KnowledgeMap3D({
             id="wcZoomOutBtn"
             aria-label={t('wcZoomOutAria')}
             onClick={() => {
-              targetZoomRef.current = Math.max(0.75, targetZoomRef.current - 0.25);
+              if (viewRef.current === 'nn') nnApiRef.current?.zoomBy(-1);
+              else targetZoomRef.current = Math.max(0.75, targetZoomRef.current - 0.25);
             }}
           >
             −
