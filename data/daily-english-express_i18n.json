@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 12,
-  "updatedAt": "2026-12-23T15:33:29+09:00",
+  "version": 13,
+  "updatedAt": "2026-12-23T16:29:05+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -74,6 +74,7 @@
       "shuffledToast": "카드를 무작위로 섞었어요 🔀",
       "browseFilterAll": "전체",
       "browseFilterLiked": "❤️ 좋아요 ({n})",
+      "browseLoadMore": "더 보기 (+{n})",
       "noLikedResults": "아직 좋아요한 표현이 없어요. 카드의 🤍 버튼을 눌러 보세요!",
       "dockListen": "듣기",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",
@@ -311,6 +312,7 @@
       "shuffledToast": "Cards shuffled 🔀",
       "browseFilterAll": "All",
       "browseFilterLiked": "❤️ Favorites ({n})",
+      "browseLoadMore": "Show more (+{n})",
       "noLikedResults": "No favorites yet. Tap 🤍 on any card to save it!",
       "dockListen": "Listen",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",
@@ -548,6 +550,7 @@
       "shuffledToast": "カードをシャッフルしました 🔀",
       "browseFilterAll": "すべて",
       "browseFilterLiked": "❤️ お気に入り ({n})",
+      "browseLoadMore": "もっと見る (+{n})",
       "noLikedResults": "まだお気に入りがありません。カードの 🤍 を押してみてください！",
       "dockListen": "再生",
       "pdfCoverBadge": "DAILY EXPRESS · MULTILINGUAL EDITION",
