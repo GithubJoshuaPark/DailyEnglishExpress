@@ -268,7 +268,7 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
  *  · 카드 상단 50 + 헤더 밴드 36 + 간격 12 = 98px(390×844) · 가로 중앙 left 50% + translateX(-50%)
  *  · ShareToast 가 카드 상단을 실측해 inline top 을 덮어쓴다(데스크톱 등 카드 top 이 다를 때도 12px 간격 유지)
  *  · 2줄 변형(.share-toast-two-line): border-radius 20px · padding 10px 18px · 둘째 줄은 12px 서브톤
- *  · 뒷면(.flipped)은 본문이 밴드 바로 아래(5px)부터 시작하므로 토스트가 뜬 동안만 뒷면 본문을 내려 겹침 0 유지 */
+ *  · PR #28 — 앞·뒷면 모두 본문 밀림 없는 완전 플로팅 오버레이(position: fixed · z-index 10050 · pointer-events: none · 본문 padding 보정 없음) */
 .share-toast {
   position: fixed;
   left: 50%;
@@ -329,15 +329,8 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   text-overflow: ellipsis;
 }
 
-/* PR #25 — 뒷면 토스트: 헤더 밴드 바로 아래부터 본문이 시작하므로, 토스트가 떠 있는 동안만
- * 뒷면 스크롤 영역의 위 여백을 늘려 토스트(2줄 실측 높이 64.6 → bottom 162.6) 아래로 본문을 내린다.
- * 390×844 실측: backExpr top 63 + padding 80 + margin-top 28 = 171 → 토스트 하단과 8.4px 여유. */
-.face-back .back-scroll {
-  transition: padding-top 0.22s ease;
-}
-html:has(#shareToast.show) .card-flipper.flipped .face-back .back-scroll {
-  padding-top: 80px;
-}
+/* PR #28 — 토스트 완전 플로팅: PR #25 의 뒷면 본문 padding-top 80px 밀림 보정을 제거했다.
+ * 토스트가 떠도 앞·뒷면 본문은 그대로 두어 레이아웃 시프트 0px 를 유지한다. */
 
 html[data-theme="dark"] .share-toast {
   background: rgba(30, 36, 47, 0.92);
@@ -445,8 +438,7 @@ html[data-theme="dark"] .share-toast-error {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .share-toast,
-  .face-back .back-scroll {
+  .share-toast {
     transition-duration: 0.01ms;
   }
 }
