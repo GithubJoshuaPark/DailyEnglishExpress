@@ -11,6 +11,7 @@ import { PwaSplash } from './components/PwaSplash';
 import { QuizSheet } from './components/QuizSheet';
 import { ReviewSheet } from './components/ReviewSheet';
 import { ShareToast } from './components/ShareToast';
+import type { ToastType } from './components/ShareToast';
 import { TrackBar } from './components/TrackBar';
 import { STORAGE_KEYS } from './config/decks';
 import {
@@ -99,16 +100,49 @@ export default function App() {
   /* ── 최신 progress ref (듣기 완료 콜백·플립 seen 등에서 최신 상태를 읽는다) ── */
   const progressRef = useRef(progress);
   progressRef.current = progress;
-  /* ── PR #23 — 듣기 정상 완료 시 학습 상태 반영 (지식맵에서 다른 트랙을 들어도 그 트랙 저장소에 기록) ── */
-  const [mapSeenTick, setMapSeenTick] = useState(0);
-  const handlePlayComplete = useCallback((item: ExpressionItem, _kind: AudioKind) => {
-    const tid: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
-    const res = progressRef.current.recordListenComplete(String(item.id), tid);
-    /* 본 것/알아요 변화(특히 지식맵에서 다른 트랙을 들은 경우)를 지식맵 노드·필터 숫자에 바로 반영 */
-    if (res.becameSeen || res.becameKnown) {
-      setMapSeenTick((v) => v + 1);
-    }
+
+  /* ── 토스트 (PR #24 — 유리 알약 + info/success/warning/error 톤) ── */
+  const [toast, setToast] = useState<{ message: string; show: boolean; type: ToastType }>({
+    message: '',
+    show: false,
+    type: 'info',
+  });
+  const toastTimerRef = useRef<number | null>(null);
+  /** `showToast(message)` 기존 호출 100% 호환 · 두 번째 인자로 톤 문자열 또는 `{ type }` 옵션을 받는다 */
+  const showToast = useCallback((message: string, opts?: ToastType | { type?: ToastType }) => {
+    const type: ToastType = typeof opts === 'string' ? opts : opts?.type ?? 'info';
+    setToast({ message, show: true, type });
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => ({ ...prev, show: false }));
+    }, 2600);
   }, []);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  /* ── PR #23 — 듣기 정상 완료 시 학습 상태 반영 (지식맵에서 다른 트랙을 들어도 그 트랙 저장소에 기록) ──
+   *  PR #24 — 1회 완료(본 것 자동 등록)는 info, 5회 완료(알아요 자동 등록)는 success 유리 알약 토스트.
+   *  2~4회 완료는 카드 배지만 유지하고 토스트를 띄우지 않는다. ── */
+  const [mapSeenTick, setMapSeenTick] = useState(0);
+  const handlePlayComplete = useCallback(
+    (item: ExpressionItem, _kind: AudioKind) => {
+      const tid: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
+      const res = progressRef.current.recordListenComplete(String(item.id), tid);
+      /* 본 것/알아요 변화(특히 지식맵에서 다른 트랙을 들은 경우)를 지식맵 노드·필터 숫자에 바로 반영 */
+      if (res.becameSeen || res.becameKnown) {
+        setMapSeenTick((v) => v + 1);
+      }
+      if (res.becameKnown) {
+        showToast(t('listenKnownToast'), 'success');
+      } else if (res.becameSeen) {
+        showToast(t('listenSeenToast'), 'info');
+      }
+    },
+    [showToast, t],
+  );
   const audio = useAudioPlayer({ onPlayComplete: handlePlayComplete });
   const { stop: stopAudio, play: playAudio } = audio;
 
@@ -122,7 +156,6 @@ export default function App() {
   const [mapOpen, setMapOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(readSoundEnabled);
-  const [toast, setToast] = useState<{ message: string; show: boolean }>({ message: '', show: false });
 
   /* ── Step 4 공통 모듈: 글씨체 · 글자 크기 · 유리 버튼(PrjBtnStyle) ── */
   const fontSelect = useFontSelect();
@@ -131,21 +164,6 @@ export default function App() {
   /* ── PR #11 — 📲 앱 설치(홈 화면 추가) 안내 시트 + beforeinstallprompt 캡처 ── */
   const { isPwaInstallOpen, openPwaInstall, closePwaInstall, canNativeInstall, promptNativeInstall } =
     usePwaInstall();
-
-  /* ── 토스트 ── */
-  const toastTimerRef = useRef<number | null>(null);
-  const showToast = useCallback((message: string) => {
-    setToast({ message, show: true });
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast((prev) => ({ ...prev, show: false }));
-    }, 2600);
-  }, []);
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
 
   /* ── 최신 값 ref (라이브 전역 변수와 동일한 역할) ── */
   const deckRef = useRef(deck);
@@ -489,14 +507,14 @@ export default function App() {
     const items = itemsRef.current;
     const currentDeck = deckRef.current;
     if (!items.length) {
-      showToast(t('pdfEmpty'));
+      showToast(t('pdfEmpty'), 'warning');
       return;
     }
-    showToast(t('pdfGenerating'));
+    showToast(t('pdfGenerating'), 'info');
     try {
       const blob = await buildDeckPdfBlob({ items, deck: currentDeck, lang, t });
       downloadPdfBlob(blob, `daily-express-${currentDeck}-${items.length}-${lang}.pdf`);
-      showToast(t('pdfDone'));
+      showToast(t('pdfDone'), 'success');
     } catch {
       /* 생성 실패 → 토스트만 멈춘다(라이브와 달리 미처리 예외 없음) */
     }
@@ -505,7 +523,7 @@ export default function App() {
   const handleShare = useCallback(async () => {
     setMoreOpen(false);
     const copied = await copyTextSafe(t('shareInvite'));
-    showToast(t(copied ? 'shareCopied' : 'shareFailed'));
+    showToast(t(copied ? 'shareCopied' : 'shareFailed'), copied ? 'success' : 'error');
   }, [showToast, t]);
 
   const handleToggleSound = useCallback(() => {
@@ -731,14 +749,14 @@ export default function App() {
         canNativeInstall={canNativeInstall}
         onNativeInstall={async () => {
           const outcome = await promptNativeInstall();
-          if (outcome === 'accepted') showToast(t('pwaNativeInstallAccepted'));
+          if (outcome === 'accepted') showToast(t('pwaNativeInstallAccepted'), 'success');
           return outcome;
         }}
-        onToast={(text) => showToast(text)}
+        onToast={(text, type) => showToast(text, type ?? 'info')}
       />
 
       <FontSizeBadge badge={fontSize.badge} />
-      <ShareToast message={toast.message} show={toast.show} />
+      <ShareToast message={toast.message} show={toast.show} type={toast.type} />
     </>
   );
 }
