@@ -205,6 +205,20 @@ export function BrowseSheet({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <button
+            type="button"
+            className="wc-search-clear browse-search-clear"
+            id="sheetBrowseClear"
+            aria-label={t('wcSearchClearAria')}
+            style={{ display: query.length > 0 ? 'inline-flex' : 'none' }}
+            onClick={() => {
+              setQuery('');
+              setDebouncedQuery('');
+              inputRef.current?.focus();
+            }}
+          >
+            ✕
+          </button>
         </div>
         <div className="browse-filter-row" id="sheetBrowseFilterRow">
           <button
