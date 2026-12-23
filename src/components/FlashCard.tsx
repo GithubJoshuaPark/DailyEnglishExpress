@@ -17,6 +17,7 @@ import type {
 import { copyTextSafe } from '../utils/clipboard';
 import { ListenSpeedButton } from './ListenSpeedButton';
 import type { ListenSpeedAnchor } from './ListenSpeedButton';
+import type { ToastType } from './ShareToast';
 import { WheelPicker } from './WheelPicker';
 import type { WheelRow } from './WheelPicker';
 
@@ -46,7 +47,7 @@ export interface FlashCardProps {
   onShuffle: () => void;
   onBackHistory: () => void;
   onJump: (trackId: TrackId, itemId: string) => void;
-  onToast: (msg: string) => void;
+  onToast: (msg: string, type?: ToastType) => void;
   progress: UseProgressResult;
   audio: UseAudioPlayerResult;
   keyboardActive: boolean;
@@ -337,14 +338,14 @@ export function FlashCard({
     e.stopPropagation();
     if (!item) return;
     const willLike = progress.toggleLike(itemId);
-    onToast(t(willLike ? 'likeAdded' : 'likeRemoved'));
+    onToast(t(willLike ? 'likeAdded' : 'likeRemoved'), willLike ? 'success' : 'info');
   };
 
   const handleKnow = (e: ReactMouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (!item) return;
     const willKnow = progress.toggleKnown(itemId);
-    onToast(t(willKnow ? 'knownAdded' : 'knownRemoved'));
+    onToast(t(willKnow ? 'knownAdded' : 'knownRemoved'), willKnow ? 'success' : 'info');
   };
 
   const handleShuffle = (e: ReactMouseEvent<HTMLButtonElement>) => {
@@ -369,9 +370,9 @@ export function FlashCard({
       setCopiedDock(true);
       if (dockCopyTimer.current) window.clearTimeout(dockCopyTimer.current);
       dockCopyTimer.current = window.setTimeout(() => setCopiedDock(false), 1400);
-      onToast(t(!flipped ? 'exprCopied' : 'exampleCopied'));
+      onToast(t(!flipped ? 'exprCopied' : 'exampleCopied'), 'success');
     } else {
-      onToast(t('shareFailed'));
+      onToast(t('shareFailed'), 'error');
     }
   };
 
@@ -384,9 +385,9 @@ export function FlashCard({
       setCopiedEx(true);
       if (exCopyTimer.current) window.clearTimeout(exCopyTimer.current);
       exCopyTimer.current = window.setTimeout(() => setCopiedEx(false), 1400);
-      onToast(t('exampleCopied'));
+      onToast(t('exampleCopied'), 'success');
     } else {
-      onToast(t('shareFailed'));
+      onToast(t('shareFailed'), 'error');
     }
   };
 

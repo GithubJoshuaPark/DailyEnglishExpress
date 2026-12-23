@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import appIconUrl from '../../icon-192.png';
 import { FlipSoundRow } from './FlipSoundRow';
+import type { ToastType } from './ShareToast';
 import { LANG_META } from '../hooks/useLangCycle';
 import type {
   CardOrderMode,
@@ -50,7 +51,7 @@ export interface MoreSheetProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   /** 토스트 표시 — 카드 넘김 소리 순환 피드백(PR #15) */
-  onToast: (message: string) => void;
+  onToast: (message: string, type?: ToastType) => void;
   onOpenQuiz: () => void;
   onOpenKnowledgeMap: () => void;
   onOpenReview: () => void;

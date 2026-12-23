@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import type { I18nVars, UiLang } from '../types/express';
+import type { ToastType } from './ShareToast';
 import {
   formatReviewYearMonth,
   getMonthMetrics,
@@ -33,7 +34,7 @@ export interface ReviewSheetProps {
   onClose: () => void;
   lang: UiLang;
   t: (key: string, vars?: I18nVars) => string;
-  onToast: (message: string) => void;
+  onToast: (message: string, type?: ToastType) => void;
 }
 
 export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProps) {
@@ -143,9 +144,9 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
       const freshData = getReviewYearOverview(freshLog, freshYear);
       const image = await generateReviewCardImage(freshYear, freshData, lang, t, reviewMonth);
       setCard(image);
-      onToast(t('reviewCardReady'));
+      onToast(t('reviewCardReady'), 'success');
     } catch {
-      onToast(t('reviewShareFallback'));
+      onToast(t('reviewShareFallback'), 'info');
     }
     setGenerating(false);
   };
@@ -153,7 +154,7 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
   const handleSaveCard = () => {
     if (!card) return;
     downloadReviewCardPng(card.dataUrl, reviewYear);
-    onToast(t('reviewCardSaved'));
+    onToast(t('reviewCardSaved'), 'success');
   };
 
   const handleShareCard = async () => {
@@ -180,7 +181,7 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
       if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return;
     }
     downloadReviewCardPng(card.dataUrl, shareYear);
-    onToast(t('reviewShareFallback'));
+    onToast(t('reviewShareFallback'), 'info');
   };
 
   return (
