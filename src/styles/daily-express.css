@@ -3518,3 +3518,80 @@ html[data-theme="dark"] .pwa-splash-title {
   0%, 100% { transform: scale(1); opacity: 0.95; }
   50% { transform: scale(1.04); opacity: 1; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * PR #27 · P0-3 — 카탈로그 첫 로딩 · 로드 실패 재시도 카드 (CatalogStateCard)
+ *   FlashCard 와 같은 유리 카드 톤(라이트 #fff / 다크 #171c24 · 28px 라운드 · --line · --shadow)
+ * ───────────────────────────────────────────────────────────────────────── */
+.catalog-state-card {
+  width: 100%;
+  align-self: stretch;
+  min-height: 410px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 24px;
+  text-align: center;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-sizing: border-box;
+}
+html[data-theme="dark"] .catalog-state-card {
+  background: #171c24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .catalog-state-card {
+    background: #171c24;
+  }
+}
+.catalog-state-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  animation: catalogStateSpin 0.8s linear infinite;
+}
+@keyframes catalogStateSpin {
+  to { transform: rotate(360deg); }
+}
+.catalog-state-icon {
+  font-size: 34px;
+  line-height: 1;
+}
+.catalog-state-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.catalog-state-desc {
+  margin: 0;
+  max-width: 260px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.catalog-retry-btn.btn-primary {
+  width: auto;
+  min-width: 148px;
+  flex: 0 0 auto;
+  height: 46px;
+  margin-top: 6px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-state-spinner { animation: none; }
+}

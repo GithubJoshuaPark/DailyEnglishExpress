@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowseSheet } from './components/BrowseSheet';
+import { CatalogStateCard } from './components/CatalogStateCard';
 import { FlashCard } from './components/FlashCard';
 import { FontSelectModal } from './components/FontSelectModal';
 import { FontSizeBadge, FontSizeToggle } from './components/FontSizeToggle';
@@ -95,7 +96,7 @@ export default function App() {
   const { orderMode, cycleOrderMode } = useCardOrder();
   const { t } = useRtdbI18n(lang);
   const deckData = useDeckData();
-  const { deck, meta, deckItems, allItems, counts, setDeck } = deckData;
+  const { deck, meta, deckItems, allItems, counts, setDeck, loading, error, refresh } = deckData;
   const progress = useProgress(deck, deckItems);
   const { stats } = progress;
   /* ── 최신 progress ref (듣기 완료 콜백·플립 seen 등에서 최신 상태를 읽는다) ── */
@@ -610,6 +611,10 @@ export default function App() {
   const keyboardActive =
     !moreOpen && !browseOpen && !quizOpen && !mapOpen && !reviewOpen && !fontSelect.open && !isPwaInstallOpen;
 
+  /* ── PR #27 — 첫 로드(항목 0) 상태: 가벼운 로딩 카드 / 실패 시 재시도 카드로 분기 (빈 FlashCard '준비 중' 방지) ── */
+  const catalogStateMode: 'loading' | 'error' | null =
+    allItems.length > 0 ? null : error && !loading ? 'error' : loading ? 'loading' : null;
+
   return (
     <>
       <PwaSplash />
@@ -674,37 +679,47 @@ export default function App() {
             />
           }
         />
-        <FlashCard
-          lang={lang}
-          t={t}
-          deck={deck}
-          meta={meta}
-          items={deckItems}
-          allItems={allItems}
-          pos={safePos}
-          item={currentItem}
-          flipped={flipped}
-          historyLen={history.length}
-          onFlip={handleFlip}
-          onNavigate={navigate}
-          onShuffle={handleShuffle}
-          onBackHistory={handleBackHistory}
-          onJump={handleJump}
-          onToast={showToast}
-          progress={progress}
-          audio={audio}
-          keyboardActive={keyboardActive}
-          trackToggle={
-            <TrackBar
-              variant="compact"
-              deck={deck}
-              lang={lang}
-              counts={counts}
-              seenCount={stats.seen}
-              onSwitchDeck={handleSwitchDeck}
-            />
-          }
-        />
+        {catalogStateMode ? (
+          <CatalogStateCard
+            mode={catalogStateMode}
+            t={t}
+            onRetry={() => {
+              void refresh();
+            }}
+          />
+        ) : (
+          <FlashCard
+            lang={lang}
+            t={t}
+            deck={deck}
+            meta={meta}
+            items={deckItems}
+            allItems={allItems}
+            pos={safePos}
+            item={currentItem}
+            flipped={flipped}
+            historyLen={history.length}
+            onFlip={handleFlip}
+            onNavigate={navigate}
+            onShuffle={handleShuffle}
+            onBackHistory={handleBackHistory}
+            onJump={handleJump}
+            onToast={showToast}
+            progress={progress}
+            audio={audio}
+            keyboardActive={keyboardActive}
+            trackToggle={
+              <TrackBar
+                variant="compact"
+                deck={deck}
+                lang={lang}
+                counts={counts}
+                seenCount={stats.seen}
+                onSwitchDeck={handleSwitchDeck}
+              />
+            }
+          />
+        )}
       </div>
 
       <BrowseSheet

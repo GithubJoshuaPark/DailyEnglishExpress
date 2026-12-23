@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 11,
-  "updatedAt": "2026-12-23T14:42:00+09:00",
+  "version": 12,
+  "updatedAt": "2026-12-23T15:33:29+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -240,7 +240,11 @@
       "fontNameSystem": "기본 정자체",
       "fontDescSystem": "깔끔한 산세리프 고딕",
       "menuSoundOn": "♪ 종이 소리 켜짐",
-      "menuSoundOff": "♪ 종이 소리 꺼짐"
+      "menuSoundOff": "♪ 종이 소리 꺼짐",
+      "catalogLoadingTitle": "표현을 불러오는 중…",
+      "catalogErrorTitle": "표현을 불러오지 못했어요",
+      "catalogErrorDesc": "인터넷 연결을 확인한 뒤 다시 시도해 주세요.",
+      "catalogRetry": "다시 시도"
     },
     "en": {
       "shareTitle": "Share",
@@ -473,7 +477,11 @@
       "fontNameSystem": "Default Sans",
       "fontDescSystem": "Clean sans-serif gothic",
       "menuSoundOn": "♪ Page sound on",
-      "menuSoundOff": "♪ Page sound off"
+      "menuSoundOff": "♪ Page sound off",
+      "catalogLoadingTitle": "Loading expressions…",
+      "catalogErrorTitle": "Couldn't load expressions",
+      "catalogErrorDesc": "Check your connection and try again.",
+      "catalogRetry": "Retry"
     },
     "ja": {
       "shareTitle": "共有",
@@ -706,7 +714,11 @@
       "fontNameSystem": "標準ゴシック",
       "fontDescSystem": "すっきりしたサンセリフ",
       "menuSoundOn": "♪ ページ音 オン",
-      "menuSoundOff": "♪ ページ音 オフ"
+      "menuSoundOff": "♪ ページ音 オフ",
+      "catalogLoadingTitle": "表現を読み込んでいます…",
+      "catalogErrorTitle": "表現を読み込めませんでした",
+      "catalogErrorDesc": "接続を確認してもう一度お試しください。",
+      "catalogRetry": "再試行"
     }
   }
 }
