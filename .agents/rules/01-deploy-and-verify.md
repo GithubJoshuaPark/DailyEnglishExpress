@@ -27,7 +27,7 @@
 - [ ] **모션/터치**: 더블 탭 확대 방지, `prefers-reduced-motion` 장식 모션 축소, iOS `AudioContext.resume()` 재시도.
 - [ ] **다국어/CJK**: UI 언어(`한/En/日`)와 학습 덱(`trackId`) 분리, 일본어 `r`·CJK 타이포·`Noto Sans JP` 유지.
 - [ ] **명사형 토큰화·덱 규격**: 새 데이터는 `python3 scripts/validate_deck.py` 0건(필수 필드·출처·키워드 35자·MP3 누락 없음).
-- [ ] **Firebase 캐시 정합성(2026-12-19~)**: `src/hooks/useAudioPlayer.ts`(IndexedDB `de_audio_cache_v1` → Storage → GitHub `./audio` 폴백)과 `src/hooks/useDeckData.ts`(Firestore `expressions` → 정적 `data/expressions.json` → 번들 사본)가 동작하고, `public/sw.js`가 외부 Firebase 요청을 가로채지 않는지 확인한다. Firestore/Storage에 반영할 변경이면 `python3 scripts/sync_firebase_data.py`·`sync_firebase_media.py`를 실행한다(인증 필요, 비밀키는 저장소에 넣지 않는다).
+- [ ] **Firebase 캐시 정합성(2026-12-19~)**: `src/hooks/useAudioPlayer.ts`(IndexedDB `de_audio_cache_v1` → Storage → GitHub `./audio` 폴백)과 `src/hooks/useDeckData.ts`(Firestore `expressions` → 정적 `data/expressions.json` → 번들 사본)가 동작하고, `public/sw.js`가 외부 Firebase 요청을 가로채지 않는지 확인한다. Firestore/Storage에 반영할 변경이면 `python3 scripts/sync_firebase_data.py`·`sync_firebase_media.py`를 실행한다(신규 MP3는 Storage 업로드 필수 · Git 추적 금지 — PR #33. 인증 필요, 비밀키는 저장소에 넣지 않는다).
 - [ ] **UI i18n 후속 절차(2026-12-19~)**: UI 문구를 바꿨다면 `data/daily-english-express_i18n.json` 갱신(ko/en/ja 3언어) → `python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify` → `python3 scripts/validate_i18n.py --project daily-english-express` PASS · `python3 build.py`(데이터 점검)를 확인한다. Vite 빌드가 JSON 을 번들 import 하므로 내장 `I18N_BUILTIN` 재생성 단계는 없다. 자세한 규칙은 `00-design-ui.md` §10·`AGENTS.md` §3.5.
 - [ ] **Firebase 보안 규칙(콘솔에서 직접 게시)**: Storage `daily-express/{allPaths=**} allow read: if true; write: if false` · Firestore `expressions/{doc} allow read: if true; write: if false`. 시드·규칙 게시 후에는 정적 폴백 대신 Firestore 응답으로 카드가 그려지는지, MP3가 200으로 로드되는지 확인한다.
 
@@ -42,7 +42,7 @@
 5. **머지·배포(소유자)**: 소유자가 PR 을 머지하면 `main` 푸시로 `Deploy to GitHub Pages`(deploy-pages.yml: `build` → `deploy`)가 실행된다. 저장소 **Settings → Pages → Source** 가 **GitHub Actions** 여야 하며, 이 설정은 에이전트가 열지 않고 소유자에게 요청한다.
 6. **배포 후**: 공개 URL HTTP 200, 핵심 기능, **콘솔 에러 0건**, **로컬-원격 MD5 일치** 확인(E). 대시보드 동기화(D). 재배포 후 옛 버전이 보이면 홈 화면 앱·탭을 완전히 닫았다 다시 열도록 안내한다(SW network-first + 캐시 초기화 버튼).
 
-> 업로드 직후 `raw.githubusercontent.com`·Pages가 몇 분간 404/구버전을 줄 수 있다. 1회 404로 실패 판단하지 말고 20~40초 간격으로 2~3회 재확인. Pages 반영은 30~40초 걸릴 때가 있다. Actions 빌드는 `dist/`(해시 JS/CSS + `sw.js` + `audio/` 890 MP3 + `data/` + `assets/`)를 올리므로, GitHub Pages 산출물의 진실은 배포된 `dist/index.html` 이 가리키는 해시 파일명이다.
+> 업로드 직후 `raw.githubusercontent.com`·Pages가 몇 분간 404/구버전을 줄 수 있다. 1회 404로 실패 판단하지 말고 20~40초 간격으로 2~3회 재확인. Pages 반영은 30~40초 걸릴 때가 있다. Actions 빌드는 `dist/`(해시 JS/CSS + `sw.js` + `audio/flip-book.mp3` 1개 + `data/` + `assets/`)를 올리므로, GitHub Pages 산출물의 진실은 배포된 `dist/index.html` 이 가리키는 해시 파일명이다.
 
 ---
 
@@ -67,7 +67,7 @@
 
 ```text
 [배포 전]
-- [ ] npm ci → npm run typecheck(0 errors) → npm run build 성공 · dist/index.html · dist/sw.js · dist/audio 890 MP3 · dist/data · dist/assets
+- [ ] npm ci → npm run typecheck(0 errors) → npm run build 성공 · dist/index.html · dist/sw.js · dist/audio/flip-book.mp3 1개(MP3 정확히 1개) · dist/data · dist/assets
 - [ ] 데이터 변경 시: sync_after_add.py 완료(유사도→MP3 en/ja→validate_deck→build.py 데이터 점검) + Firebase에 반영할 변경이면 `sync_firebase_data.py`·`sync_firebase_media.py` 실행(인증 없으면 건너뛰고 보고)
 - [ ] python3 scripts/validate_deck.py → en/ja 모두 0건 · python3 build.py exit 0
 - [ ] public/sw.js — 새 정적 자산은 CORE_ASSETS에 포함 (`CACHE_NAME` 은 빌드 시 자동 주입 · 수동 범프 불필요)

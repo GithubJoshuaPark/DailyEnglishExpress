@@ -10,7 +10,9 @@ Vite 빌드에서 직접 번들·해시 URL 로 읽는다. 바닐라 시절의 �
 자동화가 같은 이름으로 계속 호출할 수 있도록 남아 있는 **안전 점검 단계**다.
 
 - `data/expressions.json` 이 읽히고 `items` 가 비어 있지 않은지, 트랙별(en/ja) 개수
-- 대응 MP3 파일 개수(`audio/*.mp3`, `audio/ja/*.mp3`)
+- UI 책 넘김 효과음 `audio/flip-book.mp3` 1개가 Git·워킹트리에 유지되는지(PR #33 불변식)
+- 학습 MP3 는 Firebase Storage(`daily-express/audio/**`) 전용 — 로컬 `audio/` 에
+  학습 MP3 가 없어도 통과한다(기대 개수 = 표현 수 × 2: `-e.mp3` · `-ex.mp3`)
 - `data/daily-english-express_i18n.json` 스키마 최소 요건(projectId · version · langs · strings)
 - 정상이면 요약을 출력하고 exit 0, 비정상이면 무엇이 잘못됐는지 출력하고 exit 1
 
@@ -26,12 +28,14 @@ ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'expressions.json'
 I18N_PATH = ROOT / 'data' / 'daily-english-express_i18n.json'
 AUDIO_DIR = ROOT / 'audio'
+FLIP_BOOK_MP3 = AUDIO_DIR / 'flip-book.mp3'
 
 
-def count_mp3(directory: Path) -> int:
+def count_mp3(directory: Path, exclude: set[Path] | None = None) -> int:
     if not directory.is_dir():
         return 0
-    return sum(1 for p in directory.glob('*.mp3') if p.is_file())
+    skip = exclude or set()
+    return sum(1 for p in directory.glob('*.mp3') if p.is_file() and p not in skip)
 
 
 def main() -> int:
@@ -79,9 +83,16 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         errors.append(f'{I18N_PATH.relative_to(ROOT)}: JSON 을 읽지 못했습니다 ({exc}).')
 
-    # 3) MP3 개수
-    en_mp3 = count_mp3(AUDIO_DIR)
+    # 3) 오디오 — Git·dist 에는 UI 효과음 flip-book.mp3 1개만. 학습 MP3 는 Firebase Storage 전용.
+    if not FLIP_BOOK_MP3.is_file():
+        errors.append(
+            f'{FLIP_BOOK_MP3.relative_to(ROOT)}: UI 책 넘김 효과음이 없습니다 '
+            '(Git 추적·dist 복사 대상 1개 — 절대 삭제 금지).'
+        )
+    en_mp3 = count_mp3(AUDIO_DIR, exclude={FLIP_BOOK_MP3})
     ja_mp3 = count_mp3(AUDIO_DIR / 'ja')
+    local_learning_mp3 = en_mp3 + ja_mp3
+    expected_learning_mp3 = len(items) * 2  # 항목마다 -e.mp3 · -ex.mp3
 
     if errors:
         print('FAIL build.py data check:')
@@ -91,8 +102,11 @@ def main() -> int:
 
     print(
         f'OK build.py data check: data/expressions.json {len(items)} items '
-        f'(en {counts["en"]} · ja {counts["ja"]}) · MP3 {en_mp3 + ja_mp3} '
-        f'(en {en_mp3} · ja {ja_mp3}) · data/daily-english-express_i18n.json '
+        f'(en {counts["en"]} · ja {counts["ja"]}) · '
+        f'audio/flip-book.mp3 OK (UI 효과음 1개 유지) · '
+        f'학습 MP3 {expected_learning_mp3}개 기대(en {counts["en"] * 2} · ja {counts["ja"] * 2}) '
+        f'= Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 {local_learning_mp3}개 · Git 추적 금지) · '
+        f'data/daily-english-express_i18n.json '
         f'v{i18n_version} ({"/".join(i18n_langs)} {i18n_keys} keys) — '
         f'Vite bundles data/ directly (no fallback JS to regenerate)'
     )
