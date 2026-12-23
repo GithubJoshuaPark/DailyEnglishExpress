@@ -5,10 +5,11 @@ Daily Express 신규 자료 추가 후 필수 일괄 파이프라인 (`sync_afte
 0. Git 가드 — 학습 MP3 Git 추적 금지(`audio/flip-book.mp3` 1개만 추적 · `audio/*.mp3`·`audio/ja/` gitignore)
 1. `scripts/cosSimilarityCalcAndApply.py` 기반 교차 언어 cosSimilarity Top-5 전체 재계산 및 적용
 2. 영어/일본어 신규 신경망 MP3 생성 (generate_audio.py --deck en / ja) — 로컬 `audio/` 에만 생기고 gitignore 대상, **커밋 금지**
-3. 덱 정합성·MP3·토큰 검증 (validate_deck.py)
+3. 덱 정합성·MP3·토큰 검증 (validate_deck.py --audio-mode local · 업로드 전 로컬 확인)
 4. Vite 데이터 정본 점검 (build.py — React + Vite 는 data/ 정본을 직접 번들하므로 재생성 산출물 없음)
 5. Firebase 동기화 **필수(must)** — Firestore `expressions` + Storage `daily-express/audio/**` MP3 업로드.
    신규 MP3 는 Firebase Storage 업로드가 필수이며 Git 에는 절대 커밋하지 않는다(PR #33 · P1-1).
+   업로드 후 validate_deck.py(기본 storage 모드)로 Storage 100% 반영을 확인한다(PR #34).
 """
 
 from __future__ import annotations
@@ -75,7 +76,8 @@ def main() -> int:
     run_step("1/4 교차 언어 코사인 유사도 Top-5 계산 및 적용", [py, "scripts/cosSimilarityCalcAndApply.py"])
     run_step("2/4 영어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "en"])
     run_step("2/4 일본어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "ja"])
-    run_step("3/4 덱·MP3·토큰 검증", [py, "scripts/validate_deck.py"])
+    # 업로드 전이므로 로컬 audio/ 존재 검사(local) — 업로드 후 Storage 검증은 5단계 뒤에 다시 한다(PR #34).
+    run_step("3/4 덱·MP3(local)·토큰 검증", [py, "scripts/validate_deck.py", "--audio-mode", "local"])
     run_step("4/4 Vite 데이터 정본 점검", [py, "build.py"])
 
     # 5) Firebase 동기화 — 신규 MP3 는 Firebase Storage 업로드 필수(must). Git 커밋 금지.
@@ -99,6 +101,7 @@ def main() -> int:
         )
         return 1
     print("  · Firebase 동기화 완료 (Firestore expressions + Storage daily-express/audio/**)")
+    run_step("5/5 업로드 후 Storage MP3 검증", [py, "scripts/validate_deck.py"])
 
     if not git_guard("최종 Git 가드"):
         print("\nSTOPPED: 최종 Git 가드 실패 — 학습 MP3 는 Git 추적 금지.")

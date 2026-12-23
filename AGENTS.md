@@ -365,13 +365,15 @@ python3 build.py
 4. `keywords` 토큰 비어 있지 않고, 백틱 없고, 각 35자 이하.
 5. `cosSimilarity`는 있으면 배열.
 6. **신규 자료 출처**: `int(id) > base_limit`이면 `source` 필수, 백틱 금지. `base_limit`은 **en 95, ja 29**(레거시 기본 덱 경계 — 현재 모든 신규 항목은 이보다 크므로 사실상 신규 전부 `source` 필수).
-7. MP3 존재(로컬 `audio/` 생성 파일 기준 — `generate_audio.py` 가 만든 사본): `audio/{id}-e.mp3`·`audio/{id}-ex.mp3`(en), `audio/ja/{id}-e.mp3`·`audio/ja/{id}-ex.mp3`(ja). 신규 MP3 는 Firebase Storage 전용이며 Git 에는 `audio/flip-book.mp3` 1개만 추적한다(PR #33).
+7. MP3 존재 — `--audio-mode {storage,local,skip}`(기본 `storage`): `storage`는 Firebase Storage `daily-express/audio/**` 객체 목록을 1회 일괄 조회해 `-e.mp3`·`-ex.mp3` 누락·0바이트를 검사(네트워크/조회 실패 시 ERROR + 종료 코드 2), `local`은 로컬 `audio/` 존재 검사(신규 추가·업로드 전용), `skip`은 오디오 검사 생략(오프라인/CI). 신규 MP3 는 Firebase Storage 전용이며 Git 에는 `audio/flip-book.mp3` 1개만 추적한다(PR #33).
 
 **검증 명령**
 ```bash
-python3 scripts/validate_deck.py        # 저장소 루트에서. 통과 시 각 트랙 'OK … 0건' + 종료 코드 0
+python3 scripts/validate_deck.py                    # 저장소 루트에서 · 기본 storage 모드(Firebase Storage 원격 목록 1회 조회)
+python3 scripts/validate_deck.py --audio-mode local # 업로드 전 로컬 audio/ 존재 검사
+python3 scripts/validate_deck.py --audio-mode skip  # 오프라인/CI용 — JSON 스키마만 검사
 ```
-현재 기대 출력: `OK [en] … 143개 항목 …` / `OK [ja] … 302개 항목 …`.
+현재 기대 출력: `OK [en] … 159개 항목 …` / `OK [ja] … 308개 항목 …` (467표현 · 학습 MP3 934개).
 
 ---
 
@@ -456,7 +458,7 @@ python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체
 ```bash
 python3 scripts/sync_after_add.py
 ```
-0/5 Git 가드(학습 MP3 Git 추적·스테이징 0건 · `audio/flip-book.mp3` 추적 · `audio/*.mp3`·`audio/ja/` gitignore 확인) → 1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py` → 4/4 `build.py`(Vite 데이터 정본 점검) → 5/5 **필수(must)** `sync_firebase_data.py` + `sync_firebase_media.py`(Firestore + Storage `daily-express/audio/**` MP3 업로드 — 실패하면 0이 아닌 종료) → 최종 Git 가드. 중간 실패 시 `check=True`로 즉시 중단. **신규 MP3 는 Firebase Storage 업로드 필수 · Git 커밋 금지**(PR #33). `ROOT = Path(__file__).resolve().parent.parent` 기준.
+0/5 Git 가드(학습 MP3 Git 추적·스테이징 0건 · `audio/flip-book.mp3` 추적 · `audio/*.mp3`·`audio/ja/` gitignore 확인) → 1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py --audio-mode local` → 4/4 `build.py`(Vite 데이터 정본 점검) → 5/5 **필수(must)** `sync_firebase_data.py` + `sync_firebase_media.py`(Firestore + Storage `daily-express/audio/**` MP3 업로드 — 실패하면 0이 아닌 종료) → 업로드 후 `validate_deck.py`(기본 storage 모드) → 최종 Git 가드. 중간 실패 시 `check=True`로 즉시 중단. **신규 MP3 는 Firebase Storage 업로드 필수 · Git 커밋 금지**(PR #33). `ROOT = Path(__file__).resolve().parent.parent` 기준.
 
 ### 6.4b Firebase 동기화 스크립트 (수동 실행)
 
@@ -474,9 +476,9 @@ python3 scripts/sync_firebase_media.py              # audio/** → Storage daily
 ### 6.5 `scripts/validate_deck.py`
 
 ```bash
-python3 scripts/validate_deck.py
+python3 scripts/validate_deck.py [--audio-mode {storage,local,skip}] [--credentials <service-account.json>]
 ```
-위 §4의 7개 규칙을 검사. 실패 시 트랙별 최대 20건 출력 + 종료 코드 1.
+위 §4의 7개 규칙을 검사. `--audio-mode` 기본값 `storage`(Firebase Storage `daily-express/audio/**` 객체 목록 1회 일괄 조회 — Admin SDK 우선, 자격 증명이 없으면 공개 list API로 이름만 확인하고 0바이트 검사 생략 경고), `local`은 로컬 `audio/` 존재 검사(업로드 전), `skip`은 JSON 스키마만 검사(오프라인/CI). 실패 시 트랙별 최대 20건 출력 + 종료 코드 1, Storage 목록 조회 실패 시 ERROR + 종료 코드 2.
 
 ### 6.6 i18n 검증 · RTDB 동기화 (`scripts/validate_i18n.py` · `scripts/sync_rtdb_i18n.py`)
 
@@ -525,7 +527,7 @@ npm run build              # tsc --noEmit && vite build → dist/(index.html · 
 npm run preview
 
 # 4) Python 검증 (Node 없이도 동작)
-python3 scripts/validate_deck.py    # 데이터 0건
+python3 scripts/validate_deck.py    # 기본 storage 모드 — 데이터 0건(오프라인은 --audio-mode skip)
 python3 scripts/validate_i18n.py --project daily-english-express   # i18n PASS
 python3 build.py                    # 데이터 정본 점검 (exit 0)
 
