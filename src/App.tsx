@@ -38,6 +38,7 @@ import {
   preloadBookFlipAudio,
 } from './utils/flipSound';
 import { getAudioContext, playTap, recoverAudio, unlockAudio } from './utils/sound';
+import { celebrateGoalComplete } from './lib/celebrateFanfare';
 import type { BrowseFilter } from './utils/search';
 
 /**
@@ -101,17 +102,19 @@ export default function App() {
   const progressRef = useRef(progress);
   progressRef.current = progress;
 
-  /* ── 토스트 (PR #24 — 유리 알약 + info/success/warning/error 톤) ── */
-  const [toast, setToast] = useState<{ message: string; show: boolean; type: ToastType }>({
+  /* ── 토스트 (PR #24 — 유리 알약 + info/success/warning/error 톤 · PR #25 — 2줄 서브 문구 `sub`) ── */
+  const [toast, setToast] = useState<{ message: string; show: boolean; type: ToastType; sub?: string }>({
     message: '',
     show: false,
     type: 'info',
+    sub: undefined,
   });
   const toastTimerRef = useRef<number | null>(null);
-  /** `showToast(message)` 기존 호출 100% 호환 · 두 번째 인자로 톤 문자열 또는 `{ type }` 옵션을 받는다 */
-  const showToast = useCallback((message: string, opts?: ToastType | { type?: ToastType }) => {
+  /** `showToast(message)` 기존 호출 100% 호환 · 두 번째 인자로 톤 문자열 또는 `{ type, sub }` 옵션을 받는다 */
+  const showToast = useCallback((message: string, opts?: ToastType | { type?: ToastType; sub?: string }) => {
     const type: ToastType = typeof opts === 'string' ? opts : opts?.type ?? 'info';
-    setToast({ message, show: true, type });
+    const sub = typeof opts === 'string' ? undefined : opts?.sub;
+    setToast({ message, show: true, type, sub });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => {
       setToast((prev) => ({ ...prev, show: false }));
@@ -125,7 +128,9 @@ export default function App() {
 
   /* ── PR #23 — 듣기 정상 완료 시 학습 상태 반영 (지식맵에서 다른 트랙을 들어도 그 트랙 저장소에 기록) ──
    *  PR #24 — 1회 완료(본 것 자동 등록)는 info, 5회 완료(알아요 자동 등록)는 success 유리 알약 토스트.
-   *  2~4회 완료는 카드 배지만 유지하고 토스트를 띄우지 않는다. ── */
+   *  PR #25 — 1~4회 완료는 2줄 카운트다운 토스트(둘째 줄 `암기까지 -n 번 반복 ~ 화이팅 ~` · n = 5 - count),
+   *          5회 완료(알아요 새 자동 등록)는 success 1줄 토스트 + 축하 팡파레·색종이 축포 1회 발화.
+   *          이미 known 인 카드의 재청취(count ≥ 5, becameKnown=false)는 조용히 횟수만 기록한다. ── */
   const [mapSeenTick, setMapSeenTick] = useState(0);
   const handlePlayComplete = useCallback(
     (item: ExpressionItem, _kind: AudioKind) => {
@@ -137,8 +142,17 @@ export default function App() {
       }
       if (res.becameKnown) {
         showToast(t('listenKnownToast'), 'success');
-      } else if (res.becameSeen) {
-        showToast(t('listenSeenToast'), 'info');
+        /* 5회 듣기로 '알아요'(암기)가 새로 자동 마킹되는 바로 이 순간 1회만 발화 */
+        celebrateGoalComplete({ sound: soundRef.current });
+        return;
+      }
+      if (res.count >= 5) return; /* 이미 known — 중복 발화·토스트 없음 */
+      const remaining = Math.max(0, 5 - res.count);
+      const countdown = t('listenCountdownLine', { n: remaining });
+      if (res.becameSeen) {
+        showToast(t('listenSeenToast'), { type: 'info', sub: countdown });
+      } else if (res.count > 0) {
+        showToast(t('listenProgressToast', { count: res.count }), { type: 'info', sub: countdown });
       }
     },
     [showToast, t],
@@ -756,7 +770,7 @@ export default function App() {
       />
 
       <FontSizeBadge badge={fontSize.badge} />
-      <ShareToast message={toast.message} show={toast.show} type={toast.type} />
+      <ShareToast message={toast.message} show={toast.show} type={toast.type} sub={toast.sub} />
     </>
   );
 }
