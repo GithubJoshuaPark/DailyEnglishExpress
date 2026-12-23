@@ -49,13 +49,13 @@ jobs:
           test -f dist/index.html
           test -f dist/sw.js
           test -d dist/audio
+          test -f dist/audio/flip-book.mp3
           test -f dist/data/expressions.json
           test -f dist/data/daily-english-express_i18n.json
-          src_mp3=$(find audio -name '*.mp3' | wc -l)
           dist_mp3=$(find dist/audio -name '*.mp3' | wc -l)
-          test "$src_mp3" -gt 0
-          test "$dist_mp3" -eq "$src_mp3"
-          echo "dist/audio MP3 $dist_mp3 (source $src_mp3)"
+          test "$dist_mp3" -eq 1
+          test "$(find dist/audio -name '*.mp3' -printf '%f\n')" = "flip-book.mp3"
+          echo "dist/audio MP3 $dist_mp3 (flip-book.mp3 전용 · 학습 MP3는 Firebase Storage)"
           ls -la dist
           ls -la dist/assets
 
