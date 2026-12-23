@@ -1,81 +1,292 @@
 #!/usr/bin/env python3
 """
-Daily Express 덱 데이터(eng_expressions.json / jap_expressions.json) 검증 유틸리티
+Daily Express 덱 데이터(data/expressions.json 통합 · 레거시 eng_expressions.json / jap_expressions.json) 검증 유틸리티
 - 필수 필드(id, e, m, k, w, x, keywords + CJK r) 검사
 - id 중복·순번 검사
 - 백틱(`) 및 원시 마크다운 금지 검사
 - keywords 명사형/짧은 검색 토큰 규칙 검사
-- 대응 MP3 파일 누락 여부 검사
+- 대응 MP3 검사 — `--audio-mode` 로 기준 선택:
+    storage (기본): Firebase Storage 공개 버킷 `daily-express/audio/**` 객체 목록을 1회 일괄 조회해
+                    `-e.mp3`·`-ex.mp3` 누락 여부와 크기 0바이트 여부를 검사(실서비스 기준 · PR #34)
+    local          : 로컬 `audio/` 폴더의 존재 여부 검사(신규 표현 추가 직후 · 업로드 전 검증용)
+    skip           : 오디오 검사 없이 JSON 스키마·중복·백틱·keywords·CJK r 만 빠르게 검사(오프라인/CI 용)
+
+사용 예:
+    python3 scripts/validate_deck.py                    # 기본 storage 모드
+    python3 scripts/validate_deck.py --audio-mode local
+    python3 scripts/validate_deck.py --audio-mode skip
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 REQUIRED_FIELDS = ("id", "e", "m", "k", "w", "x")
+AUDIO_SUFFIXES = ("-e.mp3", "-ex.mp3")
+AUDIO_MODES = ("storage", "local", "skip")
+
+BUCKET_NAME = "joshua-24f46.firebasestorage.app"
+STORAGE_PREFIX = "daily-express/audio/"
+DEFAULT_CREDENTIALS = Path.home() / ".config" / "firebase" / "joshua-24f46-adminsdk.json"
+BASE_LIMITS = {"en": 95, "ja": 29, "zh": 0}
+
+# audio_mode → 원격/로컬 오디오 색인. 값은 바이트 크기(int), 크기를 알 수 없으면 None.
+AudioIndex = dict[str, int | None]
 
 
-def validate_deck_file(json_path: Path, deck: str, audio_root: Path) -> list[str]:
+class StorageListError(RuntimeError):
+    """Firebase Storage 객체 목록을 가져오지 못했을 때 — 조용히 PASS 하지 않고 실패로 반환한다."""
+
+
+def audio_rel_paths(deck: str, item_id: str) -> list[str]:
+    """`audio/` 기준 상대 경로 목록(학습 MP3 2개) — Storage 객체 이름의 접미사와 동일하다."""
+    deck_dir = "" if deck == "en" else f"{deck}/"
+    return [f"{deck_dir}{item_id}{suffix}" for suffix in AUDIO_SUFFIXES]
+
+
+def find_credentials(explicit: str | None) -> Path | None:
+    for cand in (explicit, os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"), str(DEFAULT_CREDENTIALS)):
+        if cand:
+            p = Path(cand).expanduser()
+            if p.is_file():
+                return p
+    return None
+
+
+def _list_storage_admin_sdk(credentials: Path) -> AudioIndex:
+    try:
+        from google.cloud import storage  # type: ignore
+    except Exception as e:  # pragma: no cover - 안내용
+        raise StorageListError(
+            "google-cloud-storage 가 필요합니다: pip install google-cloud-storage "
+            f"(import 오류: {e})"
+        )
+    try:
+        client = storage.Client.from_service_account_json(str(credentials))
+        index: AudioIndex = {}
+        # prefix 로 1회 일괄 조회(개별 935회 요청 없음) · 느린 실패를 막기 위해 timeout 30초 · 재시도 없음
+        for blob in client.list_blobs(BUCKET_NAME, prefix=STORAGE_PREFIX, timeout=30, retry=None):
+            rel = blob.name[len(STORAGE_PREFIX):] if blob.name.startswith(STORAGE_PREFIX) else None
+            if rel:
+                index[rel] = int(blob.size or 0)
+        return index
+    except Exception as e:
+        raise StorageListError(
+            f"Firebase Storage 목록 조회 실패(Admin SDK · {credentials} · gs://{BUCKET_NAME}/{STORAGE_PREFIX}): {e}"
+        ) from e
+
+
+def _list_storage_public_api(timeout: int = 30) -> tuple[AudioIndex, int]:
+    """공개 JSON list API로 이름만 1회 일괄 조회(페이지네이션). 이 API는 객체 크기를 제공하지 않는다."""
+    base = f"https://firebasestorage.googleapis.com/v0/b/{BUCKET_NAME}/o"
+    names: list[str] = []
+    token: str | None = None
+    pages = 0
+    while True:
+        params = {"prefix": STORAGE_PREFIX, "maxResults": "1000"}
+        if token:
+            params["pageToken"] = token
+        url = f"{base}?{urllib.parse.urlencode(params)}"
+        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+            raise StorageListError(
+                f"Firebase Storage 공개 목록 조회 실패(gs://{BUCKET_NAME}/{STORAGE_PREFIX}, {url}): {e}"
+            ) from e
+        pages += 1
+        for entry in payload.get("items", []) or []:
+            name = entry.get("name", "")
+            if name.startswith(STORAGE_PREFIX):
+                names.append(name[len(STORAGE_PREFIX):])
+        token = payload.get("nextPageToken")
+        if not token:
+            break
+    return {name: None for name in names}, pages
+
+
+def load_storage_index(credentials: str | None) -> tuple[AudioIndex, str, str]:
+    """(색인, 출처 설명, 경고) — Admin SDK 우선, 없으면 공개 list API(이름만)."""
+    cred_path = find_credentials(credentials)
+    if cred_path is not None:
+        try:
+            from google.cloud import storage as _gcs  # noqa: F401
+        except Exception:
+            pass
+        else:
+            return _list_storage_admin_sdk(cred_path), f"Admin SDK · {cred_path}", ""
+    index, pages = _list_storage_public_api()
+    warn = (
+        "공개 list API는 객체 크기를 제공하지 않아 0바이트 검사는 생략했습니다 "
+        "(크기까지 검사하려면 서비스 계정 JSON 또는 GOOGLE_APPLICATION_CREDENTIALS 지정)"
+    )
+    return index, f"공개 list API · {pages}회 요청", warn
+
+
+def load_local_index(root: Path) -> AudioIndex:
+    audio_root = root / "audio"
+    index: AudioIndex = {}
+    if audio_root.is_dir():
+        for p in audio_root.rglob("*.mp3"):
+            rel = p.relative_to(audio_root).as_posix()
+            index[rel] = p.stat().st_size
+    return index
+
+
+def validate_items(
+    deck: str,
+    items: list[dict],
+    *,
+    audio_mode: str,
+    audio_index: AudioIndex,
+    unified: bool,
+) -> tuple[list[str], dict[str, int]]:
+    """한 트랙의 규칙 검사. (issues, 통계) 반환."""
     issues: list[str] = []
-    if not json_path.exists():
-        return [f"파일 없음: {json_path}"]
-
-    raw = json.loads(json_path.read_text(encoding="utf-8"))
-    items = raw.get("items", raw) if isinstance(raw, dict) else raw
-    if not isinstance(items, list) or not items:
-        return [f"비어 있거나 잘못된 덱 구조: {json_path}"]
-
+    stats = {"items": len(items), "mp3_expected": 0, "mp3_found": 0, "mp3_missing": 0, "mp3_zero": 0}
     seen_ids: set[str] = set()
+
     for idx, item in enumerate(items, 1):
         item_id = str(item.get("id", "")).strip()
         if not item_id:
             issues.append(f"[{idx}] id 누락")
             continue
         if item_id in seen_ids:
-            issues.append(f"[{item_id}] id 중복")
+            issues.append(f"[{deck}:{item_id}] id 중복")
         seen_ids.add(item_id)
 
         for field in REQUIRED_FIELDS:
             val = item.get(field)
             if not isinstance(val, str) or not val.strip():
-                issues.append(f"[{item_id}] {field} 누락/공백")
+                issues.append(f"[{deck}:{item_id}] {field} 누락/공백")
             elif "`" in val:
-                issues.append(f"[{item_id}] {field} 백틱(`) 포함")
-
-        if isinstance(item.get("keywords"), list) and item["keywords"]:
-            for kw in item["keywords"]:
-                if not isinstance(kw, str) or not kw.strip():
-                    issues.append(f"[{item_id}] 빈 keyword 포함")
-                elif "`" in kw or len(kw) > 35:
-                    issues.append(f"[{item_id}] keyword 토큰 규칙 위반: {kw!r}")
+                issues.append(f"[{deck}:{item_id}] {field} 백틱(`) 포함")
 
         if deck in ("ja", "zh") and not str(item.get("r", "")).strip():
-            issues.append(f"[{item_id}] CJK 읽기(r) 필드 누락")
+            issues.append(f"[{deck}:{item_id}] CJK 읽기(r) 필드 누락")
 
-        # MP3 존재 검사
-        audio_dir = audio_root if deck == "en" else audio_root / deck
-        for suffix in ("-e.mp3", "-ex.mp3"):
-            mp3 = audio_dir / f"{item_id}{suffix}"
-            if not mp3.exists():
-                issues.append(f"[{item_id}] 오디오 파일 누락: {mp3}")
+        kw_val = item.get("keywords")
+        kw_tokens = kw_val if isinstance(kw_val, list) else (kw_val.split() if isinstance(kw_val, str) else [])
+        if not kw_tokens:
+            issues.append(f"[{deck}:{item_id}] keywords 토큰 누락")
+        else:
+            for kw in kw_tokens:
+                if not isinstance(kw, str) or not kw.strip():
+                    issues.append(f"[{deck}:{item_id}] 빈 keyword 포함")
+                elif "`" in kw or len(kw) > 35:
+                    issues.append(f"[{deck}:{item_id}] keyword 토큰 규칙 위반: {kw!r}")
 
-    return issues
+        if unified:
+            cos = item.get("cosSimilarity")
+            if cos is not None and not isinstance(cos, list):
+                issues.append(f"[{deck}:{item_id}] cosSimilarity 배열 아님")
+            # 신규 추가 자료(기본 덱 이후)는 출처(source) 필수
+            try:
+                num_id = int(item_id)
+            except ValueError:
+                num_id = 9999
+            if num_id > BASE_LIMITS.get(deck, 0):
+                src_val = item.get("source")
+                if not isinstance(src_val, str) or not src_val.strip():
+                    issues.append(f"[{deck}:{item_id}] 신규 자료 출처(source) 누락")
+                elif "`" in src_val:
+                    issues.append(f"[{deck}:{item_id}] source 백틱(`) 포함")
+
+        # MP3 검사
+        if audio_mode == "skip":
+            continue
+        for rel in audio_rel_paths(deck, item_id):
+            stats["mp3_expected"] += 1
+            if audio_mode == "local":
+                if rel not in audio_index:
+                    stats["mp3_missing"] += 1
+                    issues.append(f"[{deck}:{item_id}] 오디오 파일 누락(local): audio/{rel}")
+                    continue
+                stats["mp3_found"] += 1
+                if (audio_index.get(rel) or 0) == 0:
+                    stats["mp3_zero"] += 1
+                    issues.append(f"[{deck}:{item_id}] 오디오 파일 크기 0바이트(local): {rel}")
+                continue
+            # storage
+            if rel not in audio_index:
+                stats["mp3_missing"] += 1
+                issues.append(f"[{deck}:{item_id}] Storage 오디오 누락: {STORAGE_PREFIX}{rel}")
+                continue
+            size = audio_index.get(rel)
+            if size is not None and size <= 0:
+                stats["mp3_zero"] += 1
+                issues.append(f"[{deck}:{item_id}] Storage 오디오 크기 0바이트: {STORAGE_PREFIX}{rel}")
+                continue
+            stats["mp3_found"] += 1
+
+    return issues, stats
+
+
+def check_flip_book(audio_mode: str, audio_index: AudioIndex) -> str:
+    """UI 효과음 flip-book.mp3 별도 확인(학습 MP3 대상 아님 · 안내용)."""
+    if audio_mode == "skip":
+        return ""
+    if "flip-book.mp3" not in audio_index:
+        return "flip-book.mp3 없음"
+    size = audio_index["flip-book.mp3"]
+    if size is None:
+        return "flip-book.mp3 있음 (크기 미확인)"
+    return f"flip-book.mp3 있음 ({size:,} bytes)"
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate Daily Express deck JSON & audio files")
+    parser = argparse.ArgumentParser(description="Validate Daily Express deck JSON & audio files (storage / local / skip)")
     parser.add_argument(
         "--root",
         default=str(Path(__file__).resolve().parent.parent),
         help="Project root path",
     )
+    parser.add_argument(
+        "--audio-mode",
+        choices=AUDIO_MODES,
+        default="storage",
+        help="MP3 검증 기준: storage(기본 · Firebase Storage 원격 목록 1회 조회) | local(로컬 audio/) | skip(오디오 검사 생략)",
+    )
+    parser.add_argument(
+        "--credentials",
+        default=None,
+        help="Firebase Storage Admin SDK 서비스 계정 JSON 경로(선택 · 없으면 GOOGLE_APPLICATION_CREDENTIALS 또는 ~/.config/firebase/joshua-24f46-adminsdk.json)",
+    )
     args = parser.parse_args()
 
     root = Path(args.root)
+    audio_mode = args.audio_mode
+
+    audio_index: AudioIndex = {}
+    storage_note = ""
+    if audio_mode == "storage":
+        try:
+            audio_index, source_desc, warn = load_storage_index(args.credentials)
+        except StorageListError as e:
+            print(f"ERROR [storage] {e}", file=sys.stderr)
+            print("FAIL: Firebase Storage 객체 목록을 조회하지 못했습니다 — 검증하지 않고 실패로 종료합니다.", file=sys.stderr)
+            return 2
+        storage_note = f"원격 객체 {len(audio_index)}개 (출처: {source_desc})"
+        if warn:
+            print(f"WARN [storage] {warn}")
+        if not audio_index:
+            print(f"ERROR [storage] gs://{BUCKET_NAME}/{STORAGE_PREFIX} 에서 객체를 하나도 찾지 못했습니다.", file=sys.stderr)
+            return 2
+    elif audio_mode == "local":
+        audio_index = load_local_index(root)
+
     unified_path = root / "data" / "expressions.json"
+    datasets: list[tuple[str, str, list[dict], bool]] = []  # (deck, label, items, unified)
+    total_item_count = 0
+
     if unified_path.exists():
         raw_items = json.loads(unified_path.read_text(encoding="utf-8")).get("items", [])
         by_track: dict[str, list[dict]] = {}
@@ -85,83 +296,76 @@ def main() -> int:
                 print(f"WARN [unified]: trackId 누락 항목 {it.get('id')!r}")
                 return 1
             by_track.setdefault(t_id, []).append(it)
-        all_issues: dict[str, list[str]] = {}
         for deck, items in sorted(by_track.items()):
-            # 임시 필터 검증
-            tmp_issues: list[str] = []
-            seen_ids: set[str] = set()
-            for idx, item in enumerate(items, 1):
-                item_id = str(item.get("id", "")).strip()
-                if not item_id:
-                    tmp_issues.append(f"[{idx}] id 누락")
-                    continue
-                if item_id in seen_ids:
-                    tmp_issues.append(f"[{deck}:{item_id}] id 중복")
-                seen_ids.add(item_id)
-                for field in REQUIRED_FIELDS:
-                    val = item.get(field)
-                    if not isinstance(val, str) or not val.strip():
-                        tmp_issues.append(f"[{deck}:{item_id}] {field} 누락/공백")
-                    elif "`" in val:
-                        tmp_issues.append(f"[{deck}:{item_id}] {field} 백틱(`) 포함")
-                if deck in ("ja", "zh") and not str(item.get("r", "")).strip():
-                    tmp_issues.append(f"[{deck}:{item_id}] CJK 읽기(r) 필드 누락")
-                kw_val = item.get("keywords")
-                kw_tokens = kw_val if isinstance(kw_val, list) else (kw_val.split() if isinstance(kw_val, str) else [])
-                if not kw_tokens:
-                    tmp_issues.append(f"[{deck}:{item_id}] keywords 토큰 누락")
-                else:
-                    for kw in kw_tokens:
-                        if not isinstance(kw, str) or not kw.strip():
-                            tmp_issues.append(f"[{deck}:{item_id}] 빈 keyword 포함")
-                        elif "`" in kw or len(kw) > 35:
-                            tmp_issues.append(f"[{deck}:{item_id}] keyword 토큰 규칙 위반: {kw!r}")
-                cos = item.get("cosSimilarity")
-                if cos is not None and not isinstance(cos, list):
-                    tmp_issues.append(f"[{deck}:{item_id}] cosSimilarity 배열 아님")
-                # 신규 추가 자료(기본 덱 이후)는 출처(source) 필수
-                try:
-                    num_id = int(item_id)
-                except ValueError:
-                    num_id = 9999
-                base_limit = 95 if deck == "en" else (29 if deck == "ja" else 0)
-                if num_id > base_limit:
-                    src_val = item.get("source")
-                    if not isinstance(src_val, str) or not src_val.strip():
-                        tmp_issues.append(f"[{deck}:{item_id}] 신규 자료 출처(source) 누락")
-                    elif "`" in src_val:
-                        tmp_issues.append(f"[{deck}:{item_id}] source 백틱(`) 포함")
-                audio_dir = (root / "audio") if deck == "en" else (root / "audio" / deck)
-                for suffix in ("-e.mp3", "-ex.mp3"):
-                    mp3 = audio_dir / f"{item_id}{suffix}"
-                    if not mp3.exists():
-                        tmp_issues.append(f"[{deck}:{item_id}] 오디오 파일 누락: {mp3}")
-            all_issues[deck] = tmp_issues
-            if tmp_issues:
-                print(f"WARN [{deck}] ({unified_path}): {len(tmp_issues)}건")
-                for line in tmp_issues[:20]:
-                    print(f"  - {line}")
-            else:
-                print(f"OK [{deck}] ({unified_path}): {len(items)}개 항목 · trackId · cosSimilarity · MP3 검증 통과 (0건)")
-        return 1 if any(all_issues.values()) else 0
+            datasets.append((deck, str(unified_path), items, True))
+            total_item_count += len(items)
+    else:
+        for deck, path in (
+            ("en", root / "data" / "eng_expressions.json"),
+            ("ja", root / "data" / "jap_expressions.json"),
+        ):
+            if not path.exists():
+                print(f"WARN [{deck}] 파일 없음: {path}")
+                datasets.append((deck, str(path), [], False))
+                continue
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            items = raw.get("items", raw) if isinstance(raw, dict) else raw
+            if not isinstance(items, list) or not items:
+                print(f"WARN [{deck}] 비어 있거나 잘못된 덱 구조: {path}")
+                datasets.append((deck, str(path), [], False))
+                continue
+            datasets.append((deck, str(path), items, False))
+            total_item_count += len(items)
 
-    decks = [
-        ("en", root / "data" / "eng_expressions.json"),
-        ("ja", root / "data" / "jap_expressions.json"),
-    ]
     all_issues: dict[str, list[str]] = {}
-    for deck, path in decks:
-        found = validate_deck_file(path, deck=deck, audio_root=root / "audio")
-        all_issues[deck] = found
-        if found:
-            print(f"WARN [{deck}] ({path}): {len(found)}건")
-            for line in found[:20]:
-                print(f"  - {line}")
-        else:
-            count = len(json.loads(path.read_text(encoding="utf-8")).get("items", []))
-            print(f"OK [{deck}] ({path}): {count}개 항목 · MP3 · keywords 토큰 검증 통과 (0건)")
+    totals = {"items": total_item_count, "mp3_expected": 0, "mp3_found": 0, "mp3_missing": 0, "mp3_zero": 0}
+    # Storage 공개 list API 폴백은 객체 크기를 주지 않는다 — 이때는 0바이트 검사를 하지 않았음을 표시한다.
+    sizes_known = audio_mode == "local" or any(v is not None for v in audio_index.values())
+    zero_desc = "0바이트 0" if sizes_known or audio_mode == "skip" else "0바이트 미검사"
 
-    return 1 if any(all_issues.values()) else 0
+    for deck, label, items, unified in datasets:
+        issues, stats = validate_items(
+            deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified
+        )
+        all_issues[deck] = issues
+        rule_desc = "스키마 · trackId · cosSimilarity · source · keywords" if unified else "스키마 · keywords"
+        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero"):
+            totals[k] += stats[k]
+        if issues:
+            print(f"WARN [{deck}] ({label}): {len(issues)}건")
+            for line in issues[:20]:
+                print(f"  - {line}")
+            if len(issues) > 20:
+                print(f"  … 외 {len(issues) - 20}건")
+        else:
+            if audio_mode == "skip":
+                audio_desc = "audio=skip"
+            elif audio_mode == "local":
+                audio_desc = f"local MP3 {stats['mp3_found']}/{stats['mp3_expected']}"
+            else:
+                audio_desc = f"Storage MP3 {stats['mp3_found']}/{stats['mp3_expected']} (누락 0 · {zero_desc})"
+            print(f"OK [{deck}] ({label}): {len(items)}개 항목 · {rule_desc} · {audio_desc} 검증 통과 (0건)")
+
+    passed = not any(all_issues.values())
+    if audio_mode == "storage":
+        mp3_desc = f"학습 MP3 {totals['mp3_found']}/{totals['mp3_expected']} (누락 {totals['mp3_missing']} · {zero_desc})"
+    elif audio_mode == "local":
+        mp3_desc = f"local MP3 {totals['mp3_found']}/{totals['mp3_expected']} (누락 {totals['mp3_missing']} · 0바이트 {totals['mp3_zero']})"
+    else:
+        mp3_desc = "오디오 검사 생략(skip)"
+    extra = []
+    if storage_note:
+        extra.append(storage_note)
+    if audio_mode in ("storage", "local"):
+        fb = check_flip_book(audio_mode, audio_index)
+        if fb:
+            extra.append(fb)
+    suffix = (" · " + " · ".join(extra)) if extra else ""
+    print(
+        f"요약 [audio={audio_mode}]: {totals['items']}개 표현 · {mp3_desc}{suffix} → "
+        f"{'PASS' if passed else 'FAIL'}"
+    )
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
