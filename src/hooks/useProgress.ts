@@ -14,6 +14,14 @@ import type {
   StudyStats,
   TrackId,
 } from '../types/express';
+import {
+  hasDailyLogData,
+  hasDeckRecordData,
+  queueDailyLogRecord,
+  queueDeckProgressRecord,
+  readProgressSnapshot,
+} from '../utils/progressCache';
+import type { DeckProgressRecord } from '../utils/progressCache';
 
 /**
  * 학습 기록 훅 — 라이브 `js/daily-express-app.js` 의 localStorage 키·값과 100% 호환.
@@ -36,6 +44,15 @@ import type {
  *   PR #23 — 듣기 완료 기반 3단계 학습 상태:
  *     · 1회 완료 → seen(본 것) 자동 등록 · 5회 이상 완료 → known(알아요) 자동 등록 + Leitner 갱신
  *     · 카드 뒤집기 seen 등록 · 수동 toggleKnown 은 기존대로 유지
+ *
+ *   PR #40 — 학습 진도 전체 IndexedDB 이관(`de_progress_v1`, `src/utils/progressCache.ts`):
+ *     · 권위(durable) 저장소는 IndexedDB `de_progress_v1` > store `progress` 의 `deck:en` · `deck:ja` · `dailyLog` 슬라이스.
+ *     · localStorage 키는 ① 첫 프레임 동기 렌더(깜빡임 0) ② IDB 불가(프라이빗·차단·타임아웃) 폴백 ③ 기존 스크립트·롤백 호환용
+ *       미러로 계속 유지한다(지우지 않음).
+ *     · 마운트(덱 전환 포함) 시 IDB 를 비동기로 읽어 하이드레이션 — IDB 에 레코드가 없으면 기존 localStorage 기록을
+ *       1회 자동 이전한다. 읽기 완료 전에 들어온 로컬 변경(더티)은 덮어쓰지 않고 합집합·최댓값으로 병합한다.
+ *     · 모든 변경은 localStorage 미러 + IDB 쓰기 큐(100ms 디바운스 · pagehide/visibilitychange flush)에 함께 기록한다.
+ *     · 공개 API(`UseProgressResult`)는 100% 동일 — 호출부 변경 0.
  */
 
 export const DAILY_LOG_KEY = STORAGE_KEYS.dailyLog;
@@ -223,6 +240,8 @@ interface DeckProgress {
   leitner: LeitnerMap;
   quizHistory: QuizRecord[];
   listenCounts: ListenCountMap;
+  /** 마지막 변경 시각(ms) — IDB 레코드의 updatedAt. localStorage 에서 갓 읽은 값은 0(미상). */
+  updatedAt: number;
 }
 
 function loadDeckProgress(deck: TrackId, items: ExpressionItem[]): DeckProgress {
@@ -235,7 +254,111 @@ function loadDeckProgress(deck: TrackId, items: ExpressionItem[]): DeckProgress 
     leitner: loadLeitner(meta.leitnerKey),
     quizHistory: loadQuizHistory(meta.quizKey),
     listenCounts: loadListenCounts(meta.listenCountsKey),
+    updatedAt: 0,
   };
+}
+
+/** 메모리 진도 → IDB `deck:en` / `deck:ja` 레코드 */
+function toDeckRecord(p: DeckProgress): DeckProgressRecord {
+  return {
+    seen: [...p.seen],
+    known: Array.from(p.known),
+    likes: Array.from(p.liked),
+    leitner: p.leitner,
+    quizHistory: p.quizHistory,
+    listenCounts: p.listenCounts,
+    updatedAt: p.updatedAt,
+  };
+}
+
+/** IDB 레코드 → 메모리 진도 (현재 덱 items 로 id 정규화 · 다른 덱은 빈 items 로 문자열 id 보존) */
+function fromDeckRecord(deck: TrackId, rec: DeckProgressRecord, items: ExpressionItem[]): DeckProgress {
+  return {
+    deck,
+    seen: normalizeIdList(rec.seen, items).list,
+    known: new Set(normalizeIdList(rec.known, items).list),
+    liked: new Set(normalizeIdList(rec.likes, items).list),
+    leitner: rec.leitner,
+    quizHistory: rec.quizHistory,
+    listenCounts: rec.listenCounts,
+    updatedAt: rec.updatedAt,
+  };
+}
+
+function unionIdLists(a: string[], b: string[]): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const id of [...a, ...b]) {
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+    }
+  }
+  return out;
+}
+
+function mergeQuizHistories(a: QuizRecord[], b: QuizRecord[]): QuizRecord[] {
+  const map = new Map<string, QuizRecord>();
+  for (const rec of [...a, ...b]) {
+    if (!rec || typeof rec.date !== 'string') continue;
+    const key = `${rec.date}|${rec.score}`;
+    if (!map.has(key)) map.set(key, rec);
+  }
+  return Array.from(map.values())
+    .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0))
+    .slice(0, 10);
+}
+
+/** 읽기 완료 전에 들어온 로컬 변경(더티)과 IDB 레코드를 데이터 손실 없이 합친다(합집합 · 항목별 최댓값). */
+function mergeDeckProgress(mem: DeckProgress, rec: DeckProgressRecord, items: ExpressionItem[]): DeckProgress {
+  const remote = fromDeckRecord(mem.deck, rec, items);
+  const known = new Set<string>([...mem.known, ...remote.known]);
+  const liked = new Set<string>([...mem.liked, ...remote.liked]);
+  const leitner: LeitnerMap = { ...remote.leitner, ...mem.leitner };
+  const listenCounts: ListenCountMap = { ...remote.listenCounts };
+  Object.entries(mem.listenCounts).forEach(([id, n]) => {
+    listenCounts[id] = Math.max(listenCounts[id] || 0, n || 0);
+  });
+  return {
+    deck: mem.deck,
+    seen: unionIdLists(mem.seen, remote.seen),
+    known,
+    liked,
+    leitner,
+    quizHistory: mergeQuizHistories(mem.quizHistory, remote.quizHistory),
+    listenCounts,
+    updatedAt: Math.max(mem.updatedAt, remote.updatedAt, Date.now()),
+  };
+}
+
+function mergeDailyLogMaps(mem: DailyLogMap, remote: DailyLogMap): DailyLogMap {
+  const out: DailyLogMap = {};
+  Object.entries(remote).forEach(([k, b]) => {
+    out[k] = { ...b };
+  });
+  Object.entries(mem).forEach(([k, b]) => {
+    const rb = out[k];
+    out[k] = rb
+      ? {
+          enSeen: Math.max(rb.enSeen || 0, b.enSeen || 0),
+          jaSeen: Math.max(rb.jaSeen || 0, b.jaSeen || 0),
+          known: Math.max(rb.known || 0, b.known || 0),
+          quiz: Math.max(rb.quiz || 0, b.quiz || 0),
+        }
+      : { ...b };
+  });
+  return out;
+}
+
+/** 하이드레이션 결과를 기존 localStorage 미러 키들에 그대로 반영한다(0-flash 첫 렌더 · 폴백 · 레거시 호환). */
+function mirrorDeckProgressToLocalStorage(p: DeckProgress): void {
+  const meta = DECK_META[p.deck];
+  writeJson(meta.seenKey, p.seen);
+  writeJson(meta.knownKey, Array.from(p.known));
+  writeJson(meta.likesKey, Array.from(p.liked));
+  writeJson(meta.leitnerKey, p.leitner);
+  writeJson(meta.quizKey, p.quizHistory);
+  writeJson(meta.listenCountsKey, p.listenCounts);
 }
 
 /** 라이브 `backfillDailyLogIfNeeded()` — 로그가 없는 기기에만 과거 퀴즈·오늘 기준선을 채운다. */
@@ -334,6 +457,13 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   const dailyLogRef = useRef(dailyLog);
   dailyLogRef.current = dailyLog;
   const backfilledRef = useRef(false);
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+  /** 읽기 완료 전에 로컬 변경된 덱 — IDB 레코드를 덮어쓰지 않고 병합한다. */
+  const dirtyDecksRef = useRef<Set<TrackId>>(new Set());
+  const dailyLogDirtyRef = useRef(false);
+  const hydrateSeqRef = useRef(0);
+  const dailyHydrateSeqRef = useRef(0);
 
   // 덱·표현 목록이 바뀌면 라이브 applyExpressionsItems() 처럼 저장소에서 다시 읽는다.
   useEffect(() => {
@@ -348,12 +478,95 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   const progressRef = useRef(effective);
   progressRef.current = effective;
 
+  // PR #40 — IndexedDB `de_progress_v1` 하이드레이션(+ 기존 localStorage 기록 1회 자동 이전).
+  //  · IDB 에 슬라이스 레코드가 있으면 채택하고 localStorage 미러를 맞춘다(첫 프레임은 동기 localStorage 라 깜빡임 0).
+  //  · IDB 가 비어 있으면 지금 메모리(=localStorage) 상태를 IDB 로 1회 이전 기록한다.
+  //  · 읽기가 끝나기 전에 들어온 로컬 변경(더티)은 덮어쓰지 않고 합집합·최댓값으로 병합한다.
+  //  · 다른 덱 슬라이스도 함께 맞춘다 — 지식맵 듣기(getListenCount · recordListenComplete 의 다른 트랙)가 localStorage 미러를 읽는다.
+  useEffect(() => {
+    const seq = ++hydrateSeqRef.current;
+    const targetDeck = deck;
+    const targetItems = items;
+    void (async () => {
+      const snap = await readProgressSnapshot();
+      if (seq !== hydrateSeqRef.current || !snap) return;
+      const now = Date.now();
+      (['en', 'ja'] as TrackId[]).forEach((d) => {
+        const isCurrent = d === targetDeck;
+        const rec = snap.decks[d] ?? null;
+        const normItems = isCurrent ? targetItems : [];
+        const mem =
+          isCurrent && progressRef.current.deck === d
+            ? progressRef.current
+            : loadDeckProgress(d, normItems);
+        const dirty = dirtyDecksRef.current.has(d);
+        let next: DeckProgress;
+        let persist = false;
+        if (hasDeckRecordData(rec)) {
+          if (dirty) {
+            next = mergeDeckProgress(mem, rec as DeckProgressRecord, normItems);
+            persist = true;
+          } else {
+            next = fromDeckRecord(d, rec as DeckProgressRecord, normItems);
+          }
+        } else if (hasDeckRecordData(toDeckRecord(mem))) {
+          // IDB 비어 있음 → 기존 localStorage 기록 1회 자동 이전
+          next = { ...mem, updatedAt: now };
+          persist = true;
+        } else {
+          // 양쪽 모두 빈 슬라이스 — 레코드가 아예 없으면 빈 레코드로 이전 완료 표시만 남긴다.
+          next = { ...mem, updatedAt: mem.updatedAt || now };
+          persist = rec === null;
+        }
+        mirrorDeckProgressToLocalStorage(next);
+        dirtyDecksRef.current.delete(d);
+        if (persist) queueDeckProgressRecord(d, toDeckRecord(next));
+        if (isCurrent && seq === hydrateSeqRef.current && deckRef.current === d) {
+          progressRef.current = next;
+          setProgress(next);
+        }
+      });
+    })();
+  }, [deck, items]);
+
+
   // 최초 1회 일일 로그 백필 (라이브 initApp → backfillDailyLogIfNeeded)
   useEffect(() => {
     if (backfilledRef.current) return;
     backfilledRef.current = true;
     backfillDailyLogIfNeeded();
-    setDailyLog(loadDailyLog());
+    const loaded = loadDailyLog();
+    dailyLogRef.current = loaded;
+    setDailyLog(loaded);
+  }, []);
+
+  // PR #40 — 일일 로그 슬라이스(`dailyLog`) IndexedDB 하이드레이션(+ 1회 자동 이전).
+  useEffect(() => {
+    const seq = ++dailyHydrateSeqRef.current;
+    void (async () => {
+      const snap = await readProgressSnapshot();
+      if (seq !== dailyHydrateSeqRef.current || !snap) return;
+      const rec = snap.dailyLog;
+      const mem = dailyLogRef.current;
+      const now = Date.now();
+      if (rec && hasDailyLogData(rec.log)) {
+        if (dailyLogDirtyRef.current) {
+          const merged = mergeDailyLogMaps(mem, rec.log);
+          dailyLogRef.current = merged;
+          writeJson(DAILY_LOG_KEY, merged);
+          queueDailyLogRecord({ log: merged, updatedAt: Math.max(rec.updatedAt, now) });
+          setDailyLog(merged);
+        } else {
+          dailyLogRef.current = rec.log;
+          writeJson(DAILY_LOG_KEY, rec.log);
+          setDailyLog(rec.log);
+        }
+      } else if (hasDailyLogData(mem) || !rec) {
+        // IDB 가 비어 있음 → 기존 localStorage 로그 1회 자동 이전(빈 로그면 이전 완료 표시)
+        queueDailyLogRecord({ log: mem, updatedAt: now });
+      }
+      dailyLogDirtyRef.current = false;
+    })();
   }, []);
 
   const bumpDailyLog = useCallback((field: DailyLogField, delta = 1): void => {
@@ -364,12 +577,18 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     const next: DailyLogMap = { ...prev, [key]: bucket };
     dailyLogRef.current = next;
     writeJson(DAILY_LOG_KEY, next);
+    dailyLogDirtyRef.current = true;
+    queueDailyLogRecord({ log: next, updatedAt: Date.now() });
     setDailyLog(next);
   }, []);
 
+  /** 모든 덱 변경을 localStorage 미러 + IndexedDB `de_progress_v1`(100ms 디바운스)에 함께 기록한다. */
   const commitProgress = useCallback((next: DeckProgress): void => {
-    progressRef.current = next;
-    setProgress(next);
+    const stamped: DeckProgress = { ...next, updatedAt: Date.now() };
+    dirtyDecksRef.current.add(stamped.deck);
+    queueDeckProgressRecord(stamped.deck, toDeckRecord(stamped));
+    progressRef.current = stamped;
+    setProgress(stamped);
   }, []);
 
   const markSeen = useCallback(
@@ -512,6 +731,13 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
             becameKnown = true;
           }
         }
+      }
+
+      /* PR #40 — 다른 트랙 저장소에 직접 쓴 경우에도 그 트랙의 IDB 슬라이스를 미러(localStorage) 전체 기준으로 갱신한다. */
+      if (!isCurrent) {
+        const synced: DeckProgress = { ...loadDeckProgress(target, []), updatedAt: Date.now() };
+        dirtyDecksRef.current.add(target);
+        queueDeckProgressRecord(target, toDeckRecord(synced));
       }
 
       return { count, becameSeen, becameKnown };
