@@ -981,6 +981,9 @@ html[data-theme="dark"] .flip-sound-badge {
 .card-flipper:not(.flipped) .face-back,
 .card-flipper.flipped .face-front {
   pointer-events: none;
+  visibility: hidden;
+  /* 0.42s 회전의 90° 중간점(0.21s)에서 숨겨 — 회전 중엔 매끄럽고, 정지 상태에선 숨은 면을 GPU가 합성하지 않는다 */
+  transition: visibility 0s linear 0.21s;
 }
 
 .card-flipper.btn-pressed {
@@ -996,10 +999,10 @@ html[data-theme="dark"] .flip-sound-badge {
   left: 0;
   width: 100%;
   height: 100%;
-  /* PR #22 1안 — 앞면 깨끗한 화이트 ↔ 뒷면 은은한 민트 틴트 */
+  /* PR #22 1안 — 앞면 깨끗한 화이트 ↔ 뒷면 은은한 민트 틴트
+   * PR #36 — 100% 불투명 면이라 backdrop-filter 제거(WebKit에서 backface-visibility를 깨뜨려
+   *              거울상 비침·검은 GPU 타일 유발). overflow도 .face에선 제거해 preserve-3d 평탄화 방지. */
   background: #ffffff;
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
   border-radius: 28px;
   padding: 24px 22px;
   box-shadow: var(--shadow);
@@ -1008,10 +1011,9 @@ html[data-theme="dark"] .flip-sound-badge {
   -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   justify-content: space-between;
-  overflow-y: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
 }
 
 @media (max-width: 480px) {
@@ -1027,6 +1029,15 @@ html[data-theme="dark"] .flip-sound-badge {
   text-align: center;
   background: #ffffff;
   border-color: var(--line);
+  transform: rotateY(0deg) translateZ(1px);
+}
+html[data-theme="dark"] .face-front {
+  background: #171c24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-front {
+    background: #171c24;
+  }
 }
 
 .face-front .tag-seen {
@@ -1056,6 +1067,8 @@ html[data-theme="dark"] .flip-sound-badge {
   height: 36px;
   background: rgba(15, 118, 110, 0.05);
   border-bottom: 1px solid var(--line);
+  /* .face에 overflow 클리핑이 없어졌으므로 밴드 모서리를 카드 내부 곡률(28px - 1px 테두리)에 맞춘다 */
+  border-radius: 27px 27px 0 0;
   pointer-events: none;
   z-index: 1;
 }
@@ -1068,6 +1081,7 @@ html[data-theme="dark"] .flip-sound-badge {
   height: 30px;
   background: rgba(15, 118, 110, 0.05);
   border-top: 1px solid var(--line);
+  border-radius: 0 0 27px 27px;
   pointer-events: none;
   z-index: 1;
 }
@@ -1243,7 +1257,7 @@ html[data-deck="ja"] .browse-item .bi-expr {
   --back-muted: #5f6774;
   background: #eef7f5;
   border-color: rgba(11, 143, 122, 0.24);
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
   text-align: left;
   justify-content: flex-start;
   padding-top: 12px;
@@ -3508,6 +3522,11 @@ html[data-theme="dark"] #browseLoadMoreBtn:active {
   }
   .card-flipper {
     transition: transform 0.1s linear !important;
+  }
+  /* PR #36 — 회전이 0.1s로 짧아진 만큼 비활성 면 숨김 지연도 90° 중간점(0.05s)에 맞춘다 */
+  .card-flipper:not(.flipped) .face-back,
+  .card-flipper.flipped .face-front {
+    transition: visibility 0s linear 0.05s;
   }
 }
 
