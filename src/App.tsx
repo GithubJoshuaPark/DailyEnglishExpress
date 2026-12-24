@@ -130,21 +130,53 @@ export default function App() {
     };
   }, []);
 
+  /* ── PR #37 — 앞면 듣기 완료 → 토스트 확인 후 450ms 뒤 자동 플립 ──
+   *  · autoFlipTimerRef: 예약된 자동 플립 타이머 1개(예약 시 기존 타이머는 항상 취소).
+   *  · 발화 조건 4가지는 예약 시점과 450ms 타이머 콜백 시점 모두에서 최신 ref 로 다시 확인한다:
+   *    ① 앞면(!flipped) ② 표현 듣기(kind === 'e') ③ 같은 카드가 표시 중 ④ 모달·시트 없음(keyboardActive).
+   *  · flipped · 표시 카드 id 변경, keyboardActive=false(모달/시트 열림), 언마운트 시 타이머를 취소한다. */
+  const autoFlipTimerRef = useRef<number | null>(null);
+  const clearAutoFlip = useCallback(() => {
+    if (autoFlipTimerRef.current !== null) {
+      window.clearTimeout(autoFlipTimerRef.current);
+      autoFlipTimerRef.current = null;
+    }
+  }, []);
+  const currentItemIdRef = useRef<string | null>(null);
+  const keyboardActiveRef = useRef<boolean>(false);
+  const handleFlipRef = useRef<() => void>(() => {});
+
   /* ── PR #23 — 듣기 정상 완료 시 학습 상태 반영 (지식맵에서 다른 트랙을 들어도 그 트랙 저장소에 기록) ──
    *  PR #24 — 1회 완료(본 것 자동 등록)는 info, 5회 완료(알아요 자동 등록)는 success 유리 알약 토스트.
    *  PR #25 — 1~4회 완료는 2줄 카운트다운 토스트(둘째 줄 `암기까지 -n 번 반복 ~ 화이팅 ~` · n = 5 - count),
    *          5회 완료(알아요 새 자동 등록)는 success 1줄 토스트 + 축하 팡파레·색종이 축포 1회 발화.
    *  PR #30 — 6회 이상(count ≥ 6) 정상 완료(이미 known 인 카드 포함)는 info 2줄 유리 토스트
    *          (`🎧 {count}회 듣기 완료` / `반복은 장기기억의 필수 ~ 화이팅`)만 표시하고 팡파레·색종이 축포는 절대 발화하지 않는다.
-   *          이미 known 인 카드의 5회 재청취(count 5, becameKnown=false)는 기존처럼 조용히 횟수만 기록한다. ── */
+   *          이미 known 인 카드의 5회 재청취(count 5, becameKnown=false)는 기존처럼 조용히 횟수만 기록한다.
+   *  PR #37 — 정상 완료 시 기존 토스트 로직은 그대로 두고, 앞면에서 표현 듣기(kind 'e')가 끝나면
+   *          토스트를 먼저 띄운 뒤 450ms 뒤 자동으로 뒷면으로 뒤집는다(이미 known 인 카드 포함). ── */
   const [mapSeenTick, setMapSeenTick] = useState(0);
   const handlePlayComplete = useCallback(
-    (item: ExpressionItem, _kind: AudioKind) => {
+    (item: ExpressionItem, kind: AudioKind) => {
       const tid: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
       const res = progressRef.current.recordListenComplete(String(item.id), tid);
       /* 본 것/알아요 변화(특히 지식맵에서 다른 트랙을 들은 경우)를 지식맵 노드·필터 숫자에 바로 반영 */
       if (res.becameSeen || res.becameKnown) {
         setMapSeenTick((v) => v + 1);
+      }
+      /* PR #37 — 토스트 조건/문구는 그대로 두고, 자동 플립 예약은 모든 조기 return 경로보다 먼저 실행한다. */
+      const canAutoFlip = (): boolean =>
+        !flippedRef.current &&
+        kind === 'e' &&
+        currentItemIdRef.current !== null &&
+        String(currentItemIdRef.current) === String(item.id) &&
+        keyboardActiveRef.current === true;
+      if (canAutoFlip()) {
+        clearAutoFlip();
+        autoFlipTimerRef.current = window.setTimeout(() => {
+          autoFlipTimerRef.current = null;
+          if (canAutoFlip()) handleFlipRef.current();
+        }, 450);
       }
       if (res.becameKnown) {
         showToast(t('listenKnownToast'), 'success');
@@ -166,7 +198,7 @@ export default function App() {
         showToast(t('listenProgressToast', { count: res.count }), { type: 'info', sub: countdown });
       }
     },
-    [showToast, t],
+    [clearAutoFlip, showToast, t],
   );
   const audio = useAudioPlayer({ onPlayComplete: handlePlayComplete });
   const { stop: stopAudio, play: playAudio } = audio;
@@ -295,6 +327,13 @@ export default function App() {
   const posRef = useRef(safePos);
   posRef.current = safePos;
   const currentItem = curOrder.length > 0 ? deckItems[curOrder[safePos]] ?? null : null;
+  /* ── PR #37 — 표시 카드 id 최신값 + 플립 상태·카드가 바뀌면 예약된 자동 플립 취소 ── */
+  const currentItemId = currentItem ? String(currentItem.id) : null;
+  currentItemIdRef.current = currentItemId;
+  useEffect(() => {
+    clearAutoFlip();
+  }, [flipped, currentItemId, clearAutoFlip]);
+  useEffect(() => () => clearAutoFlip(), [clearAutoFlip]);
 
   /* ── html[data-deck] 동기화 (일본어 카드 타이포그래피 CSS) ── */
   useEffect(() => {
@@ -386,6 +425,8 @@ export default function App() {
       }
     }
   }, [stopAudio]);
+  /* PR #37 — 자동 플립 타이머 콜백이 수동 뒤집기와 같은 경로(소리·seen·상태)를 타도록 최신 핸들러를 참조한다. */
+  handleFlipRef.current = handleFlip;
 
   /* ── 섞기 ── */
   const handleShuffle = useCallback(() => {
@@ -636,6 +677,11 @@ export default function App() {
 
   const keyboardActive =
     !moreOpen && !browseOpen && !quizOpen && !mapOpen && !reviewOpen && !fontSelect.open && !isPwaInstallOpen;
+  /* ── PR #37 — 모달/시트가 하나라도 열리면(keyboardActive=false) 예약된 자동 플립 취소 ── */
+  keyboardActiveRef.current = keyboardActive;
+  useEffect(() => {
+    if (!keyboardActive) clearAutoFlip();
+  }, [keyboardActive, clearAutoFlip]);
 
   /* ── PR #27 — 첫 로드(항목 0) 상태: 가벼운 로딩 카드 / 실패 시 재시도 카드로 분기 (빈 FlashCard '준비 중' 방지) ── */
   const catalogStateMode: 'loading' | 'error' | null =
