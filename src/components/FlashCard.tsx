@@ -313,8 +313,8 @@ export function FlashCard({
       try {
         const anim = flipper.animate(
           [
-            { transform: flipper.style.transform || 'none' },
-            { transform: flipped ? 'rotateY(180deg)' : 'none' },
+            { transform: flipper.style.transform || 'rotateY(0deg)' },
+            { transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' },
           ],
           { duration: 180, easing: 'ease-out' },
         );
