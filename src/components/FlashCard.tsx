@@ -210,6 +210,10 @@ export function FlashCard({
   const isSeen = item ? progress.isSeen(itemId) : false;
   const isKnown = item ? progress.isKnown(itemId) : false;
   const isLiked = item ? progress.isLiked(itemId) : false;
+  /* PR #45 — 현재 카드 학습 상태(우선순위 known > seen > new).
+   * 카드 루트(`#cardFlipper`)의 data-study-status 로 노출해
+   * 앞면 표현 제목(#frontExpr)과 뒷면 예문(#backExample)이 같은 색을 즉시 따라간다. */
+  const studyStatus: 'known' | 'seen' | 'new' = !item ? 'new' : isKnown ? 'known' : isSeen ? 'seen' : 'new';
 
   const dockKind: AudioKind = flipped ? 'ex' : 'e';
 
@@ -558,6 +562,7 @@ export function FlashCard({
           className={`card-flipper${flipped ? ' flipped' : ''}`}
           id="cardFlipper"
           ref={flipperRef}
+          data-study-status={studyStatus}
           role="button"
           tabIndex={0}
           aria-label="Flashcard. Tap to flip"

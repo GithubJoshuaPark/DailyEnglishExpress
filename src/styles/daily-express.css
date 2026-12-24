@@ -22,6 +22,10 @@
   --bad: #c0392b;
   --bad-soft: #fdecec;
   --shadow: 0 16px 40px rgba(22, 26, 34, .09);
+  /* PR #45 — 학습 상태 글자색 단일 소스 (본 것=Red/Rose · 암송=Blue).
+   * 헤더 진도 라벨(PR #44)과 카드 앞면 표현 제목 · 뒷면 예문이 함께 쓴다. */
+  --status-seen-ink: #be123c;
+  --status-known-ink: #1d4ed8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,6 +42,8 @@
     --bad: #ff8a7a;
     --bad-soft: #3d2226;
     --shadow: 0 16px 40px rgba(0, 0, 0, .4);
+    --status-seen-ink: #fda4af;
+    --status-known-ink: #93c5fd;
   }
 }
 html[data-theme="dark"] {
@@ -53,6 +59,8 @@ html[data-theme="dark"] {
   --bad: #ff8a7a;
   --bad-soft: #3d2226;
   --shadow: 0 16px 40px rgba(0, 0, 0, .4);
+  --status-seen-ink: #fda4af;
+  --status-known-ink: #93c5fd;
 }
 .btn-theme {
   appearance: none;
@@ -1166,6 +1174,8 @@ html[data-theme="dark"] .face-front {
   min-width: 0;
   height: 11px;
 }
+/* PR #44·#45 — 라벨 색은 `--status-seen-ink` / `--status-known-ink` 단일 소스
+ * (라이트·다크 값은 :root / html[data-theme="dark"] / prefers-color-scheme 에서 정의). */
 .card-progress-label {
   display: block;
   font-size: 10px;
@@ -1174,10 +1184,10 @@ html[data-theme="dark"] .face-front {
   letter-spacing: -0.02em;
   white-space: nowrap;
   text-align: left;
-  color: #be123c;
+  color: var(--status-seen-ink);
 }
 .card-progress-row-known .card-progress-label {
-  color: #1d4ed8;
+  color: var(--status-known-ink);
 }
 .card-progress-track {
   flex: 1 1 auto;
@@ -1217,24 +1227,12 @@ html[data-theme="dark"] .card-progress-track {
 html[data-theme="dark"] .card-progress-row-known .card-progress-track {
   background: rgba(96, 165, 250, 0.22);
 }
-html[data-theme="dark"] .card-progress-label {
-  color: #fda4af;
-}
-html[data-theme="dark"] .card-progress-row-known .card-progress-label {
-  color: #93c5fd;
-}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .card-progress-track {
     background: rgba(244, 114, 182, 0.22);
   }
   :root:not([data-theme="light"]) .card-progress-row-known .card-progress-track {
     background: rgba(96, 165, 250, 0.22);
-  }
-  :root:not([data-theme="light"]) .card-progress-label {
-    color: #fda4af;
-  }
-  :root:not([data-theme="light"]) .card-progress-row-known .card-progress-label {
-    color: #93c5fd;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1346,6 +1344,15 @@ html[data-theme="dark"] .btn-know.known {
 }
 .face-front .expr-main.is-ja.len-lg {
   font-size: clamp(20px, 5.2vw, 30px);
+}
+
+/* PR #45 — 앞면 표현 제목 학습 상태 색 (암송 Blue > 본 것 Red/Rose > 미열람 기본 ink)
+ * 카드 루트 #cardFlipper[data-study-status] 를 따라 ✓ 토글 즉시 실시간 반영. */
+.card-flipper[data-study-status="seen"] .face-front .expr-main {
+  color: var(--status-seen-ink);
+}
+.card-flipper[data-study-status="known"] .face-front .expr-main {
+  color: var(--status-known-ink);
 }
 html[data-deck="ja"] .face-back .expr-sub,
 html[data-deck="ja"] .ex-box p,
@@ -2527,6 +2534,15 @@ html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
 .example-box .body-text {
   margin-bottom: 0;
   font-weight: 500;
+}
+
+/* PR #45 — 뒷면 예문 문장(#backExample) 학습 상태 색 (암송 Blue > 본 것 Red/Rose > 미열람 기본 ink)
+ * 앞면 표현 제목과 같은 --status-*-ink 단일 소스를 쓰고, 정의되지 않은 예문 박스 밖 문장은 건드리지 않는다. */
+.card-flipper[data-study-status="seen"] .face-back .example-box .body-text {
+  color: var(--status-seen-ink);
+}
+.card-flipper[data-study-status="known"] .face-back .example-box .body-text {
+  color: var(--status-known-ink);
 }
 
 .example-footer {
