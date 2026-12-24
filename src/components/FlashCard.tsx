@@ -581,13 +581,6 @@ export function FlashCard({
             <div className="card-top-header no-flip">
               <StudyProgressBars seen={seenCount} known={knownCount} total={items.length} t={t} />
               <div className="card-top-actions card-top-actions-front no-flip">
-                <span
-                  className={`tag-seen${isSeen ? ' visible' : ''}`}
-                  id="tagSeen"
-                  data-fs-lock="1"
-                >
-                  SEEN
-                </span>
               <button
                 type="button"
                 className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
@@ -718,6 +711,13 @@ export function FlashCard({
               >
                 ← <span className="card-back-label">{backLabel}</span>
               </button>
+              <span
+                className={`tag-seen${isSeen ? ' visible' : ''}`}
+                id="tagSeen"
+                data-fs-lock="1"
+              >
+                SEEN
+              </span>
             </div>
           </div>
 

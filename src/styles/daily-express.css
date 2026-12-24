@@ -1040,9 +1040,12 @@ html[data-theme="dark"] .face-front {
   }
 }
 
-/* PR #41 — SEEN 은 앞면 액션 클러스터(.card-top-actions-front) 안에서 ♡ 왼쪽에 인라인으로 선다 */
+/* PR #42 — SEEN 은 앞면 하단 바(.card-bottom-bar-front) 오른쪽 끝(← 뒤로 반대편 · 뒷면 출처 자리)에 선다.
+ * 헤더에 SEEN 이 없어 앞·뒷면 상단 헤더(진도 막대 2행 + ♡ ✓ ⤢)가 100% 동일하다. */
 .face-front .tag-seen {
   flex: 0 0 auto;
+  flex-shrink: 0;
+  margin-left: auto;
   font-size: 9.5px;
   font-weight: 700;
   line-height: 1.2;
@@ -1057,6 +1060,8 @@ html[data-theme="dark"] .face-front {
 .face-front .tag-seen.visible {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  align-self: center;
 }
 
 /* Card Top Header Band & Action Bar (Like, Know, Shuffle - Front & Back) */
@@ -1117,8 +1122,9 @@ html[data-theme="dark"] .face-front {
   opacity: 0.38;
   pointer-events: none;
 }
-/* PR #41 — 헤더 36px 밴드 안의 단일 행(좌 14px ~ 우 14px): [진도 막대 2행][SEEN(앞면)][♡ ✓ ⤢]
- * 앞·뒷면 액션 아이콘 모두 우측 끝(14px)에 동일 정렬, 막대는 왼쪽 남는 공간을 flex 로 채운다. */
+/* PR #41·#42 — 헤더 36px 밴드 안의 단일 행(좌 14px ~ 우 14px): [진도 막대 2행][♡ ✓ ⤢]
+ * 앞·뒷면 액션 아이콘 모두 우측 끝(14px)에 동일 정렬(PR #42 에서 앞면 SEEN 을 하단 바로 옮겨 헤더 100% 동일),
+ * 막대는 왼쪽 남는 공간을 flex 로 채운다. */
 .card-top-header {
   position: absolute;
   top: 5px;
