@@ -949,6 +949,8 @@ export default function App() {
             progress={progress}
             audio={audio}
             keyboardActive={keyboardActive}
+            seenCount={stats.seen}
+            knownCount={stats.known}
             trackToggle={
               <TrackBar
                 variant="compact"
