@@ -1146,8 +1146,11 @@ html[data-theme="dark"] .face-front {
 .card-top-actions-front,
 .card-top-actions-back { justify-content: flex-end; }
 
-/* PR #41 — 카드 헤더 진도 막대(본=분홍 · 암기=파랑) 앞·뒷면 공용 */
+/* PR #41 — 카드 헤더 진도 막대(본=분홍 · 암기=파랑) 앞·뒷면 공용
+ * PR #44 — 각 막대 왼쪽에 색상 라벨(본 것=Red · 암송=Blue)을 인라인으로 넣고
+ * [라벨 34px][막대 1fr][카운트] 그리드로 두 막대 시작 X 를 정확히 맞춘다. */
 .card-progress {
+  --progress-label-w: 34px;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -1156,11 +1159,25 @@ html[data-theme="dark"] .face-front {
   gap: 2px;
 }
 .card-progress-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--progress-label-w) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
+  column-gap: 5px;
   min-width: 0;
   height: 11px;
+}
+.card-progress-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-align: left;
+  color: #be123c;
+}
+.card-progress-row-known .card-progress-label {
+  color: #1d4ed8;
 }
 .card-progress-track {
   flex: 1 1 auto;
@@ -1200,12 +1217,24 @@ html[data-theme="dark"] .card-progress-track {
 html[data-theme="dark"] .card-progress-row-known .card-progress-track {
   background: rgba(96, 165, 250, 0.22);
 }
+html[data-theme="dark"] .card-progress-label {
+  color: #fda4af;
+}
+html[data-theme="dark"] .card-progress-row-known .card-progress-label {
+  color: #93c5fd;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .card-progress-track {
     background: rgba(244, 114, 182, 0.22);
   }
   :root:not([data-theme="light"]) .card-progress-row-known .card-progress-track {
     background: rgba(96, 165, 250, 0.22);
+  }
+  :root:not([data-theme="light"]) .card-progress-label {
+    color: #fda4af;
+  }
+  :root:not([data-theme="light"]) .card-progress-row-known .card-progress-label {
+    color: #93c5fd;
   }
 }
 @media (prefers-reduced-motion: reduce) {
