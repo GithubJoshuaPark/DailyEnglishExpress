@@ -51,6 +51,10 @@ export interface FlashCardProps {
   progress: UseProgressResult;
   audio: UseAudioPlayerResult;
   keyboardActive: boolean;
+  /** 덱 전체 기준 본(seen) 건수 — 카드 헤더 분홍 막대 (PR #41) */
+  seenCount: number;
+  /** 덱 전체 기준 암기(known) 건수 — 카드 헤더 파랑 막대 (PR #41) */
+  knownCount: number;
   /** 하단 독 `#dockStudyLangSlot` 에 들어가는 트랙 전환 버튼(TrackBar compact) */
   trackToggle: ReactNode;
 }
@@ -105,6 +109,58 @@ function similarLabel(lang: UiLang): string {
   return '✨ 비슷한 표현 · Similar';
 }
 
+/* ── 카드 헤더 진도 막대 (PR #41) — 앞·뒷면 공용 1개 컴포넌트 ──
+ * 1행: 본(분홍) `{seen}/{total}` · 2행: 암기(파랑) `{known}/{total}`
+ * 36px 헤더 밴드의 왼쪽 남는 공간에 2행으로 들어간다. items 0 이면 0% 로 안전 클램프. */
+interface StudyProgressBarsProps {
+  seen: number;
+  known: number;
+  total: number;
+  t: (key: string, vars?: I18nVars) => string;
+}
+
+function StudyProgressBars({ seen, known, total, t }: StudyProgressBarsProps) {
+  const maxTotal = Math.max(0, total);
+  const clampCount = (n: number) => Math.max(0, Math.min(maxTotal, n));
+  const pct = (n: number) => (maxTotal > 0 ? Math.max(0, Math.min(100, (n / maxTotal) * 100)) : 0);
+  const rows = [
+    {
+      key: 'seen',
+      cls: 'card-progress-row-seen',
+      value: clampCount(seen),
+      label: `${t('seenUnit')} ${clampCount(seen)}/${maxTotal}`,
+    },
+    {
+      key: 'known',
+      cls: 'card-progress-row-known',
+      value: clampCount(known),
+      label: `${t('knownUnit')} ${clampCount(known)}/${maxTotal}`,
+    },
+  ];
+  return (
+    <div className="card-progress">
+      {rows.map((row) => (
+        <div
+          key={row.key}
+          className={`card-progress-row ${row.cls}`}
+          role="progressbar"
+          aria-label={row.label}
+          aria-valuenow={row.value}
+          aria-valuemin={0}
+          aria-valuemax={maxTotal}
+        >
+          <div className="card-progress-track">
+            <div className="card-progress-fill" style={{ width: `${pct(row.value)}%` }} />
+          </div>
+          <span className="card-progress-count" data-fs-lock="1">
+            {row.value}/{maxTotal}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function FlashCard({
   lang,
   t,
@@ -126,6 +182,8 @@ export function FlashCard({
   audio,
   keyboardActive,
   trackToggle,
+  seenCount,
+  knownCount,
 }: FlashCardProps) {
   const cardSceneRef = useRef<HTMLElement | null>(null);
   const flipperRef = useRef<HTMLDivElement | null>(null);
@@ -520,7 +578,16 @@ export function FlashCard({
         >
           {/* ── Front ── */}
           <div className="face face-front" id="cardFront">
-            <div className="card-top-actions card-top-actions-front no-flip">
+            <div className="card-top-header no-flip">
+              <StudyProgressBars seen={seenCount} known={knownCount} total={items.length} t={t} />
+              <div className="card-top-actions card-top-actions-front no-flip">
+                <span
+                  className={`tag-seen${isSeen ? ' visible' : ''}`}
+                  id="tagSeen"
+                  data-fs-lock="1"
+                >
+                  SEEN
+                </span>
               <button
                 type="button"
                 className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
@@ -590,10 +657,8 @@ export function FlashCard({
                   <line x1="4" y1="4" x2="9" y2="9" />
                 </svg>
               </button>
+              </div>
             </div>
-            <span className={`tag-seen${isSeen ? ' visible' : ''}`} id="tagSeen">
-              SEEN
-            </span>
             <div className={`expr-reading${reading ? ' visible' : ''}`} id="frontReading">
               {reading}
             </div>
@@ -658,7 +723,9 @@ export function FlashCard({
 
           {/* ── Back ── */}
           <div className="face face-back" id="cardBack" ref={cardBackRef}>
-            <div className="card-top-actions card-top-actions-back no-flip">
+            <div className="card-top-header no-flip">
+              <StudyProgressBars seen={seenCount} known={knownCount} total={items.length} t={t} />
+              <div className="card-top-actions card-top-actions-back no-flip">
               <button
                 type="button"
                 className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
@@ -728,6 +795,7 @@ export function FlashCard({
                   <line x1="4" y1="4" x2="9" y2="9" />
                 </svg>
               </button>
+              </div>
             </div>
             <div className="back-scroll" id="backScroll" ref={backScrollRef}>
               <div>

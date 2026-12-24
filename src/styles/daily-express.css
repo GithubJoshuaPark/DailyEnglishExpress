@@ -1040,21 +1040,23 @@ html[data-theme="dark"] .face-front {
   }
 }
 
+/* PR #41 — SEEN 은 앞면 액션 클러스터(.card-top-actions-front) 안에서 ♡ 왼쪽에 인라인으로 선다 */
 .face-front .tag-seen {
-  position: absolute;
-  top: 8px;
-  right: 14px;
+  flex: 0 0 auto;
   font-size: 9.5px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--accent);
   background: var(--accent-soft);
   padding: 2px 6px;
   border-radius: 999px;
   display: none;
+  white-space: nowrap;
 }
 
 .face-front .tag-seen.visible {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Card Top Header Band & Action Bar (Like, Know, Shuffle - Front & Back) */
@@ -1115,16 +1117,94 @@ html[data-theme="dark"] .face-front {
   opacity: 0.38;
   pointer-events: none;
 }
-.card-top-actions {
+/* PR #41 — 헤더 36px 밴드 안의 단일 행(좌 14px ~ 우 14px): [진도 막대 2행][SEEN(앞면)][♡ ✓ ⤢]
+ * 앞·뒷면 액션 아이콘 모두 우측 끝(14px)에 동일 정렬, 막대는 왼쪽 남는 공간을 flex 로 채운다. */
+.card-top-header {
   position: absolute;
   top: 5px;
+  left: 14px;
+  right: 14px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 4;
+}
+.card-top-actions {
   display: flex;
   align-items: center;
   gap: 5px;
-  z-index: 4;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
-.card-top-actions-front { left: 14px; }
-.card-top-actions-back { right: 14px; }
+.card-top-actions-front,
+.card-top-actions-back { justify-content: flex-end; }
+
+/* PR #41 — 카드 헤더 진도 막대(본=분홍 · 암기=파랑) 앞·뒷면 공용 */
+.card-progress {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.card-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 11px;
+}
+.card-progress-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.16);
+  overflow: hidden;
+}
+.card-progress-row-known .card-progress-track {
+  background: rgba(59, 130, 246, 0.16);
+}
+.card-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f472b6, #ec4899);
+  transition: width 240ms ease;
+}
+.card-progress-row-known .card-progress-fill {
+  background: linear-gradient(90deg, #60a5fa, #3b82f6);
+}
+.card-progress-count {
+  flex: 0 0 auto;
+  min-width: 44px;
+  text-align: right;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+html[data-theme="dark"] .card-progress-track {
+  background: rgba(244, 114, 182, 0.22);
+}
+html[data-theme="dark"] .card-progress-row-known .card-progress-track {
+  background: rgba(96, 165, 250, 0.22);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card-progress-track {
+    background: rgba(244, 114, 182, 0.22);
+  }
+  :root:not([data-theme="light"]) .card-progress-row-known .card-progress-track {
+    background: rgba(96, 165, 250, 0.22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-progress-fill { transition: none; }
+}
 .card-action-btn, .btn-like {
   width: 26px !important;
   height: 26px !important;
