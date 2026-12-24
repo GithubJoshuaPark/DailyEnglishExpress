@@ -28,7 +28,7 @@ import type { WheelRow } from './WheelPicker';
  *  · 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)은 `ListenSpeedButton`
  *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
  *  · 좋아요/알아요/섞기 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
- *  · 하단 독: ‹ / 트랙 전환(TrackBar) / 뜻 보기·다음 / 듣기 / 복사 / › / 카운터·스와이프 힌트
+ *  · 하단 독: ‹ / 트랙 전환(TrackBar) / 뜻 보기·다음 / 듣기 / › / 카운터·스와이프 힌트 (PR #43 복사 버튼 제거)
  */
 
 export interface FlashCardProps {
@@ -193,9 +193,7 @@ export function FlashCard({
   const fitRef = useRef<HTMLSpanElement | null>(null);
   const dragRef = useRef<DragState>({ dragging: false, startX: 0, startY: 0, horizontal: false });
 
-  const [copiedDock, setCopiedDock] = useState(false);
   const [copiedEx, setCopiedEx] = useState(false);
-  const dockCopyTimer = useRef<number | null>(null);
   const exCopyTimer = useRef<number | null>(null);
   /* 듣기 속도 팝오버는 3곳(front/ex/dock) 중 한 곳에만 열린다 — 바깥 포인터·Esc·카드 전환 시 닫힘 */
   const [speedAnchor, setSpeedAnchor] = useState<ListenSpeedAnchor | null>(null);
@@ -468,23 +466,6 @@ export function FlashCard({
     setSpeedAnchor(nextOpen ? anchor : null);
   };
 
-  const handleDockCopy = async (e: ReactMouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    if (!item) return;
-    const rawText = !flipped ? item.e : item.x;
-    if (!rawText) return;
-    const cleanText = String(rawText).replace(/^[“"]|[”"]$/g, '').trim();
-    const ok = await copyTextSafe(cleanText);
-    if (ok) {
-      setCopiedDock(true);
-      if (dockCopyTimer.current) window.clearTimeout(dockCopyTimer.current);
-      dockCopyTimer.current = window.setTimeout(() => setCopiedDock(false), 1400);
-      onToast(t(!flipped ? 'exprCopied' : 'exampleCopied'), 'success');
-    } else {
-      onToast(t('shareFailed'), 'error');
-    }
-  };
-
   const handleCopyExample = async (e: ReactMouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (!item || !item.x) return;
@@ -502,7 +483,6 @@ export function FlashCard({
 
   useEffect(() => {
     return () => {
-      if (dockCopyTimer.current) window.clearTimeout(dockCopyTimer.current);
       if (exCopyTimer.current) window.clearTimeout(exCopyTimer.current);
     };
   }, []);
@@ -551,7 +531,6 @@ export function FlashCard({
   const whyLabel =
     lang === 'en' ? 'Why it means that' : lang === 'ja' ? '意味・ニュアンス' : 'Why it means that · 왜?';
   const exampleLabel = lang === 'en' ? 'Example' : lang === 'ja' ? '例文' : 'Example · 예문';
-  const copyDockTitle = t(!flipped ? 'exprCopyTitle' : 'exampleCopyTitle');
   const copyExTitle = t('exampleCopyTitle');
 
   const backDisabled = historyLen === 0;
@@ -979,35 +958,6 @@ export function FlashCard({
               <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
           </ListenSpeedButton>
-          <button
-            type="button"
-            className={`btn-dock-copy${copiedDock ? ' copied' : ''}`}
-            id="dockCopyBtn"
-            title={copyDockTitle}
-            aria-label={copyDockTitle}
-            disabled={!hasItem}
-            style={hasItem ? undefined : { opacity: 0.35, pointerEvents: 'none' }}
-            onClick={handleDockCopy}
-          >
-            {copiedDock ? (
-              '✓'
-            ) : (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2.5" ry="2.5" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-            )}
-          </button>
           <button
             type="button"
             className="btn-arrow"

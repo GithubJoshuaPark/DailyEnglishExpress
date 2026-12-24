@@ -1346,7 +1346,8 @@ html[data-deck="ja"] .browse-item .bi-expr {
   transform: rotateY(180deg) translateZ(1px);
   text-align: left;
   justify-content: flex-start;
-  padding-top: 12px;
+  /* PR #43 — #backScroll 이 36px 헤더 밴드 바로 아래에서 시작해 그 선에서 깔끔하게 잘리도록 */
+  padding-top: 36px;
   padding-bottom: 34px;
 }
 html[data-theme="dark"] .face-back {
@@ -1365,18 +1366,19 @@ html[data-theme="dark"] .face-back {
 }
 .face-back::before,
 .face-back::after {
-  background: rgba(11, 143, 122, 0.05);
+  /* PR #43 — 반투명 밴드 뒤로 스크롤 글자가 비쳐 보이던 문제(IMG_8029) 수정: 카드 틴트 위 합성색과 같은 불투명 배경 */
+  background: #e3f1ee;
   border-color: rgba(11, 143, 122, 0.16);
 }
 html[data-theme="dark"] .face-back::before,
 html[data-theme="dark"] .face-back::after {
-  background: rgba(62, 201, 174, 0.07);
+  background: #1b3835;
   border-color: rgba(62, 201, 174, 0.20);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back::before,
   :root:not([data-theme="light"]) .face-back::after {
-    background: rgba(62, 201, 174, 0.07);
+    background: #1b3835;
     border-color: rgba(62, 201, 174, 0.20);
   }
 }
@@ -1386,8 +1388,8 @@ html[data-theme="dark"] .face-back::after {
   font-weight: 800;
   line-height: 1.25;
   color: var(--ink);
-  /* 상단 36px 액션 밴드(좋아요·알아요·섞기) 아래로 제목을 내려 겹침 방지 */
-  margin-top: 28px;
+  /* 상단 36px 헤더 밴드 아래로 #backScroll 이 시작하므로(PR #43) 제목은 스크롤 영역 맨 위에서 시작 */
+  margin-top: 0;
   margin-bottom: 6px;
   padding-right: 0;
   word-break: normal;
@@ -1462,6 +1464,8 @@ html[data-theme="dark"] .face-back .card-source-footer {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  /* PR #43 — 헤더 밴드(36px) 바로 아래에서 시작 + 밴드 밑 여유 4px (기존 12+28=40px 와 같은 첫 줄 위치) */
+  padding-top: 4px;
   padding-right: 2px;
   padding-bottom: 4px;
 }
@@ -1471,18 +1475,18 @@ html[data-theme="dark"] .face-back .card-source-footer {
 }
 
 /* Adaptive fit: tighten spacing / type only on cards whose back content overflows */
-.face-back.fit-1 .expr-title { margin-top: 28px; margin-bottom: 4px; }
+.face-back.fit-1 .expr-title { margin-top: 0; margin-bottom: 4px; }
 .face-back.fit-1 .mean-ko { margin-bottom: 10px; }
 .face-back.fit-1 .sub-heading { margin-bottom: 3px; }
 .face-back.fit-1 .body-text { margin-bottom: 8px; }
 .face-back.fit-1 .example-box { padding: 9px 11px; }
 .face-back.fit-1 .similar-box { margin-top: 6px; padding-top: 6px; }
-.face-back.fit-2 .expr-title { font-size: 22px; margin-top: 28px; }
+.face-back.fit-2 .expr-title { font-size: 22px; margin-top: 0; }
 .face-back.fit-2 .mean-en { font-size: 17px; }
 .face-back.fit-2 .mean-ko { font-size: 16px; margin-bottom: 8px; }
 .face-back.fit-2 .body-text { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
 .face-back.fit-2 .example-box { padding: 8px 11px; }
-.face-back.fit-3 .expr-title { font-size: 21px; margin-top: 28px; }
+.face-back.fit-3 .expr-title { font-size: 21px; margin-top: 0; }
 .face-back.fit-3 .mean-en { font-size: 16px; }
 .face-back.fit-3 .mean-ko { font-size: 15px; }
 .face-back.fit-3 .body-text { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
@@ -2548,10 +2552,24 @@ html[data-theme="dark"] .btn-copy-ex {
   gap: 8px;
 }
 
+/* PR #43 — 하단 복사 버튼(#dockCopyBtn) 제거로 비워진 폭을 가운데 3버튼이
+ * 1 : 2 : 1 비율로 정확히 나눠 갖는다(트랙 전환 · 뜻 보기/다음 · 듣기). 좌우 화살표(42px)는 가장자리 고정.
+ * #dockStudyLangSlot 은 display:contents 라 TrackBar 버튼이 그대로 2번째 그리드 트랙을 차지한다. */
 .dock-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) 42px;
   align-items: center;
   gap: 7px;
+}
+.dock-row .study-lang-toggle.is-compact {
+  width: 100%;
+}
+.dock-row > .listen-speed-anchor {
+  width: 100%;
+  min-width: 0;
+}
+.dock-row > .listen-speed-anchor .btn-dock-sub {
+  width: 100%;
 }
 
 .btn-arrow {
@@ -2654,38 +2672,6 @@ html[data-theme="dark"] .btn-copy-ex {
 
 .btn-dock-sub.speaking .wave-2 {
   animation-delay: 0.2s;
-}
-
-.btn-dock-copy {
-  width: 50px;
-  height: 50px;
-  flex-shrink: 0;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.btn-dock-copy:active {
-  transform: scale(0.93);
-  background: var(--surface2);
-}
-
-.btn-dock-copy.copied {
-  border-color: var(--accent);
-  background: rgba(11, 143, 122, 0.12);
-  color: var(--accent);
 }
 
 .dock-meta {
