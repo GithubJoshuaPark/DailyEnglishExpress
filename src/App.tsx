@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BrowseSheet } from './components/BrowseSheet';
 import { CatalogStateCard } from './components/CatalogStateCard';
 import { FlashCard } from './components/FlashCard';
@@ -42,6 +42,15 @@ import {
 import { getAudioContext, playTap, recoverAudio, unlockAudio } from './utils/sound';
 import { celebrateGoalComplete } from './lib/celebrateFanfare';
 import type { BrowseFilter } from './utils/search';
+import {
+  mergeSessionSnapshots,
+  readSessionPointer,
+  readSessionState,
+  snapshotsEqual,
+  writeSessionPointer,
+  writeSessionState,
+} from './utils/sessionCache';
+import type { SessionSnapshot } from './utils/sessionCache';
 
 /**
  * Daily Express — React + Vite 라이브 (2026-12-20 Step 5)
@@ -255,33 +264,83 @@ export default function App() {
   navRef.current = nav;
   const pendingJumpRef = useRef<HistoryEntry | null>(null);
 
-  useEffect(() => {
+  /* ── PR #39 — 이어보기 세션 (IndexedDB `de_session_state_v1` · 덱별 마지막 카드·뒤집힘) ──
+   *  · sessionRef: 마지막으로 알고 있는 덱별 세션. 첫 렌더 전에 작은 포인터 미러(de_last_card_ptr_v1)를
+   *    동기로 읽어 두어 첫 프레임부터 저장된 카드로 복원한다(카드 1 깜빡임 0).
+   *  · sessionReady: 권위 저장소(IDB) 수화 완료 전에는 기본 카드(pos 0)를 저장하지 않는다.
+   *  · userTouchedSessionRef: 사용자가 직접 카드 이동·뒤집기·점프를 한 뒤에는 늦게 도착한 IDB 수화가
+   *    현재 화면을 덮어쓰지 않는다. */
+  const sessionRef = useRef<SessionSnapshot | null>(null);
+  if (sessionRef.current === null) sessionRef.current = readSessionPointer();
+  const [sessionReady, setSessionReady] = useState(false);
+  const sessionTimerRef = useRef<number | null>(null);
+  const sessionInitializedRef = useRef(false);
+  const userTouchedSessionRef = useRef(false);
+
+  /** 저장된 덱별 세션(itemId)을 현재 카드 순서에서 위치로 해석한다. 없거나 삭제된 id 면 pos 0. */
+  const resolveRestoredDeck = useCallback(
+    (targetDeck: TrackId, items: ExpressionItem[], order: number[]) => {
+      const saved = sessionRef.current?.last[targetDeck];
+      if (saved && items.length > 0 && order.length > 0) {
+        const idx = items.findIndex((it) => String(it.id) === String(saved.itemId));
+        if (idx >= 0) {
+          const fp = order.indexOf(idx);
+          if (fp >= 0) {
+            return { pos: fp, flipped: saved.flipped === true, matched: true };
+          }
+        }
+      }
+      return { pos: 0, flipped: false, matched: false };
+    },
+    [],
+  );
+
+  /** 포인터 미러는 즉시 동기 저장 · IndexedDB 쓰기는 150ms 디바운스(flush 는 pagehide/visibilitychange). */
+  const persistSession = useCallback((snapshot: SessionSnapshot) => {
+    sessionRef.current = snapshot;
+    writeSessionPointer(snapshot);
+    if (sessionTimerRef.current !== null) window.clearTimeout(sessionTimerRef.current);
+    sessionTimerRef.current = window.setTimeout(() => {
+      sessionTimerRef.current = null;
+      if (sessionRef.current) void writeSessionState(sessionRef.current);
+    }, 150);
+  }, []);
+
+  useLayoutEffect(() => {
     const prev = navRef.current;
     const pending = pendingJumpRef.current;
+    const firstRun = !sessionInitializedRef.current;
+    sessionInitializedRef.current = true;
     let targetPos = 0;
+    let restore: { flipped: boolean; matched: boolean } | null = null;
     let jumped = false;
+    const prevItem =
+      prev.order.length > 0 && prev.items.length > 0 ? prev.items[prev.order[prev.pos]] : undefined;
     if (pending && pending.trackId === deck) {
       pendingJumpRef.current = null;
       jumped = true;
       const idx = deckItems.findIndex((it) => String(it.id) === String(pending.id));
       const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
       targetPos = fp >= 0 ? fp : 0;
-    } else if (prev.deck === deck && prev.items !== deckItems && prev.items.length > 0 && prev.order.length > 0) {
-      // 같은 덱의 표현 데이터가 갱신되면 보고 있던 카드를 유지한다(라이브 preservePosition).
-      const prevItem = prev.items[prev.order[prev.pos]];
-      if (prevItem) {
-        const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
-        if (idx >= 0) {
-          const fp = baseOrder.indexOf(idx);
-          if (fp >= 0) targetPos = fp;
-        }
+    } else if (firstRun || prev.deck !== deck || !prevItem) {
+      /* PR #39 — 첫 로드 · 트랙 전환 · 카탈로그 첫 도착: 덱별 저장 세션(마지막 카드·뒤집힘)을 복원한다.
+       * (pendingJump 가 있으면 위 분기가 우선하므로 찾아보기 · 지식맵 · 이전 카드 점프를 덮지 않는다.) */
+      const restored = resolveRestoredDeck(deck, deckItems, baseOrder);
+      targetPos = restored.pos;
+      restore = { flipped: restored.matched ? restored.flipped : false, matched: restored.matched };
+    } else if (prev.deck === deck) {
+      // 같은 덱의 표현 데이터·순서가 갱신되면 보고 있던 카드를 유지한다(라이브 preservePosition).
+      const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
+      if (idx >= 0) {
+        const fp = baseOrder.indexOf(idx);
+        if (fp >= 0) targetPos = fp;
       }
     }
     /* PR #21 — 첫 로드 1초 내 비동기 동기화(같은 덱 데이터 갱신)가 도착해도, 보고 있던 카드가 그대로면
      * (동일 카드 id) 뒤집힘 상태와 재생 중인 오디오를 유지한다. 덱 변경 · 카드 id 변경 · pendingJump 일 때만 초기화. */
-    const prevItem = prev.order.length > 0 ? prev.items[prev.order[prev.pos]] : undefined;
     const nextItem = baseOrder.length > 0 ? deckItems[baseOrder[targetPos]] : undefined;
     const keepCardView =
+      restore === null &&
       !jumped &&
       prev.deck === deck &&
       prevItem != null &&
@@ -290,12 +349,19 @@ export default function App() {
     const nextNav: NavState = { deck, items: deckItems, order: baseOrder, pos: targetPos };
     navRef.current = nextNav;
     setNav(nextNav);
-    if (!keepCardView) {
+    if (restore !== null) {
+      /* 복원 실행: 저장된 뒤집힘은 저장된 itemId 가 실제 카드로 확인된 경우에만 적용한다.
+       * 소리·markSeen·자동 플립 없이 상태만 맞춘다(재방문으로 markSeen 중복 0). */
+      const nextFlipped = restore.matched && nextItem != null ? restore.flipped : false;
+      flippedRef.current = nextFlipped;
+      setFlipped(nextFlipped);
+      if (!keepCardView) stopAudio();
+    } else if (!keepCardView) {
       flippedRef.current = false;
       setFlipped(false);
       stopAudio();
     }
-  }, [baseOrder, deck, deckItems, stopAudio]);
+  }, [baseOrder, deck, deckItems, resolveRestoredDeck, stopAudio]);
 
   /* ── 현재 표시 카드(덱 전환 직후 effect 이전 한 프레임도 올바른 카드로) ── */
   const navInSync = nav.deck === deck && nav.items === deckItems && nav.order.length === deckItems.length;
@@ -318,7 +384,8 @@ export default function App() {
         curPos = 0;
       }
     } else {
-      curPos = 0;
+      /* PR #39 — 카탈로그 첫 도착·트랙 전환 직후 첫 프레임도 저장 세션의 카드로 바로 그린다 */
+      curPos = resolveRestoredDeck(deck, deckItems, baseOrder).pos;
     }
   }
   const safePos = curPos >= 0 && curPos < curOrder.length ? curPos : 0;
@@ -334,6 +401,102 @@ export default function App() {
     clearAutoFlip();
   }, [flipped, currentItemId, clearAutoFlip]);
   useEffect(() => () => clearAutoFlip(), [clearAutoFlip]);
+
+  /* ── PR #39 — 이어보기 세션 저장: 현재 카드·뒤집힘·순서 모드를 덱별로 기록 ──
+   *  · nav 가 덱/카탈로그와 동기된 뒤에만 저장한다(트랙 전환 직후의 과도기 프레임으로 저장 값이 덮이지 않게).
+   *  · 포인터 미러는 즉시, IndexedDB 쓰기는 150ms 디바운스 + pagehide/visibilitychange 에서 즉시 flush. */
+  useEffect(() => {
+    if (!navInSync) return;
+    if (!currentItemId) return;
+    if (!sessionReady && !userTouchedSessionRef.current) return;
+    const prevState = sessionRef.current;
+    if (!prevState) return;
+    const prevRec = prevState.last[deck];
+    if (
+      prevRec &&
+      prevRec.itemId === currentItemId &&
+      prevRec.orderMode === orderMode &&
+      prevRec.flipped === flipped &&
+      prevState.lastDeck === deck
+    ) {
+      return;
+    }
+    const now = Date.now();
+    persistSession({
+      last: { ...prevState.last, [deck]: { itemId: currentItemId, orderMode, flipped, updatedAt: now } },
+      lastDeck: deck,
+      updatedAt: now,
+    });
+  }, [navInSync, currentItemId, deck, flipped, orderMode, sessionReady, persistSession]);
+
+  /** 수화된 권위 세션으로 현재 덱(보고 있는 카드·뒤집힘)을 다시 맞춘다. 사용자가 조작하기 전에만 호출한다. */
+  const applyRestoredDeck = useCallback(() => {
+    const d = deckRef.current;
+    const items = itemsRef.current;
+    const navNow = navRef.current;
+    if (navNow.deck !== d || navNow.items !== items || items.length === 0) return false;
+    const order = navNow.order.length === items.length ? navNow.order : orderRef.current;
+    if (order.length !== items.length) return false;
+    const restored = resolveRestoredDeck(d, items, order);
+    if (navNow.pos === restored.pos && flippedRef.current === restored.flipped) return true;
+    const nextNav: NavState = { deck: d, items, order, pos: restored.pos };
+    navRef.current = nextNav;
+    posRef.current = restored.pos;
+    setNav(nextNav);
+    flippedRef.current = restored.flipped;
+    setFlipped(restored.flipped);
+    return true;
+  }, [resolveRestoredDeck]);
+
+  /* ── PR #39 — 권위 저장소(IndexedDB) 수화: 포인터 힌트와 덱별 최신 updatedAt 으로 합치고,
+   *    사용자가 아직 조작하지 않았고 점프 대기가 없으면 현재 덱을 권위 값으로 다시 맞춘다. ── */
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      let stored: SessionSnapshot | null = null;
+      try {
+        stored = await readSessionState();
+      } catch {
+        stored = null;
+      }
+      if (cancelled) return;
+      const hintState = sessionRef.current ?? { last: {}, lastDeck: null, updatedAt: 0 };
+      const merged = stored ? mergeSessionSnapshots(hintState, stored) : hintState;
+      const changed = !snapshotsEqual(hintState, merged);
+      if (changed) {
+        sessionRef.current = merged;
+        writeSessionPointer(merged);
+        if (stored) void writeSessionState(merged);
+      }
+      setSessionReady(true);
+      if (changed && !userTouchedSessionRef.current && !pendingJumpRef.current) {
+        applyRestoredDeck();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [applyRestoredDeck]);
+
+  /* ── PR #39 — 페이지 숨김·언로드 시 보류된 IndexedDB 쓰기를 즉시 flush ── */
+  useEffect(() => {
+    const flush = () => {
+      if (sessionTimerRef.current === null) return;
+      window.clearTimeout(sessionTimerRef.current);
+      sessionTimerRef.current = null;
+      if (sessionRef.current) void writeSessionState(sessionRef.current);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      flush();
+    };
+  }, []);
 
   /* ── html[data-deck] 동기화 (일본어 카드 타이포그래피 CSS) ── */
   useEffect(() => {
@@ -393,6 +556,7 @@ export default function App() {
     (delta: number) => {
       const o = orderRef.current;
       if (!o.length) return;
+      userTouchedSessionRef.current = true;
       stopAudio();
       pushHistory();
       const len = o.length;
@@ -412,6 +576,7 @@ export default function App() {
   /* ── 카드 뒤집기: 뒤집어 뜻을 보면 '본 기록'(seen) ── */
   const handleFlip = useCallback(() => {
     if (!orderRef.current.length) return;
+    userTouchedSessionRef.current = true;
     stopAudio();
     const next = !flippedRef.current;
     flippedRef.current = next;
@@ -432,6 +597,7 @@ export default function App() {
   const handleShuffle = useCallback(() => {
     const o = orderRef.current;
     if (!o.length) return;
+    userTouchedSessionRef.current = true;
     const newOrder = shuffleArray(o);
     const nextNav: NavState = { deck: deckRef.current, items: itemsRef.current, order: newOrder, pos: 0 };
     navRef.current = nextNav;
@@ -446,6 +612,7 @@ export default function App() {
 
   /* ── 카드 순서 순환(최신 → 래거시 → 미열람 → 최신) — 바뀐 첫 카드(인덱스 0)를 바로 보여준다 ── */
   const handleCycleCardOrder = useCallback(() => {
+    userTouchedSessionRef.current = true;
     const nextMode = cycleOrderMode();
     const items = itemsRef.current;
     const newOrder = buildCardOrder(items, nextMode, progressRef.current.seenIds, progressRef.current.leitner);
@@ -462,6 +629,7 @@ export default function App() {
   /* ── 특정 표현으로 점프(연관 표현 · 지식맵 · 찾아보기) ── */
   const jumpToExpression = useCallback(
     (trackId: string, itemId: string, recordHistory = true) => {
+      userTouchedSessionRef.current = true;
       if (recordHistory) pushHistory();
       setMapOpen(false);
       setBrowseOpen(false);
@@ -621,6 +789,7 @@ export default function App() {
 
   const handleResetSeen = useCallback(() => {
     setMoreOpen(false);
+    userTouchedSessionRef.current = true;
     progressRef.current.resetSeen();
     const items = itemsRef.current;
     const resetOrder = buildCardOrder(items, orderMode, [], {});
