@@ -109,9 +109,12 @@ function similarLabel(lang: UiLang): string {
   return '✨ 비슷한 표현 · Similar';
 }
 
-/* ── 카드 헤더 진도 막대 (PR #41) — 앞·뒷면 공용 1개 컴포넌트 ──
- * 1행: 본(분홍) `{seen}/{total}` · 2행: 암기(파랑) `{known}/{total}`
- * 36px 헤더 밴드의 왼쪽 남는 공간에 2행으로 들어간다. items 0 이면 0% 로 안전 클램프. */
+/* ── 카드 헤더 진도 막대 (PR #41 · PR #44) — 앞·뒷면 공용 1개 컴포넌트 ──
+ * 1행: 본(Red) `본 것` + 분홍 막대 + `{seen}/{total}`
+ * 2행: 암송(Blue) `암송` + 파랑 막대 + `{known}/{total}`
+ * 36px 헤더 밴드의 왼쪽 남는 공간에 2행으로 들어간다. items 0 이면 0% 로 안전 클램프.
+ * 라벨은 i18n `progressSeen`/`progressKnown`(ko/en/ja) 이며 [라벨][막대][카운트] 그리드로
+ * 두 막대의 시작 X 좌표를 정확히 맞춘다(PR #44). */
 interface StudyProgressBarsProps {
   seen: number;
   known: number;
@@ -128,13 +131,15 @@ function StudyProgressBars({ seen, known, total, t }: StudyProgressBarsProps) {
       key: 'seen',
       cls: 'card-progress-row-seen',
       value: clampCount(seen),
-      label: `${t('seenUnit')} ${clampCount(seen)}/${maxTotal}`,
+      label: t('progressSeen'),
+      ariaLabel: `${t('progressSeen')} ${clampCount(seen)}/${maxTotal}`,
     },
     {
       key: 'known',
       cls: 'card-progress-row-known',
       value: clampCount(known),
-      label: `${t('knownUnit')} ${clampCount(known)}/${maxTotal}`,
+      label: t('progressKnown'),
+      ariaLabel: `${t('progressKnown')} ${clampCount(known)}/${maxTotal}`,
     },
   ];
   return (
@@ -144,11 +149,14 @@ function StudyProgressBars({ seen, known, total, t }: StudyProgressBarsProps) {
           key={row.key}
           className={`card-progress-row ${row.cls}`}
           role="progressbar"
-          aria-label={row.label}
+          aria-label={row.ariaLabel}
           aria-valuenow={row.value}
           aria-valuemin={0}
           aria-valuemax={maxTotal}
         >
+          <span className="card-progress-label" data-fs-lock="1">
+            {row.label}
+          </span>
           <div className="card-progress-track">
             <div className="card-progress-fill" style={{ width: `${pct(row.value)}%` }} />
           </div>
