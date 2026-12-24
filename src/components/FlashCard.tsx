@@ -212,6 +212,57 @@ export function FlashCard({
     if (over()) bs.classList.add('is-scrollable');
   }, [flipped, itemId, lang, item]);
 
+  /* ── 뒷면 예문 자동 스크롤(PR #38) — 3D 플립(0.42s)이 끝난 뒤 #exampleBox 가 잘렸을 때만 최소한으로 부드럽게 내린다 ── */
+  useEffect(() => {
+    if (!flipped) return;
+    const bs = backScrollRef.current;
+    if (!bs) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cancelled = false;
+    let timer: number | null = null;
+    const startTop = bs.scrollTop;
+    const cancel = () => {
+      cancelled = true;
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+    const cancelEvents: (keyof HTMLElementEventMap)[] = ['touchstart', 'wheel', 'pointerdown'];
+    const onScroll = () => {
+      if (Math.abs(bs.scrollTop - startTop) > 1) cancel();
+    };
+    cancelEvents.forEach((ev) => bs.addEventListener(ev, cancel, { passive: true }));
+    bs.addEventListener('scroll', onScroll, { passive: true });
+    const unbind = () => {
+      cancelEvents.forEach((ev) => bs.removeEventListener(ev, cancel));
+      bs.removeEventListener('scroll', onScroll);
+    };
+
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (cancelled) return;
+      unbind();
+      const ex = bs.querySelector<HTMLElement>('#exampleBox');
+      if (!ex) return;
+      const maxScroll = bs.scrollHeight - bs.clientHeight;
+      if (maxScroll <= 0) return;
+      const bsRect = bs.getBoundingClientRect();
+      const exRect = ex.getBoundingClientRect();
+      const exTop = exRect.top - bsRect.top - bs.clientTop + bs.scrollTop;
+      const exBottom = exRect.bottom - bsRect.top - bs.clientTop + bs.scrollTop;
+      if (exBottom <= bs.clientHeight + 4) return;
+      let target = Math.min(maxScroll, Math.max(0, exBottom - bs.clientHeight + 16));
+      if (exRect.height > bs.clientHeight) target = Math.min(target, Math.max(0, exTop - 12));
+      bs.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }, reducedMotion ? 0 : 460);
+
+    return () => {
+      cancel();
+      unbind();
+    };
+  }, [flipped, itemId, lang]);
+
   /* ── 기본 버튼 라벨 자동 축소 — 라이브 fitPrimaryLabel ── */
   const fitPrimaryLabel = useCallback(() => {
     const fit = fitRef.current;
