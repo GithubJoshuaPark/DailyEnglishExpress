@@ -1,6 +1,6 @@
 # AGENTS.md — Daily Express 정본 지침서
 
-> 최종 확인: 2026-12-23 (KST · 학습 MP3 Git 추적 해제 · SW 캐시 버전 빌드 시 자동 주입) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
+> 최종 확인: 2026-12-25 (KST · PR #47 cosSimilarity 역색인 + N≥2,000 자동 압축 포맷) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
 > 이 문서는 **사실의 정본(아키텍처 · 데이터 스키마 · DOM · 저장소 키 · 서비스 워커 · 명령)**이다.
 > "반드시 지킬 규칙"은 `.agents/rules/`, "단계별 실행 레시피"는 `.agents/skills/`에 있다. 같은 내용을 여기에 복붙하지 않는다.
 
@@ -65,6 +65,7 @@
 - **Git `audio/` 학습 MP3 934개 추적 해제 · Firebase Storage 전용(PR #33 · P1-1)**: `git rm` 으로 `audio/*.mp3` 중 `flip-book.mp3` 제외 + `audio/ja/*.mp3` 전체 **934개**를 Git 추적·워킹트리에서 제거하고 `audio/flip-book.mp3` **1개만** 유지한다(`git ls-files audio` == `audio/flip-book.mp3`). `.gitignore` 에 `audio/*.mp3` · `audio/ja/` · `!audio/flip-book.mp3` 를 추가해 학습 MP3 재커밋을 막는다. `build.py` 는 로컬 `audio/` 934개 존재를 강제하지 않고 `audio/flip-book.mp3` 1개 존재만 검사하며 학습 MP3 기대 수(표현 수 × 2 = 934)를 Storage 전용으로 보고한다. `scripts/sync_after_add.py` 는 0/5·최종 Git 가드(학습 MP3 추적·스테이징 0건 · `flip-book.mp3` 추적 · gitignore 확인)를 거치고, 5/5 Firebase 동기화(Firestore + Storage MP3 업로드)를 **필수(must)** 로 실행한다 — 업로드 실패 시 0이 아닌 종료. **Firebase Storage `daily-express/audio/` 객체 935개는 건드리지 않는다.** 검증: `git ls-files audio` 1개 · `npm run typecheck` 0 errors · `npm run build` PASS(`dist/audio/flip-book.mp3` 1개) · `python3 build.py` OK · CI `ci-vite.yml` PASS.
 - **찾아보기 검색창 ✕ 지우기 버튼(PR #35)**: `src/components/BrowseSheet.tsx` · `src/styles/daily-express.css`. `.search-box-wrap` 안에 지식맵 `#wcSearchClear`(`KnowledgeMap3D.tsx`)와 같은 패턴의 `#sheetBrowseClear`(`.wc-search-clear.browse-search-clear`)를 추가 — `query.length > 0`일 때만 `inline-flex` 표시, 기존 i18n `wcSearchClearAria` 재사용(i18n JSON/RTDB 변경 0건). `.search-box-wrap` `position: relative` · `#sheetBrowseInput` `padding-right: 52px` · 버튼 36×36px(`top: 50%; right: 10px; transform: translateY(-50%)`) · 라이트 4.85:1 · 다크 6.12:1. 탭 시 `setQuery('')` · `setDebouncedQuery('')` · `inputRef.current?.focus()` → 디바운스 대기 없이(실측 22~63ms) 즉시 전체 467건 복원 · 포커스 유지. 검증 **68/68 PASS**(390×844 Playwright 라이트/다크 · 빈 상태 숨김 · `great` 10건 필터 · 긴 검색어 74자 겹침 0px · 가로 넘침 0px · 콘솔/페이지 에러 0 · 스크린샷 `downloads/dee-pr35-browse-clear-{light,dark}-390.png`).
 - **3그룹 Shuffle + 비슷한 표현 최대 10개(PR #46)**: `src/utils/deckHelpers.ts` · `src/App.tsx` · `src/components/FlashCard.tsx` · `scripts/cosSimilarityCalcAndApply.py` · `scripts/sync_after_add.py` · `data/expressions.json`. ① **3그룹 Shuffle** — `buildGroupedShuffleOrder(items, order, isSeen, isKnown)` 가 현재 순서를 `group1`(안 본 것 `!seen && !known`) → `group2`(봤지만 안 외운 것 `seen && !known`) → `group3`(외운 것 `known` · `!seen && known` 엣지도 여기)로 나눠 그룹마다 Fisher-Yates(`shuffleArray`) 셔플 후 이어 붙인다(원본 배열 불변). `handleShuffle` 이 `shuffleArray(o)` 대신 이 헬퍼를 호출하고 `shuffledToast` · `playTap` · `flipped=false` · `pos=0` 은 그대로다. ② **`cosSimilarity` 최대 10개** — `cosSimilarityCalcAndApply.py` `top_k` 기본값 5→10(임계값 `min_score 0.01` 유지 · 부족하면 있는 만큼만) 재계산으로 475표현 중 355개가 10개(6개 이상 415개 · 평균 8.81 · 엣지 합계 4,184)가 됐고 `expressions`(meta·track_en·track_ja)를 Firestore에 동기화했다. ③ **UI 10개** — `FlashCard.tsx` `item.cosSimilarity.slice(0, 10)` (WheelPicker 구조 그대로 · `KnowledgeMap3D`·`KnowledgeMapNN` 의 Top-5 아크는 그대로 둔다). 검증 63/63 PASS(390×844 Playwright · 3그룹 경계 123/151 · 휠 10행·스크롤·탭 점프 · EN 19 4행 · 지식맵 475노드 Sphere/NN · 콘솔 0 · 넘침 0px · `downloads/dee-pr46-similar-10-{light,dark}-390.png`).
+- **cosSimilarity 역색인 고속화 + N ≥ 2,000 자동 압축 포맷(PR #47)**: `scripts/cosSimilarityCalcAndApply.py` · `scripts/validate_deck.py` · `src/types/express.ts` · `src/utils/similarityHelpers.ts` · `src/components/FlashCard.tsx` · `src/components/KnowledgeMap3D.tsx` · `src/components/KnowledgeMapNN.tsx`. ① **역색인(inverted index)** — `term → [(doc_idx, tfidf)]` 포스팅 리스트를 1회 구축해 자기 문서와 term 을 공유하는 `dot > 0` 후보에만 내적을 누적한다(기존 O(N²) 전수 이중 루프 제거). 475표현이 기존 PR #46 결과와 **475/475 점수·순위 100% 동일**(엣지 합계 4,184 유지) · 합성 2,050건에서 레거시와 2,050/2,050 동일. 실측 475건 0.081s(기존 0.289s · 3.58×) · 2,050건 2.93s(기존 10.16s · 3.46×). ② **자동 압축 임계치 `COMPACT_THRESHOLD = 2000`** — `compute_cosine_similarity(..., compact: bool | None = None)` 기본값은 `len(items) >= 2000` 이면 자동으로 압축 배열 포맷(`["en:02", 0.1913]` · `round(score, 4)`) + `[auto-compact] N={n} >= 2000 → compact tuple format enabled` 로그, `len(items) < 2000` 이면 기존 객체 포맷(`{"key","trackId","id","score"}`) 그대로(475표현 출력 바이트 동일 · `data/expressions.json` 무변경). 테스트용 수동 override `--compact` / `--no-compact`. ③ **프론트 공용 양방향 파서 `normalizeCosSimilarity(raw): NormalizedSimEntry[]`**(`src/utils/similarityHelpers.ts`) — 객체 포맷 · 압축 배열 포맷 · 혼합 입력을 순서 그대로 정규화하고 잘못된/빈 항목은 예외 없이 건너뛴다. `CosSimilarityEntry = CosSimilarityEdge | CosSimilarityTuple` 로 타입을 확장하고 `FlashCard`(최대 10개 휠) · `KnowledgeMap3D`(Top-5 연결 아크·팝오버) · `KnowledgeMapNN`(Top-5 리본·연결 라벨 정렬)가 모두 이 파서만 쓴다. ④ `scripts/validate_deck.py` — `cosSimilarity` 원소가 객체 포맷 · 압축 배열 포맷 둘 다 통과(잘못된 원소는 `cosSimilarity[i] …` 로 보고). 검증: Python 14/14 PASS(475 동등성 · 2,050 자동 압축 로그 · 1,999 객체/2,000 자동 압축 경계 · override) · TS 단위 9/9 PASS(객체·배열·혼합·깨진 입력·475 왕복) · `validate_deck.py --audio-mode skip` PASS · `npm run typecheck` 0 errors · `npm run build` PASS · 390×844 Playwright 34/34 PASS(객체 포맷 + 정적 응답을 압축 배열로 치환한 2모드: 카드 뒤 유사 표현 10행 · 첫 행 `What's eating you? 19%` · 휠 탭 점프 · 지식맵 Sphere/NN 캔버스 · `#wcFilterCount 475` · 콘솔/페이지 에러 0 · 가로 넘침 0px · `downloads/dee-pr47-{object,compact}-{card-back,sphere,nn}-390.png`).
 - **📲 앱 설치 안내(`PwaInstallSheet.tsx` · PR #11)**: 세 줄 일기 PR #19의 공용 바텀시트를 그대로 복사(`usePwaInstall.ts` 훅 + `styles/pwa-install.css`). 더보기 메뉴의 `📲 앱 설치 안내` 행(`#menuPwaInstall` · `data-testid="more-pwa-install"`)을 탭하면 메뉴가 닫히고 `#pwaInstallBackdrop` 바텀시트가 열린다. `🍎 iOS` ↔ `🤖 Android` 2세그먼트 탭(기종 UA 자동 선택), `🔗 현재 주소 복사`(클립보드 + 토스트), 전역 `beforeinstallprompt` 캡처(`canNativeInstall`) 시 `📲 지금 바로 홈 화면에 추가하기` 원클릭 설치 버튼(`promptNativeInstall` → `accepted/dismissed/unavailable`), `display-mode: standalone` 이면 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지. Escape · 배경 클릭 · 닫기 버튼으로 닫히며 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 `usePrjBtnStyle` selector 에서 제외한다.
 - **PDF 내보내기**: 브라우저에서 A4 표지·2단 목차·카드 페이지 생성(외부 라이브러리 없음).
 
@@ -110,7 +111,7 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   ├── firebase-media-cache.js / firebase-data-cache.js / rtdb-i18n.js                  # (레거시 바닐라 — React 는 useAudioPlayer · useDeckData · useRtdbI18n)
 │   └── splash/                         # iOS 런치 이미지 12종 (public/assets/splash/ 와 같은 파일)
 ├── scripts/
-│   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-10(최대 10개) 계산·적용 (표준 라이브러리)
+│   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-10 계산·적용 — 역색인 + N≥2,000 자동 압축 배열(PR #47, 표준 라이브러리)
 │   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 선택 Firebase 동기화
 │   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
@@ -357,7 +358,7 @@ python3 build.py
 | `x` | O | string | 실제 예문 (말하는 문장) |
 | `keywords` | O | string \| string[] | 검색 토큰. **영어는 공백 구분 문자열**(전 항목 문자열), 일본어는 문자열 또는 배열 혼재(검증기는 둘 다 분리해 검사). 금지: 빈 토큰·백틱·토큰 길이 35자 초과 |
 | `source` | O(신규 필수) | string | 카드 하단 출처. `"출처 · 세부"` 형식, 백틱 금지. 예: `"Daily Express · Core"`, `"Oneenglishjiwon · Reels"`, `"Daily Bible Touch 60 · Romans 3:23"`, `"Sushiman Japanese · Reels"` |
-| `cosSimilarity` | O(자동) | object[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 각 원소 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` |
+| `cosSimilarity` | O(자동) | object[] \| tuple[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 기본은 객체 포맷 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` 이고, **표현 수 `N >= 2,000` 이면 자동으로 압축 배열 포맷 `["{trackId}:{id}", score]`**(`["en:02", 0.1913]` · PR #47). 앱은 `normalizeCosSimilarity()` 로 두 포맷을 모두 읽는다. 현재 475표현은 객체 포맷 그대로 |
 
 **검증기(`scripts/validate_deck.py`)가 보는 규칙**
 
@@ -365,7 +366,7 @@ python3 build.py
 2. `id, e, m, k, w, x` 비어 있지 않은 문자열, 백틱 없음.
 3. `ja`/`zh`는 `r` 필수.
 4. `keywords` 토큰 비어 있지 않고, 백틱 없고, 각 35자 이하.
-5. `cosSimilarity`는 있으면 배열.
+5. `cosSimilarity`는 있으면 배열이고, 각 원소는 객체 포맷(`{key,trackId,id,score}`) 또는 압축 배열 포맷(`["track:id", score]`) 중 하나(PR #47 — 혼합 허용, 잘못된 원소는 `cosSimilarity[i] …` 로 보고).
 6. **신규 자료 출처**: `int(id) > base_limit`이면 `source` 필수, 백틱 금지. `base_limit`은 **en 95, ja 29**(레거시 기본 덱 경계 — 현재 모든 신규 항목은 이보다 크므로 사실상 신규 전부 `source` 필수).
 7. MP3 존재 — `--audio-mode {storage,local,skip}`(기본 `storage`): `storage`는 Firebase Storage `daily-express/audio/**` 객체 목록을 1회 일괄 조회해 `-e.mp3`·`-ex.mp3` 누락·0바이트를 검사(네트워크/조회 실패 시 ERROR + 종료 코드 2), `local`은 로컬 `audio/` 존재 검사(신규 추가·업로드 전용), `skip`은 오디오 검사 생략(오프라인/CI). 신규 MP3 는 Firebase Storage 전용이며 Git 에는 `audio/flip-book.mp3` 1개만 추적한다(PR #33).
 
@@ -454,6 +455,9 @@ python3 generate_audio.py --deck ja
 python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체 재계산·기록
 ```
 - 표준 라이브러리만. 필드 가중치 `k 2.5 · keywords 2.0 · m 2.0 · e 1.0`, 한국어 조사 스테밍 + 문자 bigram, TF-IDF 코사인. **언어 구분 없이 교차 트랙 Top-10**(자기 자신 제외 · `min_score` 0.01 초과분만, 기본 `--top-k 10`)을 계산해 각 항목 `cosSimilarity`에 덮어쓴다. 자료 추가·수정 시마다 전체 재계산 필수.
+- **역색인(PR #47)**: `term → [(doc_idx, tfidf)]` 포스팅 리스트로 `dot > 0` 후보에만 내적을 누적한다(기존 O(N²) 전수 이중 루프 제거 · 점수·순위 동일).
+- **자동 압축(PR #47)**: `COMPACT_THRESHOLD = 2000` — `len(items) >= 2000` 이면 사람 손 없이 자동으로 압축 배열 포맷 `["track:id", round(score, 4)]` + `[auto-compact] N={n} >= 2000 → compact tuple format enabled` 로그, `< 2000` 이면 기존 객체 포맷 그대로. 수동 override `--compact` / `--no-compact`(테스트용) · 입력/출력 `--input` · `--output` · `--dry-run`.
+- 프론트는 `src/utils/similarityHelpers.ts` 의 `normalizeCosSimilarity(raw)` 로 두 포맷을 모두 `{key, trackId, id, score}` 로 정규화해 읽는다(FlashCard · KnowledgeMap3D · KnowledgeMapNN).
 
 ### 6.4 `scripts/sync_after_add.py` (자료 추가 후 4단계 일괄 + 필수 Firebase 동기화)
 

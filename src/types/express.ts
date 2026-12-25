@@ -39,6 +39,15 @@ export interface CosSimilarityEdge {
   score: number;
 }
 
+/**
+ * 압축 배열 포맷 (PR #47 — 표현 수 N >= 2,000 이면 자동 전환): `["{trackId}:{id}", score]`
+ * 예) `["en:02", 0.1913]`
+ */
+export type CosSimilarityTuple = [string, number];
+
+/** `cosSimilarity` 원소 — 기존 객체 포맷 | 압축 배열 포맷 (양방향 호환) */
+export type CosSimilarityEntry = CosSimilarityEdge | CosSimilarityTuple;
+
 export interface ExpressionItem {
   /** 트랙 안에서 유일한 일련번호 — 2자리 제로패딩(`"01"`…`"99"`), 100 이상은 그대로 */
   id: string;
@@ -59,8 +68,8 @@ export interface ExpressionItem {
   keywords: string | string[];
   /** 카드 하단 출처 (`"출처 · 세부"`) */
   source?: string;
-  /** 교차 언어 Top-5 유사 표현 (자동 계산) */
-  cosSimilarity?: CosSimilarityEdge[];
+  /** 교차 언어 Top-10 유사 표현 (자동 계산 · 객체 포맷 | 압축 배열 포맷, `normalizeCosSimilarity()` 로 읽는다) */
+  cosSimilarity?: CosSimilarityEntry[];
 }
 
 export interface ExpressionsPayload {
