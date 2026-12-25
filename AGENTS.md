@@ -37,7 +37,7 @@
 
 ### 1.1 기능 요약 (현재 화면)
 
-- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기·좋아요·알아요·섞기) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·뒷면 유사 표현 3D 휠 피커·**하단 출처 `source`**·`← 뒤로`). 좌우 스와이프/`‹ ›` 이동, 하단 도크 `이전 · 다음 · 듣기 · 복사`, `SelectStudyLangToggleBtn`으로 학습 덱(`🇺🇸 EN` ↔ `🇯🇵 JP`) 전환. **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`, 하단 독은 코너 배지)가 보인다. 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
+- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기·좋아요·알아요·섞기 — `🔀` 3그룹 셔플: 안 본 것 → 봤지만 안 외운 것 → 외운 것, PR #46) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·뒷면 유사 표현 3D 휠 피커·**하단 출처 `source`**·`← 뒤로`). 좌우 스와이프/`‹ ›` 이동, 하단 도크 `이전 · 다음 · 듣기 · 복사`, `SelectStudyLangToggleBtn`으로 학습 덱(`🇺🇸 EN` ↔ `🇯🇵 JP`) 전환. **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`, 하단 독은 코너 배지)가 보인다. 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
 - **찾아보기**: 전체/좋아요 필터, 통합 검색(표현·뜻·읽기·키워드, 언어 범위 필터), 통합 토큰 조회(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`).
 - **3D 지식맵(`#wordCloudView`)**: 검색·회전·확대, 미학습=꽃(영어 🌹 / 일본어 🌸), 본 것=열매(🍎 / 🍊), 검색어는 장면 노드 풀도 좁히고(`e`·`k`·`m` 부분 일치) 첫 일치 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 헤더 제목 옆 `#wcFilterCount` 알약 배지(현재 범위·범례 필터·검색어 반영 실제 노드 수 — PR #23), 하단 범례 토글(순환 필터: 전체→미학습→본 것), 노드 팝오버(표현·읽기·뜻·연결 링크·듣기·이동).
 - **퀴즈(`#quizSheet`)**: 10문항, 미학습 가중, 오답 목록·다시 풀기.
@@ -64,6 +64,7 @@
 - **dist/ 학습 MP3 제외 · Firebase Storage 전용(PR #32 · P1-1)**: `vite.config.ts` `RUNTIME_DIRS` 를 `['data', 'assets']` 로 줄이고 `copyRuntimeAssetsPlugin()` 이 `audio/flip-book.mp3` **1개만** `dist/audio/flip-book.mp3` 로 복사한다(책 넘김 효과음 · 원본 없으면 빌드 실패). 학습 MP3 934개(+효과음 1개)는 Firebase Storage(`daily-express/audio/**`) 전용이라 `dist/`·Git 에 복사하지 않는다(PR #32 당시 Git 원본은 보존 → PR #33 에서 Git 추적 해제). `.github/workflows/ci-vite.yml` `Verify dist output` 은 `src_mp3 == dist_mp3` 대신 `dist/audio/flip-book.mp3` 존재 + `dist/audio` MP3 정확히 1개(`flip-book.mp3`) 이름까지 검증한다. `public/sw.js` `CORE_ASSETS` 는 `./audio/flip-book.mp3` 만 유지(학습 MP3 미포함). 실측 `dist/` **23,836,625 B(971파일 · MP3 935) → 5,379,425 B(37파일 · MP3 1)** = **-18,457,200 B(-77.43%)** · `dist/audio/` **18,469,680 B(935개) → 12,480 B(1개)**. 검증 **24/24 PASS**(390×844 Playwright · EN `audio/159-e.mp3` · JA `audio/ja/308-e.mp3` Storage HTTP 200 `audio/mpeg` → `blob:` 재생 · `de_audio_cache_v1` `source:'storage'` 저장 · `./audio/*.mp3` 폴백 요청 0 · `audio/flip-book.mp3` 로컬 200·SW 캐시 · 콘솔/페이지 에러 0 · 가로 넘침 0px · 스크린샷 `downloads/dee-pr32-storage-only-390.png`). `npm run typecheck` 0 errors · `npm run build` PASS · `build.py` PASS.
 - **Git `audio/` 학습 MP3 934개 추적 해제 · Firebase Storage 전용(PR #33 · P1-1)**: `git rm` 으로 `audio/*.mp3` 중 `flip-book.mp3` 제외 + `audio/ja/*.mp3` 전체 **934개**를 Git 추적·워킹트리에서 제거하고 `audio/flip-book.mp3` **1개만** 유지한다(`git ls-files audio` == `audio/flip-book.mp3`). `.gitignore` 에 `audio/*.mp3` · `audio/ja/` · `!audio/flip-book.mp3` 를 추가해 학습 MP3 재커밋을 막는다. `build.py` 는 로컬 `audio/` 934개 존재를 강제하지 않고 `audio/flip-book.mp3` 1개 존재만 검사하며 학습 MP3 기대 수(표현 수 × 2 = 934)를 Storage 전용으로 보고한다. `scripts/sync_after_add.py` 는 0/5·최종 Git 가드(학습 MP3 추적·스테이징 0건 · `flip-book.mp3` 추적 · gitignore 확인)를 거치고, 5/5 Firebase 동기화(Firestore + Storage MP3 업로드)를 **필수(must)** 로 실행한다 — 업로드 실패 시 0이 아닌 종료. **Firebase Storage `daily-express/audio/` 객체 935개는 건드리지 않는다.** 검증: `git ls-files audio` 1개 · `npm run typecheck` 0 errors · `npm run build` PASS(`dist/audio/flip-book.mp3` 1개) · `python3 build.py` OK · CI `ci-vite.yml` PASS.
 - **찾아보기 검색창 ✕ 지우기 버튼(PR #35)**: `src/components/BrowseSheet.tsx` · `src/styles/daily-express.css`. `.search-box-wrap` 안에 지식맵 `#wcSearchClear`(`KnowledgeMap3D.tsx`)와 같은 패턴의 `#sheetBrowseClear`(`.wc-search-clear.browse-search-clear`)를 추가 — `query.length > 0`일 때만 `inline-flex` 표시, 기존 i18n `wcSearchClearAria` 재사용(i18n JSON/RTDB 변경 0건). `.search-box-wrap` `position: relative` · `#sheetBrowseInput` `padding-right: 52px` · 버튼 36×36px(`top: 50%; right: 10px; transform: translateY(-50%)`) · 라이트 4.85:1 · 다크 6.12:1. 탭 시 `setQuery('')` · `setDebouncedQuery('')` · `inputRef.current?.focus()` → 디바운스 대기 없이(실측 22~63ms) 즉시 전체 467건 복원 · 포커스 유지. 검증 **68/68 PASS**(390×844 Playwright 라이트/다크 · 빈 상태 숨김 · `great` 10건 필터 · 긴 검색어 74자 겹침 0px · 가로 넘침 0px · 콘솔/페이지 에러 0 · 스크린샷 `downloads/dee-pr35-browse-clear-{light,dark}-390.png`).
+- **3그룹 Shuffle + 비슷한 표현 최대 10개(PR #46)**: `src/utils/deckHelpers.ts` · `src/App.tsx` · `src/components/FlashCard.tsx` · `scripts/cosSimilarityCalcAndApply.py` · `scripts/sync_after_add.py` · `data/expressions.json`. ① **3그룹 Shuffle** — `buildGroupedShuffleOrder(items, order, isSeen, isKnown)` 가 현재 순서를 `group1`(안 본 것 `!seen && !known`) → `group2`(봤지만 안 외운 것 `seen && !known`) → `group3`(외운 것 `known` · `!seen && known` 엣지도 여기)로 나눠 그룹마다 Fisher-Yates(`shuffleArray`) 셔플 후 이어 붙인다(원본 배열 불변). `handleShuffle` 이 `shuffleArray(o)` 대신 이 헬퍼를 호출하고 `shuffledToast` · `playTap` · `flipped=false` · `pos=0` 은 그대로다. ② **`cosSimilarity` 최대 10개** — `cosSimilarityCalcAndApply.py` `top_k` 기본값 5→10(임계값 `min_score 0.01` 유지 · 부족하면 있는 만큼만) 재계산으로 475표현 중 355개가 10개(6개 이상 415개 · 평균 8.81 · 엣지 합계 4,184)가 됐고 `expressions`(meta·track_en·track_ja)를 Firestore에 동기화했다. ③ **UI 10개** — `FlashCard.tsx` `item.cosSimilarity.slice(0, 10)` (WheelPicker 구조 그대로 · `KnowledgeMap3D`·`KnowledgeMapNN` 의 Top-5 아크는 그대로 둔다). 검증 63/63 PASS(390×844 Playwright · 3그룹 경계 123/151 · 휠 10행·스크롤·탭 점프 · EN 19 4행 · 지식맵 475노드 Sphere/NN · 콘솔 0 · 넘침 0px · `downloads/dee-pr46-similar-10-{light,dark}-390.png`).
 - **📲 앱 설치 안내(`PwaInstallSheet.tsx` · PR #11)**: 세 줄 일기 PR #19의 공용 바텀시트를 그대로 복사(`usePwaInstall.ts` 훅 + `styles/pwa-install.css`). 더보기 메뉴의 `📲 앱 설치 안내` 행(`#menuPwaInstall` · `data-testid="more-pwa-install"`)을 탭하면 메뉴가 닫히고 `#pwaInstallBackdrop` 바텀시트가 열린다. `🍎 iOS` ↔ `🤖 Android` 2세그먼트 탭(기종 UA 자동 선택), `🔗 현재 주소 복사`(클립보드 + 토스트), 전역 `beforeinstallprompt` 캡처(`canNativeInstall`) 시 `📲 지금 바로 홈 화면에 추가하기` 원클릭 설치 버튼(`promptNativeInstall` → `accepted/dismissed/unavailable`), `display-mode: standalone` 이면 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지. Escape · 배경 클릭 · 닫기 버튼으로 닫히며 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 `usePrjBtnStyle` selector 에서 제외한다.
 - **PDF 내보내기**: 브라우저에서 A4 표지·2단 목차·카드 페이지 생성(외부 라이브러리 없음).
 
@@ -109,7 +110,7 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   ├── firebase-media-cache.js / firebase-data-cache.js / rtdb-i18n.js                  # (레거시 바닐라 — React 는 useAudioPlayer · useDeckData · useRtdbI18n)
 │   └── splash/                         # iOS 런치 이미지 12종 (public/assets/splash/ 와 같은 파일)
 ├── scripts/
-│   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-5 계산·적용 (표준 라이브러리)
+│   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-10(최대 10개) 계산·적용 (표준 라이브러리)
 │   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 선택 Firebase 동기화
 │   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
@@ -216,7 +217,7 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 | `backExpr` / `backReading` / `backMeanEn` / `backMeanKo` | 뒤면 표현·읽기·영문 뜻(`m`)·한국어 뜻(`k`) |
 | `backWhyLabel` / `backWhy` | 뉘앙스 설명 `w` |
 | `exampleBox` / `backExampleLabel` / `btnSpeakExample` / `listenExLabel` / `backExample` / `btnCopyExample` | 예문 `x` 상자·예문 듣기(`-ex.mp3`)·예문 복사 — `ListenSpeedButton`(ex): 팝오버는 버튼 오른쪽 끝 정렬(`--end`, `.back-scroll` 오른쪽 잘림 방지) · 배지 라벨 옆 |
-| `backSimilarBox` / `backSimilarLabel` / `backSimilarChips` | 유사 표현 TOP 5. `.similar-chips` 컨테이너 + `wheel-picker-wrap`/`wheel-picker-track`/`wheel-picker-lens`/`wheel-picker-item` 3D 휠 피커(높이 76px, 렌즈 30px) |
+| `backSimilarBox` / `backSimilarLabel` / `backSimilarChips` | 유사 표현 최대 10개(PR #46). `.similar-chips` 컨테이너 + `wheel-picker-wrap`/`wheel-picker-track`/`wheel-picker-lens`/`wheel-picker-item` 3D 휠 피커(높이 76px, 렌즈 30px) |
 | `backSource` | 카드 뒷면 하단 **출처 표기**(`source`) |
 | `btnPrev` / `btnNext` / `cardPos` / `swipeHint` | 이전/다음/위치 카운터/스와이프 힌트 |
 
@@ -356,7 +357,7 @@ python3 build.py
 | `x` | O | string | 실제 예문 (말하는 문장) |
 | `keywords` | O | string \| string[] | 검색 토큰. **영어는 공백 구분 문자열**(전 항목 문자열), 일본어는 문자열 또는 배열 혼재(검증기는 둘 다 분리해 검사). 금지: 빈 토큰·백틱·토큰 길이 35자 초과 |
 | `source` | O(신규 필수) | string | 카드 하단 출처. `"출처 · 세부"` 형식, 백틱 금지. 예: `"Daily Express · Core"`, `"Oneenglishjiwon · Reels"`, `"Daily Bible Touch 60 · Romans 3:23"`, `"Sushiman Japanese · Reels"` |
-| `cosSimilarity` | O(자동) | object[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-5. 각 원소 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` |
+| `cosSimilarity` | O(자동) | object[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 각 원소 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` |
 
 **검증기(`scripts/validate_deck.py`)가 보는 규칙**
 
@@ -452,7 +453,7 @@ python3 generate_audio.py --deck ja
 ```bash
 python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체 재계산·기록
 ```
-- 표준 라이브러리만. 필드 가중치 `k 2.5 · keywords 2.0 · m 2.0 · e 1.0`, 한국어 조사 스테밍 + 문자 bigram, TF-IDF 코사인. **언어 구분 없이 교차 트랙 Top-5**(자기 자신 제외)를 계산해 각 항목 `cosSimilarity`에 덮어쓴다. 자료 추가·수정 시마다 전체 재계산 필수.
+- 표준 라이브러리만. 필드 가중치 `k 2.5 · keywords 2.0 · m 2.0 · e 1.0`, 한국어 조사 스테밍 + 문자 bigram, TF-IDF 코사인. **언어 구분 없이 교차 트랙 Top-10**(자기 자신 제외 · `min_score` 0.01 초과분만, 기본 `--top-k 10`)을 계산해 각 항목 `cosSimilarity`에 덮어쓴다. 자료 추가·수정 시마다 전체 재계산 필수.
 
 ### 6.4 `scripts/sync_after_add.py` (자료 추가 후 4단계 일괄 + 필수 Firebase 동기화)
 

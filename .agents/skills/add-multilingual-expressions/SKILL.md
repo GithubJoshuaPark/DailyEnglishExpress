@@ -104,7 +104,7 @@ python3 scripts/sync_after_add.py
 
 | 단계 | 명령 | 하는 일 | 기대 결과 |
 |---|---|---|---|
-| 1/4 | `scripts/cosSimilarityCalcAndApply.py` | 교차 언어 TF-IDF 코사인 Top-5 전체 재계산 → `cosSimilarity` 덮어쓰기 | `[cos] … updated` 류 출력 |
+| 1/4 | `scripts/cosSimilarityCalcAndApply.py` | 교차 언어 TF-IDF 코사인 Top-10(최대 10개) 전체 재계산 → `cosSimilarity` 덮어쓰기 | `[cos] … updated` 류 출력 |
 | 2/4 | `generate_audio.py --deck en` | 신규 영어 표현(`-e.mp3`)·예문(`-ex.mp3`) **증분** 생성 | `Ready 282 MP3 files…` (신규만 생성, 기존 파일 >1KB는 건너뜀) |
 | 2/4 | `generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 | `Ready 600 MP3 files…` |
 | 3/4 | `scripts/validate_deck.py` | §4 7개 규칙 검사 | `OK [en] … 0건` / `OK [ja] … 0건` |

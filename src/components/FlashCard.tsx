@@ -24,7 +24,7 @@ import type { WheelRow } from './WheelPicker';
 /**
  * 플래시카드 + 하단 독 — 라이브 `index.html` `#flashcardView` · `js/daily-express-app.js` `renderCard()` 이식.
  *  · 앞/뒤 3D 플립(`.card-flipper.flipped`) · 읽기(`r`) · 뜻(`m`/`k`) · 와/왜(`w`) · 예문(`x`) · `source`
- *  · `cosSimilarity` Top-5 연관 표현 휠 피커 점프 · 표현/예문 MP3 (`useAudioPlayer`)
+ *  · `cosSimilarity` 최대 10개 연관 표현 휠 피커 점프 · 표현/예문 MP3 (`useAudioPlayer`)
  *  · 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)은 `ListenSpeedButton`
  *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
  *  · 좋아요/알아요/섞기 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
@@ -241,11 +241,11 @@ export function FlashCard({
     };
   }, [speedAnchor]);
 
-  /* ── 연관 표현(cosSimilarity Top-5) → 휠 피커 행 ── */
+  /* ── 연관 표현(cosSimilarity 최대 10개 · PR #46) → 휠 피커 행 ── */
   const similarRows = useMemo<WheelRow<{ trackId: TrackId; itemId: string }>[]>(() => {
     if (!item || !Array.isArray(item.cosSimilarity)) return [];
     const rows: WheelRow<{ trackId: TrackId; itemId: string }>[] = [];
-    item.cosSimilarity.slice(0, 5).forEach((sim) => {
+    item.cosSimilarity.slice(0, 10).forEach((sim) => {
       const tId: TrackId = sim.trackId === 'ja' ? 'ja' : 'en';
       const target = allItems.find(
         (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tId && String(it.id) === String(sim.id),

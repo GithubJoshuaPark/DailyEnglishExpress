@@ -95,7 +95,7 @@ DailyEnglishExpress/                  (git 클론: /workspace/daily-english-expr
 │   ├── splash/                       # iOS 런치 이미지 12종
 │   └── *.js                          # (레거시 바닐라 공용 스크립트 — React 는 src/hooks 로 이관)
 ├── scripts/
-│   ├── cosSimilarityCalcAndApply.py  # 교차 언어 코사인 유사도 Top-5
+│   ├── cosSimilarityCalcAndApply.py  # 교차 언어 코사인 유사도 Top-10(최대 10개)
 │   ├── sync_after_add.py             # 자료 추가 후 4단계 일괄 파이프라인 + 선택 Firebase 동기화
 │   ├── sync_firebase_data.py         # data/expressions.json → Firestore expressions
 │   ├── sync_firebase_media.py        # audio/ 890 MP3 → Firebase Storage

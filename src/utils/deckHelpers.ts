@@ -116,6 +116,31 @@ export function shuffleArray<T>(input: readonly T[]): T[] {
   return copy;
 }
 
+/**
+ * 3그룹 셔플(PR #46) — 현재 카드 순서(`order`, `items` 인덱스 배열)를 학습 상태로 나눠 그룹마다 셔플한 뒤 이어 붙인다.
+ *   · group1 — 아직 안 본 카드 (`!isSeen && !isKnown`)
+ *   · group2 — 봤지만 안 외운 카드 (`isSeen && !isKnown`)
+ *   · group3 — 외운 카드 (`isKnown` · `!seen && known` 엣지 케이스도 여기)
+ * 반환은 `[...shuffle(group1), ...shuffle(group2), ...shuffle(group3)]` 이고 입력 배열은 바꾸지 않는다.
+ */
+export function buildGroupedShuffleOrder(
+  items: ExpressionItem[],
+  order: readonly number[],
+  isSeen: (id: string) => boolean,
+  isKnown: (id: string) => boolean,
+): number[] {
+  const group1: number[] = [];
+  const group2: number[] = [];
+  const group3: number[] = [];
+  for (const index of order) {
+    const id = getItemId(items[index], index);
+    if (isKnown(id)) group3.push(index);
+    else if (isSeen(id)) group2.push(index);
+    else group1.push(index);
+  }
+  return [...shuffleArray(group1), ...shuffleArray(group2), ...shuffleArray(group3)];
+}
+
 function readStringArray(key: string): string[] {
   try {
     const raw = localStorage.getItem(key);
