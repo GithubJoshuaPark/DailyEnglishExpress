@@ -6,6 +6,7 @@ import {
   getAppFontFamilyForCanvas,
   roundRectPath,
 } from '../utils/knowledgeMapDraw';
+import { normalizeCosSimilarity } from '../utils/similarityHelpers';
 
 /**
  * 지식맵 탭 2 · NN diagram (레이어형 NN, Canvas 2D) — PR #26
@@ -184,10 +185,10 @@ function computeLayout(
   });
   const byKey = new Map(nodes.map((n) => [n.key, n]));
 
-  /* 1) `cosSimilarity` 상위 5개 → 무방향 엣지(중복 제거) */
+  /* 1) `cosSimilarity` 상위 5개 → 무방향 엣지(중복 제거) — PR #47 공용 양방향 파서 */
   const edgeMap = new Map<string, { a: NNNode; b: NNNode; score: number }>();
   for (const n of nodes) {
-    const sims = Array.isArray(n.item.cosSimilarity) ? n.item.cosSimilarity.slice(0, 5) : [];
+    const sims = normalizeCosSimilarity(n.item.cosSimilarity).slice(0, 5);
     for (const s of sims) {
       const other = byKey.get(s.key);
       if (!other || other === n) continue;
@@ -842,9 +843,11 @@ export function KnowledgeMapNN({
     };
 
     if (selNode) {
+      // PR #47 — 객체·압축 배열 포맷을 모두 읽는 공용 파서 순서로 정렬
+      const selSims = normalizeCosSimilarity(selNode.item.cosSimilarity);
       const connNodes = nodes
         .filter((nd) => connSet.has(nd.key) && nd.key !== selNode.key)
-        .sort((a, b) => (selNode.item.cosSimilarity?.findIndex((s) => s.key === a.key) ?? 99) - (selNode.item.cosSimilarity?.findIndex((s) => s.key === b.key) ?? 99));
+        .sort((a, b) => (selSims.findIndex((s) => s.key === a.key) ?? 99) - (selSims.findIndex((s) => s.key === b.key) ?? 99));
       for (const nd of connNodes) {
         drawPill(nd.label, nd.sx, nd.sy + nd.sr * 1.18 + 12, 10, 'conn', 'center');
       }

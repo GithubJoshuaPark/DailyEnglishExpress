@@ -15,6 +15,7 @@ import type {
   UiLang,
 } from '../types/express';
 import { copyTextSafe } from '../utils/clipboard';
+import { normalizeCosSimilarity } from '../utils/similarityHelpers';
 import { ListenSpeedButton } from './ListenSpeedButton';
 import type { ListenSpeedAnchor } from './ListenSpeedButton';
 import type { ToastType } from './ShareToast';
@@ -241,12 +242,13 @@ export function FlashCard({
     };
   }, [speedAnchor]);
 
-  /* ── 연관 표현(cosSimilarity 최대 10개 · PR #46) → 휠 피커 행 ── */
+  /* ── 연관 표현(cosSimilarity 최대 10개 · PR #46) → 휠 피커 행 ──
+   *  PR #47 — 객체 포맷·압축 배열 포맷(["track:id", score])을 `normalizeCosSimilarity()` 로 통일해 읽는다. */
   const similarRows = useMemo<WheelRow<{ trackId: TrackId; itemId: string }>[]>(() => {
-    if (!item || !Array.isArray(item.cosSimilarity)) return [];
+    if (!item) return [];
     const rows: WheelRow<{ trackId: TrackId; itemId: string }>[] = [];
-    item.cosSimilarity.slice(0, 10).forEach((sim) => {
-      const tId: TrackId = sim.trackId === 'ja' ? 'ja' : 'en';
+    normalizeCosSimilarity(item.cosSimilarity).slice(0, 10).forEach((sim) => {
+      const tId: TrackId = sim.trackId;
       const target = allItems.find(
         (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tId && String(it.id) === String(sim.id),
       );

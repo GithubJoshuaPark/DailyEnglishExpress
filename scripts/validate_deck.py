@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import urllib.error
@@ -43,6 +44,42 @@ AudioIndex = dict[str, int | None]
 
 class StorageListError(RuntimeError):
     """Firebase Storage 객체 목록을 가져오지 못했을 때 — 조용히 PASS 하지 않고 실패로 반환한다."""
+
+
+def cos_entry_error(entry: object) -> str | None:
+    """cosSimilarity 원소 1건 검사 — 객체 포맷 · 압축 배열 포맷(["track:id", score]) 둘 다 통과(PR #47).
+
+    정상이면 None, 문제가 있으면 사유 문자열을 돌려준다.
+    """
+    if isinstance(entry, dict):
+        key = entry.get("key")
+        track = entry.get("trackId")
+        iid = entry.get("id")
+        score = entry.get("score")
+        if not isinstance(key, str) or not key.strip():
+            return "key 누락"
+        if not isinstance(track, str) or not track.strip():
+            return "trackId 누락"
+        if not isinstance(iid, str) or not iid.strip():
+            return "id 누락"
+        if key != f"{track}:{iid}":
+            return f"key 불일치({key!r})"
+        if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score) or not (0.0 <= score <= 1.0):
+            return f"score 범위 오류({score!r})"
+        return None
+    if isinstance(entry, (list, tuple)):
+        if len(entry) != 2:
+            return f"압축 항목 길이 {len(entry)} (2 필요)"
+        key, score = entry
+        if not isinstance(key, str) or ":" not in key:
+            return f"압축 key 형식 오류({key!r})"
+        track, iid = key.split(":", 1)
+        if not track.strip() or not iid.strip():
+            return f"압축 key 비어 있음({key!r})"
+        if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score) or not (0.0 <= score <= 1.0):
+            return f"score 범위 오류({score!r})"
+        return None
+    return "항목 타입 오류(객체 | [track:id, score] 배열 아님)"
 
 
 def audio_rel_paths(deck: str, item_id: str) -> list[str]:
@@ -186,8 +223,15 @@ def validate_items(
 
         if unified:
             cos = item.get("cosSimilarity")
-            if cos is not None and not isinstance(cos, list):
-                issues.append(f"[{deck}:{item_id}] cosSimilarity 배열 아님")
+            if cos is not None:
+                if not isinstance(cos, list):
+                    issues.append(f"[{deck}:{item_id}] cosSimilarity 배열 아님")
+                else:
+                    # PR #47 — 객체 포맷 · 압축 배열 포맷(["track:id", score]) 둘 다 허용
+                    for cpos, entry in enumerate(cos):
+                        err = cos_entry_error(entry)
+                        if err:
+                            issues.append(f"[{deck}:{item_id}] cosSimilarity[{cpos}] {err}")
             # 신규 추가 자료(기본 덱 이후)는 출처(source) 필수
             try:
                 num_id = int(item_id)
@@ -328,7 +372,7 @@ def main() -> int:
             deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified
         )
         all_issues[deck] = issues
-        rule_desc = "스키마 · trackId · cosSimilarity · source · keywords" if unified else "스키마 · keywords"
+        rule_desc = "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords" if unified else "스키마 · keywords"
         for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero"):
             totals[k] += stats[k]
         if issues:

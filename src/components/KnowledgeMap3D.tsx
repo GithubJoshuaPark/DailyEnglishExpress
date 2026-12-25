@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import appIconUrl from '../../icon-192.png';
 import type {
-  CosSimilarityEdge,
   ExpressionItem,
   I18nVars,
   TrackId,
@@ -9,6 +8,8 @@ import type {
 } from '../types/express';
 import { readDeckSeenIds } from '../utils/deckHelpers';
 import { drawSphereNodeGlyph, getAppFontFamilyForCanvas, roundRectPath } from '../utils/knowledgeMapDraw';
+import { normalizeCosSimilarity } from '../utils/similarityHelpers';
+import type { NormalizedSimEntry } from '../utils/similarityHelpers';
 import { playTap } from '../utils/sound';
 import { KnowledgeMapNN } from './KnowledgeMapNN';
 import type { NNApi } from './KnowledgeMapNN';
@@ -395,10 +396,10 @@ export function KnowledgeMap3D({
     const nodes = nodesRef.current;
     const selKey = selectedKeyRef.current;
     const selNode = selKey ? nodes.find((n) => n.key === selKey) : null;
+    // PR #47 — 객체·압축 배열 포맷을 모두 읽는 공용 파서(Top-5)
+    const selSims = selNode ? normalizeCosSimilarity(selNode.item.cosSimilarity).slice(0, 5) : [];
     const connectedKeys = new Set<string>();
-    if (selNode && Array.isArray(selNode.item.cosSimilarity)) {
-      selNode.item.cosSimilarity.slice(0, 5).forEach((s) => connectedKeys.add(s.key));
-    }
+    selSims.forEach((s) => connectedKeys.add(s.key));
 
     nodes.forEach((nd) => {
       const p = projectPoint(nd.sx, nd.sy, nd.sz, cx, cy, baseR * 0.90);
@@ -410,7 +411,7 @@ export function KnowledgeMap3D({
 
     // 3. Curved glowing connection arcs between selected node & Top-5 neighbors
     if (selNode) {
-      (selNode.item.cosSimilarity || []).slice(0, 5).forEach((sim) => {
+      selSims.forEach((sim) => {
         const nb = nodes.find((n) => n.key === sim.key);
         if (!nb) return;
         ctx.save();
@@ -808,10 +809,11 @@ export function KnowledgeMap3D({
     };
   })();
 
-  const popRows: WheelRow<{ sim: CosSimilarityEdge; target: ExpressionItem }>[] = [];
-  if (selectedNode && Array.isArray(selectedNode.item.cosSimilarity)) {
-    selectedNode.item.cosSimilarity.slice(0, 5).forEach((sim) => {
-      const tId: TrackId = sim.trackId === 'ja' ? 'ja' : 'en';
+  const popRows: WheelRow<{ sim: NormalizedSimEntry; target: ExpressionItem }>[] = [];
+  if (selectedNode) {
+    // PR #47 — 객체·압축 배열 포맷을 모두 읽는 공용 파서(Top-5)
+    normalizeCosSimilarity(selectedNode.item.cosSimilarity).slice(0, 5).forEach((sim) => {
+      const tId: TrackId = sim.trackId;
       const target = allItems.find(
         (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tId && String(it.id) === String(sim.id),
       );
@@ -822,7 +824,7 @@ export function KnowledgeMap3D({
     });
   }
 
-  const handlePopSelect = (row: WheelRow<{ sim: CosSimilarityEdge; target: ExpressionItem }>) => {
+  const handlePopSelect = (row: WheelRow<{ sim: NormalizedSimEntry; target: ExpressionItem }>) => {
     const { sim, target } = row.data;
     let existing = nodesRef.current.find((n) => n.key === sim.key);
     if (!existing) {
