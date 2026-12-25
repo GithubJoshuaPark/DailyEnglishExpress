@@ -3,7 +3,7 @@
 Daily Express 교차 언어 코사인 유사도 계산 및 적용 스크립트 (`scripts/cosSimilarityCalcAndApply.py`)
 - 외부 라이브러리 없이 순수 Python 표준 라이브러리만으로 동작 (단독 실행·재활용 가능)
 - 한국어 뜻(`k`)·핵심 키워드(`keywords`)·영문 뜻(`m`)·표현(`e`) 기반 TF-IDF 코사인 유사도 계산
-- 언어(`trackId`) 구분 없이 전체 표현 간 Top-K(기본 5개)를 계산해 `data/expressions.json`에 반영
+- 언어(`trackId`) 구분 없이 전체 표현 간 Top-K(기본 10개 · 임계값 미만은 채우지 않음)를 계산해 `data/expressions.json`에 반영
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def extract_features(
 
 def compute_cosine_similarity(
     items: list[dict],
-    top_k: int = 5,
+    top_k: int = 10,
     min_score: float = 0.01,
     track_field: str = "trackId",
     id_field: str = "id",
@@ -204,8 +204,8 @@ def main() -> int:
     parser.add_argument(
         "--top-k",
         type=int,
-        default=5,
-        help="항목당 저장할 유사 표현 개수 (기본: 5)",
+        default=10,
+        help="항목당 저장할 유사 표현 개수 (기본: 10)",
     )
     parser.add_argument(
         "--dry-run",

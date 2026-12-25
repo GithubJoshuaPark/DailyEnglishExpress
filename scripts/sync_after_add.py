@@ -3,7 +3,7 @@
 Daily Express 신규 자료 추가 후 필수 일괄 파이프라인 (`sync_after_add.py`)
 
 0. Git 가드 — 학습 MP3 Git 추적 금지(`audio/flip-book.mp3` 1개만 추적 · `audio/*.mp3`·`audio/ja/` gitignore)
-1. `scripts/cosSimilarityCalcAndApply.py` 기반 교차 언어 cosSimilarity Top-5 전체 재계산 및 적용
+1. `scripts/cosSimilarityCalcAndApply.py` 기반 교차 언어 cosSimilarity Top-10 전체 재계산 및 적용
 2. 영어/일본어 신규 신경망 MP3 생성 (generate_audio.py --deck en / ja) — 로컬 `audio/` 에만 생기고 gitignore 대상, **커밋 금지**
 3. 덱 정합성·MP3·토큰 검증 (validate_deck.py --audio-mode local · 업로드 전 로컬 확인)
 4. Vite 데이터 정본 점검 (build.py — React + Vite 는 data/ 정본을 직접 번들하므로 재생성 산출물 없음)
@@ -73,7 +73,7 @@ def main() -> int:
         print("\nSTOPPED: Git 가드 실패 — 학습 MP3 는 Git 추적 금지(Firebase Storage 전용).")
         return 1
 
-    run_step("1/4 교차 언어 코사인 유사도 Top-5 계산 및 적용", [py, "scripts/cosSimilarityCalcAndApply.py"])
+    run_step("1/4 교차 언어 코사인 유사도 Top-10 계산 및 적용", [py, "scripts/cosSimilarityCalcAndApply.py"])
     run_step("2/4 영어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "en"])
     run_step("2/4 일본어 신경망 MP3 생성", [py, "generate_audio.py", "--deck", "ja"])
     # 업로드 전이므로 로컬 audio/ 존재 검사(local) — 업로드 후 Storage 검증은 5단계 뒤에 다시 한다(PR #34).

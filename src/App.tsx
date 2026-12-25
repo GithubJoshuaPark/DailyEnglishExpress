@@ -31,7 +31,7 @@ import {
 } from './hooks';
 import type { AudioKind, ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
-import { buildCardOrder, shuffleArray } from './utils/deckHelpers';
+import { buildCardOrder, buildGroupedShuffleOrder } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob, MAX_PDF_ITEMS } from './utils/exportPdf';
 import type { PdfBuildMeta } from './utils/exportPdf';
 import {
@@ -593,12 +593,17 @@ export default function App() {
   /* PR #37 — 자동 플립 타이머 콜백이 수동 뒤집기와 같은 경로(소리·seen·상태)를 타도록 최신 핸들러를 참조한다. */
   handleFlipRef.current = handleFlip;
 
-  /* ── 섞기 ── */
+  /* ── 섞기 (PR #46 — 안 본 것 → 봤지만 안 외운 것 → 외운 것 3그룹 셔플) ── */
   const handleShuffle = useCallback(() => {
     const o = orderRef.current;
     if (!o.length) return;
     userTouchedSessionRef.current = true;
-    const newOrder = shuffleArray(o);
+    const newOrder = buildGroupedShuffleOrder(
+      itemsRef.current,
+      o,
+      (id) => progressRef.current.isSeen(id),
+      (id) => progressRef.current.isKnown(id),
+    );
     const nextNav: NavState = { deck: deckRef.current, items: itemsRef.current, order: newOrder, pos: 0 };
     navRef.current = nextNav;
     orderRef.current = newOrder;
