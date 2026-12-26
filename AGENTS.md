@@ -1,6 +1,6 @@
 # AGENTS.md — Daily Express 정본 지침서
 
-> 최종 확인: 2026-12-26 (KST · PR #50 중국어 52표현 · MP3 104개 · Storage/Firestore 동기화) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
+> 최종 확인: 2026-12-26 (KST · PR #51 예문 병음 `xr`·한국어 해석 `xk` 스키마·카드 뒷면 UI·중국어 52개 채움 · 앞·뒷면 물방울 패턴) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
 > 이 문서는 **사실의 정본(아키텍처 · 데이터 스키마 · DOM · 저장소 키 · 서비스 워커 · 명령)**이다.
 > "반드시 지킬 규칙"은 `.agents/rules/`, "단계별 실행 레시피"는 `.agents/skills/`에 있다. 같은 내용을 여기에 복붙하지 않는다.
 
@@ -220,7 +220,7 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 | `backScroll` | 뒷면 스크롤 영역 |
 | `backExpr` / `backReading` / `backMeanEn` / `backMeanKo` | 뒤면 표현·읽기·영문 뜻(`m`)·한국어 뜻(`k`) |
 | `backWhyLabel` / `backWhy` | 뉘앙스 설명 `w` |
-| `exampleBox` / `backExampleLabel` / `btnSpeakExample` / `listenExLabel` / `backExample` / `btnCopyExample` | 예문 `x` 상자·예문 듣기(`-ex.mp3`)·예문 복사 — `ListenSpeedButton`(ex): 팝오버는 버튼 오른쪽 끝 정렬(`--end`, `.back-scroll` 오른쪽 잘림 방지) · 배지 라벨 옆 |
+| `exampleBox` / `backExampleLabel` / `btnSpeakExample` / `listenExLabel` / `backExample` / `backExampleReading` / `backExampleKo` / `btnCopyExample` | 예문 `x` 상자·예문 듣기(`-ex.mp3`)·예문 복사 — `ListenSpeedButton`(ex): 팝오버는 버튼 오른쪽 끝 정렬(`--end`, `.back-scroll` 오른쪽 잘림 방지) · 배지 라벨 옆 · **PR #51** — `#backExample` 바로 아래에 `#backExampleReading`(`xr` 병음 · `.example-reading`) → `#backExampleKo`(`xk` 한국어 해석 · `.example-ko`) 순서로 **값이 있을 때만** 렌더(없으면 빈 간격 0) · 복사 버튼은 `x` 만 복사 |
 | `backSimilarBox` / `backSimilarLabel` / `backSimilarChips` | 유사 표현 최대 10개(PR #46). `.similar-chips` 컨테이너 + `wheel-picker-wrap`/`wheel-picker-track`/`wheel-picker-lens`/`wheel-picker-item` 3D 휠 피커(높이 76px, 렌즈 30px) |
 | `backSource` | 카드 뒷면 하단 **출처 표기**(`source`) |
 | `btnPrev` / `btnNext` / `cardPos` / `swipeHint` | 이전/다음/위치 카운터/스와이프 힌트 |
@@ -267,6 +267,7 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 - 손글씨체 6종이 선택되면(`html[data-handwriting="1"]` · `useFontSelect.ts`) **앱 전체 텍스트가 Bold(700) + 합성 굵게**(PR #20): `html[data-handwriting="1"] *:not(img)` `font-weight: 700` · `font-synthesis: weight`/`font-synthesis-weight: auto`. `system`(기본 정자체) 선택 시 속성이 제거되어 `#moreMenu` 바깥은 기존 400/600/700/800 위계를 유지한다(`#moreMenu` 안쪽은 항상 700).
 - 오디오 상태 게이트(PR #21): Web Audio 는 `state === 'running'` 일 때만 노드를 스케줄하고 `resume()` 완료를 기다린다. 복구 경로 = 지속 제스처 리스너(`pointerup` · `touchend` · `mousedown` · `click` · `keydown`, capture/passive) + `visibilitychange`(visible) · `pageshow` · `statechange`(`recoverAudio()`). `book` 버퍼는 미준비 시 `HTMLAudioElement` 즉시 폴백, 늦은 `.then()` WebAudio 재생 금지. 같은 덱 · 동일 카드 id 갱신은 `flipped`/재생 오디오 유지.
 - 카드 앞·뒷면 배경 구분(PR #22): `.face-front` 라이트 `#FFFFFF` · 다크 `#171C24`, `.face-back` 라이트 `#EEF7F5`(테두리 `rgba(11,143,122,0.24)`) · 다크 `#162F2D`(테두리 `rgba(62,201,174,0.36)`). `prefers-color-scheme: dark` + `html[data-theme="dark"]` 동일 적용. 뒷면 예문 박스 라이트 `rgba(255,255,255,0.72)` / 다크 `rgba(255,255,255,0.05)`. 다크 뒷면 전 텍스트 WCAG AA(출처 `#aab4c3` · 듣기 라벨 `#8ff5df` · 휠 near 0.80/far 0.68 · 점수 `#6fe2cc`).
+- 카드 앞·뒷면 공통 물방울(폴카도트) 패턴(PR #51): `.face-front, .face-back` 에 `background-image: radial-gradient(circle, var(--card-dot) 1.6px, transparent 1.9px)` · `background-size: 22px 22px` · `background-repeat: repeat`. 점 색 `--card-dot` — 라이트 `rgba(11,143,122,0.14)` · 다크 `rgba(62,201,174,0.11)`. 기준 표면색은 `background-color` 로만 유지(다크 `.face` 도 `background-color` — shorthand `background` 로 쓰면 패턴이 지워짐). `backface-visibility: hidden` · 3D 플립 · 스크롤 그대로.
 
 ### 3.4 `public/sw.js` 캐싱 전략 (`CACHE_NAME` 자동 버전 — `daily-express-sw-YYYYMMDD-HHmmss-shortSha`)
 
@@ -359,6 +360,8 @@ python3 build.py
 | `k` | O | string | 한국어 뜻. 명사형·` · ` 구분 권장 |
 | `w` | O | string | 왜 쓰는지/뉘앙스. 성경 구절 기반이면 `[Hebrews 9:27] …` 접두 예 |
 | `x` | O | string | 실제 예문 (말하는 문장) |
+| `xr` | 선택 | string | **예문의 읽기 표기 — 중국어 예문 성조 병음 (PR #51)** — 카드 뒷면 `#backExampleReading` 로 `#backExample` 바로 아래에 표시. **zh 52/52** 채움 · EN/JA 는 없음(미렌더) |
+| `xk` | 선택 | string | **예문의 한국어 해석 (PR #51)** — 카드 뒷면 `#backExampleKo` 로 `#backExample` 바로 아래에 표시. 현재 **zh 52/52** 채움 · EN 165 / JA 314 는 후속 PR #52·#53 예정(값이 없으면 렌더 안 함) |
 | `keywords` | O | string \| string[] | 검색 토큰. **영어는 공백 구분 문자열**(전 항목 문자열), 일본어는 문자열 또는 배열 혼재(검증기는 둘 다 분리해 검사). 금지: 빈 토큰·백틱·토큰 길이 35자 초과 |
 | `source` | O(신규 필수) | string | 카드 하단 출처. `"출처 · 세부"` 형식, 백틱 금지. 예: `"Daily Express · Core"`, `"Oneenglishjiwon · Reels"`, `"Daily Bible Touch 60 · Romans 3:23"`, `"Sushiman Japanese · Reels"` |
 | `cosSimilarity` | O(자동) | object[] \| tuple[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 기본은 객체 포맷 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` 이고, **표현 수 `N >= 2,000` 이면 자동으로 압축 배열 포맷 `["{trackId}:{id}", score]`**(`["en:02", 0.1913]` · PR #47). 앱은 `normalizeCosSimilarity()` 로 두 포맷을 모두 읽는다. 현재 531표현은 객체 포맷 그대로 |

@@ -532,6 +532,9 @@ export function FlashCard({
   const backMeanKo = hasItem ? item?.k || '' : meta.emptyDescKo;
   const backWhy = hasItem ? item?.w || '' : '';
   const backExample = hasItem ? item?.x || '' : '';
+  /* PR #51 — 예문 병음 `xr` · 예문 한국어 해석 `xk` (선택 필드). 비어 있으면 해당 요소를 렌더하지 않는다. */
+  const backExampleReading = hasItem ? String(item?.xr || '').trim() : '';
+  const backExampleKo = hasItem ? String(item?.xk || '').trim() : '';
   const reading = hasItem ? item?.r || '' : '';
   const srcText = (hasItem ? item?.source || '' : '').trim() || 'Daily Express · Core';
   const srcPrefix = lang === 'en' ? 'Source' : lang === 'ja' ? '出典' : '출처';
@@ -856,6 +859,16 @@ export function FlashCard({
                   <div className="body-text" id="backExample">
                     {backExample}
                   </div>
+                  {backExampleReading ? (
+                    <div className="example-reading" id="backExampleReading" lang="zh-Latn-pinyin">
+                      {backExampleReading}
+                    </div>
+                  ) : null}
+                  {backExampleKo ? (
+                    <div className="example-ko kr" id="backExampleKo" lang="ko">
+                      {backExampleKo}
+                    </div>
+                  ) : null}
                   <div className="example-footer">
                     <button
                       type="button"
