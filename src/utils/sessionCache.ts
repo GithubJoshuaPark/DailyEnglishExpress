@@ -1,4 +1,5 @@
 import type { CardOrderMode, TrackId } from '../types/express';
+import { DECK_ORDER, isTrackId } from '../config/decks';
 import { isCardOrderMode } from './deckHelpers';
 
 /**
@@ -7,7 +8,7 @@ import { isCardOrderMode } from './deckHelpers';
  *   · 전용 IndexedDB `de_session_state_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v1` 과
  *     분리된 DB. object store `session` (out-of-line key).
  *   · 레코드 키
- *       `last:en` · `last:ja` → `{ itemId: string; orderMode: CardOrderMode; flipped: boolean; updatedAt: number }`
+ *       `last:en` · `last:ja` · `last:zh` → `{ itemId: string; orderMode: CardOrderMode; flipped: boolean; updatedAt: number }`
  *       `meta`               → `{ lastDeck: TrackId; updatedAt: number }`
  *   · 첫 프레임 무깜빡임용 작은 포인터 미러 `localStorage['de_last_card_ptr_v1']` — 같은 모양을 아주 작게
  *     저장해 두고 동기로 먼저 읽는다(힌트일 뿐 권위 값은 IndexedDB).
@@ -21,6 +22,8 @@ export const SESSION_DB_NAME = 'de_session_state_v1';
 export const SESSION_STORE_NAME = 'session';
 export const SESSION_KEY_LAST_EN = 'last:en';
 export const SESSION_KEY_LAST_JA = 'last:ja';
+/** PR #48 — 3트랙 코어 확장: 중국어 덱 이어보기 레코드 */
+export const SESSION_KEY_LAST_ZH = 'last:zh';
 export const SESSION_KEY_META = 'meta';
 export const SESSION_FALLBACK_KEY = 'de_session_fallback_v1';
 export const SESSION_POINTER_KEY = 'de_last_card_ptr_v1';
@@ -30,6 +33,7 @@ const IDB_OPEN_TIMEOUT_MS = 1500;
 const DECK_KEYS: Record<TrackId, string> = {
   en: SESSION_KEY_LAST_EN,
   ja: SESSION_KEY_LAST_JA,
+  zh: SESSION_KEY_LAST_ZH,
 };
 
 export interface DeckSessionRecord {
@@ -58,10 +62,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isTrackId(value: unknown): value is TrackId {
-  return value === 'en' || value === 'ja';
-}
-
 function sanitizeDeckRecord(raw: unknown): DeckSessionRecord | null {
   if (!isRecord(raw)) return null;
   const rawId = raw.itemId;
@@ -85,7 +85,7 @@ export function sanitizeSessionSnapshot(raw: unknown): SessionSnapshot {
   const out = emptySessionSnapshot();
   const last = isRecord(raw.last) ? raw.last : null;
   if (last) {
-    for (const deck of ['en', 'ja'] as const) {
+    for (const deck of DECK_ORDER) {
       const rec = sanitizeDeckRecord(last[deck]);
       if (rec) {
         out.last[deck] = rec;
@@ -102,7 +102,7 @@ export function sanitizeSessionSnapshot(raw: unknown): SessionSnapshot {
 
 export function snapshotsEqual(a: SessionSnapshot, b: SessionSnapshot): boolean {
   if (a.lastDeck !== b.lastDeck) return false;
-  for (const deck of ['en', 'ja'] as const) {
+  for (const deck of DECK_ORDER) {
     const ra = a.last[deck];
     const rb = b.last[deck];
     if (!ra && !rb) continue;
@@ -122,7 +122,7 @@ export function snapshotsEqual(a: SessionSnapshot, b: SessionSnapshot): boolean 
 /** 두 스냅샷을 덱별 최신 `updatedAt` 기준으로 합친다(같으면 `authoritative` 우선). */
 export function mergeSessionSnapshots(hint: SessionSnapshot, authoritative: SessionSnapshot): SessionSnapshot {
   const out = emptySessionSnapshot();
-  for (const deck of ['en', 'ja'] as const) {
+  for (const deck of DECK_ORDER) {
     const h = hint.last[deck];
     const a = authoritative.last[deck];
     if (a && h) out.last[deck] = a.updatedAt >= h.updatedAt ? a : h;
@@ -267,7 +267,7 @@ export async function readSessionState(): Promise<SessionSnapshot | null> {
       const fb = readSessionFallback();
       if (fb) return fb;
       const ptr = readSessionPointer();
-      return ptr.last.en || ptr.last.ja || ptr.lastDeck ? ptr : null;
+      return DECK_ORDER.some((d) => ptr.last[d]) || ptr.lastDeck ? ptr : null;
     }
     const database = db;
     return await new Promise<SessionSnapshot | null>((resolve) => {
@@ -287,11 +287,13 @@ export async function readSessionState(): Promise<SessionSnapshot | null> {
         const store = tx.objectStore(SESSION_STORE_NAME);
         const enReq = store.get(SESSION_KEY_LAST_EN);
         const jaReq = store.get(SESSION_KEY_LAST_JA);
+        const zhReq = store.get(SESSION_KEY_LAST_ZH);
         const metaReq = store.get(SESSION_KEY_META);
         tx.oncomplete = () => {
           const out = emptySessionSnapshot();
           const enRec = sanitizeDeckRecord(enReq.result);
           const jaRec = sanitizeDeckRecord(jaReq.result);
+          const zhRec = sanitizeDeckRecord(zhReq.result);
           const meta = sanitizeMeta(metaReq.result);
           if (enRec) {
             out.last.en = enRec;
@@ -300,6 +302,10 @@ export async function readSessionState(): Promise<SessionSnapshot | null> {
           if (jaRec) {
             out.last.ja = jaRec;
             if (jaRec.updatedAt > out.updatedAt) out.updatedAt = jaRec.updatedAt;
+          }
+          if (zhRec) {
+            out.last.zh = zhRec;
+            if (zhRec.updatedAt > out.updatedAt) out.updatedAt = zhRec.updatedAt;
           }
           if (meta) {
             out.lastDeck = meta.lastDeck;
@@ -355,7 +361,7 @@ export async function writeSessionState(state: SessionSnapshot): Promise<boolean
       try {
         const tx = database.transaction(SESSION_STORE_NAME, 'readwrite');
         const store = tx.objectStore(SESSION_STORE_NAME);
-        for (const deck of ['en', 'ja'] as const) {
+        for (const deck of DECK_ORDER) {
           const rec = state.last[deck];
           if (rec) store.put(rec, DECK_KEYS[deck]);
         }

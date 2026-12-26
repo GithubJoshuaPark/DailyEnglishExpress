@@ -6,6 +6,7 @@ import type {
   TrackId,
   UiLang,
 } from '../types/express';
+import { DECK_META, normalizeTrackId } from '../config/decks';
 import { readDeckSeenIds } from '../utils/deckHelpers';
 import { drawSphereNodeGlyph, getAppFontFamilyForCanvas, roundRectPath } from '../utils/knowledgeMapDraw';
 import { normalizeCosSimilarity } from '../utils/similarityHelpers';
@@ -72,7 +73,8 @@ const STATUS_VALID: WcStatus[] = [
   'seen:en',
 ];
 
-function parseWcStatus(st: WcStatus): { kind: 'all' | 'unseen' | 'seen'; track: 'all' | TrackId } {
+/* PR #48 — 지금 범례 필터(WcStatus)는 en·ja 만 가진다(zh 범례는 PR #49). 반환 track 도 같은 범위로 좁힌다. */
+function parseWcStatus(st: WcStatus): { kind: 'all' | 'unseen' | 'seen'; track: 'all' | 'en' | 'ja' } {
   if (st === 'unseen' || st === 'seen') return { kind: st, track: 'all' };
   if (st === 'unseen:ja' || st === 'seen:ja') {
     return { kind: st.slice(0, st.indexOf(':')) as 'unseen' | 'seen', track: 'ja' };
@@ -114,14 +116,18 @@ function wcFilterPool(
   query: string,
   enSeen: Set<string>,
   jaSeen: Set<string>,
+  zhSeen: Set<string> = new Set(),
 ): ExpressionItem[] {
   const stInfo = parseWcStatus(status);
   const q = String(query ?? '').trim().toLowerCase();
   return allItems.filter((it) => {
-    const tid: TrackId = it.trackId === 'ja' ? 'ja' : 'en';
+    /* PR #48 — 3트랙 코어: zh 를 en 으로 접지 않고 normalizeTrackId 로 그대로 보존한다.
+     *          zh 범위·범례·글리프·NN 3번째 밴드는 PR #49 에서 확장한다(현재 zh 시드 0건). */
+    const tid: TrackId = normalizeTrackId(it.trackId);
     if (scope !== 'all' && tid !== scope) return false;
     if (stInfo.track !== 'all' && tid !== stInfo.track) return false;
-    const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+    const seen =
+      tid === 'ja' ? jaSeen.has(String(it.id)) : tid === 'zh' ? zhSeen.has(String(it.id)) : enSeen.has(String(it.id));
     if (stInfo.kind === 'seen' && !seen) return false;
     if (stInfo.kind === 'unseen' && seen) return false;
     return wcMatchesQuery(it, q);
@@ -220,7 +226,8 @@ export function KnowledgeMap3D({
 
       const enSeen = getSeenSetForTrack('en');
       const jaSeen = getSeenSetForTrack('ja');
-      const pool = wcFilterPool(allItems, nextScope, nextStatus, query, enSeen, jaSeen);
+      const zhSeen = getSeenSetForTrack('zh');
+      const pool = wcFilterPool(allItems, nextScope, nextStatus, query, enSeen, jaSeen, zhSeen);
       if (!pool.length) {
         nodesRef.current = [];
         return;
@@ -229,9 +236,10 @@ export function KnowledgeMap3D({
       const n = pool.length;
       const goldenAngle = Math.PI * (3 - Math.sqrt(5));
       const nodes: WcNode[] = pool.map((it, idx) => {
-        const tid: TrackId = it.trackId === 'ja' ? 'ja' : 'en';
+        const tid: TrackId = normalizeTrackId(it.trackId);
         const key = `${tid}:${it.id}`;
-        const seen = tid === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+        const seen =
+          tid === 'ja' ? jaSeen.has(String(it.id)) : tid === 'zh' ? zhSeen.has(String(it.id)) : enSeen.has(String(it.id));
         const y = n === 1 ? 0 : 1 - (idx / (n - 1)) * 2;
         const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
         const theta = goldenAngle * idx;
@@ -258,7 +266,7 @@ export function KnowledgeMap3D({
       nodesRef.current = nodes;
 
       if (focusItem) {
-        const fk = `${focusItem.trackId === 'ja' ? 'ja' : 'en'}:${focusItem.id}`;
+        const fk = `${normalizeTrackId(focusItem.trackId)}:${focusItem.id}`;
         const fNode = nodes.find((nd) => nd.key === fk);
         if (fNode) rotateSphereToNode(fNode, true);
       }
@@ -747,13 +755,17 @@ export function KnowledgeMap3D({
   /* ── 파생 UI ── */
   const enSeenSet = useMemo(() => getSeenSetForTrack('en'), [getSeenSetForTrack]);
   const jaSeenSet = useMemo(() => getSeenSetForTrack('ja'), [getSeenSetForTrack]);
+  const zhSeenSet = useMemo(() => getSeenSetForTrack('zh'), [getSeenSetForTrack]);
   /* PR #23 — 헤더 필터 숫자 · PR #26 — NN diagram 노드 풀도 같은 단일 필터를 공유한다.
      범위·범례 필터·검색어는 탭을 바꿔도 이 컴포넌트 상태에 그대로 남는다. */
   const mapPool = useMemo(
-    () => wcFilterPool(allItems, scope, status, searchValue, enSeenSet, jaSeenSet),
-    [allItems, scope, status, searchValue, enSeenSet, jaSeenSet],
+    () => wcFilterPool(allItems, scope, status, searchValue, enSeenSet, jaSeenSet, zhSeenSet),
+    [allItems, scope, status, searchValue, enSeenSet, jaSeenSet, zhSeenSet],
   );
   const filteredCount = mapPool.length;
+  /* PR #48 — NN diagram 은 아직 2열(EN·JA) 레이아웃이라 zh 노드를 넣으면 색·밴드가 없다.
+    3트랙 NN 밴드는 PR #49 에서 확장하고, 그때까지 zh 는 Sphere 에서만 그린다(현재 zh 시드 0건). */
+  const nnPool = useMemo(() => mapPool.filter((it) => normalizeTrackId(it.trackId) !== 'zh'), [mapPool]);
 
   const stInfo = parseWcStatus(status);
   let unseenLabel = t('wcLegendUnseen');
@@ -786,12 +798,17 @@ export function KnowledgeMap3D({
     const fromSphere = nodesRef.current.find((n) => n.key === selectedKey);
     if (fromSphere) return fromSphere;
     const [tidRaw, idRaw] = selectedKey.split(':');
-    const tid: TrackId = tidRaw === 'ja' ? 'ja' : 'en';
+    const tid: TrackId = normalizeTrackId(tidRaw);
     const item = allItems.find(
-      (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tid && String(it.id) === String(idRaw),
+      (it) => normalizeTrackId(it.trackId) === tid && String(it.id) === String(idRaw),
     );
     if (!item) return null;
-    const seen = tid === 'ja' ? jaSeenSet.has(String(item.id)) : enSeenSet.has(String(item.id));
+    const seen =
+      tid === 'ja'
+        ? jaSeenSet.has(String(item.id))
+        : tid === 'zh'
+          ? zhSeenSet.has(String(item.id))
+          : enSeenSet.has(String(item.id));
     return {
       key: selectedKey,
       trackId: tid,
@@ -815,10 +832,10 @@ export function KnowledgeMap3D({
     normalizeCosSimilarity(selectedNode.item.cosSimilarity).slice(0, 5).forEach((sim) => {
       const tId: TrackId = sim.trackId;
       const target = allItems.find(
-        (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tId && String(it.id) === String(sim.id),
+        (it) => normalizeTrackId(it.trackId) === tId && String(it.id) === String(sim.id),
       );
       if (!target) return;
-      const f = tId === 'ja' ? '🇯🇵' : '🇺🇸';
+      const f = DECK_META[tId].flag;
       const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
       popRows.push({ key: sim.key, flag: f, label: target.e, pct, data: { sim, target } });
     });
@@ -874,7 +891,7 @@ export function KnowledgeMap3D({
     [sphereTabLabel, nnTabLabel],
   );
 
-  const popFlag = selectedNode?.trackId === 'ja' ? '🇯🇵' : '🇺🇸';
+  const popFlag = selectedNode ? DECK_META[selectedNode.trackId].flag : '🇺🇸';
   const popStatusBadge = selectedNode
     ? selectedNode.seen
       ? selectedNode.trackId === 'ja'
@@ -996,7 +1013,7 @@ export function KnowledgeMap3D({
         />
         {view === 'nn' ? (
           <KnowledgeMapNN
-            pool={mapPool}
+            pool={nnPool}
             enSeen={enSeenSet}
             jaSeen={jaSeenSet}
             status={status}

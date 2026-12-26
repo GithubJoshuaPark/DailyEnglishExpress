@@ -1,4 +1,5 @@
 import type { ExpressionItem, TrackId, UiLang } from '../types/express';
+import { DECK_META } from '../config/decks';
 import { getItemId } from './deckHelpers';
 
 /**
@@ -85,7 +86,7 @@ export interface SearchEntry {
 }
 
 export function buildIndexForDeck(deck: TrackId, items: ExpressionItem[] | undefined | null): SearchEntry[] {
-  const flag = deck === 'ja' ? '🇯🇵' : '🇺🇸';
+  const flag = DECK_META[deck].flag;
   return (items || []).map((item, idx) => {
     const kwRaw = item.keywords || '';
     const kw = Array.isArray(kwRaw) ? kwRaw.join(' ') : String(kwRaw || '');

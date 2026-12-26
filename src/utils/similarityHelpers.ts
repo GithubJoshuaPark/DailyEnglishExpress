@@ -11,6 +11,7 @@
  */
 
 import type { CosSimilarityEntry, TrackId } from '../types/express';
+import { isTrackId } from '../config/decks';
 
 /** 정규화된 유사 표현 1건 — 객체·압축 배열 어느 포맷이든 이 모양으로 통일된다. */
 export interface NormalizedSimEntry {
@@ -20,10 +21,6 @@ export interface NormalizedSimEntry {
   id: string;
   /** 0..1 교차 언어 TF-IDF 코사인 유사도 */
   score: number;
-}
-
-function isTrackId(value: unknown): value is TrackId {
-  return value === 'en' || value === 'ja';
 }
 
 /** `"en:02"` → `{ trackId: 'en', id: '02' }` (형식이 어긋나면 null) */

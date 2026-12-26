@@ -14,7 +14,7 @@ import type {
  *   · 전용 IndexedDB `de_progress_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v1` ·
  *     세션 `de_session_state_v1` 과 분리된 DB. object store `progress` (out-of-line key).
  *   · 레코드 키 — 학습 진도 논리 슬라이스와 1:1
- *       `deck:en` · `deck:ja` → `{ seen: string[]; known: string[]; likes: string[]; leitner: LeitnerMap;
+ *       `deck:en` · `deck:ja` · `deck:zh` → `{ seen: string[]; known: string[]; likes: string[]; leitner: LeitnerMap;
  *                                  quizHistory: QuizRecord[]; listenCounts: ListenCountMap; updatedAt: number }`
  *       `dailyLog`           → `{ log: DailyLogMap; updatedAt: number }`
  *   · 권위(durable) 저장소는 IndexedDB `de_progress_v1` 이다. 기존 `localStorage` 키
@@ -31,6 +31,8 @@ export const PROGRESS_DB_NAME = 'de_progress_v1';
 export const PROGRESS_STORE_NAME = 'progress';
 export const PROGRESS_KEY_DECK_EN = 'deck:en';
 export const PROGRESS_KEY_DECK_JA = 'deck:ja';
+/** PR #48 — 3트랙 코어 확장: 중국어 덱 진도 슬라이스 */
+export const PROGRESS_KEY_DECK_ZH = 'deck:zh';
 export const PROGRESS_KEY_DAILY_LOG = 'dailyLog';
 
 const IDB_OPEN_TIMEOUT_MS = 1500;
@@ -39,6 +41,7 @@ const WRITE_DEBOUNCE_MS = 100;
 const DECK_KEYS: Record<TrackId, string> = {
   en: PROGRESS_KEY_DECK_EN,
   ja: PROGRESS_KEY_DECK_JA,
+  zh: PROGRESS_KEY_DECK_ZH,
 };
 
 export interface DeckProgressRecord {
@@ -141,6 +144,9 @@ function sanitizeDailyBucket(raw: unknown): DailyLogBucket {
     const n = Number(raw[field]);
     out[field] = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   });
+  /* PR #48 — zhSeen 은 선택 필드: 값이 있을 때만 유지해 기존 기록 모양을 보존한다 */
+  const zh = Number(raw.zhSeen);
+  if (Number.isFinite(zh) && zh > 0) out.zhSeen = Math.floor(zh);
   return out;
 }
 
@@ -186,7 +192,7 @@ export function hasDeckRecordData(rec: DeckProgressRecord | null | undefined): b
 export function hasDailyLogData(log: DailyLogMap | null | undefined): boolean {
   if (!log) return false;
   return Object.values(log).some(
-    (b) => (b.enSeen || 0) + (b.jaSeen || 0) + (b.known || 0) + (b.quiz || 0) > 0,
+    (b) => (b.enSeen || 0) + (b.jaSeen || 0) + (b.zhSeen || 0) + (b.known || 0) + (b.quiz || 0) > 0,
   );
 }
 
@@ -293,13 +299,16 @@ export async function readProgressSnapshot(): Promise<ProgressSnapshot | null> {
         const store = tx.objectStore(PROGRESS_STORE_NAME);
         const enReq = store.get(PROGRESS_KEY_DECK_EN);
         const jaReq = store.get(PROGRESS_KEY_DECK_JA);
+        const zhReq = store.get(PROGRESS_KEY_DECK_ZH);
         const logReq = store.get(PROGRESS_KEY_DAILY_LOG);
         tx.oncomplete = () => {
           const decks: Partial<Record<TrackId, DeckProgressRecord>> = {};
           const en = sanitizeDeckProgressRecord(enReq.result);
           const ja = sanitizeDeckProgressRecord(jaReq.result);
+          const zh = sanitizeDeckProgressRecord(zhReq.result);
           if (en) decks.en = en;
           if (ja) decks.ja = ja;
+          if (zh) decks.zh = zh;
           settle({ decks, dailyLog: sanitizeDailyLogRecord(logReq.result) });
         };
         tx.onerror = () => settle(null);
@@ -404,7 +413,7 @@ function enqueue(key: string, value: unknown): void {
   scheduleFlush();
 }
 
-/** 덱 진도 슬라이스(`deck:en` / `deck:ja`)를 IDB 쓰기 큐에 넣는다(100ms 디바운스). */
+/** 덱 진도 슬라이스(`deck:en` / `deck:ja` / `deck:zh`)를 IDB 쓰기 큐에 넣는다(100ms 디바운스). */
 export function queueDeckProgressRecord(deck: TrackId, record: DeckProgressRecord): void {
   enqueue(DECK_KEYS[deck], record);
 }

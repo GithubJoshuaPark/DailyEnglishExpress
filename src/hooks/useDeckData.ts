@@ -5,7 +5,7 @@ import {
   FIREBASE_CONFIG,
   FIRESTORE_REST_BASE,
 } from '../config/firebase';
-import { DECK_META, DECK_ORDER, STORAGE_KEYS } from '../config/decks';
+import { DECK_META, DECK_ORDER, STORAGE_KEYS, isTrackId, normalizeTrackId } from '../config/decks';
 import type {
   DeckDataSource,
   DeckMeta,
@@ -62,7 +62,7 @@ export function normalizeItems(raw: unknown): ExpressionItem[] {
     const id = typeof rawId === 'string' ? rawId.trim() : typeof rawId === 'number' ? String(rawId) : '';
     const e = typeof entry.e === 'string' ? entry.e : '';
     if (!id || !e) continue;
-    const trackId: TrackId = entry.trackId === 'ja' ? 'ja' : 'en';
+    const trackId: TrackId = normalizeTrackId(entry.trackId);
     const item: ExpressionItem = {
       ...(entry as unknown as ExpressionItem),
       id,
@@ -336,12 +336,14 @@ export function resolveInitialDeck(): TrackId {
   try {
     const param = (new URLSearchParams(window.location.search).get('deck') || '').toLowerCase();
     if (param === 'ja' || param === 'jp' || param === 'japanese') return 'ja';
+    if (param === 'zh' || param === 'zh-cn' || param === 'cn' || param === 'chinese') return 'zh';
     if (param === 'en' || param === 'english') return 'en';
   } catch {
     /* URL 접근 불가 */
   }
   try {
-    if (localStorage.getItem(SELECTED_DECK_KEY) === 'ja') return 'ja';
+    const saved = localStorage.getItem(SELECTED_DECK_KEY);
+    if (isTrackId(saved)) return saved;
   } catch {
     /* 저장소 접근 불가 */
   }
@@ -590,7 +592,7 @@ export function useDeckData(): UseDeckDataResult {
   }, [refresh]);
 
   const setDeck = useCallback((next: TrackId) => {
-    const normalized: TrackId = next === 'ja' ? 'ja' : 'en';
+    const normalized: TrackId = normalizeTrackId(next);
     setDeckState(normalized);
     try {
       localStorage.setItem(SELECTED_DECK_KEY, normalized);
@@ -612,10 +614,10 @@ export function useDeckData(): UseDeckDataResult {
   }, [deck, setDeck]);
 
   const { counts, deckItems } = useMemo(() => {
-    const nextCounts: Record<TrackId, number> = { en: 0, ja: 0 };
+    const nextCounts: Record<TrackId, number> = { en: 0, ja: 0, zh: 0 };
     const nextDeckItems: ExpressionItem[] = [];
     for (const item of state.items) {
-      const track: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
+      const track: TrackId = normalizeTrackId(item.trackId);
       nextCounts[track] += 1;
       if (track === deck) nextDeckItems.push(item);
     }

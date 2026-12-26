@@ -13,10 +13,10 @@
  *   `r` 은 일본어 등 CJK 트랙에만 존재, `source` 는 신규 항목 필수, `cosSimilarity` 는 자동 계산 필드.)
  */
 
-/** 학습 덱 트랙 — ISO 639-1 소문자 2자리 (`trackId`) */
-export type TrackId = 'en' | 'ja';
+/** 학습 덱 트랙 — ISO 639-1 소문자 2자리 (`trackId`) — PR #48 코어 3트랙(en · ja · zh) 확장 */
+export type TrackId = 'en' | 'ja' | 'zh';
 
-/** UI 언어 — `data/daily-english-express_i18n.json` 의 `langs` 와 일치 */
+/** UI 언어 — `data/daily-english-express_i18n.json` 의 `langs` 와 일치 (PR #48 에서는 ko/en/ja 유지) */
 export type UiLang = 'ko' | 'en' | 'ja';
 
 /** 테마 — `english-expressions-practice:theme` · `html[data-theme]` 값 */
@@ -204,9 +204,11 @@ export interface DailyLogBucket {
   jaSeen: number;
   known: number;
   quiz: number;
+  /** PR #48 — 중국어 덱 '본 것' 누적(선택 필드 · 기존 `{ enSeen, jaSeen, known, quiz }` 기록은 그대로 읽힌다 · 값이 생길 때만 기록) */
+  zhSeen?: number;
 }
 
-/** `de_daily_log_v1` — `{ "YYYY-MM-DD": { enSeen, jaSeen, known, quiz } }` */
+/** `de_daily_log_v1` — `{ "YYYY-MM-DD": { enSeen, jaSeen, known, quiz, zhSeen? } }` */
 export type DailyLogMap = Record<string, DailyLogBucket>;
 
 export type DailyLogField = keyof DailyLogBucket;

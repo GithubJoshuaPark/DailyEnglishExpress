@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playTap } from '../utils/sound';
+import { DECK_ORDER, normalizeTrackId } from '../config/decks';
 import { readDeckLikedIds } from '../utils/deckHelpers';
 import { buildIndexForDeck, runBrowseSearch } from '../utils/search';
 import type { BrowseFilter, BrowseScope } from '../utils/search';
@@ -9,12 +10,20 @@ import type { ExpressionItem, I18nVars, TrackId, UiLang } from '../types/express
  * 찾아보기(단어장) 바텀시트 — 라이브 `#browseSheetOverlay` · `renderBrowseInto()` · `searchBrowseInSheet()` 이식.
  *
  *   · 실시간 검색: 표현·읽기·뜻(한/영)·설명·예문·keywords 토큰 + 초성 검색(ㄱ-ㅎ)
- *   · 필터: 조회 언어 순환(`🌐 ALL → 🇺🇸 EN → 🇯🇵 JP`) · ❤️ 좋아요(전체 덱 좋아요 기준)
+ *   · 필터: 조회 언어 순환(`🌐 ALL → 🇺🇸 EN → 🇯🇵 JP → 🇨🇳 ZH`) · ❤️ 좋아요(전체 덱 좋아요 기준)
  *   · 결과 카드 클릭 → 해당 덱/카드로 점프(카드 앞면)
+ *
+ *   PR #48 — 3트랙 코어 확장: 범위 순환에 `zh`를 추가하고, 인덱스·좋아요 조회를 DECK_ORDER 기반으로 일반화했다.
+ *            아직 중국어 시드가 없어 ZH 범위는 0건으로 정상 표시된다(PR #50 에서 시드 추가).
  */
 
-const SCOPE_ORDER: BrowseScope[] = ['all', 'en', 'ja'];
-const SCOPE_LABELS: Record<BrowseScope, string> = { all: '🌐 ALL', en: '🇺🇸 EN', ja: '🇯🇵 JP' };
+const SCOPE_ORDER: BrowseScope[] = ['all', 'en', 'ja', 'zh'];
+const SCOPE_LABELS: Record<BrowseScope, string> = {
+  all: '🌐 ALL',
+  en: '🇺🇸 EN',
+  ja: '🇯🇵 JP',
+  zh: '🇨🇳 ZH',
+};
 
 /** PR #29 (P0-6): 초기 렌더 100건 상한 · `더 보기 (+N)` 페이지 단위. */
 const BROWSE_PAGE_SIZE = 100;
@@ -113,9 +122,12 @@ export function BrowseSheet({
   const indexReady = hasOpened || open;
   const allIndex = useMemo(() => {
     if (!indexReady) return [];
-    const enItems = allItems.filter((it) => (it.trackId === 'ja' ? 'ja' : 'en') === 'en');
-    const jaItems = allItems.filter((it) => it.trackId === 'ja');
-    return [...buildIndexForDeck('en', enItems), ...buildIndexForDeck('ja', jaItems)];
+    return DECK_ORDER.flatMap((deck) =>
+      buildIndexForDeck(
+        deck,
+        allItems.filter((it) => normalizeTrackId(it.trackId) === deck),
+      ),
+    );
   }, [allItems, indexReady]);
 
   // PR #29 (P0-6): 입력값은 즉시 <input> 에 반영하고, 검색 실행용 debouncedQuery 만 120ms 디바운스한다.
@@ -136,11 +148,14 @@ export function BrowseSheet({
   }, [debouncedQuery, scope, filter, open]);
 
   const { searchResult, likesOf } = useMemo(() => {
-    const storedEn = new Set(readDeckLikedIds('en'));
-    const storedJa = new Set(readDeckLikedIds('ja'));
+    const storedLikes: Record<TrackId, Set<string>> = {
+      en: new Set(readDeckLikedIds('en')),
+      ja: new Set(readDeckLikedIds('ja')),
+      zh: new Set(readDeckLikedIds('zh')),
+    };
     const likesOfFn = (deck: TrackId): Set<string> => {
       if (deck === currentDeck) return likedIds;
-      return deck === 'ja' ? storedJa : storedEn;
+      return storedLikes[deck] || storedLikes.en;
     };
     const result = runBrowseSearch({
       query: debouncedQuery,
