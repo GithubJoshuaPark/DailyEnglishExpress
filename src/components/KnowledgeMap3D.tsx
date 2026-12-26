@@ -30,8 +30,17 @@ import type { WheelRow } from './WheelPicker';
  *   · 미학습 JA 🌸 · JA 본 것 🍊 · EN 미학습 🌹 · EN 본 것 🍎 노드 글리프
  */
 
-type WcScope = 'all' | 'en' | 'ja';
-type WcStatus = 'all' | 'unseen' | 'unseen:ja' | 'unseen:en' | 'seen' | 'seen:ja' | 'seen:en';
+type WcScope = 'all' | 'en' | 'ja' | 'zh';
+type WcStatus =
+  | 'all'
+  | 'unseen'
+  | 'unseen:ja'
+  | 'unseen:en'
+  | 'unseen:zh'
+  | 'seen'
+  | 'seen:ja'
+  | 'seen:en'
+  | 'seen:zh';
 type KmapView = 'sphere' | 'nn';
 
 interface WcNode {
@@ -68,31 +77,35 @@ const STATUS_VALID: WcStatus[] = [
   'unseen',
   'unseen:ja',
   'unseen:en',
+  'unseen:zh',
   'seen',
   'seen:ja',
   'seen:en',
+  'seen:zh',
 ];
 
-/* PR #48 — 지금 범례 필터(WcStatus)는 en·ja 만 가진다(zh 범례는 PR #49). 반환 track 도 같은 범위로 좁힌다. */
-function parseWcStatus(st: WcStatus): { kind: 'all' | 'unseen' | 'seen'; track: 'all' | 'en' | 'ja' } {
+/* PR #49 — 범례 필터(WcStatus)가 3트랙(en · ja · zh)을 모두 가진다. */
+function parseWcStatus(st: WcStatus): { kind: 'all' | 'unseen' | 'seen'; track: 'all' | TrackId } {
   if (st === 'unseen' || st === 'seen') return { kind: st, track: 'all' };
-  if (st === 'unseen:ja' || st === 'seen:ja') {
-    return { kind: st.slice(0, st.indexOf(':')) as 'unseen' | 'seen', track: 'ja' };
-  }
-  if (st === 'unseen:en' || st === 'seen:en') {
-    return { kind: st.slice(0, st.indexOf(':')) as 'unseen' | 'seen', track: 'en' };
+  const idx = st.indexOf(':');
+  if (idx !== -1) {
+    const kind = st.slice(0, idx) as 'unseen' | 'seen';
+    const track = st.slice(idx + 1);
+    if (track === 'en' || track === 'ja' || track === 'zh') return { kind, track };
   }
   return { kind: 'all', track: 'all' };
 }
 
 function wcStatusValue(kind: 'all' | 'unseen' | 'seen', scope: WcScope): WcStatus {
   if (kind !== 'unseen' && kind !== 'seen') return 'all';
-  return scope === 'en' || scope === 'ja' ? (`${kind}:${scope}` as WcStatus) : kind;
+  return scope === 'en' || scope === 'ja' || scope === 'zh' ? (`${kind}:${scope}` as WcStatus) : kind;
 }
 
 function nextLegendStatus(current: WcStatus, kind: 'seen' | 'unseen'): WcStatus {
   const cyc: WcStatus[] =
-    kind === 'seen' ? ['seen', 'seen:ja', 'seen:en'] : ['unseen', 'unseen:ja', 'unseen:en'];
+    kind === 'seen'
+      ? ['seen', 'seen:ja', 'seen:en', 'seen:zh']
+      : ['unseen', 'unseen:ja', 'unseen:en', 'unseen:zh'];
   const idx = cyc.indexOf(current);
   if (idx === -1) return cyc[0];
   return idx + 1 < cyc.length ? cyc[idx + 1] : 'all';
@@ -122,7 +135,7 @@ function wcFilterPool(
   const q = String(query ?? '').trim().toLowerCase();
   return allItems.filter((it) => {
     /* PR #48 — 3트랙 코어: zh 를 en 으로 접지 않고 normalizeTrackId 로 그대로 보존한다.
-     *          zh 범위·범례·글리프·NN 3번째 밴드는 PR #49 에서 확장한다(현재 zh 시드 0건). */
+     * PR #49 — zh 범위·범례(unseen:zh / seen:zh)·글리프·NN 3번째 밴드까지 확장했다. */
     const tid: TrackId = normalizeTrackId(it.trackId);
     if (scope !== 'all' && tid !== scope) return false;
     if (stInfo.track !== 'all' && tid !== stInfo.track) return false;
@@ -704,7 +717,7 @@ export function KnowledgeMap3D({
   );
 
   const handleScopeBtn = () => {
-    const orderScopes: WcScope[] = ['all', 'en', 'ja'];
+    const orderScopes: WcScope[] = ['all', 'en', 'ja', 'zh'];
     const curInfo = parseWcStatus(statusRef.current);
     const nextScope = orderScopes[(orderScopes.indexOf(scopeRef.current) + 1) % orderScopes.length];
     const nextStatus = wcStatusValue(curInfo.kind, nextScope);
@@ -763,9 +776,9 @@ export function KnowledgeMap3D({
     [allItems, scope, status, searchValue, enSeenSet, jaSeenSet, zhSeenSet],
   );
   const filteredCount = mapPool.length;
-  /* PR #48 — NN diagram 은 아직 2열(EN·JA) 레이아웃이라 zh 노드를 넣으면 색·밴드가 없다.
-    3트랙 NN 밴드는 PR #49 에서 확장하고, 그때까지 zh 는 Sphere 에서만 그린다(현재 zh 시드 0건). */
-  const nnPool = useMemo(() => mapPool.filter((it) => normalizeTrackId(it.trackId) !== 'zh'), [mapPool]);
+  /* PR #49 — NN diagram 3트랙(en · ja · zh) 레이아웃. Sphere 와 같은 wcFilterPool 풀을 그대로 쓴다
+     → #wcFilterCount == NN 노드 수 (all · en · ja · zh). */
+  const nnPool = mapPool;
 
   const stInfo = parseWcStatus(status);
   let unseenLabel = t('wcLegendUnseen');
@@ -778,19 +791,37 @@ export function KnowledgeMap3D({
     unseenSel = true;
     seenMute = true;
     unseenLabel =
-      stInfo.track === 'ja' ? t('wcLegendUnseenJa') : stInfo.track === 'en' ? t('wcLegendUnseenEn') : t('wcLegendUnseen');
+      stInfo.track === 'ja'
+        ? t('wcLegendUnseenJa')
+        : stInfo.track === 'en'
+          ? t('wcLegendUnseenEn')
+          : stInfo.track === 'zh'
+            ? t('wcLegendUnseenZh')
+            : t('wcLegendUnseen');
     seenLabel = t('wcLegendSeenMuted');
   } else if (stInfo.kind === 'seen') {
     seenSel = true;
     unseenMute = true;
     seenLabel =
-      stInfo.track === 'ja' ? t('wcLegendSeenJa') : stInfo.track === 'en' ? t('wcLegendSeenEn') : t('wcLegendSeen');
+      stInfo.track === 'ja'
+        ? t('wcLegendSeenJa')
+        : stInfo.track === 'en'
+          ? t('wcLegendSeenEn')
+          : stInfo.track === 'zh'
+            ? t('wcLegendSeenZh')
+            : t('wcLegendSeen');
     unseenLabel = t('wcLegendUnseenMuted');
   }
 
-  const scopeEmoji = scope === 'en' ? '🇺🇸' : scope === 'ja' ? '🇯🇵' : '🌐';
+  const scopeEmoji = scope === 'en' ? '🇺🇸' : scope === 'ja' ? '🇯🇵' : scope === 'zh' ? '🇨🇳' : '🌐';
   const scopeLabel =
-    scope === 'en' ? t('wcScopeAriaEn') : scope === 'ja' ? t('wcScopeAriaJa') : t('wcScopeAriaAll');
+    scope === 'en'
+      ? t('wcScopeAriaEn')
+      : scope === 'ja'
+        ? t('wcScopeAriaJa')
+        : scope === 'zh'
+          ? t('wcScopeAriaZh')
+          : t('wcScopeAriaAll');
 
   /* Sphere(nodesRef) · NN diagram 공통 선택 노드 — 필터 풀에 있으면 그대로, 없으면 allItems 에서 복원 */
   const selectedNode: WcNode | null = (() => {
@@ -896,10 +927,14 @@ export function KnowledgeMap3D({
     ? selectedNode.seen
       ? selectedNode.trackId === 'ja'
         ? t('wcBadgeSeenJa')
-        : t('wcBadgeSeenEn')
+        : selectedNode.trackId === 'zh'
+          ? t('wcBadgeSeenZh')
+          : t('wcBadgeSeenEn')
       : selectedNode.trackId === 'ja'
         ? t('wcBadgeUnseenJa')
-        : t('wcBadgeUnseenEn')
+        : selectedNode.trackId === 'zh'
+          ? t('wcBadgeUnseenZh')
+          : t('wcBadgeUnseenEn')
     : '';
 
   return (
@@ -1016,6 +1051,7 @@ export function KnowledgeMap3D({
             pool={nnPool}
             enSeen={enSeenSet}
             jaSeen={jaSeenSet}
+            zhSeen={zhSeenSet}
             status={status}
             selectedKey={selectedKey}
             onSelectKey={handleNnSelectKey}

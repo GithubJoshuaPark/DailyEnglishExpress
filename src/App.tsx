@@ -14,7 +14,7 @@ import { ReviewSheet } from './components/ReviewSheet';
 import { ShareToast } from './components/ShareToast';
 import type { ToastType } from './components/ShareToast';
 import { TrackBar } from './components/TrackBar';
-import { STORAGE_KEYS, normalizeTrackId } from './config/decks';
+import { DECK_META, STORAGE_KEYS, normalizeTrackId } from './config/decks';
 import {
   useAudioPlayer,
   useCardOrder,
@@ -764,7 +764,7 @@ export default function App() {
       });
       const meta = metaHolder.value;
       const included = meta ? meta.includedCount : Math.min(items.length, MAX_PDF_ITEMS);
-      downloadPdfBlob(blob, `daily-express-${currentDeck}-${included}-${lang}.pdf`);
+      downloadPdfBlob(blob, `daily-express-${DECK_META[currentDeck].id}-${included}-${lang}.pdf`);
       if (meta && meta.truncated) {
         showToast(t('pdfCappedToast', { n: meta.originalCount, max: meta.includedCount }), { type: 'warning', wrap: true });
       } else {

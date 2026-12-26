@@ -86,13 +86,21 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
   const maxTotal = Math.max(1, ...months.map((m) => m.total));
 
   const ms = yearData.mastered;
+  /* PR #49 — zhSeen 이 0 이면 기존 EN·JP 2트랙 문구 그대로(클러터 0 · 하위 호환) */
+  const seenSub =
+    yearData.totals.zhSeen > 0
+      ? t('reviewSeenSubZh')
+          .replace('{en}', String(yearData.totals.enSeen))
+          .replace('{ja}', String(yearData.totals.jaSeen))
+          .replace('{zh}', String(yearData.totals.zhSeen))
+      : t('reviewSeenSub')
+          .replace('{en}', String(yearData.totals.enSeen))
+          .replace('{ja}', String(yearData.totals.jaSeen));
   const sumItems = [
     {
       label: t('reviewTotalStudied'),
       value: String(yearData.totals.seen),
-      sub: t('reviewSeenSub')
-        .replace('{en}', String(yearData.totals.enSeen))
-        .replace('{ja}', String(yearData.totals.jaSeen)),
+      sub: seenSub,
       wide: false,
     },
     {

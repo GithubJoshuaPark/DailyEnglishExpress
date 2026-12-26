@@ -10,18 +10,18 @@ import {
 import { normalizeCosSimilarity } from '../utils/similarityHelpers';
 
 /**
- * 지식맵 탭 2 · NN diagram (레이어형 NN, Canvas 2D) — PR #26
+ * 지식맵 탭 2 · NN diagram (레이어형 NN, Canvas 2D) — PR #26 · 3트랙 확장 PR #49
  *
- *   · 왼쪽 열 = EN · 중앙 열 = 허브(연결도 높은 표현 / cosSimilarity 교차 연결 상위) · 오른쪽 열 = JA
- *   · 노드 글리프는 Sphere 와 같은 `drawSphereNodeGlyph`(🌸 미학습 JA · 🌹 미학습 EN · 🍊 본 것 JA · 🍎 본 것 EN)
+ *   · 왼쪽 열 = EN · 중앙 열 = 허브(연결도 높은 표현 / cosSimilarity 교차 연결 상위) · 오른쪽 열 = JA · 맨 오른쪽 = ZH(PR #49)
+ *   · 노드 글리프는 Sphere 와 같은 `drawSphereNodeGlyph`(🌸 미학습 JA · 🌹 미학습 EN · 🌺 미학습 ZH · 🍊 본 것 JA · 🍎 본 것 EN · 🍑 본 것 ZH)
  *   · 리본 라인: 각 표현의 `cosSimilarity` 상위 5개를 가느다란 실선 베지어 곡선으로 연결
  *       - 기본: 회색 (라이트 rgba(100,116,139,0.22) / 다크 rgba(203,213,225,0.24))
  *       - 범례 필터 활성 시 유관 라인 색:
- *           unseen:ja #DC2626/#F87171 · unseen:en #2563EB/#60A5FA
- *           seen:ja   #CA8A04/#FACC15 · seen:en   #7C3AED/#A78BFA
+ *           unseen:ja #DC2626/#F87171 · unseen:en #2563EB/#60A5FA · unseen:zh #0891B2/#22D3EE
+ *           seen:ja   #CA8A04/#FACC15 · seen:en   #7C3AED/#A78BFA · seen:zh   #DB2777/#F472B6
  *       - 특정 노드 선택 시 그 노드와 연결된 리본 라인 강조 + 나머지 흐리게
  *   · 인터랙션: 드래그 팬 · 휠/핀치 줌 · 버튼 줌(부모 `apiRef`) · 시점 초기화 · 노드 탭 → 팝오버(부모)
- *   · 467노드 모바일 최적화: 상시 60fps 루프 없음 — 상태·드래그·줌·선택·리사이즈·테마 변경 시에만
+ *   · 479노드 모바일 최적화: 상시 60fps 루프 없음 — 상태·드래그·줌·선택·리사이즈·테마 변경 시에만
  *     requestAnimationFrame 1프레임 예약(코얼레싱)으로 다시 그린다. 글리프는 오프스크린 스프라이트 캐시.
  */
 
@@ -30,11 +30,13 @@ export type KmapStatus =
   | 'unseen'
   | 'unseen:ja'
   | 'unseen:en'
+  | 'unseen:zh'
   | 'seen'
   | 'seen:ja'
-  | 'seen:en';
+  | 'seen:en'
+  | 'seen:zh';
 
-type EdgeCat = 'unseen:ja' | 'unseen:en' | 'seen:ja' | 'seen:en';
+type EdgeCat = 'unseen:ja' | 'unseen:en' | 'unseen:zh' | 'seen:ja' | 'seen:en' | 'seen:zh';
 
 export interface NNApi {
   zoomBy: (delta: number) => void;
@@ -48,6 +50,8 @@ export interface KnowledgeMapNNProps {
   pool: ExpressionItem[];
   enSeen: Set<string>;
   jaSeen: Set<string>;
+  /** PR #49 — 중국어(zh) 트랙 '본 것' 집합 */
+  zhSeen: Set<string>;
   status: KmapStatus;
   selectedKey: string | null;
   onSelectKey: (key: string) => void;
@@ -65,7 +69,7 @@ interface NNNode {
   degree: number;
   cross: number;
   scoreSum: number;
-  col: 'en' | 'hub' | 'ja';
+  col: 'en' | 'hub' | 'ja' | 'zh';
   wx: number;
   wy: number;
   r: number;
@@ -98,19 +102,23 @@ interface NNLayout {
     en: number;
     hub: number;
     ja: number;
+    zh: number;
     xEn: number;
     xHub: number;
     xJa: number;
+    xZh: number;
     capY: number;
   };
 }
 
-/** 범례 필터 색 (사용자 지정 정확히 준수) */
+/** 범례 필터 색 (사용자 지정 정확히 준수 + PR #49 zh 두 색) */
 const CAT_COLORS: Record<EdgeCat, { light: string; dark: string }> = {
   'unseen:ja': { light: '#DC2626', dark: '#F87171' },
   'unseen:en': { light: '#2563EB', dark: '#60A5FA' },
+  'unseen:zh': { light: '#0891B2', dark: '#22D3EE' },
   'seen:ja': { light: '#CA8A04', dark: '#FACC15' },
   'seen:en': { light: '#7C3AED', dark: '#A78BFA' },
+  'seen:zh': { light: '#DB2777', dark: '#F472B6' },
 };
 const EDGE_GRAY = { light: 'rgba(100,116,139,0.22)', dark: 'rgba(203,213,225,0.24)' };
 const EDGE_ACCENT = { light: 'rgba(11,143,122,0.88)', dark: 'rgba(94,234,212,0.88)' };
@@ -130,11 +138,11 @@ function clamp(v: number, lo: number, hi: number): number {
 
 function splitStatus(st: KmapStatus): { kind: 'all' | 'unseen' | 'seen'; track: 'all' | TrackId } {
   if (st === 'unseen' || st === 'seen') return { kind: st, track: 'all' };
-  if (st === 'unseen:ja' || st === 'seen:ja') {
-    return { kind: st.startsWith('unseen') ? 'unseen' : 'seen', track: 'ja' };
-  }
-  if (st === 'unseen:en' || st === 'seen:en') {
-    return { kind: st.startsWith('unseen') ? 'unseen' : 'seen', track: 'en' };
+  const idx = st.indexOf(':');
+  if (idx !== -1) {
+    const kind = st.startsWith('unseen') ? 'unseen' : 'seen';
+    const track = st.slice(idx + 1);
+    if (track === 'en' || track === 'ja' || track === 'zh') return { kind, track };
   }
   return { kind: 'all', track: 'all' };
 }
@@ -158,14 +166,15 @@ function computeLayout(
   pool: ExpressionItem[],
   enSeen: Set<string>,
   jaSeen: Set<string>,
+  zhSeen: Set<string>,
   W: number,
   H: number,
 ): NNLayout {
   const nodes: NNNode[] = pool.map((it) => {
-    /* PR #48 — 호출부(KM3D nnPool)가 zh 노드를 제외하므로 여기에는 en·ja 만 온다.
-     *          3-트랙 NN 밴드·zh 색상은 PR #49 에서 확장한다. */
+    /* PR #49 — 3트랙(en · ja · zh) NN 레이아웃. 호출부(KM3D nnPool)는 Sphere 와 같은 wcFilterPool 풀을 그대로 넘긴다. */
     const trackId: TrackId = normalizeTrackId(it.trackId);
-    const seen = trackId === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
+    const seen =
+      trackId === 'ja' ? jaSeen.has(String(it.id)) : trackId === 'zh' ? zhSeen.has(String(it.id)) : enSeen.has(String(it.id));
     const cat = `${seen ? 'seen' : 'unseen'}:${trackId}` as EdgeCat;
     return {
       key: `${trackId}:${it.id}`,
@@ -176,7 +185,7 @@ function computeLayout(
       degree: 0,
       cross: 0,
       scoreSum: 0,
-      col: trackId === 'ja' ? 'ja' : 'en',
+      col: trackId === 'ja' ? 'ja' : trackId === 'zh' ? 'zh' : 'en',
       wx: 0,
       wy: 0,
       r: 4,
@@ -238,39 +247,50 @@ function computeLayout(
   );
   let enOrder = nodes.filter((nd) => !hubSet.has(nd.key) && nd.trackId === 'en');
   let jaOrder = nodes.filter((nd) => !hubSet.has(nd.key) && nd.trackId === 'ja');
+  let zhOrder = nodes.filter((nd) => !hubSet.has(nd.key) && nd.trackId === 'zh');
   const groupOf = (nd: NNNode) => (nd.seen ? 1 : 0);
   enOrder.sort((a, b) => groupOf(a) - groupOf(b) || a.key.localeCompare(b.key));
   jaOrder.sort((a, b) => groupOf(a) - groupOf(b) || a.key.localeCompare(b.key));
+  zhOrder.sort((a, b) => groupOf(a) - groupOf(b) || a.key.localeCompare(b.key));
 
   /* 3) 교차를 줄이는 barycenter 정렬 — 미학습(꽃) → 본 것(열매) 그룹은 유지 */
   if (n > 0) {
     let hubRank = new Map(hubOrder.map((d, i) => [d.key, i] as const));
     let enRank = new Map(enOrder.map((d, i) => [d.key, i] as const));
     let jaRank = new Map(jaOrder.map((d, i) => [d.key, i] as const));
+    let zhRank = new Map(zhOrder.map((d, i) => [d.key, i] as const));
     const norm = (map: Map<string, number>, len: number) => (k: string): number | null => {
       const i = map.get(k);
       if (i === undefined) return null;
       return len <= 1 ? 0.5 : i / (len - 1);
     };
+    /* 이웃이 여러 밴드에 있을 수 있다(3트랙) — 앞 밴드의 rank 부터 순서대로 찾는다. */
+    const baryOf =
+      (lookups: Array<(k: string) => number | null>) =>
+      (nd: NNNode): number => {
+        let sum = 0;
+        let cnt = 0;
+        const nb = adj.get(nd.key);
+        if (nb) {
+          for (const k of nb) {
+            for (const fn of lookups) {
+              const v = fn(k);
+              if (v !== null) {
+                sum += v;
+                cnt += 1;
+                break;
+              }
+            }
+          }
+        }
+        return cnt ? sum / cnt : 1e6;
+      };
     for (let iter = 0; iter < 2; iter++) {
       {
         const nh = norm(hubRank, hubOrder.length);
         const nj = norm(jaRank, jaOrder.length);
-        const bary = (nd: NNNode): number => {
-          let sum = 0;
-          let cnt = 0;
-          const nb = adj.get(nd.key);
-          if (nb) {
-            for (const k of nb) {
-              const v = nh(k) ?? nj(k);
-              if (v !== null) {
-                sum += v;
-                cnt += 1;
-              }
-            }
-          }
-          return cnt ? sum / cnt : 1e6;
-        };
+        const nz = norm(zhRank, zhOrder.length);
+        const bary = baryOf([nh, nj, nz]);
         enOrder = [...enOrder].sort(
           (a, b) => groupOf(a) - groupOf(b) || bary(a) - bary(b) || a.key.localeCompare(b.key),
         );
@@ -279,44 +299,28 @@ function computeLayout(
       {
         const nh = norm(hubRank, hubOrder.length);
         const ne = norm(enRank, enOrder.length);
-        const bary = (nd: NNNode): number => {
-          let sum = 0;
-          let cnt = 0;
-          const nb = adj.get(nd.key);
-          if (nb) {
-            for (const k of nb) {
-              const v = nh(k) ?? ne(k);
-              if (v !== null) {
-                sum += v;
-                cnt += 1;
-              }
-            }
-          }
-          return cnt ? sum / cnt : 1e6;
-        };
+        const nz = norm(zhRank, zhOrder.length);
+        const bary = baryOf([nh, ne, nz]);
         jaOrder = [...jaOrder].sort(
           (a, b) => groupOf(a) - groupOf(b) || bary(a) - bary(b) || a.key.localeCompare(b.key),
         );
         jaRank = new Map(jaOrder.map((d, i) => [d.key, i] as const));
       }
+      {
+        const nh = norm(hubRank, hubOrder.length);
+        const ne = norm(enRank, enOrder.length);
+        const nj = norm(jaRank, jaOrder.length);
+        const bary = baryOf([nh, ne, nj]);
+        zhOrder = [...zhOrder].sort(
+          (a, b) => groupOf(a) - groupOf(b) || bary(a) - bary(b) || a.key.localeCompare(b.key),
+        );
+        zhRank = new Map(zhOrder.map((d, i) => [d.key, i] as const));
+      }
       if (hubOrder.length > 1) {
         const ne = norm(enRank, enOrder.length);
         const nj = norm(jaRank, jaOrder.length);
-        const bary = (nd: NNNode): number => {
-          let sum = 0;
-          let cnt = 0;
-          const nb = adj.get(nd.key);
-          if (nb) {
-            for (const k of nb) {
-              const v = ne(k) ?? nj(k);
-              if (v !== null) {
-                sum += v;
-                cnt += 1;
-              }
-            }
-          }
-          return cnt ? sum / cnt : 1e6;
-        };
+        const nz = norm(zhRank, zhOrder.length);
+        const bary = baryOf([ne, nj, nz]);
         hubOrder = [...hubOrder].sort(
           (a, b) => groupOf(a) - groupOf(b) || bary(a) - bary(b) || hubScore(b) - hubScore(a),
         );
@@ -330,13 +334,68 @@ function computeLayout(
   const insetL = clamp(W * 0.14, 44, 56);
   /* 오른쪽 밴드는 우상단 +/− 줌 버튼(폭 30 + 여백 14)을 피해 조금 더 안쪽으로 */
   const insetR = insetL + 26;
+  const hasEnSide = enOrder.length > 0;
+  const hasJaSide = jaOrder.length > 0;
+  const hasZhSide = zhOrder.length > 0;
+  const hasHub = hubOrder.length > 0;
+  const sideCount = (hasEnSide ? 1 : 0) + (hasJaSide ? 1 : 0) + (hasZhSide ? 1 : 0);
   let xEnBand = insetL;
   let xHub = W / 2;
   let xJaBand = W - insetR;
-  /* 한쪽 언어가 비면(범례 필터·범위 필터) 남은 두 레이어를 화면 가운데로 모은다 */
-  const hasEnSide = enOrder.length > 0;
-  const hasJaSide = jaOrder.length > 0;
-  if (!hasEnSide && hasJaSide) {
+  let xZhBand = W - insetL;
+  let laneStep = LANE_STEP;
+  if (hasZhSide) {
+    /* PR #49 — 3트랙(EN · JA · ZH) NN 레이아웃. 390px 폭에 4열(EN | HUB | JA | ZH)을 놓는다.
+     * zh 가 없으면(현재 실데이터 zh 0건) 아래 2트랙 배치 그대로라 기존 화면과 동일하다. */
+    if (!hasHub) {
+      if (sideCount <= 1) {
+        if (hasEnSide) xEnBand = W / 2;
+        if (hasJaSide) xJaBand = W / 2;
+        if (hasZhSide) xZhBand = W / 2;
+      } else if (sideCount === 2) {
+        const xs = [W * 0.28, W * 0.72];
+        let slot = 0;
+        if (hasEnSide) xEnBand = xs[slot++];
+        if (hasJaSide) xJaBand = xs[slot++];
+        if (hasZhSide) xZhBand = xs[slot++];
+      } else {
+        xEnBand = W * 0.17;
+        xJaBand = W * 0.5;
+        xZhBand = W * 0.83;
+      }
+    } else if (sideCount === 3) {
+      xEnBand = W * 0.115;
+      xHub = W * 0.385;
+      xJaBand = W * 0.645;
+      xZhBand = W * 0.885;
+      laneStep = 8;
+    } else if (sideCount === 2) {
+      const leftX = W * 0.118;
+      const rightX = W * 0.882;
+      const first: TrackId = hasEnSide ? 'en' : hasJaSide ? 'ja' : 'zh';
+      const second: TrackId = hasEnSide && hasJaSide ? 'ja' : 'zh';
+      const setX = (tr: TrackId, x: number) => {
+        if (tr === 'en') xEnBand = x;
+        else if (tr === 'ja') xJaBand = x;
+        else xZhBand = x;
+      };
+      setX(first, leftX);
+      setX(second, rightX);
+      laneStep = 9;
+    } else {
+      /* sideCount === 1 + hub (범위·범례 필터로 한 트랙만 남음) */
+      if (hasEnSide) {
+        xEnBand = W * 0.24;
+        xHub = W * 0.55;
+      } else if (hasJaSide) {
+        xHub = W * 0.28;
+        xJaBand = W * 0.64;
+      } else {
+        xHub = W * 0.32;
+        xZhBand = W * 0.68;
+      }
+    }
+  } else if (!hasEnSide && hasJaSide) {
     xHub = W * 0.28;
     xJaBand = W * 0.64;
   } else if (hasEnSide && !hasJaSide) {
@@ -356,20 +415,21 @@ function computeLayout(
     return { lanes, gap, perLane, y0 };
   };
 
-  const placeSide = (list: NNNode[], bandX: number, col: 'en' | 'ja') => {
+  const placeSide = (list: NNNode[], bandX: number, col: 'en' | 'ja' | 'zh') => {
     const g = sideGeom(list.length);
     const r = clamp(Math.min(g.gap || 8, 14) * 0.34, 2.6, 7.5);
     list.forEach((nd, i) => {
       const lane = g.lanes > 1 ? i % g.lanes : 0;
       const row = g.lanes > 1 ? Math.floor(i / g.lanes) : i;
       nd.col = col;
-      nd.wx = bandX + (g.lanes > 1 ? (lane - (g.lanes - 1) / 2) * LANE_STEP : 0);
+      nd.wx = bandX + (g.lanes > 1 ? (lane - (g.lanes - 1) / 2) * laneStep : 0);
       nd.wy = g.gap > 0 ? g.y0 + row * g.gap : PAD_TOP + usable / 2;
       nd.r = r;
     });
   };
   placeSide(enOrder, xEnBand, 'en');
   placeSide(jaOrder, xJaBand, 'ja');
+  placeSide(zhOrder, xZhBand, 'zh');
 
   {
     const h = hubOrder.length;
@@ -450,9 +510,11 @@ function computeLayout(
       en: enOrder.length,
       hub: hubOrder.length,
       ja: jaOrder.length,
+      zh: zhOrder.length,
       xEn: xEnBand,
       xHub,
       xJa: xJaBand,
+      xZh: xZhBand,
       capY: PAD_TOP - 16,
     },
   };
@@ -462,6 +524,7 @@ export function KnowledgeMapNN({
   pool,
   enSeen,
   jaSeen,
+  zhSeen,
   status,
   selectedKey,
   onSelectKey,
@@ -477,9 +540,11 @@ export function KnowledgeMapNN({
     en: 0,
     hub: 0,
     ja: 0,
+    zh: 0,
     xEn: 54,
     xHub: 195,
     xJa: 336,
+    xZh: 350,
     capY: 16,
   });
   const spritesRef = useRef<Record<string, HTMLCanvasElement | null>>({});
@@ -495,7 +560,7 @@ export function KnowledgeMapNN({
   const debugNodesRef = useRef<
     | Array<{
         key: string;
-        col: 'en' | 'hub' | 'ja';
+        col: 'en' | 'hub' | 'ja' | 'zh';
         trackId: TrackId;
         seen: boolean;
         x: number;
@@ -574,7 +639,7 @@ export function KnowledgeMapNN({
   const rebuild = useCallback(
     (resetView: boolean) => {
       const { W, H } = getStageSize();
-      const res = computeLayout(pool, enSeen, jaSeen, W, H);
+      const res = computeLayout(pool, enSeen, jaSeen, zhSeen, W, H);
       nodesRef.current = res.nodes;
       edgesRef.current = res.edges;
       adjRef.current = res.adj;
@@ -594,7 +659,7 @@ export function KnowledgeMapNN({
       }
       scheduleDraw();
     },
-    [pool, enSeen, jaSeen, getStageSize, clampPan, applyFocus, scheduleDraw],
+    [pool, enSeen, jaSeen, zhSeen, getStageSize, clampPan, applyFocus, scheduleDraw],
   );
 
   /* ── 풀·본 기록이 바뀌면 레이아웃 + 시점 초기화 ── */
@@ -857,7 +922,10 @@ export function KnowledgeMapNN({
       drawPill(selNode.label, selNode.sx, selNode.sy + selNode.sr * 1.5 + 14, 12, 'sel', 'center');
     } else {
       const colsNow = columnsRef.current;
-      const rightLimit = colsNow.ja > 0 ? colsNow.xJa - 30 : W - 16;
+      const rightXs: number[] = [];
+      if (colsNow.ja > 0 && colsNow.xJa > colsNow.xHub) rightXs.push(colsNow.xJa);
+      if (colsNow.zh > 0 && colsNow.xZh > colsNow.xHub) rightXs.push(colsNow.xZh);
+      const rightLimit = rightXs.length ? Math.min(...rightXs) - 30 : W - 16;
       const hubLabelMaxW = clamp(rightLimit - (colsNow.xHub + 12) - 8, 40, 96);
       for (const nd of nodes) {
         if (nd.col !== 'hub') continue;
@@ -865,13 +933,14 @@ export function KnowledgeMapNN({
       }
     }
 
-    /* 4) 레이어 캡션 (EN · HUB · JA + 개수) */
+    /* 4) 레이어 캡션 (EN · HUB · JA · ZH + 개수) */
     ctx.save();
     const cols = columnsRef.current;
     const caps: Array<[string, number, number]> = [];
     if (cols.en > 0) caps.push([`EN ${cols.en}`, cols.xEn, cols.capY]);
     if (cols.hub > 0) caps.push([`HUB ${cols.hub}`, cols.xHub, cols.capY]);
     if (cols.ja > 0) caps.push([`JA ${cols.ja}`, cols.xJa, cols.capY]);
+    if (cols.zh > 0) caps.push([`ZH ${cols.zh}`, cols.xZh, cols.capY]);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `800 9px ${getAppFontFamilyForCanvas()}`;
@@ -879,8 +948,9 @@ export function KnowledgeMapNN({
       const cx = sx(wx);
       const cy = sy(wy);
       if (cy < 9 || cy > H - 9) continue;
-      const cxp = clamp(cx, 30, W - 30);
       const tw = ctx.measureText(txt).width;
+      /* PR #49 — 우상단 +/− 줌 패드(폭 30 · right 14)와 ZH 캡션 알약이 겹치지 않도록 오른쪽 한계를 안쪽으로 */
+      const cxp = clamp(cx, 30, Math.max(30, W - 52 - tw / 2));
       roundRectPath(ctx, cxp - tw / 2 - 7, cy - 8, tw + 14, 16, 8);
       ctx.fillStyle = isDark ? 'rgba(24, 32, 42, 0.66)' : 'rgba(255, 255, 255, 0.72)';
       ctx.fill();
