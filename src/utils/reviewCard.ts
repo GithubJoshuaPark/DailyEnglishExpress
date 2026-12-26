@@ -18,7 +18,7 @@ export function getAppFontFamilyForCanvas(): string {
   } catch {
     /* 무시 */
   }
-  return '"Plus Jakarta Sans", "Noto Sans KR", sans-serif';
+  return '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", sans-serif';
 }
 
 export function roundRectPath(
@@ -188,13 +188,14 @@ export function drawReviewCardCanvas(
   ctx2.shadowOffsetY = 0;
 
   const chipY = heroY + 250;
-  const enText = `EN ${yearData.totals.enSeen}`;
-  const jaText = `JP ${yearData.totals.jaSeen}`;
+  /* PR #49 — zhSeen 이 0 이면 기존 EN · JP 2칩 그대로, 있을 때만 ZH 칩을 가운데 정렬로 더한다 */
+  const chipTexts = [`EN ${yearData.totals.enSeen}`, `JP ${yearData.totals.jaSeen}`];
+  if (yearData.totals.zhSeen > 0) chipTexts.push(`ZH ${yearData.totals.zhSeen}`);
   ctx2.font = `800 30px ${family}`;
-  const enW = ctx2.measureText(enText).width + 52;
-  const jaW = ctx2.measureText(jaText).width + 52;
   const chipGap = 20;
-  const chipX = cx - (enW + jaW + chipGap) / 2;
+  const chipWidths = chipTexts.map((txt) => ctx2.measureText(txt).width + 52);
+  const chipsTotal = chipWidths.reduce((a, b) => a + b, 0) + chipGap * (chipTexts.length - 1);
+  let chipX = cx - chipsTotal / 2;
   const drawChip = (x: number, w: number, text: string) => {
     roundRectPath(ctx2, x, chipY - 27, w, 54, 27);
     ctx2.fillStyle = 'rgba(255, 255, 255, 0.16)';
@@ -207,8 +208,10 @@ export function drawReviewCardCanvas(
     ctx2.textBaseline = 'middle';
     ctx2.fillText(text, x + w / 2, chipY + 1);
   };
-  drawChip(chipX, enW, enText);
-  drawChip(chipX + enW + chipGap, jaW, jaText);
+  chipTexts.forEach((txt, i) => {
+    drawChip(chipX, chipWidths[i], txt);
+    chipX += chipWidths[i] + chipGap;
+  });
   ctx2.restore();
 
   // 2×2 glass stat tiles

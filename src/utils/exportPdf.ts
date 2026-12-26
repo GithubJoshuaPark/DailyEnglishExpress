@@ -1,4 +1,5 @@
 import type { ExpressionItem, TrackId, UiLang } from '../types/express';
+import { DECK_META } from '../config/decks';
 import type { I18nTFn } from './review';
 
 /**
@@ -131,12 +132,18 @@ export function createPdfFromJpegDataUrls(dataUrls: string[], widthPt: number, h
   return new Blob([bytes], { type: 'application/pdf' });
 }
 
-/**
- * PR #31 (P0-5) — PDF 내보내기 안전 상한.
+/** PR #31 (P0-5) — PDF 내보내기 안전 상한.
  * iOS(Safari) 에서 300페이지대 캔버스 PDF 를 한 번에 만들면 OOM 으로 탭이 죽으므로
  * 최신순/기존 정렬 앞쪽 200개(표지 1 + 목차 6 + 본문 67 = 최대 74p)만 생성한다.
  */
 export const MAX_PDF_ITEMS = 200;
+
+/** PR #49 — 3트랙(en · ja · zh) PDF 제목·표지 설명 i18n 키. `DECK_META[deck].id` 로 고른다. */
+const PDF_DECK_TEXT_KEYS: Record<TrackId, { title: string; desc: string }> = {
+  en: { title: 'pdfTitleEn', desc: 'pdfCoverDescEn' },
+  ja: { title: 'pdfTitleJa', desc: 'pdfCoverDescJa' },
+  zh: { title: 'pdfTitleZh', desc: 'pdfCoverDescZh' },
+};
 
 /** `buildDeckPdfBlob` 이 실제로 만든 PDF 의 메타 정보 (PR #31) */
 export interface PdfBuildMeta {
@@ -169,7 +176,8 @@ export async function buildDeckPdfBlob({ items, deck, t, onMeta }: BuildDeckPdfO
     }
   }
 
-  const FONT_STACK = '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", sans-serif';
+  const FONT_STACK =
+    '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", sans-serif';
   const canvas = document.createElement('canvas');
   canvas.width = 1240;
   canvas.height = 1754;
@@ -189,7 +197,10 @@ export async function buildDeckPdfBlob({ items, deck, t, onMeta }: BuildDeckPdfO
   const tocPages = Math.ceil(includedCount / tocPerPage);
   const totalPages = 1 + tocPages + bodyPages;
   const pageImages: string[] = [];
-  const deckTitleTpl = deck === 'ja' ? t('pdfTitleJa') : t('pdfTitleEn');
+  /* PR #49 — 2트랙 분기 제거: DECK_META[deck] 기준 3트랙(en · ja · zh) 제목·표지 설명 */
+  const deckMeta = DECK_META[deck];
+  const pdfTextKeys = PDF_DECK_TEXT_KEYS[deckMeta.id];
+  const deckTitleTpl = t(pdfTextKeys.title);
   const headerTitle = deckTitleTpl.replace('{n}', String(includedCount));
   const nowDate = new Date();
   const todayStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
@@ -228,7 +239,7 @@ export async function buildDeckPdfBlob({ items, deck, t, onMeta }: BuildDeckPdfO
   const descY = 380 + coverTitleLines * 72 + 24;
   ctx.fillStyle = '#4b5563';
   ctx.font = `500 26px ${FONT_STACK}`;
-  wrapText(ctx, deck === 'ja' ? t('pdfCoverDescJa') : t('pdfCoverDescEn'), 140, descY, 940, 38, 3);
+  wrapText(ctx, t(pdfTextKeys.desc), 140, descY, 940, 38, 3);
 
   // Divider
   ctx.strokeStyle = '#d7ebe6';

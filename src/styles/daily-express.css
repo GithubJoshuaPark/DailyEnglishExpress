@@ -26,6 +26,13 @@
    * 헤더 진도 라벨(PR #44)과 카드 앞면 표현 제목 · 뒷면 예문이 함께 쓴다. */
   --status-seen-ink: #be123c;
   --status-known-ink: #1d4ed8;
+  /* PR #49 — 손글씨·시스템 글씨체의 CJK 폴백 스택(중국어 Noto Sans SC · 일본어 덱은 data-deck="ja" 에서 Noto Sans JP 우선) */
+  --cjk-fallback: "Noto Sans SC", sans-serif;
+}
+
+/* PR #49 — 일본어 덱은 한자 글자 꼴을 위해 Noto Sans JP 를 먼저 둔다 */
+html[data-deck="ja"] {
+  --cjk-fallback: "Noto Sans JP", "Noto Sans SC", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -100,7 +107,7 @@ html, body {
   margin: 0;
   padding: 0;
   color: var(--ink);
-  font-family: var(--app-font, "Plus Jakarta Sans", "Noto Sans KR", system-ui, -apple-system, sans-serif);
+  font-family: var(--app-font, "Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", system-ui, -apple-system, sans-serif);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
@@ -144,7 +151,7 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
 }
 
 .kr {
-  font-family: var(--app-font, "Noto Sans KR", "Plus Jakarta Sans", sans-serif);
+  font-family: var(--app-font, "Noto Sans KR", "Plus Jakarta Sans", "Noto Sans JP", "Noto Sans SC", sans-serif);
 }
 
 .wrap {

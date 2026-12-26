@@ -22,6 +22,8 @@ export const REVIEW_MONTH_LABELS: Record<UiLang, string[]> = {
 export interface ReviewMonthMetrics {
   enSeen: number;
   jaSeen: number;
+  /** PR #49 — 중국어(zh) 일일 로그 합산. 기록에 없으면 0 (하위 호환) */
+  zhSeen: number;
   seen: number;
   known: number;
   quiz: number;
@@ -56,7 +58,7 @@ export function getLocalDateKey(date: Date = new Date()): string {
 }
 
 export function emptyDailyBucket(): DailyLogBucket {
-  return { enSeen: 0, jaSeen: 0, known: 0, quiz: 0 };
+  return { enSeen: 0, jaSeen: 0, zhSeen: 0, known: 0, quiz: 0 };
 }
 
 export function sanitizeDailyBucket(bucket: unknown): DailyLogBucket {
@@ -67,13 +69,22 @@ export function sanitizeDailyBucket(bucket: unknown): DailyLogBucket {
       const v = Number(rec[field]);
       out[field] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
     });
+    /* PR #49 — zhSeen 은 선택 필드: 없는 예전 기록은 0 으로 읽힌다(100% 하위 호환) */
+    const zh = Number(rec.zhSeen);
+    if (Number.isFinite(zh) && zh > 0) out.zhSeen = Math.floor(zh);
   }
   return out;
 }
 
 export function bucketTotal(bucket: DailyLogBucket | undefined): number {
   if (!bucket) return 0;
-  return (bucket.enSeen || 0) + (bucket.jaSeen || 0) + (bucket.known || 0) + (bucket.quiz || 0);
+  return (
+    (bucket.enSeen || 0) +
+    (bucket.jaSeen || 0) +
+    (bucket.zhSeen || 0) +
+    (bucket.known || 0) +
+    (bucket.quiz || 0)
+  );
 }
 
 /** 라이브 `loadDailyLog()` — `de_daily_log_v1` 을 매번 localStorage 에서 새로 읽는다. */
@@ -107,7 +118,16 @@ export function formatReviewYearMonth(t: I18nTFn, lang: UiLang, year: number, mo
 
 export function getMonthMetrics(dailyLog: DailyLogMap, year: number, month: number): ReviewMonthMetrics {
   const prefix = `${String(year)}-${pad2(month)}-`;
-  const out: ReviewMonthMetrics = { enSeen: 0, jaSeen: 0, seen: 0, known: 0, quiz: 0, activeDays: 0, total: 0 };
+  const out: ReviewMonthMetrics = {
+    enSeen: 0,
+    jaSeen: 0,
+    zhSeen: 0,
+    seen: 0,
+    known: 0,
+    quiz: 0,
+    activeDays: 0,
+    total: 0,
+  };
   Object.keys(dailyLog).forEach((k) => {
     if (!k.startsWith(prefix)) return;
     const b = sanitizeDailyBucket(dailyLog[k]);
@@ -115,12 +135,13 @@ export function getMonthMetrics(dailyLog: DailyLogMap, year: number, month: numb
     if (tot <= 0) return;
     out.enSeen += b.enSeen;
     out.jaSeen += b.jaSeen;
+    out.zhSeen += b.zhSeen || 0;
     out.known += b.known;
     out.quiz += b.quiz;
     out.total += tot;
     out.activeDays += 1;
   });
-  out.seen = out.enSeen + out.jaSeen;
+  out.seen = out.enSeen + out.jaSeen + out.zhSeen;
   return out;
 }
 
@@ -181,6 +202,7 @@ export function getMasteredStats(): MasteredStats {
   const decks = [
     { id: 'en', knownKey: DECK_META.en.knownKey, leitnerKey: DECK_META.en.leitnerKey },
     { id: 'ja', knownKey: DECK_META.ja.knownKey, leitnerKey: DECK_META.ja.leitnerKey },
+    { id: 'zh', knownKey: DECK_META.zh.knownKey, leitnerKey: DECK_META.zh.leitnerKey },
   ];
   decks.forEach((d) => {
     const knownArr = readJsonArrayFromStorage(d.knownKey);
@@ -206,10 +228,20 @@ export function getMasteredStats(): MasteredStats {
 export function getReviewYearOverview(dailyLog: DailyLogMap, year: number): ReviewYearOverview {
   const months: ReviewMonthMetrics[] = [];
   for (let m = 1; m <= 12; m += 1) months.push(getMonthMetrics(dailyLog, year, m));
-  const totals: ReviewMonthMetrics = { enSeen: 0, jaSeen: 0, seen: 0, known: 0, quiz: 0, activeDays: 0, total: 0 };
+  const totals: ReviewMonthMetrics = {
+    enSeen: 0,
+    jaSeen: 0,
+    zhSeen: 0,
+    seen: 0,
+    known: 0,
+    quiz: 0,
+    activeDays: 0,
+    total: 0,
+  };
   months.forEach((mo) => {
     totals.enSeen += mo.enSeen;
     totals.jaSeen += mo.jaSeen;
+    totals.zhSeen += mo.zhSeen;
     totals.seen += mo.seen;
     totals.known += mo.known;
     totals.quiz += mo.quiz;
