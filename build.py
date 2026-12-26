@@ -52,7 +52,7 @@ def main() -> int:
         errors.append(f'{DATA_PATH.relative_to(ROOT)}: JSON 을 읽지 못했습니다 ({exc}).')
         items = []
 
-    counts = {'en': 0, 'ja': 0}
+    counts = {'en': 0, 'ja': 0, 'zh': 0}
     for it in items:
         if not isinstance(it, dict):
             continue
@@ -91,7 +91,8 @@ def main() -> int:
         )
     en_mp3 = count_mp3(AUDIO_DIR, exclude={FLIP_BOOK_MP3})
     ja_mp3 = count_mp3(AUDIO_DIR / 'ja')
-    local_learning_mp3 = en_mp3 + ja_mp3
+    zh_mp3 = count_mp3(AUDIO_DIR / 'zh')
+    local_learning_mp3 = en_mp3 + ja_mp3 + zh_mp3
     expected_learning_mp3 = len(items) * 2  # 항목마다 -e.mp3 · -ex.mp3
 
     if errors:
@@ -102,9 +103,9 @@ def main() -> int:
 
     print(
         f'OK build.py data check: data/expressions.json {len(items)} items '
-        f'(en {counts["en"]} · ja {counts["ja"]}) · '
+        f'(en {counts["en"]} · ja {counts["ja"]} · zh {counts["zh"]}) · '
         f'audio/flip-book.mp3 OK (UI 효과음 1개 유지) · '
-        f'학습 MP3 {expected_learning_mp3}개 기대(en {counts["en"] * 2} · ja {counts["ja"] * 2}) '
+        f'학습 MP3 {expected_learning_mp3}개 기대(en {counts["en"] * 2} · ja {counts["ja"] * 2} · zh {counts["zh"] * 2}) '
         f'= Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 {local_learning_mp3}개 · Git 추적 금지) · '
         f'data/daily-english-express_i18n.json '
         f'v{i18n_version} ({"/".join(i18n_langs)} {i18n_keys} keys) — '

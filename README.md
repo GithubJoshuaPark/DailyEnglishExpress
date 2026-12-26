@@ -1,6 +1,6 @@
 # Daily Express — Multilingual Everyday Expressions
 
-### 영어 143개 · 일본어 302개, 총 445개 실전 표현 플래시카드 (신경망 MP3 890개)
+### 영어 165개 · 일본어 314개 · 중국어 52개, 총 531개 실전 표현 플래시카드 (신경망 MP3 1,062개)
 
 매일 1분, 한·영·일 핵심 표현을 카드 한 장으로 익히는 설치형(PWA) 웹앱입니다. 플래시카드 → 10문항 퀴즈 → 오답 복습 → 찾아보기 → 3D 지식맵 → 학습 회고 순으로 학습하며, 표현마다 원어민 신경망 음성(MP3)을 제공합니다.
 
@@ -9,16 +9,16 @@
 - **라이선스**: MIT (`LICENSE`)
 - **앱 스택**: React 19 + Vite 6 + TypeScript 5.7 (2026-12-20 Step 5 라이브 전환 완료 · GitHub Actions `deploy-pages.yml` 2-job 배포)
 
-> 수치 기준: 2026-12-20 · `data/expressions.json` 445항목(EN 143 · JA 302) · MP3 890개(EN 286 · JA 604) · Service Worker 캐시 이름은 빌드 시 자동 주입(`daily-express-sw-YYYYMMDD-HHmmss-shortSha` · `public/sw.js` → `dist/sw.js`, 수동 범프 불필요)
+> 수치 기준: 2026-12-26 (PR #50) · `data/expressions.json` 531항목(EN 165 · JA 314 · ZH 52) · MP3 1,062개(EN 330 · JA 628 · ZH 104, Firebase Storage 전용) · Service Worker 캐시 이름은 빌드 시 자동 주입(`daily-express-sw-YYYYMMDD-HHmmss-shortSha` · `public/sw.js` → `dist/sw.js`, 수동 범프 불필요)
 
 ---
 
 ## 1. 핵심 기능
 
 - **플래시카드**: 앞면(표현·읽기·듣기·좋아요·알아요·섞기) ↔ 뒷면(영문/한국어 뜻·뉘앙스·예문 복사·유사 표현 3D 휠 피커·**출처**). **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront`·`#btnSpeakExample`·`#dockListenBtn`)을 탭하면 위쪽에 `x0.7 · x1.0 · x1.2` 유리 알약 팝오버가 열리고 선택 즉시 그 배속으로 재생(MP3 `playbackRate` · TTS `rate×배속`), 재생 중 재탭하면 즉시 정지, 배속이 1이 아니면 `x0.7`/`x1.2` 배지가 보입니다. **카드 순서 순환토글**(`최신 → 래거시 → 미열람`, 기본 `최신`, `de_card_order` 저장), 좌우 스와이프/이전·다음.
-- **학습 덱 전환**: `🇺🇸 EN ↔ 🇯🇵 JP`(순환토글). UI 언어(`한 / En / 日`)와 완전히 분리.
+- **학습 덱 전환**: `🇺🇸 EN ↔ 🇯🇵 JP ↔ 🇨🇳 ZH`(순환토글). UI 언어(`한 / En / 日`)와 완전히 분리.
 - **찾아보기**: 통합 검색(표현·뜻·읽기·키워드), 전체/좋아요 필터, 통합 토큰 조회(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`).
-- **3D 지식맵**: 미학습=꽃(🌹/🌸), 본 것=열매(🍎/🍊). 검색 시 해당 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 노드 팝오버에서 듣기·이동.
+- **3D 지식맵**: 미학습=꽃(영어 🌹 / 일본어 🌸 / 중국어 🌺), 본 것=열매(🍎 / 🍊 / 🍑). 검색 시 해당 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 노드 팝오버에서 듣기·이동.
 - **퀴즈 · 학습 회고**: 10문항 퀴즈(미학습 가중), 월간 비교·연간 요약·연간 회고 카드(1080×1350 PNG) 공유/저장.
 - **A4 PDF 내보내기**: 표지·2단 목차·카드 페이지를 브라우저에서 생성(외부 라이브러리 없음).
 - **더보기(`···`)**: 학습 언어(Deck), 퀴즈, 지식맵, 학습 회고, 글씨체(`FontSelect`), 테마, 카드 순서 순환(`최신 → 래거시 → 미열람`), 글자 크기(`PickleFontSize`, 라벨 옆 현재 delta ` · +2` 표시), UI 언어, 공유, `📲 앱 설치 안내`(홈 화면 추가 시트), 종이 소리, PDF, 본 기록 초기화, `🧹 로컬캐시 초기화`(학습 기록·설정은 보존하고 캐시·SW만 정리).
@@ -55,8 +55,8 @@ flowchart LR
   J -.->|sync_firebase_data.py| FB
 ```
 
-- **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
-- **React 19 + Vite 6 + TypeScript 5.7 구조(2026-12-20 Step 5)**: 유일한 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`)이고 앱 소스는 `src/`의 컴포넌트·훅·스타일·유틸입니다. `src/main.tsx`가 스타일을 import하고 `createRoot`로 `App`을 렌더한 뒤 `public/sw.js`를 등록합니다. `public/`(sw.js · manifest · 아이콘 · splash)은 Vite가 `dist/` 루트로 그대로 복사하고, 루트 `audio/`(890 MP3) · `data/` · `assets/`는 `vite.config.ts`의 `closeBundle` 플러그인이 `dist/`로 복사합니다(git에 MP3 중복 커밋 0건). 바닐라 시절의 `css/` · `js/` · `index.vite.html` · 루트 `sw.js`는 삭제됐고, `build.py`는 데이터 정본 점검기로만 남았습니다.
+- **데이터 정본은 `data/expressions.json` 한 파일**입니다(`version: 2`, `schema: "unified-iso-639-1"`, `items[]`). 각 항목은 `trackId`(`en`/`ja`/`zh`)·`source`·`keywords`·자동 계산 `cosSimilarity`를 가집니다.
+- **React 19 + Vite 6 + TypeScript 5.7 구조(2026-12-20 Step 5)**: 유일한 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`)이고 앱 소스는 `src/`의 컴포넌트·훅·스타일·유틸입니다. `src/main.tsx`가 스타일을 import하고 `createRoot`로 `App`을 렌더한 뒤 `public/sw.js`를 등록합니다. `public/`(sw.js · manifest · 아이콘 · splash)은 Vite가 `dist/` 루트로 그대로 복사하고, 루트 `audio/`(UI 효과음 `flip-book.mp3` 1개) · `data/` · `assets/`는 `vite.config.ts`의 `closeBundle` 플러그인이 `dist/`로 복사합니다(학습 MP3 1,062개는 Firebase Storage 전용 · git에 MP3 중복 커밋 0건). 바닐라 시절의 `css/` · `js/` · `index.vite.html` · 루트 `sw.js`는 삭제됐고, `build.py`는 데이터 정본 점검기로만 남았습니다.
 - `public/sw.js`(`CACHE_NAME` 은 빌드 시 `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 자동 주입 → `dist/sw.js`): HTML·JSON은 Network-First, MP3·아이콘·Vite 해시 자산은 Cache-First. `install` 시 `index.html`이 참조하는 해시 JS/CSS도 미리 캐시합니다. `activate` 는 이전 `daily-express-sw-*` 캐시만 정리합니다. `firebasestorage.googleapis.com`·`firestore.googleapis.com`·`www.gstatic.com` 등 외부 요청은 가로채지 않습니다.
 - 오디오 재생 순서: IndexedDB `de_audio_cache_v1` 히트 → Firebase Storage → GitHub `./audio` 폴백. (자세한 구조·스키마는 `AGENTS.md` §3.1·§6.4b)
 - 데이터 스키마·DOM ID·`localStorage` 키·캐싱 전략 전체는 [`AGENTS.md`](AGENTS.md)가 정본입니다.

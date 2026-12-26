@@ -2,7 +2,7 @@
 """
 Daily Express 신규 자료 추가 후 필수 일괄 파이프라인 (`sync_after_add.py`)
 
-0. Git 가드 — 학습 MP3 Git 추적 금지(`audio/flip-book.mp3` 1개만 추적 · `audio/*.mp3`·`audio/ja/` gitignore)
+0. Git 가드 — 학습 MP3 Git 추적 금지(`audio/flip-book.mp3` 1개만 추적 · `audio/*.mp3`·`audio/ja/`·`audio/zh/` gitignore)
 1. `scripts/cosSimilarityCalcAndApply.py` 기반 교차 언어 cosSimilarity Top-10 전체 재계산 및 적용
 2. 영어/일본어 신규 신경망 MP3 생성 (generate_audio.py --deck en / ja) — 로컬 `audio/` 에만 생기고 gitignore 대상, **커밋 금지**
 3. 덱 정합성·MP3·토큰 검증 (validate_deck.py --audio-mode local · 업로드 전 로컬 확인)
@@ -51,7 +51,7 @@ def git_guard(label: str = "0/5 Git 가드") -> bool:
     if FLIP_BOOK not in tracked:
         ok = False
         print(f"  · 오류: {FLIP_BOOK} 가 Git 에 추적되지 않았습니다(UI 책 넘김 효과음 — 유지 필수).")
-    for sample in ("audio/01-e.mp3", "audio/ja/01-e.mp3"):
+    for sample in ("audio/01-e.mp3", "audio/ja/01-e.mp3", "audio/zh/01-e.mp3"):
         if _git(["check-ignore", "-q", sample]).returncode != 0:
             ok = False
             print(f"  · 오류: {sample} 가 .gitignore 로 무시되지 않습니다 — 학습 MP3 커밋 방지 규칙을 확인하세요.")

@@ -17,4 +17,5 @@ __pycache__/
 # 학습 MP3는 Firebase Storage 전용 (daily-express/audio/**) — UI 효과음 flip-book.mp3만 유지
 audio/*.mp3
 audio/ja/
+audio/zh/
 !audio/flip-book.mp3
