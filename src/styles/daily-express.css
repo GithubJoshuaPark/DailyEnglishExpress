@@ -28,6 +28,8 @@
   --status-known-ink: #1d4ed8;
   /* PR #49 — 손글씨·시스템 글씨체의 CJK 폴백 스택(중국어 Noto Sans SC · 일본어 덱은 data-deck="ja" 에서 Noto Sans JP 우선) */
   --cjk-fallback: "Noto Sans SC", sans-serif;
+  /* PR #51 — 카드 앞·뒷면 공통 물방울(폴카도트) 패턴 점 색 (라이트: 은은한 민트 틴트) */
+  --card-dot: rgba(11, 143, 122, 0.14);
 }
 
 /* PR #49 — 일본어 덱은 한자 글자 꼴을 위해 Noto Sans JP 를 먼저 둔다 */
@@ -51,6 +53,7 @@ html[data-deck="ja"] {
     --shadow: 0 16px 40px rgba(0, 0, 0, .4);
     --status-seen-ink: #fda4af;
     --status-known-ink: #93c5fd;
+    --card-dot: rgba(62, 201, 174, 0.11);
   }
 }
 html[data-theme="dark"] {
@@ -68,6 +71,7 @@ html[data-theme="dark"] {
   --shadow: 0 16px 40px rgba(0, 0, 0, .4);
   --status-seen-ink: #fda4af;
   --status-known-ink: #93c5fd;
+  --card-dot: rgba(62, 201, 174, 0.11);
 }
 .btn-theme {
   appearance: none;
@@ -1042,17 +1046,29 @@ html[data-theme="dark"] .flip-sound-badge {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: #ffffff;
+  background-color: #ffffff;
   border-color: var(--line);
   transform: rotateY(0deg) translateZ(1px);
 }
 html[data-theme="dark"] .face-front {
-  background: #171c24;
+  background-color: #171c24;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-front {
-    background: #171c24;
+    background-color: #171c24;
   }
+}
+
+/* PR #51 — 카드 앞·뒷면 공통 물방울(폴카도트) 패턴
+ * 기준 표면색(라이트 앞 #fff / 뒤 #eef7f5 · 다크 앞 #171c24 / 뒤 #162f2d)은 그대로 두고,
+ * 아주 옅은 민트 점을 22px 격자로 얹는다. background-color 위에 background-image 로만 합성하므로
+ * 3D backface-visibility·스크롤·텍스트 대비에는 영향이 없다. */
+.face-front,
+.face-back {
+  background-image: radial-gradient(circle, var(--card-dot) 1.6px, transparent 1.9px);
+  background-size: 22px 22px;
+  background-repeat: repeat;
+  background-position: 0 0;
 }
 
 /* PR #42 — SEEN 은 앞면 하단 바(.card-bottom-bar-front) 오른쪽 끝(← 뒤로 반대편 · 뒷면 출처 자리)에 선다.
@@ -1294,12 +1310,13 @@ html[data-theme="dark"] .card-progress-row-known .card-progress-track {
 .btn-shuffle {
   color: var(--accent);
 }
+/* PR #51 — 다크 .face 는 background-color 만 바꿔 물방울 패턴(background-image)을 지우지 않는다 */
 html[data-theme="dark"] .face {
-  background: #171c24;
+  background-color: #171c24;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face {
-    background: #171c24;
+    background-color: #171c24;
   }
 }
 html[data-theme="dark"] .face::before,
@@ -1389,7 +1406,7 @@ html[data-deck="zh"] .browse-item .bi-expr {
 .face-back {
   --back-accent: #087766;
   --back-muted: #5f6774;
-  background: #eef7f5;
+  background-color: #eef7f5;
   border-color: rgba(11, 143, 122, 0.24);
   transform: rotateY(180deg) translateZ(1px);
   text-align: left;
@@ -1401,14 +1418,14 @@ html[data-deck="zh"] .browse-item .bi-expr {
 html[data-theme="dark"] .face-back {
   --back-accent: #3ec9ae;
   --back-muted: #9aa3b2;
-  background: #162f2d;
+  background-color: #162f2d;
   border-color: rgba(62, 201, 174, 0.36);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back {
     --back-accent: #3ec9ae;
     --back-muted: #9aa3b2;
-    background: #162f2d;
+    background-color: #162f2d;
     border-color: rgba(62, 201, 174, 0.36);
   }
 }
@@ -2546,6 +2563,30 @@ html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
 .example-box .body-text {
   margin-bottom: 0;
   font-weight: 500;
+}
+
+/* PR #51 — 뒷면 예문(#backExample) 아래 예문 병음(#backExampleReading · xr)과 한국어 해석(#backExampleKo · xk)
+ * 값이 있는 항목에만 렌더된다. 병음은 앞·뒷면 읽기(r)와 같은 accent 계열(#087766 / #3ec9ae),
+ * 해석은 보조 색(--back-muted)으로 예문 박스 합성 배경에서 WCAG AA(≥4.5:1)를 유지하고,
+ * 노안 글자 크기(+2px 기본)는 useFontSize 가 다른 본문과 같이 키운다. */
+.example-box .example-reading {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--back-accent, var(--accent));
+  overflow-wrap: anywhere;
+}
+
+.example-box .example-ko {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--back-muted, var(--muted));
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* PR #45 — 뒷면 예문 문장(#backExample) 학습 상태 색 (암송 Blue > 본 것 Red/Rose > 미열람 기본 ink)

@@ -64,6 +64,10 @@ export interface ExpressionItem {
   w: string;
   /** 실제 예문 */
   x: string;
+  /** 예문의 읽기 표기 — 중국어(zh) 예문 병음 (선택 — PR #51: zh 52/52 채움) */
+  xr?: string;
+  /** 예문의 한국어 해석 (선택 — PR #51: zh 52/52 채움 · EN 165 / JA 314 는 PR #52·#53 예정) */
+  xk?: string;
   /** 검색 토큰 — 현재는 공백 구분 문자열, 과거 자료는 배열 허용 */
   keywords: string | string[];
   /** 카드 하단 출처 (`"출처 · 세부"`) */
