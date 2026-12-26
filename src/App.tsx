@@ -14,7 +14,7 @@ import { ReviewSheet } from './components/ReviewSheet';
 import { ShareToast } from './components/ShareToast';
 import type { ToastType } from './components/ShareToast';
 import { TrackBar } from './components/TrackBar';
-import { STORAGE_KEYS } from './config/decks';
+import { STORAGE_KEYS, normalizeTrackId } from './config/decks';
 import {
   useAudioPlayer,
   useCardOrder,
@@ -167,7 +167,7 @@ export default function App() {
   const [mapSeenTick, setMapSeenTick] = useState(0);
   const handlePlayComplete = useCallback(
     (item: ExpressionItem, kind: AudioKind) => {
-      const tid: TrackId = item.trackId === 'ja' ? 'ja' : 'en';
+      const tid: TrackId = normalizeTrackId(item.trackId);
       const res = progressRef.current.recordListenComplete(String(item.id), tid);
       /* 본 것/알아요 변화(특히 지식맵에서 다른 트랙을 들은 경우)를 지식맵 노드·필터 숫자에 바로 반영 */
       if (res.becameSeen || res.becameKnown) {
@@ -638,7 +638,7 @@ export default function App() {
       if (recordHistory) pushHistory();
       setMapOpen(false);
       setBrowseOpen(false);
-      const tt: TrackId = trackId === 'ja' ? 'ja' : 'en';
+      const tt: TrackId = normalizeTrackId(trackId);
       if (tt !== deckRef.current) {
         pendingJumpRef.current = { trackId: tt, id: String(itemId) };
         playTap();
@@ -686,7 +686,7 @@ export default function App() {
     jumpToExpression(entry.trackId, entry.id, false);
   }, [jumpToExpression]);
 
-  /* ── 트랙 전환(EN ↔ JA) ── */
+  /* ── 트랙 전환(EN → JA → ZH → EN · PR #48) ── */
   const handleSwitchDeck = useCallback(
     (next: TrackId) => {
       setMoreOpen(false);

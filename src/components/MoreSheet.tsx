@@ -4,6 +4,7 @@ import appIconUrl from '../../icon-192.png';
 import { FlipSoundRow } from './FlipSoundRow';
 import type { ToastType } from './ShareToast';
 import { LANG_META } from '../hooks/useLangCycle';
+import { DECK_META } from '../config/decks';
 import type {
   CardOrderMode,
   I18nVars,
@@ -183,7 +184,7 @@ export function MoreSheet({
                   /* PR #20 — 굵기는 #moreMenu 규칙(700 · 합성 굵게 포함)을 따른다 */
                 }}
               >
-                {deck === 'ja' ? 'JA' : 'EN'}
+                {DECK_META[deck].badge}
               </span>
             </div>
             <div id="menuStudyLangSlot">{trackToggle}</div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import type { ExpressionItem, TrackId } from '../types/express';
+import { normalizeTrackId } from '../config/decks';
 import {
   drawSphereNodeGlyph,
   getAppFontFamilyForCanvas,
@@ -161,7 +162,9 @@ function computeLayout(
   H: number,
 ): NNLayout {
   const nodes: NNNode[] = pool.map((it) => {
-    const trackId: TrackId = it.trackId === 'ja' ? 'ja' : 'en';
+    /* PR #48 — 호출부(KM3D nnPool)가 zh 노드를 제외하므로 여기에는 en·ja 만 온다.
+     *          3-트랙 NN 밴드·zh 색상은 PR #49 에서 확장한다. */
+    const trackId: TrackId = normalizeTrackId(it.trackId);
     const seen = trackId === 'ja' ? jaSeen.has(String(it.id)) : enSeen.has(String(it.id));
     const cat = `${seen ? 'seen' : 'unseen'}:${trackId}` as EdgeCat;
     return {

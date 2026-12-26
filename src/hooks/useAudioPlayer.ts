@@ -6,6 +6,7 @@ import {
   FIREBASE_STORAGE_BUCKET,
   FIREBASE_STORAGE_PREFIX,
 } from '../config/firebase';
+import { DECK_META, normalizeTrackId } from '../config/decks';
 import type {
   AudioKind,
   AudioPlaySource,
@@ -21,7 +22,8 @@ import type {
  * MP3 재생 훅 — 라이브 `js/daily-express-app.js` `speakEnglish()` ·
  * `assets/firebase-media-cache.js` `DeFirebaseMedia.resolve()` 와 같은 순서·캐시를 쓴다.
  *
- *   경로: 영어 `audio/{id}-e.mp3` · `audio/{id}-ex.mp3`, 일본어 `audio/ja/{id}-e.mp3` · `audio/ja/{id}-ex.mp3`
+ *   경로: 영어 `audio/{id}-e.mp3` · `audio/{id}-ex.mp3`, 일본어 `audio/ja/{id}-e.mp3` · `audio/ja/{id}-ex.mp3`,
+ *          중국어 `audio/zh/{id}-e.mp3` · `audio/zh/{id}-ex.mp3` (PR #48 — DECK_META.audioPrefix · TTS `zh-CN`)
  *   1) 메모리 blob URL (세션)
  *   2) IndexedDB `de_audio_cache_v1` > store `audio` (keyPath `path`) 히트 → 네트워크 0건
  *   3) Firebase Storage 공개 URL → 성공 시 IndexedDB 저장
@@ -181,7 +183,7 @@ export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
 function pickBestVoice(lang: TrackId): SpeechSynthesisVoice | null {
   if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
   const voices = window.speechSynthesis.getVoices() || [];
-  const prefix = lang === 'ja' ? 'ja' : 'en';
+  const prefix = lang === 'ja' ? 'ja' : lang === 'zh' ? 'zh' : 'en';
   const candidates = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
   if (candidates.length === 0) return null;
   const score = (v: SpeechSynthesisVoice): number => {
@@ -195,9 +197,16 @@ function pickBestVoice(lang: TrackId): SpeechSynthesisVoice | null {
       if (name.includes('ava') || name.includes('allison') || name.includes('samantha') || name.includes('daniel')) {
         s += 20;
       }
-    } else {
+    } else if (lang === 'ja') {
       if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
       if (name.includes('kyoko') || name.includes('otoya') || name.includes('siri') || name.includes('haruka')) {
+        s += 30;
+      }
+    } else {
+      /* PR #48 — 중국어(zh-CN) 음성 선호 */
+      if (code.startsWith('zh-cn')) s += 40;
+      if (name.includes('natural') || name.includes('neural') || name.includes('premium')) s += 50;
+      if (name.includes('xiaoxiao') || name.includes('yunxi') || name.includes('siri') || name.includes('google')) {
         s += 30;
       }
     }
@@ -219,9 +228,13 @@ function audioKeyOf(item: ExpressionItem, kind: AudioKind): string {
 }
 
 function audioRelPathOf(item: ExpressionItem, kind: AudioKind): string {
-  const prefix = item.trackId === 'ja' ? 'audio/ja/' : 'audio/';
+  /* PR #48 — 3트랙 코어 확장: audioPrefix(`audio/` · `audio/ja/` · `audio/zh/`) */
+  const prefix = DECK_META[normalizeTrackId(item.trackId)].audioPrefix;
   return `${prefix}${item.id}-${kind}.mp3`;
 }
+
+/** PR #48 — TTS 폴백 기본 말하기 속도(배속은 여기에 곱해진다) */
+const TTS_BASE_RATE: Record<TrackId, number> = { en: 0.94, ja: 0.95, zh: 0.93 };
 
 /** PR #23 — 정상 재생 완료 콜백 옵션 (기존 `useAudioPlayer()` 호출부와 호환) */
 export interface UseAudioPlayerOptions {
@@ -341,10 +354,11 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
         return;
       }
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = item.trackId === 'ja' ? 'ja-JP' : 'en-US';
+      const utterTrack: TrackId = normalizeTrackId(item.trackId);
+      utter.lang = DECK_META[utterTrack].ttsLang;
       /* TTS 폴백도 선택한 배속을 곱해 말한다 (ListenVerse 패턴) */
-      utter.rate = (item.trackId === 'ja' ? 0.95 : 0.94) * activeSpeed;
-      const bestVoice = pickBestVoice(item.trackId);
+      utter.rate = TTS_BASE_RATE[utterTrack] * activeSpeed;
+      const bestVoice = pickBestVoice(utterTrack);
       if (bestVoice) utter.voice = bestVoice;
       utter.onend = () => {
         if (seq !== seqRef.current) return;

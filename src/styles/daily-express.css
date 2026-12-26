@@ -1354,10 +1354,15 @@ html[data-theme="dark"] .btn-know.known {
 .card-flipper[data-study-status="known"] .face-front .expr-main {
   color: var(--status-known-ink);
 }
+/* PR #48 — CJK(일본어 ja · 중국어 zh) 같은 줄바꿈 규칙을 공유한다 */
 html[data-deck="ja"] .face-back .expr-sub,
 html[data-deck="ja"] .ex-box p,
 html[data-deck="ja"] .list-item .li-expr,
-html[data-deck="ja"] .browse-item .bi-expr {
+html[data-deck="ja"] .browse-item .bi-expr,
+html[data-deck="zh"] .face-back .expr-sub,
+html[data-deck="zh"] .ex-box p,
+html[data-deck="zh"] .list-item .li-expr,
+html[data-deck="zh"] .browse-item .bi-expr {
   word-break: normal;
   line-break: strict;
   overflow-wrap: anywhere;

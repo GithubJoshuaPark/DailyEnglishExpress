@@ -6,6 +6,7 @@ import type {
 } from 'react';
 import type { UseAudioPlayerResult } from '../hooks/useAudioPlayer';
 import type { UseProgressResult } from '../hooks/useProgress';
+import { DECK_META, normalizeTrackId } from '../config/decks';
 import type {
   AudioKind,
   DeckMeta,
@@ -250,10 +251,11 @@ export function FlashCard({
     normalizeCosSimilarity(item.cosSimilarity).slice(0, 10).forEach((sim) => {
       const tId: TrackId = sim.trackId;
       const target = allItems.find(
-        (it) => (it.trackId === 'ja' ? 'ja' : 'en') === tId && String(it.id) === String(sim.id),
+        (it) => normalizeTrackId(it.trackId) === tId && String(it.id) === String(sim.id),
       );
       if (!target) return;
-      const flag = tId === 'ja' ? '🇯🇵' : '🇺🇸';
+      /* PR #48 — 유사 항목 깃발은 DECK_META[tId].flag (🇺🇸/🇯🇵/🇨🇳) */
+      const flag = DECK_META[tId].flag;
       const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
       rows.push({
         key: `${tId}:${target.id}`,
@@ -510,13 +512,15 @@ export function FlashCard({
   /* ── 표시 값 ── */
   const hasItem = item !== null;
   const expr = item?.e || '';
-  const isJaItem = deck === 'ja' || /[぀-ヿ一-龯]/.test(expr);
+  /* PR #48 — CJK(일본어·중국어) 표현은 같은 CJK 타이포 클래스(.is-ja)와 길이별 스케일을 쓴다.
+   *          읽기 `r`(일본어 히라가나·중국어 병음)은 항목의 `r` 이 있으면 그대로 표시된다. */
+  const isCjkItem = deck === 'ja' || deck === 'zh' || /[぀-ヿ一-龯]/.test(expr);
   const exprLen = expr.length;
   const frontExprClass = [
     'expr-main',
-    isJaItem ? 'is-ja' : '',
-    isJaItem && exprLen >= 13 && exprLen < 22 ? 'len-md' : '',
-    isJaItem && exprLen >= 22 ? 'len-lg' : '',
+    isCjkItem ? 'is-ja' : '',
+    isCjkItem && exprLen >= 13 && exprLen < 22 ? 'len-md' : '',
+    isCjkItem && exprLen >= 22 ? 'len-lg' : '',
   ]
     .filter(Boolean)
     .join(' ');

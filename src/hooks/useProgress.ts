@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DECK_META, LEITNER_DAYS, STORAGE_KEYS } from '../config/decks';
+import { DECK_META, DECK_ORDER, LEITNER_DAYS, STORAGE_KEYS, isTrackId } from '../config/decks';
 import type {
   DailyLogBucket,
   DailyLogField,
@@ -33,7 +33,7 @@ import type { DeckProgressRecord } from '../utils/progressCache';
  *     · quiz     `english-expressions-practice:quiz-history`/ `…:ja:quiz-history`
  *     · leitner  `english-expressions-practice:en:leitner`  / `…:ja:leitner`
  *     · listenCounts `english-expressions-practice:listen-counts` / `…:ja:listen-counts` (PR #23)
- *   일일 활동 로그: `de_daily_log_v1` (`{ "YYYY-MM-DD": { enSeen, jaSeen, known, quiz } }`)
+ *   일일 활동 로그: `de_daily_log_v1` (`{ "YYYY-MM-DD": { enSeen, jaSeen, known, quiz, zhSeen? } }`)
  *
  *   값 모양:
  *     · seen·known·likes — item.id 문자열 배열 (과거 숫자 인덱스는 item.id 로 이관)
@@ -59,6 +59,13 @@ export const DAILY_LOG_KEY = STORAGE_KEYS.dailyLog;
 
 /** 듣기 정상 완료 5회에 도달하면 `알아요(known)` 자동 등록 (PR #23) */
 export const LISTEN_KNOWN_THRESHOLD = 5;
+
+/** PR #48 — 트랙별 `de_daily_log_v1` 의 '본 것' 필드 (zhSeen 은 선택 필드 · 값이 생길 때만 기록) */
+export const TRACK_SEEN_FIELD: Record<TrackId, DailyLogField> = {
+  en: 'enSeen',
+  ja: 'jaSeen',
+  zh: 'zhSeen',
+};
 
 function readJson(key: string): unknown {
   try {
@@ -105,13 +112,16 @@ export function sanitizeDailyBucket(bucket: unknown): DailyLogBucket {
       const v = Number(rec[field]);
       out[field] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
     });
+    /* PR #48 — zhSeen 은 선택 필드: 값이 있을 때만 채워 기존 `{ enSeen, jaSeen, known, quiz }` 모양을 유지한다 */
+    const zh = Number(rec.zhSeen);
+    if (Number.isFinite(zh) && zh > 0) out.zhSeen = Math.floor(zh);
   }
   return out;
 }
 
 function bucketTotal(bucket: DailyLogBucket | undefined): number {
   if (!bucket) return 0;
-  return (bucket.enSeen || 0) + (bucket.jaSeen || 0) + (bucket.known || 0) + (bucket.quiz || 0);
+  return (bucket.enSeen || 0) + (bucket.jaSeen || 0) + (bucket.zhSeen || 0) + (bucket.known || 0) + (bucket.quiz || 0);
 }
 
 function loadDailyLog(): DailyLogMap {
@@ -338,14 +348,20 @@ function mergeDailyLogMaps(mem: DailyLogMap, remote: DailyLogMap): DailyLogMap {
   });
   Object.entries(mem).forEach(([k, b]) => {
     const rb = out[k];
-    out[k] = rb
-      ? {
-          enSeen: Math.max(rb.enSeen || 0, b.enSeen || 0),
-          jaSeen: Math.max(rb.jaSeen || 0, b.jaSeen || 0),
-          known: Math.max(rb.known || 0, b.known || 0),
-          quiz: Math.max(rb.quiz || 0, b.quiz || 0),
-        }
-      : { ...b };
+    if (!rb) {
+      out[k] = { ...b };
+      return;
+    }
+    const merged: DailyLogBucket = {
+      enSeen: Math.max(rb.enSeen || 0, b.enSeen || 0),
+      jaSeen: Math.max(rb.jaSeen || 0, b.jaSeen || 0),
+      known: Math.max(rb.known || 0, b.known || 0),
+      quiz: Math.max(rb.quiz || 0, b.quiz || 0),
+    };
+    /* PR #48 — zhSeen 은 선택 필드: 병합 값이 있을 때만 유지 */
+    const zhSeen = Math.max(rb.zhSeen || 0, b.zhSeen || 0);
+    if (zhSeen > 0) merged.zhSeen = zhSeen;
+    out[k] = merged;
   });
   return out;
 }
@@ -377,8 +393,8 @@ function backfillDailyLogIfNeeded(): void {
     return Array.isArray(parsed) ? parsed : [];
   };
 
-  // 1) 두 덱의 퀴즈 기록 날짜 → quiz += 1
-  [DECK_META.en.quizKey, DECK_META.ja.quizKey].forEach((key) => {
+  // 1) 모든 트랙의 퀴즈 기록 날짜 → quiz += 1
+  DECK_ORDER.map((deck) => DECK_META[deck].quizKey).forEach((key) => {
     readArray(key).forEach((entry) => {
       if (!entry || typeof entry !== 'object') return;
       const dateStr = (entry as { date?: unknown }).date;
@@ -392,17 +408,22 @@ function backfillDailyLogIfNeeded(): void {
     });
   });
 
-  // 2) 오늘 기준선을 기존 seen/known 배열에서 채운다 (en + ja)
+  // 2) 오늘 기준선을 기존 seen/known 배열에서 채운다 (en + ja + zh)
   const todayKey = getLocalDateKey();
   const today = sanitizeDailyBucket(log[todayKey]);
   const enSeen = readArray(DECK_META.en.seenKey).length;
   const jaSeen = readArray(DECK_META.ja.seenKey).length;
+  const zhSeen = readArray(DECK_META.zh.seenKey).length;
   const enKnown = readArray(DECK_META.en.knownKey).length;
   const jaKnown = readArray(DECK_META.ja.knownKey).length;
-  if (enSeen + jaSeen + enKnown + jaKnown > 0 && today.enSeen + today.jaSeen + today.known === 0) {
+  const zhKnown = readArray(DECK_META.zh.knownKey).length;
+  const todaySeen = today.enSeen + today.jaSeen + (today.zhSeen || 0);
+  if (enSeen + jaSeen + zhSeen + enKnown + jaKnown + zhKnown > 0 && todaySeen + today.known === 0) {
     today.enSeen = enSeen;
     today.jaSeen = jaSeen;
-    today.known = enKnown + jaKnown;
+    /* PR #48 — zhSeen 은 값이 있을 때만 기록(하위 호환 기록 모양 유지) */
+    if (zhSeen > 0) today.zhSeen = zhSeen;
+    today.known = enKnown + jaKnown + zhKnown;
     log[todayKey] = today;
   }
   writeJson(DAILY_LOG_KEY, log);
@@ -491,7 +512,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       const snap = await readProgressSnapshot();
       if (seq !== hydrateSeqRef.current || !snap) return;
       const now = Date.now();
-      (['en', 'ja'] as TrackId[]).forEach((d) => {
+      (DECK_ORDER as readonly TrackId[]).forEach((d) => {
         const isCurrent = d === targetDeck;
         const rec = snap.decks[d] ?? null;
         const normItems = isCurrent ? targetItems : [];
@@ -599,7 +620,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       const next: DeckProgress = { ...cur, seen: [...cur.seen, id] };
       writeJson(DECK_META[cur.deck].seenKey, next.seen);
       commitProgress(next);
-      bumpDailyLog(cur.deck === 'ja' ? 'jaSeen' : 'enSeen', 1);
+      bumpDailyLog(TRACK_SEEN_FIELD[cur.deck], 1);
       return true;
     },
     [bumpDailyLog, commitProgress],
@@ -685,7 +706,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
 
   /* ── PR #23 — 듣기 완료 기반 3단계 학습 상태 ──
    * 1) listen-counts[id] += 1 저장
-   * 2) 아직 seen 이 아니면 markSeen — 본 것 등록 + 일일 로그 enSeen/jaSeen +1
+   * 2) 아직 seen 이 아니면 markSeen — 본 것 등록 + 일일 로그 enSeen/jaSeen/zhSeen +1
    * 3) count >= 5 이고 아직 known 이 아니면 known 자동 등록 + Leitner 갱신 + 일일 로그 known +1
    * 기존 seen/known 데이터와 수동 toggleKnown 은 그대로 보존·동작한다.
    * trackId 가 현재 덱과 다르면(지식맵에서 다른 트랙 재생) 그 트랙의 저장소에 직접 기록한다. */
@@ -693,7 +714,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     (id: string, trackId?: TrackId): ListenCompleteResult => {
       if (!id) return { count: 0, becameSeen: false, becameKnown: false };
       const cur = progressRef.current;
-      const target: TrackId = trackId === 'ja' || trackId === 'en' ? trackId : cur.deck;
+      const target: TrackId = isTrackId(trackId) ? trackId : cur.deck;
       const meta = DECK_META[target];
       const isCurrent = target === cur.deck;
 
@@ -710,7 +731,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
         const seenList = loadRawIdList(meta.seenKey);
         if (!seenList.includes(id)) {
           writeJson(meta.seenKey, [...seenList, id]);
-          bumpDailyLog(target === 'ja' ? 'jaSeen' : 'enSeen', 1);
+          bumpDailyLog(TRACK_SEEN_FIELD[target], 1);
           becameSeen = true;
         }
       }
@@ -748,7 +769,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   const getListenCount = useCallback((id: string, trackId?: TrackId): number => {
     if (!id) return 0;
     const cur = progressRef.current;
-    const target: TrackId = trackId === 'ja' || trackId === 'en' ? trackId : cur.deck;
+    const target: TrackId = isTrackId(trackId) ? trackId : cur.deck;
     if (target === cur.deck) return Math.max(0, Math.floor(Number(cur.listenCounts[id]) || 0));
     const map = loadListenCounts(DECK_META[target].listenCountsKey);
     return Math.max(0, Math.floor(Number(map[id]) || 0));
