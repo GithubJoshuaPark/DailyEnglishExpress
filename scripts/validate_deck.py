@@ -2,6 +2,7 @@
 """
 Daily Express 덱 데이터(data/expressions.json 통합 · 레거시 eng_expressions.json / jap_expressions.json) 검증 유틸리티
 - 필수 필드(id, e, m, k, w, x, keywords + CJK r) 검사
+- 예문 한국어 해석 `xk`(en·ja·zh 전 트랙) · 예문 병음 `xr`(zh) 필수 검사(PR #53)
 - id 중복·순번 검사
 - 백틱(`) 및 원시 마크다운 금지 검사
 - keywords 명사형/짧은 검색 토큰 규칙 검사
@@ -30,6 +31,8 @@ import urllib.request
 from pathlib import Path
 
 REQUIRED_FIELDS = ("id", "e", "m", "k", "w", "x")
+# PR #53 — 트랙별 추가 필수 필드: 전 트랙 예문 한국어 해석 `xk`, zh 는 예문 병음 `xr`
+EXTRA_REQUIRED_BY_TRACK = {"en": ("xk",), "ja": ("xk",), "zh": ("xr", "xk")}
 AUDIO_SUFFIXES = ("-e.mp3", "-ex.mp3")
 AUDIO_MODES = ("storage", "local", "skip")
 
@@ -188,7 +191,15 @@ def validate_items(
 ) -> tuple[list[str], dict[str, int]]:
     """한 트랙의 규칙 검사. (issues, 통계) 반환."""
     issues: list[str] = []
-    stats = {"items": len(items), "mp3_expected": 0, "mp3_found": 0, "mp3_missing": 0, "mp3_zero": 0}
+    stats = {
+        "items": len(items),
+        "mp3_expected": 0,
+        "mp3_found": 0,
+        "mp3_missing": 0,
+        "mp3_zero": 0,
+        "xk": 0,
+        "xr": 0,
+    }
     seen_ids: set[str] = set()
 
     for idx, item in enumerate(items, 1):
@@ -206,6 +217,17 @@ def validate_items(
                 issues.append(f"[{deck}:{item_id}] {field} 누락/공백")
             elif "`" in val:
                 issues.append(f"[{deck}:{item_id}] {field} 백틱(`) 포함")
+
+        for field in EXTRA_REQUIRED_BY_TRACK.get(deck, ("xk",)):
+            val = item.get(field)
+            if not isinstance(val, str) or not val.strip():
+                issues.append(f"[{deck}:{item_id}] 예문 {field} 누락/공백")
+            elif "`" in val:
+                issues.append(f"[{deck}:{item_id}] 예문 {field} 백틱(`) 포함")
+        if isinstance(item.get("xk"), str) and item["xk"].strip():
+            stats["xk"] += 1
+        if isinstance(item.get("xr"), str) and item["xr"].strip():
+            stats["xr"] += 1
 
         if deck in ("ja", "zh") and not str(item.get("r", "")).strip():
             issues.append(f"[{deck}:{item_id}] CJK 읽기(r) 필드 누락")
@@ -362,7 +384,15 @@ def main() -> int:
             total_item_count += len(items)
 
     all_issues: dict[str, list[str]] = {}
-    totals = {"items": total_item_count, "mp3_expected": 0, "mp3_found": 0, "mp3_missing": 0, "mp3_zero": 0}
+    totals = {
+        "items": total_item_count,
+        "mp3_expected": 0,
+        "mp3_found": 0,
+        "mp3_missing": 0,
+        "mp3_zero": 0,
+        "xk": 0,
+        "xr": 0,
+    }
     # Storage 공개 list API 폴백은 객체 크기를 주지 않는다 — 이때는 0바이트 검사를 하지 않았음을 표시한다.
     sizes_known = audio_mode == "local" or any(v is not None for v in audio_index.values())
     zero_desc = "0바이트 0" if sizes_known or audio_mode == "skip" else "0바이트 미검사"
@@ -372,8 +402,12 @@ def main() -> int:
             deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified
         )
         all_issues[deck] = issues
-        rule_desc = "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords" if unified else "스키마 · keywords"
-        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero"):
+        rule_desc = (
+            "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords · xk/xr"
+            if unified
+            else "스키마 · keywords · xk/xr"
+        )
+        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero", "xk", "xr"):
             totals[k] += stats[k]
         if issues:
             print(f"WARN [{deck}] ({label}): {len(issues)}건")
@@ -388,7 +422,13 @@ def main() -> int:
                 audio_desc = f"local MP3 {stats['mp3_found']}/{stats['mp3_expected']}"
             else:
                 audio_desc = f"Storage MP3 {stats['mp3_found']}/{stats['mp3_expected']} (누락 0 · {zero_desc})"
-            print(f"OK [{deck}] ({label}): {len(items)}개 항목 · {rule_desc} · {audio_desc} 검증 통과 (0건)")
+            extra_fields_desc = f"xk {stats['xk']}/{len(items)}"
+            if deck == "zh":
+                extra_fields_desc += f" · xr {stats['xr']}/{len(items)}"
+            print(
+                f"OK [{deck}] ({label}): {len(items)}개 항목 · {rule_desc} · "
+                f"{extra_fields_desc} · {audio_desc} 검증 통과 (0건)"
+            )
 
     passed = not any(all_issues.values())
     if audio_mode == "storage":
@@ -405,8 +445,10 @@ def main() -> int:
         if fb:
             extra.append(fb)
     suffix = (" · " + " · ".join(extra)) if extra else ""
+    zh_total = sum(len(items) for deck, _, items, _ in datasets if deck == "zh")
+    field_desc = f"xk {totals['xk']}/{totals['items']} · zh xr {totals['xr']}/{zh_total}"
     print(
-        f"요약 [audio={audio_mode}]: {totals['items']}개 표현 · {mp3_desc}{suffix} → "
+        f"요약 [audio={audio_mode}]: {totals['items']}개 표현 · {field_desc} · {mp3_desc}{suffix} → "
         f"{'PASS' if passed else 'FAIL'}"
     )
     return 0 if passed else 1
