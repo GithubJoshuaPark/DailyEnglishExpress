@@ -535,6 +535,14 @@ export function FlashCard({
   /* PR #51 — 예문 병음 `xr` · 예문 한국어 해석 `xk` (선택 필드). 비어 있으면 해당 요소를 렌더하지 않는다. */
   const backExampleReading = hasItem ? String(item?.xr || '').trim() : '';
   const backExampleKo = hasItem ? String(item?.xk || '').trim() : '';
+  /* PR #54 — 문법 핵심 설명 `g` · 한자/한쯔 뜻 `hj` (선택 필드). 비어 있으면 #backGrammar·#backHanja 를 렌더하지 않는다(빈 간격 0). */
+  const backGrammar = hasItem ? String(item?.g || '').trim() : '';
+  const backHanja: Array<{ c: string; m: string }> =
+    hasItem && item && Array.isArray(item.hj)
+      ? item.hj
+          .map((h) => ({ c: String(h?.c || '').trim(), m: String(h?.m || '').trim() }))
+          .filter((h) => h.c.length > 0 && h.m.length > 0)
+      : [];
   const reading = hasItem ? item?.r || '' : '';
   const srcText = (hasItem ? item?.source || '' : '').trim() || 'Daily Express · Core';
   const srcPrefix = lang === 'en' ? 'Source' : lang === 'ja' ? '出典' : '출처';
@@ -820,6 +828,33 @@ export function FlashCard({
                 <div className="body-text" id="backWhy">
                   {backWhy}
                 </div>
+                {backGrammar ? (
+                  <div className="grammar-box" id="backGrammar">
+                    <div className="sub-heading" id="backGrammarLabel">
+                      {t('grammarLabel')}
+                    </div>
+                    <div className="grammar-text kr" id="backGrammarText" lang="ko">
+                      {backGrammar}
+                    </div>
+                  </div>
+                ) : null}
+                {backHanja.length > 0 ? (
+                  <div className="hanja-box" id="backHanja">
+                    <div className="sub-heading" id="backHanjaLabel">
+                      {t('hanjaLabel')}
+                    </div>
+                    <ul className="hanja-list" id="backHanjaList">
+                      {backHanja.map((h, i) => (
+                        <li className="hanja-chip" key={`${h.c}-${i}`}>
+                          <span className="hanja-char">{h.c}</span>
+                          <span className="hanja-meaning kr" lang="ko">
+                            {h.m}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <div className="example-box no-flip" id="exampleBox">
                   <div className="example-header">
                     <div className="sub-heading" id="backExampleLabel">
