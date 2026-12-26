@@ -68,6 +68,10 @@ export interface ExpressionItem {
   xr?: string;
   /** 예문의 한국어 해석 (선택 — PR #51: zh 52/52 채움 · EN 165 / JA 314 는 PR #52·#53 예정) */
   xk?: string;
+  /** 문법/어순/조사 핵심 설명 (1~2줄) — PR #54: zh 52/52, 이후 EN/JA */
+  g?: string;
+  /** 한자/한쯔 뜻 풀이 (CJK 전용) — 예: [{ c: "飛", m: "날 비 · 날다" }] */
+  hj?: Array<{ c: string; m: string }>;
   /** 검색 토큰 — 현재는 공백 구분 문자열, 과거 자료는 배열 허용 */
   keywords: string | string[];
   /** 카드 하단 출처 (`"출처 · 세부"`) */

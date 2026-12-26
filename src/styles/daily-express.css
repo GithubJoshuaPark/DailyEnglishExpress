@@ -2589,6 +2589,91 @@ html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
   overflow-wrap: anywhere;
 }
 
+/* PR #54 — 뒷면 문법 설명(#backGrammar · g)과 한자/한쯔 뜻(#backHanja · hj)
+ * #backWhy 와 #exampleBox 사이에 값이 있을 때만 렌더된다(없으면 빈 간격 0 — EN/JA 회귀 0).
+ * 라이트/다크 뒷면 토큰(--back-accent · --ink)과 물방울 패턴 위에 반투명 유리 판을 합성하며
+ * 문법 본문·한자 칩 뜻·라벨 모두 WCAG AA(일반 ≥4.5:1)를 유지한다.
+ * 노안 글자 크기(+2px 기본)는 다른 본문과 같이 useFontSize 가 키운다(data-fs-lock 없음). */
+.face-back .grammar-box,
+.face-back .hanja-box {
+  margin-bottom: 12px;
+  padding: 9px 12px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(11, 143, 122, 0.20);
+}
+html[data-theme="dark"] .face-back .grammar-box,
+html[data-theme="dark"] .face-back .hanja-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(62, 201, 174, 0.30);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .grammar-box,
+  :root:not([data-theme="light"]) .face-back .hanja-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(62, 201, 174, 0.30);
+  }
+}
+.face-back .grammar-box .sub-heading,
+.face-back .hanja-box .sub-heading {
+  margin-bottom: 3px;
+  color: var(--back-accent, var(--accent));
+}
+.face-back .grammar-text {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.face-back .hanja-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.face-back .hanja-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 143, 122, 0.08);
+  border: 1px solid rgba(11, 143, 122, 0.20);
+}
+html[data-theme="dark"] .face-back .hanja-chip {
+  background: rgba(62, 201, 174, 0.10);
+  border-color: rgba(62, 201, 174, 0.26);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .face-back .hanja-chip {
+    background: rgba(62, 201, 174, 0.10);
+    border-color: rgba(62, 201, 174, 0.26);
+  }
+}
+.face-back .hanja-char {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--back-accent, var(--accent));
+}
+.face-back .hanja-meaning {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  word-break: keep-all;
+}
+/* 내용이 길어 자동 축소(fit-1/2/3)가 걸린 카드에서도 문법·한자 블록이 과하게 자리를 차지하지 않도록 */
+.face-back.fit-1 .grammar-box,
+.face-back.fit-1 .hanja-box { margin-bottom: 8px; padding: 8px 10px 9px; }
+.face-back.fit-2 .grammar-text { font-size: 14px; line-height: 1.5; }
+.face-back.fit-3 .grammar-text { font-size: 13px; line-height: 1.45; }
+
 /* PR #45 — 뒷면 예문 문장(#backExample) 학습 상태 색 (암송 Blue > 본 것 Red/Rose > 미열람 기본 ink)
  * 앞면 표현 제목과 같은 --status-*-ink 단일 소스를 쓰고, 정의되지 않은 예문 박스 밖 문장은 건드리지 않는다. */
 .card-flipper[data-study-status="seen"] .face-back .example-box .body-text {
