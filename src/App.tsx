@@ -711,11 +711,6 @@ export default function App() {
     setBrowseOpen(true);
   }, []);
 
-  const handleToggleLikedFilter = useCallback(() => {
-    setBrowseFilter((prev) => (prev === 'liked' ? 'all' : 'liked'));
-    setBrowseOpen(true);
-  }, []);
-
   const handleOpenQuiz = useCallback(() => {
     setMoreOpen(false);
     setQuizOpen(true);
@@ -873,10 +868,7 @@ export default function App() {
           lang={lang}
           meta={meta}
           itemCount={deckItems.length}
-          likedCount={stats.liked}
-          filterLikedActive={browseFilter === 'liked'}
           onOpenSearch={handleOpenSearch}
-          onToggleLikedFilter={handleToggleLikedFilter}
           moreOpen={moreOpen}
           onToggleMore={() => setMoreOpen((prev) => !prev)}
           moreMenu={
