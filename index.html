@@ -50,6 +50,20 @@
         var deTheme = localStorage.getItem('english-expressions-practice:theme') || localStorage.getItem('de_theme');
         if (deTheme === 'dark' || deTheme === 'light') document.documentElement.setAttribute('data-theme', deTheme);
       } catch (_e) {}
+      /* PR #60 — 첫 페인트 전 덱(data-deck) 선반영: ?deck= → 저장된 selected-deck → en */
+      try {
+        var deParam = (new URLSearchParams(location.search).get('deck') || '').toLowerCase();
+        var deDeck =
+          deParam === 'ja' || deParam === 'jp' || deParam === 'japanese'
+            ? 'ja'
+            : deParam === 'zh' || deParam === 'zh-cn' || deParam === 'cn' || deParam === 'chinese'
+              ? 'zh'
+              : deParam === 'en' || deParam === 'english'
+                ? 'en'
+                : localStorage.getItem('daily-express:selected-deck');
+        if (deDeck !== 'en' && deDeck !== 'ja' && deDeck !== 'zh') deDeck = 'en';
+        document.documentElement.setAttribute('data-deck', deDeck);
+      } catch (_e) {}
     </script>
 
     <!-- 본문 글꼴 (Plus Jakarta Sans · Noto Sans KR · Noto Sans JP · Noto Sans SC) — 글씨체 웹폰트는 useFontSelect 훅이 런타임에 주입한다 -->

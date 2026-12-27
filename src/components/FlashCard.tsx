@@ -28,7 +28,8 @@ import type { ToastType } from './ShareToast';
  *  · 좋아요/알아요 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
  *  · PR #58 — 카드 우상단 섞기(🔀) 버튼을 더보기 메뉴(`MoreSheet` `#menuShuffleBtn`)로 옮겼고,
  *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 바깥 바로 아래 · 하단 독 위)에 들어온다.
- *  · 하단 독: ‹ / 트랙 전환(TrackBar) / 뜻 보기·다음 / 듣기 / › / 카운터·스와이프 힌트 (PR #43 복사 버튼 제거)
+ *  · 하단 독(PR #60): ‹ / 뜻 보기·다음 / 듣기 / › 4버튼 + 카운터·스와이프 힌트
+ *    (덱 전환은 상단 `EN · JP · CH` 세그먼트 탭(Header)으로 이동 — 하단 독 덱 버튼 제거)
  */
 
 export interface FlashCardProps {
@@ -52,8 +53,6 @@ export interface FlashCardProps {
   seenCount: number;
   /** 덱 전체 기준 암기(known) 건수 — 카드 헤더 파랑 막대 (PR #41) */
   knownCount: number;
-  /** 하단 독 `#dockStudyLangSlot` 에 들어가는 트랙 전환 버튼(TrackBar compact) */
-  trackToggle: ReactNode;
   /** PR #58 — 3D 플립 카드 바깥 바로 아래(하단 독 위) 슬롯. App 이 `<SimilarExpressions />` 를 넣는다. */
   belowCard?: ReactNode;
 }
@@ -179,7 +178,6 @@ export function FlashCard({
   progress,
   audio,
   keyboardActive,
-  trackToggle,
   belowCard,
   seenCount,
   knownCount,
@@ -866,9 +864,6 @@ export function FlashCard({
           >
             ‹
           </button>
-          <span id="dockStudyLangSlot" style={{ display: 'contents' }}>
-            {trackToggle}
-          </span>
           <button
             type="button"
             className="btn-primary"

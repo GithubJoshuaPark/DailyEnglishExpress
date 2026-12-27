@@ -9,14 +9,16 @@
 - **라이선스**: MIT (`LICENSE`)
 - **앱 스택**: React 19 + Vite 6 + TypeScript 5.7 (2026-12-20 Step 5 라이브 전환 완료 · GitHub Actions `deploy-pages.yml` 2-job 배포)
 
-> 수치 기준: 2026-12-26 (PR #50) · `data/expressions.json` 531항목(EN 165 · JA 314 · ZH 52) · MP3 1,062개(EN 330 · JA 628 · ZH 104, Firebase Storage 전용) · Service Worker 캐시 이름은 빌드 시 자동 주입(`daily-express-sw-YYYYMMDD-HHmmss-shortSha` · `public/sw.js` → `dist/sw.js`, 수동 범프 불필요)
+> 수치 기준: 2026-12-27 (PR #55) · `data/expressions.json` 537항목(EN 167 · JA 316 · ZH 54) · MP3 1,074개(EN 334 · JA 632 · ZH 108, Firebase Storage 전용) · Service Worker 캐시 이름은 빌드 시 자동 주입(`daily-express-sw-YYYYMMDD-HHmmss-shortSha` · `public/sw.js` → `dist/sw.js`, 수동 범프 불필요)
 
 ---
 
 ## 1. 핵심 기능
 
 - **플래시카드**: 앞면(표현·읽기·듣기·좋아요·알아요) ↔ 뒷면(영문/한국어 뜻·뉘앙스·예문 복사·**출처**), 카드 바로 아래 독립 `비슷한 표현` 휠 패널(앞·뒷면 공통 · PR #58) · 셔플은 더보기 메뉴 `🔀 셔플`(PR #58). **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront`·`#btnSpeakExample`·`#dockListenBtn`)을 탭하면 위쪽에 `x0.7 · x1.0 · x1.2` 유리 알약 팝오버가 열리고 선택 즉시 그 배속으로 재생(MP3 `playbackRate` · TTS `rate×배속`), 재생 중 재탭하면 즉시 정지, 배속이 1이 아니면 `x0.7`/`x1.2` 배지가 보입니다. **카드 순서 순환토글**(`최신 → 래거시 → 미열람`, 기본 `최신`, `de_card_order` 저장), 좌우 스와이프/이전·다음.
-- **학습 덱 전환**: `🇺🇸 EN ↔ 🇯🇵 JP ↔ 🇨🇳 ZH`(순환토글). UI 언어(`한 / En / 日`)와 완전히 분리.
+- **상단 덱 세그먼트(PR #60)**: `[ EN 167 | JP 316 | CH 54 ]` 3단 캡슐 탭(`#brandLabel` · `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh`)이 상단 좌측을 맡고, 클릭 즉시 해당 덱으로 전환합니다(카운트 동적). 우측은 🔍 · `··· 더보기` 2버튼. 하단 독은 **`[‹] [👀 뜻 보기/다음] [🔊] [›]` 4버튼**으로 깔끔하게 정리했습니다.
+- **학습 덱 전환**: 상단 `EN · JP · CH` 세그먼트 탭(PR #60) + 더보기 메뉴 `학습 언어` 토글(`EN → JA → ZH → EN` 순환 · PR #19 콘텐츠 수 배지). UI 언어(`한 / En / 日`)와 완전히 분리.
+- **언어별 동적 컬러 테마(PR #60)**: `html[data-deck="en|ja|zh"]`에 따라 라이트·다크 모두 포인트 컬러가 자동 전환됩니다 — **EN** 에메랄드 틸(`#0F766E`/`#0D9488` · 다크 `#2DD4BF`/`#14B8A6`) · **JP** 사쿠라 로즈(`#BE123C`/`#E11D48` · 다크 `#FB7185`/`#F43F5E`) · **CH** 앰버/테라코타(`#B45309`/`#C2410C` · 다크 `#FBBF24`/`#F59E0B`). 페이지 배경 틴트 · 카드 도트 · 활성 세그먼트 캡슐 · `본 것`/`암송` 진행 막대 · 비슷한 표현 패널 · 예문 테두리와 **미학습/본 것(seen)/암송(known) 폰트 컬러**(`--status-seen-ink`·`--status-known-ink`, WCAG AA 실측)까지 덱·테마에 맞춰 함께 바뀝니다.
 - **찾아보기**: 통합 검색(표현·뜻·읽기·키워드), 전체/좋아요 필터(찾아보기 시트 `#sheetFilterLikedBtn` · 상단 HUD 좋아요 칩은 PR #59 에서 제거), 통합 토큰 조회(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`).
 - **3D 지식맵**: 미학습=꽃(영어 🌹 / 일본어 🌸 / 중국어 🌺), 본 것=열매(🍎 / 🍊 / 🍑). 검색 시 해당 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 노드 팝오버에서 듣기·이동.
 - **퀴즈 · 학습 회고**: 10문항 퀴즈(미학습 가중), 월간 비교·연간 요약·연간 회고 카드(1080×1350 PNG) 공유/저장.
