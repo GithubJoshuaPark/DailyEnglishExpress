@@ -1,7 +1,7 @@
 {
   "projectId": "daily-english-express",
-  "version": 18,
-  "updatedAt": "2026-12-26T22:07:25+09:00",
+  "version": 19,
+  "updatedAt": "2026-12-27T13:38:26+09:00",
   "defaultLang": "ko",
   "langs": [
     "ko",
@@ -95,6 +95,7 @@
       "leitnerLearnToast": "Box 1 · 오늘 다시 복습 목록에 넣었어요! 🔁",
       "dueUnit": "복습",
       "menuReview": "학습 회고",
+      "menuShuffle": "셔플",
       "menuThemeLabel": "테마",
       "menuThemeLight": "☀️ 라이트",
       "menuThemeDark": "🌙 다크",
@@ -347,6 +348,7 @@
       "leitnerLearnToast": "Box 1 · Queued for today’s review! 🔁",
       "dueUnit": "due",
       "menuReview": "Study Review",
+      "menuShuffle": "Shuffle",
       "menuThemeLabel": "Theme",
       "menuThemeLight": "☀️ Light",
       "menuThemeDark": "🌙 Dark",
@@ -599,6 +601,7 @@
       "leitnerLearnToast": "Box 1 · 今日の復習リストに追加しました！ 🔁",
       "dueUnit": "復習",
       "menuReview": "学習振り返り",
+      "menuShuffle": "シャッフル",
       "menuThemeLabel": "テーマ",
       "menuThemeLight": "☀️ ライト",
       "menuThemeDark": "🌙 ダーク",

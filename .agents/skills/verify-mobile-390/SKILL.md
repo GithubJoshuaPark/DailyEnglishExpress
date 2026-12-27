@@ -100,7 +100,7 @@ with sync_playwright() as p:
     # 4) 더보기 메뉴 항목 존재
     pg.locator("#moreBtn").click(); pg.wait_for_timeout(250)
     put(pg, "more_menu_open", pg.locator("#moreMenu").evaluate("el => el.classList.contains('open')"))
-    items = ["menuQuiz","menuWordCloud","menuReview","menuFontSelect","menuThemeBtn","menuFontSizeSlot",
+    items = ["menuQuiz","menuWordCloud","menuReview","menuShuffleBtn","menuFontSelect","menuThemeBtn","menuFontSizeSlot",
              "menuLangPills","menuShareBtn","menuPwaInstall","soundToggle","downloadPdf","resetSeen","menuClearCache"]
     missing = pg.evaluate("(ids) => ids.filter(i => !document.getElementById(i))", items)
     put(pg, "more_menu_items", not missing, {"missing": missing})
@@ -195,9 +195,9 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 3 | 기본 테마 | 첫 방문은 화이트(`data-theme !== 'dark'`), `#menuThemeBtn`으로 다크 전환·저장(`english-expressions-practice:theme`) |
 | 4 | 카드 앞면 | `#frontExpr` 비어 있지 않음, `#frontReading`은 일본어 덱일 때 표시 |
 | 5 | 카드 뒤집기 | `#cardFlipper.click()` → `.flipped`, `.face-back` 노출, `#backSource`에 출처 문구 표시(모든 카드) |
-| 6 | 유사 표현 | `#backSimilarChips`에 `cosSimilarity` 최대 10개(있는 항목 기준 · PR #46) 렌더, 휠 피커(`.wheel-picker-wrap`) 존재 |
+| 6 | 유사 표현 | 카드 바깥 바로 아래 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58) 안 `#backSimilarChips`에 `cosSimilarity` 최대 10개(있는 항목 기준 · PR #46) 렌더, 휠 피커(`.wheel-picker-wrap`) 존재 · 앞·뒷면 공통 |
 | 7 | `--app-font` 상속 | `#primaryBtn`·`#dockListenBtn`·`#moreBtn` computed `fontFamily`에 `--app-font` 값 포함 |
-| 8 | 더보기 메뉴 | `#moreMenu.open`, 12개 항목 ID 모두 존재(§2 4번 `items`) |
+| 8 | 더보기 메뉴 | `#moreMenu.open`, 13개 항목 ID 모두 존재(§2 4번 `items` · `menuShuffleBtn` = 🔀 셔플 PR #58) |
 | 9 | 지식맵 | `#wordCloudView` 표시(`display:flex`), 캔버스 크기 > 0, 닫기(`#wcBackBtn`) 동작, 넘침 0 |
 | 10 | 학습 회고 | `#reviewModal.open`, `#reviewChart .review-bar-col` 12개(월별 막대), 연도 라벨 표시, 닫기 동작 |
 | 11 | 글씨체 | `body > .fs-backdrop.open` 1개, 항목 7개(손글씨 6+기본 정자체), 닫기 동작 |

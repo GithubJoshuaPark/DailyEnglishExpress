@@ -16,6 +16,9 @@ export type { ListenSpeedButtonProps, ListenSpeedAnchor } from './ListenSpeedBut
 export { WheelPicker } from './WheelPicker';
 export type { WheelPickerProps, WheelRow } from './WheelPicker';
 
+export { SimilarExpressions } from './SimilarExpressions';
+export type { SimilarExpressionsProps } from './SimilarExpressions';
+
 export { BrowseSheet } from './BrowseSheet';
 export type { BrowseSheetProps } from './BrowseSheet';
 

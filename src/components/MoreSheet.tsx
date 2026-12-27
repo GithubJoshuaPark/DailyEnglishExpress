@@ -23,7 +23,7 @@ import { playTap } from '../utils/sound';
 
 /**
  * 더보기 메뉴 — PR #16 iOS 설정 스타일 4그룹 카드 + 1줄 슬림 개편.
- *   · 학습 · 이동: 학습 언어(Deck) · 🧠 퀴즈 · 지식맵 · 학습 회고
+ *   · 학습 · 이동: 학습 언어(Deck) · 🧠 퀴즈 · 지식맵 · 학습 회고 · 🔀 셔플(PR #58 — 카드 우상단에서 이동)
  *   · 화면 · 감각: 글씨체 · 글자 크기(FontSizeToggle 슬롯) · 테마 · 카드 순서 순환 · UI 언어 한/En/日
  *     (PR #17 — 이 그룹 5행 왼쪽 이모지 제거 · 오른쪽 상태 칩 `☀️ 라이트`/`🌙 다크` 등은 유지)
  *   · 소리 · 효과: ♪ 종이 소리 + 🃏 카드 넘김 소리(`FlipSoundRow` · `data-testid="flip-sound-cycle"` · PR #15)
@@ -56,6 +56,8 @@ export interface MoreSheetProps {
   onOpenQuiz: () => void;
   onOpenKnowledgeMap: () => void;
   onOpenReview: () => void;
+  /** PR #58 — 🔀 셔플: 카드를 3그룹(안 본 것 → 봤지만 안 외운 것 → 외운 것)으로 섞고 첫 카드로 이동 + 메뉴 닫기 */
+  onShuffle: () => void;
   /** 📲 앱 설치 안내(PwaInstallSheet) 열기 — 더보기 메뉴를 닫고 공용 시트를 띄운다 (PR #11) */
   onOpenPwaInstall: () => void;
   /** 현재 선택된 글씨체 표시 이름 (`#menuFontCurrent`) — UI 언어로 현지화된 값 (PR #17) */
@@ -99,6 +101,7 @@ export function MoreSheet({
   onOpenQuiz,
   onOpenKnowledgeMap,
   onOpenReview,
+  onShuffle,
   onOpenPwaInstall,
   fontName,
   onOpenFontSelect,
@@ -227,6 +230,23 @@ export function MoreSheet({
               </span>
               <span className="menu-item-text" id="menuReviewLabel">
                 {t('menuReview')}
+              </span>
+            </span>
+          </button>
+          {/* PR #58 — 🔀 셔플: 카드 우상단에서 더보기 ‘학습 · 이동’ 그룹으로 이동. 클릭 시 셔플 실행 + 메뉴 닫기 + shuffledToast */}
+          <button
+            type="button"
+            className="menu-item"
+            id="menuShuffleBtn"
+            aria-label={t('menuShuffle')}
+            onClick={closeThen(onShuffle)}
+          >
+            <span className="menu-item-main">
+              <span className="menu-item-icon" aria-hidden="true" data-fs-lock="1">
+                🔀
+              </span>
+              <span className="menu-item-text" id="menuShuffleLabel">
+                {t('menuShuffle')}
               </span>
             </span>
           </button>

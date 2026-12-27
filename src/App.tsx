@@ -13,6 +13,7 @@ import { QuizSheet } from './components/QuizSheet';
 import { ReviewSheet } from './components/ReviewSheet';
 import { ShareToast } from './components/ShareToast';
 import type { ToastType } from './components/ShareToast';
+import { SimilarExpressions } from './components/SimilarExpressions';
 import { TrackBar } from './components/TrackBar';
 import { DECK_META, STORAGE_KEYS, normalizeTrackId } from './config/decks';
 import {
@@ -60,6 +61,7 @@ import type { SessionSnapshot } from './utils/sessionCache';
  *  Step 5(2026-12-20)에서 엔트리 index.html · public/sw.js 로 라이브 전환을 마쳤다.
  *
  *  컴포넌트: PwaSplash · Header(상단 바) · TrackBar(EN/JA 트랙 전환) · FlashCard(카드·하단 독·스와이프·키보드) ·
+ *            SimilarExpressions(비슷한 표현 휠 피커 — PR #58: 카드 바깥 바로 아래 독립 슬롯) ·
  *            BrowseSheet(단어장 검색 바텀시트) · KnowledgeMap3D(3D 지식맵 Canvas) ·
  *            QuizSheet(4지선다 퀴즈) · MoreSheet(더보기 설정·통계) · ReviewSheet(학습 회고) ·
  *            FontSelectModal(글씨체 시트) · FontSizeToggle/FontSizeBadge(글자 크기) · ShareToast ·
@@ -907,6 +909,7 @@ export default function App() {
               onOpenQuiz={handleOpenQuiz}
               onOpenKnowledgeMap={handleOpenKnowledgeMap}
               onOpenReview={handleOpenReview}
+              onShuffle={handleShuffle}
               onOpenPwaInstall={handleOpenPwaInstall}
               fontName={fontDisplayName(fontSelect.currentFont, t)}
               onOpenFontSelect={handleOpenFontSelect}
@@ -940,16 +943,13 @@ export default function App() {
             deck={deck}
             meta={meta}
             items={deckItems}
-            allItems={allItems}
             pos={safePos}
             item={currentItem}
             flipped={flipped}
             historyLen={history.length}
             onFlip={handleFlip}
             onNavigate={navigate}
-            onShuffle={handleShuffle}
             onBackHistory={handleBackHistory}
-            onJump={handleJump}
             onToast={showToast}
             progress={progress}
             audio={audio}
@@ -964,6 +964,15 @@ export default function App() {
                 counts={counts}
                 seenCount={stats.seen}
                 onSwitchDeck={handleSwitchDeck}
+              />
+            }
+            belowCard={
+              /* PR #58 — 3D 플립 카드 바깥 바로 아래 독립 슬롯(앞·뒷면 공통 · 하단 독 위) */
+              <SimilarExpressions
+                lang={lang}
+                item={currentItem}
+                allItems={allItems}
+                onJump={handleJump}
               />
             }
           />
