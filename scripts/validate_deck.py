@@ -3,6 +3,7 @@
 Daily Express 덱 데이터(data/expressions.json 통합 · 레거시 eng_expressions.json / jap_expressions.json) 검증 유틸리티
 - 필수 필드(id, e, m, k, w, x, keywords + CJK r) 검사
 - 예문 한국어 해석 `xk`(en·ja·zh 전 트랙) · 예문 병음 `xr`(zh) 필수 검사(PR #53)
+- 문법 설명 `g`(en·ja·zh 전 트랙) · 한자 뜻 `hj`(zh 필수 · ja 는 표현에 한자가 있으면 필수, 각 한자 누락 검사) 필수 검사(PR #56)
 - id 중복·순번 검사
 - 백틱(`) 및 원시 마크다운 금지 검사
 - keywords 명사형/짧은 검색 토큰 규칙 검사
@@ -24,6 +25,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -32,7 +34,16 @@ from pathlib import Path
 
 REQUIRED_FIELDS = ("id", "e", "m", "k", "w", "x")
 # PR #53 — 트랙별 추가 필수 필드: 전 트랙 예문 한국어 해석 `xk`, zh 는 예문 병음 `xr`
-EXTRA_REQUIRED_BY_TRACK = {"en": ("xk",), "ja": ("xk",), "zh": ("xr", "xk")}
+# PR #56 — 전 트랙 문법 설명 `g`, zh 는 한자 뜻 `hj`(ja 는 표현 e 에 한자가 있으면 `hj` 필수 · 아래 hj_errors)
+EXTRA_REQUIRED_BY_TRACK = {
+    "en": ("xk", "g"),
+    "ja": ("xk", "g"),
+    "zh": ("xr", "xk", "g", "hj"),
+}
+# PR #56 — 한자 판별(기본 한자 영역) · `hj` 는 리스트라 문자열 검사와 따로 검사한다
+KANJI_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+HJ_ALWAYS_REQUIRED_TRACKS = ("zh",)
+HJ_KANJI_CHECK_TRACKS = ("ja", "zh")
 AUDIO_SUFFIXES = ("-e.mp3", "-ex.mp3")
 AUDIO_MODES = ("storage", "local", "skip")
 
@@ -47,6 +58,51 @@ AudioIndex = dict[str, int | None]
 
 class StorageListError(RuntimeError):
     """Firebase Storage 객체 목록을 가져오지 못했을 때 — 조용히 PASS 하지 않고 실패로 반환한다."""
+
+
+def hj_errors(item: dict, *, required_always: bool) -> list[str]:
+    """PR #56 — `hj`(한자 뜻) 검사. 리스트 구조·각 원소 {c, m}·표현 e 의 한자 누락·중복 여부.
+
+    - zh: 한자 표현이므로 `hj` 필수(required_always=True)
+    - ja: 표현 e 에 한자가 있으면 `hj` 필수, 순수 히라가나/가타카나는 `hj` 없이 통과
+    """
+    errs: list[str] = []
+    e_kanji = list(dict.fromkeys(KANJI_RE.findall(str(item.get("e", "")))))
+    hj = item.get("hj")
+    if hj is None:
+        if required_always or e_kanji:
+            errs.append("hj 누락")
+        return errs
+    if not isinstance(hj, list):
+        return ["hj 배열 아님"]
+    if not hj:
+        if required_always or e_kanji:
+            errs.append("hj 빈 배열")
+        return errs
+    chars: list[str] = []
+    for pos, entry in enumerate(hj):
+        if not isinstance(entry, dict):
+            errs.append(f"hj[{pos}] 객체 아님")
+            continue
+        c = entry.get("c")
+        m = entry.get("m")
+        if not isinstance(c, str) or not c.strip():
+            errs.append(f"hj[{pos}] c 누락/공백")
+        else:
+            if "`" in c:
+                errs.append(f"hj[{pos}] c 백틱(`) 포함")
+            chars.append(c.strip())
+        if not isinstance(m, str) or not m.strip():
+            errs.append(f"hj[{pos}] m 누락/공백")
+        elif "`" in m:
+            errs.append(f"hj[{pos}] m 백틱(`) 포함")
+    missing = [ch for ch in e_kanji if ch not in chars]
+    if missing:
+        errs.append(f"hj 한자 누락: {''.join(missing)}")
+    dup = sorted({ch for ch in chars if chars.count(ch) > 1})
+    if dup:
+        errs.append(f"hj 한자 중복: {''.join(dup)}")
+    return errs
 
 
 def cos_entry_error(entry: object) -> str | None:
@@ -199,6 +255,9 @@ def validate_items(
         "mp3_zero": 0,
         "xk": 0,
         "xr": 0,
+        "g": 0,
+        "hj": 0,
+        "hj_expected": 0,
     }
     seen_ids: set[str] = set()
 
@@ -218,16 +277,29 @@ def validate_items(
             elif "`" in val:
                 issues.append(f"[{deck}:{item_id}] {field} 백틱(`) 포함")
 
-        for field in EXTRA_REQUIRED_BY_TRACK.get(deck, ("xk",)):
+        for field in EXTRA_REQUIRED_BY_TRACK.get(deck, ("xk", "g")):
+            if field == "hj":
+                continue
             val = item.get(field)
+            label = "예문 " if field in ("xk", "xr") else ""
             if not isinstance(val, str) or not val.strip():
-                issues.append(f"[{deck}:{item_id}] 예문 {field} 누락/공백")
+                issues.append(f"[{deck}:{item_id}] {label}{field} 누락/공백")
             elif "`" in val:
-                issues.append(f"[{deck}:{item_id}] 예문 {field} 백틱(`) 포함")
+                issues.append(f"[{deck}:{item_id}] {label}{field} 백틱(`) 포함")
+        if deck in HJ_KANJI_CHECK_TRACKS:
+            # PR #56 — ja 는 표현 e 에 한자가 있으면 hj 필수(+ 각 한자 누락 검사), zh 는 항상 필수
+            if KANJI_RE.search(str(item.get("e", ""))):
+                stats["hj_expected"] += 1
+            for msg in hj_errors(item, required_always=deck in HJ_ALWAYS_REQUIRED_TRACKS):
+                issues.append(f"[{deck}:{item_id}] {msg}")
         if isinstance(item.get("xk"), str) and item["xk"].strip():
             stats["xk"] += 1
         if isinstance(item.get("xr"), str) and item["xr"].strip():
             stats["xr"] += 1
+        if isinstance(item.get("g"), str) and item["g"].strip():
+            stats["g"] += 1
+        if isinstance(item.get("hj"), list) and item["hj"]:
+            stats["hj"] += 1
 
         if deck in ("ja", "zh") and not str(item.get("r", "")).strip():
             issues.append(f"[{deck}:{item_id}] CJK 읽기(r) 필드 누락")
@@ -392,6 +464,9 @@ def main() -> int:
         "mp3_zero": 0,
         "xk": 0,
         "xr": 0,
+        "g": 0,
+        "hj": 0,
+        "hj_expected": 0,
     }
     # Storage 공개 list API 폴백은 객체 크기를 주지 않는다 — 이때는 0바이트 검사를 하지 않았음을 표시한다.
     sizes_known = audio_mode == "local" or any(v is not None for v in audio_index.values())
@@ -403,11 +478,11 @@ def main() -> int:
         )
         all_issues[deck] = issues
         rule_desc = (
-            "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords · xk/xr"
+            "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords · xk/xr/g/hj"
             if unified
-            else "스키마 · keywords · xk/xr"
+            else "스키마 · keywords · xk/xr/g/hj"
         )
-        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero", "xk", "xr"):
+        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero", "xk", "xr", "g", "hj", "hj_expected"):
             totals[k] += stats[k]
         if issues:
             print(f"WARN [{deck}] ({label}): {len(issues)}건")
@@ -422,9 +497,12 @@ def main() -> int:
                 audio_desc = f"local MP3 {stats['mp3_found']}/{stats['mp3_expected']}"
             else:
                 audio_desc = f"Storage MP3 {stats['mp3_found']}/{stats['mp3_expected']} (누락 0 · {zero_desc})"
-            extra_fields_desc = f"xk {stats['xk']}/{len(items)}"
+            extra_fields_desc = f"xk {stats['xk']}/{len(items)} · g {stats['g']}/{len(items)}"
             if deck == "zh":
                 extra_fields_desc += f" · xr {stats['xr']}/{len(items)}"
+            if deck in HJ_KANJI_CHECK_TRACKS:
+                hj_denom = stats["hj_expected"] if deck == "ja" else len(items)
+                extra_fields_desc += f" · hj {stats['hj']}/{hj_denom}"
             print(
                 f"OK [{deck}] ({label}): {len(items)}개 항목 · {rule_desc} · "
                 f"{extra_fields_desc} · {audio_desc} 검증 통과 (0건)"
@@ -446,7 +524,10 @@ def main() -> int:
             extra.append(fb)
     suffix = (" · " + " · ".join(extra)) if extra else ""
     zh_total = sum(len(items) for deck, _, items, _ in datasets if deck == "zh")
-    field_desc = f"xk {totals['xk']}/{totals['items']} · zh xr {totals['xr']}/{zh_total}"
+    field_desc = (
+        f"xk {totals['xk']}/{totals['items']} · g {totals['g']}/{totals['items']} · "
+        f"zh xr {totals['xr']}/{zh_total} · hj {totals['hj']}/{totals['hj_expected']}"
+    )
     print(
         f"요약 [audio={audio_mode}]: {totals['items']}개 표현 · {field_desc} · {mp3_desc}{suffix} → "
         f"{'PASS' if passed else 'FAIL'}"
