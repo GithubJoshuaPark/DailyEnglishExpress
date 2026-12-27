@@ -98,10 +98,9 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   ├── manifest.webmanifest            #   name "Daily Express — Everyday English Idioms", theme #0b8f7a
 │   ├── apple-touch-icon.png (180×180) / icon-192.png / icon-512.png / favicon-32.png
 │   └── assets/splash/                  #   iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
-├── build.py                            # ★ 데이터 정본 점검기 — data/expressions.json · i18n JSON · MP3 개수 검증(파일 미생성, exit 0/1)
-├── generate_audio.py                   # 신경망 TTS(edge-tts) MP3 생성. --deck en|ja, 신규·누락분만 증분 생성
+├── build.py                            # ★ 데이터 정본 점검기 — data/expressions.json(· audioVersion ≡ src/config/firebase.ts AUDIO_URL_VERSION) · i18n JSON · MP3 개수 검증(파일 미생성, exit 0/1)
 ├── data/
-│   ├── expressions.json                # ★ 단일 정본 데이터 (531항목: EN 165 · JA 314 · ZH 52 · version 2 · schema unified-iso-639-1)
+│   ├── expressions.json                # ★ 단일 정본 데이터 (537항목: EN 167 · JA 316 · ZH 54 · version 2 · schema unified-iso-639-1 · audioVersion 2)
 │   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 15 · ko/en/ja 238키 · listenSpeedGroup · PwaInstallSheet 36키 · 지식맵 TabBar 2키 · catalogLoadingTitle/catalogErrorTitle/catalogErrorDesc/catalogRetry 4키 · browseLoadMore 1키 · listenRepeatBoostLine 1키 · pdfCappedToast 1키 포함)
 │   ├── eng_expressions.json            # (레거시) 영어 덱 원본. 런타임은 expressions.json을 읽는다
 │   └── jap_expressions.json            # (레거시) 일본어 덱 원본
@@ -115,10 +114,12 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   └── splash/                         # iOS 런치 이미지 12종 (public/assets/splash/ 와 같은 파일)
 ├── scripts/
 │   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-10 계산·적용 — 역색인 + N≥2,000 자동 압축 배열(PR #47, 표준 라이브러리)
-│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 선택 Firebase 동기화
-│   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · --dry-run)
+│   ├── generate_audio.py               # 신경망 TTS(edge-tts) MP3 생성 — en/ja/zh · 증분 · check_audio 기준 미달 시 최대 3회 재합성 · 실패 시 exit 1(PR #57)
+│   ├── check_audio.py                  # PR #57 오디오 잘림·손상 가드 — ffprobe 길이·글자수 대비·ffmpeg 디코딩 0오류(local · storage)
+│   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 필수 Firebase 동기화
+│   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · 업로드 전 check_audio 가드 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
-│   ├── validate_deck.py                # 덱·출처·토큰·MP3 검증기
+│   ├── validate_deck.py                # 덱·출처·토큰·MP3 검증기(local 모드는 잘림·디코딩 가드 포함 · --deep-audio)
 │   ├── validate_i18n.py                # i18n 검증기(스키마·언어 간 키/placeholder·index.html + src/**/*.tsx 의 t() 참조) — 정본은 pickle-prjs-dash-board/scripts/
 │   └── sync_rtdb_i18n.py               # data/*_i18n.json → RTDB /i18n/{projectId} 동기화(--bump·--diff·--deploy·--verify·--validate) — 정본은 pickle-prjs-dash-board/scripts/
 ├── .github/workflows/
@@ -151,19 +152,19 @@ data/daily-english-express_i18n.json ─┬─ import (번들 사본) ──▶ 
                                       ├─ ?url ──▶ 정적 폴백 fetch
                                       └─ sync_rtdb_i18n.py ──▶ RTDB /i18n/daily-english-express ──▶ 런타임
 audio/flip-book.mp3 ──▶ (closeBundle 이 dist/audio 로 복사) ──▶ GitHub Pages ./audio ──▶ src/hooks/useAudioPlayer.ts (UI 효과음 1개)
-audio/**/*.mp3 (학습 1,062개 · gitignore) ──▶ sync_firebase_media.py ──▶ Firebase Storage daily-express/audio/** ──▶ IndexedDB de_audio_cache_v1
-scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosSimilarityCalcAndApply.py → ② generate_audio.py --deck en/ja → ③ validate_deck.py → ④ build.py(데이터 점검) → ⑤ Firebase 동기화(필수 · Firestore + Storage MP3 업로드) → 최종 Git 가드
+audio/**/*.mp3 (학습 MP3 1,074개 · gitignore) ──▶ generate_audio.py(check_audio 가드) → sync_firebase_media.py(업로드 가드) ──▶ Firebase Storage daily-express/audio/** ──▶ IndexedDB de_audio_cache_v2 (URL `?alt=media&v=2`)
+scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosSimilarityCalcAndApply.py → ② scripts/generate_audio.py --deck en/ja/zh(잘림 가드 · 최대 3회 재합성) → ③ validate_deck.py --audio-mode local(길이·디코딩 가드 포함) → ④ build.py(데이터 점검 · audioVersion 일치) → ⑤ Firebase 동기화(필수 · Firestore + Storage MP3 업로드) → 최종 Git 가드
 빌드: npm run build = tsc --noEmit && vite build → dist/index.html + dist/assets/index-<hash>.{js,css} + public/ + closeBundle(data·assets·audio/flip-book.mp3)
 ```
 
 - **부팅 데이터 로더(`src/hooks/useDeckData.ts`, PR #27)**: ① 첫 렌더 전 동기: 구 `localStorage['de_expressions_cache_v1']`(→ 레거시 `daily-express:expressions-unified-v2`)가 있으면 즉시 그 데이터로 카드를 그린다(구버전 1회 마이그레이션용). 캐시가 없으면 빈 항목 + `loading` 상태로 시작 — JS 번들에 `expressions.json` 사본이 없다. → ② 마운트 후 비동기: IndexedDB **`de_catalog_cache_v1`**(`src/utils/catalogCache.ts` · store `catalog` · key `expressions`) 확인 → 있으면 사용하고 구 localStorage 캐시 키 2종 정리, IDB 가 비어 있고 구 localStorage 캐시가 있으면 IDB 로 1회 이전 후 `removeItem`. → ③ **Firestore `expressions`**(`expressions/meta` 1회 비교 → `metaKey` 가 다르면 `track_en`·`track_ja` REST 읽기, `src/config/firebase.ts`) → ④ 실패·미적재 시 **정적 폴백** `./data/expressions.json`(closeBundle 복사본 단일 경로) → ⑤ 둘 다 실패하면 캐시가 있으면 유지, 없으면 `error` 상태(`CatalogStateCard` 재시도 버튼 → `refresh()`). 내용이 다르면 현재 위치를 유지한 채 다시 그린다. IDB 저장 성공 후에만 구 `localStorage` 카탈로그 키 2종을 `removeItem` 하고, IDB 사용 불가 환경에서만 `localStorage['de_expressions_cache_v1']` 단일 키로 폴백한다(레거시 이중 쓰기 없음).
 - `de_catalog_cache_v1` 봉투: `{version, schema, updatedAt, contentHash, metaKey, source:'firestore'|'static'|'cache', syncedAt, itemCount, items}`. Firestore meta의 `metaKey`가 캐시와 같으면 `status:'unchanged'`로 트랙 문서를 읽지 않는다(재방문 1회 읽기).
 - **UI i18n 흐름(`src/hooks/useRtdbI18n.ts`)**: UI 문구 사전은 `data/daily-english-express_i18n.json`이 정본이다. ① `localStorage['daily-english-express_i18n_v1']`을 **동기**로 읽어 첫 렌더 전에 적용 → ② 백그라운드에서 RTDB `/i18n/daily-english-express/version.json`을 조회해 캐시와 버전이 다르면 `/i18n/daily-english-express.json` 전체를 받아 캐시 갱신 후 UI 즉시 반영 → ③ RTDB 실패·미적재 시 정적 `?url` JSON(`assets/daily-english-express_i18n-<hash>.json`) fetch → ④ 마지막은 번들 사본(`import`). 실패는 콘솔 에러 없이 `status`/`source` 상태로만 기록한다. 컴포넌트에서는 `const { t } = useRtdbI18n(lang)` 후 `t('key')` 로 참조한다.
-- `data/eng_expressions.json`·`data/jap_expressions.json`은 레거시 경로다. `generate_audio.py`는 `expressions.json`이 있으면 그 파일의 `trackId` 필터로 MP3를 만든다.
+- `data/eng_expressions.json`·`data/jap_expressions.json`은 레거시 경로다. `scripts/generate_audio.py`는 `expressions.json`이 있으면 그 파일의 `trackId` 필터로 MP3를 만든다.
 - **소스 파일(직접 편집)**: `index.html`(Vite 엔트리 마크업) · `src/**/*.{ts,tsx}`(컴포넌트·훅·스타일·유틸) · `public/sw.js` · `vite.config.ts` · `.github/workflows/*.yml`. 데이터 정본은 `data/expressions.json`·`data/daily-english-express_i18n.json` 하나이며 `build.py`는 점검만 한다(생성 산출물 없음).
 - **스타일 import 순서(`src/main.tsx`)**: `styles/daily-express.css` → `styles/font-size.css` → `styles/prj-btn.css` → `styles/font-select.css` → `styles/pwa-install.css` (Step 4 이전에 공통 스크립트가 런타임에 주입하던 순서와 동일 + PR #11 PWA 설치 안내 시트가 `.fs-backdrop`/`.fs-sheet` 규칙을 덮도록 마지막). 첫 페인트 테마는 `index.html` `<head>` 인라인 스크립트가 `english-expressions-practice:theme` → 레거시 `de_theme` 순으로 읽어 `html[data-theme]`을 먼저 설정한다.
 - **초기화·전역 동작의 React 이관**: `PwaSplash.tsx`(680ms 페이드아웃 · 380ms 제거 · 2800ms 폴백) · `useFontSize.ts` + `FontSizeToggle.tsx`(`dee:font-size-step`, 0/+2/+4/+6px · 저장 값이 없을 때 기본 step 1(+2px)) · `useFontSelect.ts` + `FontSelectModal.tsx`(`daily-express:font-v1`, 기본 `gaegu`, 손글씨체 6종은 `html[data-handwriting="1"]`, `system` 은 제거) · `usePrjBtnStyle.ts`(`.prj-btn` — `button` 전체(`.pwa-*` 4종 제외) + `className` 재작성 후에도 클래스 유지) · `usePwaInstall.ts` + `PwaInstallSheet.tsx`(더보기 `#menuPwaInstall` → `#pwaInstallBackdrop`, 전역 `beforeinstallprompt` 캡처 · 원클릭 설치 · standalone 배지) · `main.tsx` 의 `serviceWorker.register(`${BASE_URL}sw.js`)`(https/localhost/127.0.0.1 에서만). 구 바닐라 `assets/*.js` 는 레거시로 남아 있을 뿐 엔트리에서 로드하지 않는다.
-- **오디오 재생 우선순위(`src/hooks/useAudioPlayer.ts`)**: ① IndexedDB **`de_audio_cache_v1`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>` 폴백 시도(PR #33 이후 학습 MP3 는 Git/Pages 에 없어 404 → 다음 단계, 코드 경로는 유지) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.) **듣기 배속(2026-12-21 PR #10)**: `useAudioPlayer` 가 `playbackSpeed: ListenPlaybackSpeed`(0.7 | 1 | 1.2, 기본 1) 상태와 `play(item, kind = 'e', speed?)` · `toggle(item, kind = 'e', speed?)` 를 제공한다. MP3 는 `audio.defaultPlaybackRate = audio.playbackRate = activeSpeed`(+`preservesPitch = true`), TTS 폴백은 `utter.rate = (item.trackId === 'ja' ? 0.95 : 0.94) × activeSpeed`.
+- **오디오 재생 우선순위(`src/hooks/useAudioPlayer.ts`)**: ① IndexedDB **`de_audio_cache_v2`** > store `audio`(keyPath `path`, 레코드 `{path, blob, size, source:'storage'|'github', updatedAt}`) 히트 → `URL.createObjectURL(blob)` 즉시 재생(네트워크 0건) → ② Firebase Storage 공개 URL `https://firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2F<path>?alt=media&v=2` fetch 성공 시 IndexedDB 저장 후 재생 → ③ Storage 미스(404·네트워크·CORS 등) 시 GitHub Pages 상대경로 `./<path>` 폴백 시도(PR #33 이후 학습 MP3 는 Git/Pages 에 없어 404 → 다음 단계, 코드 경로는 유지) → ④ 모두 실패 시 SpeechSynthesis 폴백. 경로는 `audio/{id}-e.mp3`·`audio/ja/{id}-e.mp3` 형식이며 카드 렌더 시 현재·다음 카드 `-e`/`-ex` 프리페치한다. (레거시 `dee-audio-db-v1`가 남아 있어도 덮어지지 않고 그대로 둔다.) **PR #57(2026-12-27) — 잘린 `156-ex.mp3` 교체 재발 방지**: IndexedDB `de_audio_cache_v1` → **`de_audio_cache_v2`** 로 올리고(새 DB 를 처음 열 때 구 `de_audio_cache_v1` 은 백그라운드 `deleteDatabase` 로 조용히 정리 · 실패 무시), Storage URL 끝에 **`&v=${AUDIO_URL_VERSION}`**(현재 `2` · `src/config/firebase.ts`, `data/expressions.json` 최상위 `audioVersion` 과 같아야 하며 `build.py` 가 일치 검사)을 붙여 `Cache-Control: immutable` CDN·브라우저 캐시를 버전으로 분리한다. **듣기 배속(2026-12-21 PR #10)**: `useAudioPlayer` 가 `playbackSpeed: ListenPlaybackSpeed`(0.7 | 1 | 1.2, 기본 1) 상태와 `play(item, kind = 'e', speed?)` · `toggle(item, kind = 'e', speed?)` 를 제공한다. MP3 는 `audio.defaultPlaybackRate = audio.playbackRate = activeSpeed`(+`preservesPitch = true`), TTS 폴백은 `utter.rate = (item.trackId === 'ja' ? 0.95 : 0.94) × activeSpeed`.
 
 ### 3.2 화면·DOM 인벤토리 (ID 전체)
 
@@ -320,6 +321,7 @@ python3 build.py
 {
   "version": 2,
   "schema": "unified-iso-639-1",
+  "audioVersion": 2,
   "items": [
     {
       "id": "141",
@@ -346,6 +348,7 @@ python3 build.py
 |---|---|---|
 | `version` | number | 현재 `2` (구조 변경 시만 올린다) |
 | `schema` | string | `"unified-iso-639-1"` 고정 |
+| `audioVersion` | number | **PR #57** — MP3 URL 캐시 버스팅 버전(`src/config/firebase.ts` `AUDIO_URL_VERSION` 과 같아야 함 · `build.py` 가 일치 검사). 오디오 파일을 하나라도 교체하면 앱 `AUDIO_URL_VERSION`·IndexedDB `de_audio_cache_vN`·이 값을 함께 올린다(현재 `2`) |
 | `items` | object[] | 전체 표현. 트랙별 id 순서로 쌓는다 |
 
 **`items[]` 필드**
@@ -419,9 +422,9 @@ python3 scripts/validate_deck.py --audio-mode skip  # 오프라인/CI용 — JSO
 | `english-expressions-practice:zh:{expressions-cache-v1,seen,known,quiz-history,leitner,likes,listen-counts}` | JSON | PR #48 중국어 덱 저장 키 7종(PR #50 중국어 52표현 시드 후 실제 학습 기록 저장 · IDB `de_progress_v1` `deck:zh` · `de_session_state_v1` `last:zh` 슬라이스) |
 | `de_theme` | 레거시 테마 키 | 현재 코드는 `KEY_THEME`에 쓰고, 첫 페인트 스크립트만 이 키를 읽는다(알려진 불일치). 확인 시 참고 |
 
-- **IndexedDB `de_audio_cache_v1`** > object store `audio`(keyPath `path`): MP3 Blob 영구 캐시. 조회 순서는 §3.1(IndexedDB → Storage → GitHub 상대경로 → TTS). 레코드의 `source`가 `storage`/`github` 중 어디서 받았는지 기록한다. (레거시 `dee-audio-db-v1` > `audioBlobs`는 더 이상 읽거나 쓰지 않지만 지우지 않는다.)
+- **IndexedDB `de_audio_cache_v2`**(PR #57 · 이전 `de_audio_cache_v1` 은 새 DB 첫 open 시 백그라운드 삭제) > object store `audio`(keyPath `path`): MP3 Blob 영구 캐시. 조회 순서는 §3.1(IndexedDB → Storage → GitHub 상대경로 → TTS). 레코드의 `source`가 `storage`/`github` 중 어디서 받았는지 기록한다. (레거시 `dee-audio-db-v1` > `audioBlobs`는 더 이상 읽거나 쓰지 않지만 지우지 않는다.)
 - **IndexedDB `de_catalog_cache_v1`**(PR #27 · `src/utils/catalogCache.ts`) > object store `catalog`(out-of-line key) · 레코드 키 `expressions`: 표현 카탈로그 `ExpressionsCacheEnvelope` 1건(531항목 약 900KB). `localStorage` 5MB 벽 대신 IDB 에만 저장하며, `readCatalogEnvelope()`/`writeCatalogEnvelope()` 는 IDB 차단·프라이빗 브라우징에서도 예외 없이 null/false 를 돌려준다.
-- **🧹 로컬캐시 초기화(`#menuClearCache`) 동작**: 더보기 메뉴를 닫고 토스트(`캐시를 비우고 새로고침합니다`) → `caches.keys()` 전부 삭제 → `navigator.serviceWorker.getRegistrations()` 전부 `unregister()` → `location.href`에 `_cb=<Date.now()>` 쿼리를 붙여 `location.replace()`(700ms 뒤). **`localStorage`(학습 기록·좋아요·설정·`de_expressions_cache_v1` 포함)와 IndexedDB(`de_audio_cache_v1` 오디오 캐시 · `de_catalog_cache_v1` 카탈로그 캐시 포함)는 지우지 않는다.** 페이지가 다시 로드되면 `sw.js`가 재등록된다.
+- **🧹 로컬캐시 초기화(`#menuClearCache`) 동작**: 더보기 메뉴를 닫고 토스트(`캐시를 비우고 새로고침합니다`) → `caches.keys()` 전부 삭제 → `navigator.serviceWorker.getRegistrations()` 전부 `unregister()` → `location.href`에 `_cb=<Date.now()>` 쿼리를 붙여 `location.replace()`(700ms 뒤). **`localStorage`(학습 기록·좋아요·설정·`de_expressions_cache_v1` 포함)와 IndexedDB(`de_audio_cache_v2` 오디오 캐시 · `de_catalog_cache_v1` 카탈로그 캐시 포함)는 지우지 않는다.** 페이지가 다시 로드되면 `sw.js`가 재등록된다.
 
 ---
 
@@ -437,24 +440,29 @@ python3 build.py          # 파일을 새로 쓰지 않는다 — 데이터 정�
 - 성공 출력: `OK build.py data check: data/expressions.json 531 items (en 165 · ja 314 · zh 52) · audio/flip-book.mp3 OK (UI 효과음 1개 유지) · 학습 MP3 1062개 기대(en 330 · ja 628 · zh 104) = Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 1062개 · Git 추적 금지) · data/daily-english-express_i18n.json v17 (ko/en/ja 248 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
 - `scripts/sync_after_add.py` 4/4 단계와 07:00 아침 말씀 자동화가 그대로 호출할 수 있게 안전 점검기로 유지한다.
 
-### 6.2 `generate_audio.py` (신경망 MP3, `edge-tts`)
+### 6.2 `scripts/generate_audio.py` (신경망 MP3, `edge-tts`) + `scripts/check_audio.py` (잘림·손상 가드 · PR #57)
 
 ```bash
 pip install edge-tts              # 최초 1회
-python3 generate_audio.py --deck en
-python3 generate_audio.py --deck ja
+python3 scripts/generate_audio.py --deck en
+python3 scripts/generate_audio.py --deck ja
+python3 scripts/generate_audio.py --deck zh
+python3 scripts/generate_audio.py --deck en --only 156 --kinds ex --force   # 특정 파일 재합성(156-ex.mp3 교체 사례)
+python3 scripts/check_audio.py                                             # 로컬 audio/ 전체 잘림·손상 검사
+python3 scripts/check_audio.py --source storage --only en:156              # Storage 특정 항목 검사
 ```
 
 | 덱 | 출력 경로 | 표현 음성 (`-e.mp3`) | 예문 음성 (`-ex.mp3`) | rate |
 |---|---|---|---|---|
 | en | `audio/{id}-e.mp3`, `audio/{id}-ex.mp3` | `en-US-AriaNeural` | `en-US-AndrewMultilingualNeural` | 표현 `-6%` / 예문 `-5%` |
 | ja | `audio/ja/{id}-e.mp3`, `audio/ja/{id}-ex.mp3` | `ja-JP-NanamiNeural` | `ja-JP-KeitaNeural` | 표현 `-6%` / 예문 `-5%` |
+| zh | `audio/zh/{id}-e.mp3`, `audio/zh/{id}-ex.mp3` | `zh-CN-XiaoxiaoNeural` | `zh-CN-YunxiNeural` | 표현 `-6%` / 예문 `-5%` |
 
 - 데이터 원천: `data/expressions.json`의 `items`를 `trackId`로 필터(없으면 레거시 `eng_expressions.json`/`jap_expressions.json`).
 - `clean_text`: 큰따옴표(`“ ” "`) 제거·trim. 영어 표현 `"86"`은 `"eighty-six"`으로 치환.
-- **증분 생성**: 파일이 있고 1,000바이트를 넘으면 건너뛴다. 다시 녹음하려면 해당 `.mp3`를 지우고 실행.
-- 동시성 `asyncio.Semaphore(6)`, 실패 시 최대 3회 재시도(1초·2초 대기), 1KB 이하 실패 파일 검출 출력.
-- API 키 불필요(Edge 온라인 TTS). 네트워크 필요.
+- **증분 생성**: 파일이 있고 1,000바이트를 넘으면 건너뛴다. 다시 녹음하려면 `--force` 또는 해당 `.mp3`를 지우고 실행.
+- **잘림 가드(PR #57)**: 생성 직후 `scripts/check_audio.py` 기준 — ① ffprobe 길이 >= 0.8s ② `duration / len(spoken_text)` >= 트랙·종류별 하한(EN `-e/-ex` 0.035 · JA 0.08 · ZH 0.12) ③ `ffmpeg -v error -f null -` 디코딩 오류 0건 ④ 파일 > 1,000B. **미달이면 최대 3회 자동 재합성**, 그래도 미달이면 해당 파일을 남기지 않고 **exit 1**(업로드 차단). 성공한 파일만 최종 경로로 옮겨 생성 중 실패가 기존 정상 파일을 덮어쓰지 않는다.
+- 동시성 `asyncio.Semaphore(6)`(기본 6), 네트워크 오류 시 1회 추가 재시도, API 키 불필요(Edge 온라인 TTS) — 네트워크 필요.
 
 ### 6.3 `scripts/cosSimilarityCalcAndApply.py`
 
@@ -471,7 +479,7 @@ python3 scripts/cosSimilarityCalcAndApply.py      # data/expressions.json 전체
 ```bash
 python3 scripts/sync_after_add.py
 ```
-0/5 Git 가드(학습 MP3 Git 추적·스테이징 0건 · `audio/flip-book.mp3` 추적 · `audio/*.mp3`·`audio/ja/` gitignore 확인) → 1/4 `cosSimilarityCalcAndApply.py` → 2/4 `generate_audio.py --deck en` → 2/4 `--deck ja` → 3/4 `validate_deck.py --audio-mode local` → 4/4 `build.py`(Vite 데이터 정본 점검) → 5/5 **필수(must)** `sync_firebase_data.py` + `sync_firebase_media.py`(Firestore + Storage `daily-express/audio/**` MP3 업로드 — 실패하면 0이 아닌 종료) → 업로드 후 `validate_deck.py`(기본 storage 모드) → 최종 Git 가드. 중간 실패 시 `check=True`로 즉시 중단. **신규 MP3 는 Firebase Storage 업로드 필수 · Git 커밋 금지**(PR #33). `ROOT = Path(__file__).resolve().parent.parent` 기준.
+0/5 Git 가드(학습 MP3 Git 추적·스테이징 0건 · `audio/flip-book.mp3` 추적 · `audio/*.mp3`·`audio/ja/`·`audio/zh/` gitignore 확인) → 1/4 `cosSimilarityCalcAndApply.py` → 2/4 `scripts/generate_audio.py --deck en` → `--deck ja` → `--deck zh`(각각 잘림 가드 · 미달 시 최대 3회 재합성 · 실패 시 exit 1) → 3/4 `validate_deck.py --audio-mode local`(잘림·디코딩 가드 포함) → 4/4 `build.py`(Vite 데이터 정본 점검 · audioVersion 일치) → 5/5 **필수(must)** `sync_firebase_data.py` + `sync_firebase_media.py`(업로드 전 check_audio 가드 · Firestore + Storage `daily-express/audio/**` MP3 업로드 — 실패하면 0이 아닌 종료) → 업로드 후 `validate_deck.py`(기본 storage 모드) → 최종 Git 가드. 중간 실패 시 `check=True`로 즉시 중단. **신규 MP3 는 Firebase Storage 업로드 필수 · Git 커밋 금지**(PR #33). `ROOT = Path(__file__).resolve().parent.parent` 기준.
 
 ### 6.4b Firebase 동기화 스크립트 (수동 실행)
 
@@ -480,8 +488,9 @@ python3 scripts/sync_after_add.py
 python3 scripts/sync_firebase_data.py --dry-run     # 문서 크기·구조 확인(인증 불필요)
 python3 scripts/sync_firebase_data.py               # data/expressions.json → Firestore expressions/meta·track_en·track_ja
 python3 scripts/sync_firebase_media.py --dry-run    # 로컬 학습 MP3 계획 확인
-python3 scripts/sync_firebase_media.py              # audio/** → Storage daily-express/audio/** (MD5 같으면 건너뜀)
+python3 scripts/sync_firebase_media.py              # audio/** → Storage daily-express/audio/** (MD5 같으면 건너뜀 · 업로드 전 check_audio 가드 — 미달 파일은 업로드 차단 exit 1)
 ```
+- **PR #57 업로드 가드**: 실제 업로드 대상(`to_upload`)만 `scripts/check_audio.py` 기준으로 먼저 검사한다(업로드 0건이면 검사 0). 잘린/손상 MP3 는 Storage 에 올리지 않는다. 오디오 교체 후에는 앱 `AUDIO_URL_VERSION`과 `data/expressions.json` `audioVersion`을 함께 +1 해 캐시를 분리한다.
 - Firestore 구조: `expressions/meta` `{version, schema, updatedAt, contentHash, itemCount, tracks:[{trackId, count, doc}]}` + `expressions/track_en`·`track_ja` `{trackId, count, contentHash, updatedAt, itemsJson}`. 트랙 JSON이 900 KB를 넘으면 `track_{id}_1`… 청크로 나뉜다.
 - 브라우저 읽기: 재방문(metaKey 동일) 1회, 변경 시 meta + 트랙 2개 = 최대 3회.
 - 필요한 보안 규칙: Storage `daily-express/{allPaths=**} allow read: if true; write: if false` · Firestore `expressions/{doc} allow read: if true; write: if false` (다른 컬렉션 규칙은 유지).
@@ -489,9 +498,9 @@ python3 scripts/sync_firebase_media.py              # audio/** → Storage daily
 ### 6.5 `scripts/validate_deck.py`
 
 ```bash
-python3 scripts/validate_deck.py [--audio-mode {storage,local,skip}] [--credentials <service-account.json>]
+python3 scripts/validate_deck.py [--audio-mode {storage,local,skip}] [--deep-audio] [--credentials <service-account.json>]
 ```
-위 §4의 7개 규칙을 검사. `--audio-mode` 기본값 `storage`(Firebase Storage `daily-express/audio/**` 객체 목록 1회 일괄 조회 — Admin SDK 우선, 자격 증명이 없으면 공개 list API로 이름만 확인하고 0바이트 검사 생략 경고), `local`은 로컬 `audio/` 존재 검사(업로드 전), `skip`은 JSON 스키마만 검사(오프라인/CI). 실패 시 트랙별 최대 20건 출력 + 종료 코드 1, Storage 목록 조회 실패 시 ERROR + 종료 코드 2.
+위 §4의 7개 규칙을 검사. `--audio-mode` 기본값 `storage`(Firebase Storage `daily-express/audio/**` 객체 목록 1회 일괄 조회 — Admin SDK 우선, 자격 증명이 없으면 공개 list API로 이름만 확인하고 0바이트 검사 생략 경고), `local`은 로컬 `audio/` 존재 검사 + **PR #57 잘림·손상 가드(`scripts/check_audio.py`) 항상 실행**, `skip`은 JSON 스키마만 검사(오프라인/CI — 가드 미실행). `--deep-audio`(storage 모드 전용 · 느림)는 Storage 객체를 내려받아 같은 길이·디코딩 가드를 실행한다. 실패 시 트랙별 최대 20건 출력 + 종료 코드 1, Storage 목록 조회·ffmpeg 도구 실패 시 ERROR + 종료 코드 2.
 
 ### 6.6 i18n 검증 · RTDB 동기화 (`scripts/validate_i18n.py` · `scripts/sync_rtdb_i18n.py`)
 

@@ -3,7 +3,7 @@ import type { ExpressionsCacheEnvelope } from '../types/express';
 /**
  * 표현 카탈로그 IndexedDB 캐시 (PR #27 · P0-2)
  *
- *   · DB `de_catalog_cache_v1` — 오디오 캐시 `de_audio_cache_v1` 과 분리된 전용 DB.
+ *   · DB `de_catalog_cache_v1` — 오디오 캐시 `de_audio_cache_v2` 과 분리된 전용 DB.
  *   · object store `catalog` (out-of-line key) · 레코드 키 `expressions` 에
  *     `ExpressionsCacheEnvelope` 하나를 저장한다.
  *   · 브라우저 저장소는 5MB `localStorage` 벽이 없다 → 467표현(약 560KB)을 IDB에만 저장하고

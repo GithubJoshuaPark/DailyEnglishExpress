@@ -11,11 +11,15 @@ Daily Express 덱 데이터(data/expressions.json 통합 · 레거시 eng_expres
     storage (기본): Firebase Storage 공개 버킷 `daily-express/audio/**` 객체 목록을 1회 일괄 조회해
                     `-e.mp3`·`-ex.mp3` 누락 여부와 크기 0바이트 여부를 검사(실서비스 기준 · PR #34)
     local          : 로컬 `audio/` 폴더의 존재 여부 검사(신규 표현 추가 직후 · 업로드 전 검증용)
+                     + PR #57 오디오 잘림·손상 가드(`scripts/check_audio.py`: ffprobe 길이 · 글자 수 대비 길이 · ffmpeg 디코딩 0오류)를 항상 함께 실행
     skip           : 오디오 검사 없이 JSON 스키마·중복·백틱·keywords·CJK r 만 빠르게 검사(오프라인/CI 용)
+
+`--deep-audio`(storage 모드 전용 · 느림): Storage 객체를 내려받아 같은 길이·디코딩 가드를 실행한다.
 
 사용 예:
     python3 scripts/validate_deck.py                    # 기본 storage 모드
     python3 scripts/validate_deck.py --audio-mode local
+    python3 scripts/validate_deck.py --deep-audio        # Storage 전체 길이·디코딩까지
     python3 scripts/validate_deck.py --audio-mode skip
 """
 
@@ -31,6 +35,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_audio  # noqa: E402  (PR #57 오디오 잘림·손상 가드)
 
 REQUIRED_FIELDS = ("id", "e", "m", "k", "w", "x")
 # PR #53 — 트랙별 추가 필수 필드: 전 트랙 예문 한국어 해석 `xk`, zh 는 예문 병음 `xr`
@@ -244,6 +251,7 @@ def validate_items(
     audio_mode: str,
     audio_index: AudioIndex,
     unified: bool,
+    audio_probes: dict[str, dict] | None = None,
 ) -> tuple[list[str], dict[str, int]]:
     """한 트랙의 규칙 검사. (issues, 통계) 반환."""
     issues: list[str] = []
@@ -253,6 +261,7 @@ def validate_items(
         "mp3_found": 0,
         "mp3_missing": 0,
         "mp3_zero": 0,
+        "mp3_bad": 0,
         "xk": 0,
         "xr": 0,
         "g": 0,
@@ -260,6 +269,13 @@ def validate_items(
         "hj_expected": 0,
     }
     seen_ids: set[str] = set()
+
+    def deep_issues(rel: str) -> list[str]:
+        """PR #57 — `check_audio` 실측 결과의 잘림·손상 사유(없으면 빈 목록)."""
+        info = (audio_probes or {}).get(rel)
+        if not info:
+            return []
+        return list(info.get("issues") or [])
 
     for idx, item in enumerate(items, 1):
         item_id = str(item.get("id", "")).strip()
@@ -352,6 +368,10 @@ def validate_items(
                 if (audio_index.get(rel) or 0) == 0:
                     stats["mp3_zero"] += 1
                     issues.append(f"[{deck}:{item_id}] 오디오 파일 크기 0바이트(local): {rel}")
+                    continue
+                for msg in deep_issues(rel):
+                    stats["mp3_bad"] += 1
+                    issues.append(f"[{deck}:{item_id}] 오디오 잘림·손상(local): {rel} — {msg}")
                 continue
             # storage
             if rel not in audio_index:
@@ -364,6 +384,9 @@ def validate_items(
                 issues.append(f"[{deck}:{item_id}] Storage 오디오 크기 0바이트: {STORAGE_PREFIX}{rel}")
                 continue
             stats["mp3_found"] += 1
+            for msg in deep_issues(rel):
+                stats["mp3_bad"] += 1
+                issues.append(f"[{deck}:{item_id}] Storage 오디오 잘림·손상: {rel} — {msg}")
 
     return issues, stats
 
@@ -397,6 +420,11 @@ def main() -> int:
         "--credentials",
         default=None,
         help="Firebase Storage Admin SDK 서비스 계정 JSON 경로(선택 · 없으면 GOOGLE_APPLICATION_CREDENTIALS 또는 ~/.config/firebase/joshua-24f46-adminsdk.json)",
+    )
+    parser.add_argument(
+        "--deep-audio",
+        action="store_true",
+        help="PR #57 — storage 모드에서도 내려받아 길이·글자수 대비·디코딩 가드(check_audio)까지 검사(느림 · local 모드는 항상 실행)",
     )
     args = parser.parse_args()
 
@@ -462,6 +490,7 @@ def main() -> int:
         "mp3_found": 0,
         "mp3_missing": 0,
         "mp3_zero": 0,
+        "mp3_bad": 0,
         "xk": 0,
         "xr": 0,
         "g": 0,
@@ -472,9 +501,31 @@ def main() -> int:
     sizes_known = audio_mode == "local" or any(v is not None for v in audio_index.values())
     zero_desc = "0바이트 0" if sizes_known or audio_mode == "skip" else "0바이트 미검사"
 
+    # PR #57 — 오디오 잘림·손상 가드(check_audio). local 모드는 항상, storage 모드는 --deep-audio 일 때만.
+    audio_probes: dict[str, dict] | None = None
+    deep_desc = ""
+    if audio_mode in ("local", "storage") and (audio_mode == "local" or args.deep_audio):
+        all_items: list[dict] = []
+        for _deck, _label, _items, _unified in datasets:
+            all_items.extend(_items)
+        specs = check_audio.audio_specs(all_items)
+        try:
+            if audio_mode == "local":
+                audio_probes = check_audio.check_local_specs(specs, root=root, workers=8)
+                deep_desc = "길이·디코딩 가드(local)"
+            else:
+                # 존재하는 객체만 — 누락은 아래 Storage 목록 검사가 보고한다.
+                present = [s for s in specs if s["rel"] in audio_index]
+                audio_probes = check_audio.check_storage_specs(present, workers=6)
+                deep_desc = "길이·디코딩 가드(storage · deep)"
+        except check_audio.AudioToolError as e:
+            print(f"ERROR [audio-guard] {e}", file=sys.stderr)
+            print("FAIL: 오디오 길이·디코딩 가드를 실행하지 못했습니다 — 검증하지 않고 실패로 종료합니다.", file=sys.stderr)
+            return 2
+
     for deck, label, items, unified in datasets:
         issues, stats = validate_items(
-            deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified
+            deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified, audio_probes=audio_probes
         )
         all_issues[deck] = issues
         rule_desc = (
@@ -482,7 +533,7 @@ def main() -> int:
             if unified
             else "스키마 · keywords · xk/xr/g/hj"
         )
-        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero", "xk", "xr", "g", "hj", "hj_expected"):
+        for k in ("mp3_expected", "mp3_found", "mp3_missing", "mp3_zero", "mp3_bad", "xk", "xr", "g", "hj", "hj_expected"):
             totals[k] += stats[k]
         if issues:
             print(f"WARN [{deck}] ({label}): {len(issues)}건")
@@ -494,7 +545,9 @@ def main() -> int:
             if audio_mode == "skip":
                 audio_desc = "audio=skip"
             elif audio_mode == "local":
-                audio_desc = f"local MP3 {stats['mp3_found']}/{stats['mp3_expected']}"
+                audio_desc = f"local MP3 {stats['mp3_found']}/{stats['mp3_expected']} · 길이·디코딩 0건"
+            elif audio_probes is not None:
+                audio_desc = f"Storage MP3 {stats['mp3_found']}/{stats['mp3_expected']} (누락 0 · {zero_desc} · 길이·디코딩 0건)"
             else:
                 audio_desc = f"Storage MP3 {stats['mp3_found']}/{stats['mp3_expected']} (누락 0 · {zero_desc})"
             extra_fields_desc = f"xk {stats['xk']}/{len(items)} · g {stats['g']}/{len(items)}"
@@ -511,13 +564,20 @@ def main() -> int:
     passed = not any(all_issues.values())
     if audio_mode == "storage":
         mp3_desc = f"학습 MP3 {totals['mp3_found']}/{totals['mp3_expected']} (누락 {totals['mp3_missing']} · {zero_desc})"
+        if audio_probes is not None:
+            mp3_desc += f" · 잘림·손상 {totals['mp3_bad']}"
     elif audio_mode == "local":
-        mp3_desc = f"local MP3 {totals['mp3_found']}/{totals['mp3_expected']} (누락 {totals['mp3_missing']} · 0바이트 {totals['mp3_zero']})"
+        mp3_desc = (
+            f"local MP3 {totals['mp3_found']}/{totals['mp3_expected']} (누락 {totals['mp3_missing']} · "
+            f"0바이트 {totals['mp3_zero']} · 잘림·손상 {totals['mp3_bad']})"
+        )
     else:
         mp3_desc = "오디오 검사 생략(skip)"
     extra = []
     if storage_note:
         extra.append(storage_note)
+    if deep_desc:
+        extra.append(deep_desc)
     if audio_mode in ("storage", "local"):
         fb = check_flip_book(audio_mode, audio_index)
         if fb:

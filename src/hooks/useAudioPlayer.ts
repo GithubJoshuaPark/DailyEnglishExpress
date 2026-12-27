@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AUDIO_CACHE_DB_NAME,
+  AUDIO_CACHE_LEGACY_DB_NAMES,
   AUDIO_CACHE_MIN_BLOB_BYTES,
   AUDIO_CACHE_STORE_NAME,
+  AUDIO_URL_VERSION,
   FIREBASE_STORAGE_BUCKET,
   FIREBASE_STORAGE_PREFIX,
 } from '../config/firebase';
@@ -25,9 +27,11 @@ import type {
  *   경로: 영어 `audio/{id}-e.mp3` · `audio/{id}-ex.mp3`, 일본어 `audio/ja/{id}-e.mp3` · `audio/ja/{id}-ex.mp3`,
  *          중국어 `audio/zh/{id}-e.mp3` · `audio/zh/{id}-ex.mp3` (PR #48 — DECK_META.audioPrefix · TTS `zh-CN`)
  *   1) 메모리 blob URL (세션)
- *   2) IndexedDB `de_audio_cache_v1` > store `audio` (keyPath `path`) 히트 → 네트워크 0건
- *   3) Firebase Storage 공개 URL → 성공 시 IndexedDB 저장
+ *   2) IndexedDB `de_audio_cache_v2` > store `audio` (keyPath `path`) 히트 → 네트워크 0건
+ *   3) Firebase Storage 공개 URL `...?alt=media&v=<AUDIO_URL_VERSION>` → 성공 시 IndexedDB 저장
  *   4) GitHub Pages 상대경로 `./<path>` → 성공 시 IndexedDB 저장
+ *   (PR #57 — 잘린 `156-ex.mp3` 교체와 함께 DB 이름 v1→v2 · URL 에 `&v=2` 캐시 버스팅을 붙여
+ *    Storage immutable 캐시를 우회하고, 구버전 `de_audio_cache_v1` 은 백그라운드에서 삭제한다.)
  *   5) 모두 실패하거나 재생 오류 → SpeechSynthesis(TTS) 폴백 → 그것도 불가하면 status:'error'
  *
  *  상태: idle → loading → playing | tts | error → idle
@@ -57,8 +61,29 @@ export function storageUrlFor(path: string): string {
     FIREBASE_STORAGE_BUCKET +
     '/o/' +
     encodeURIComponent(FIREBASE_STORAGE_PREFIX + normalizePath(path)) +
-    '?alt=media'
+    '?alt=media' +
+    /* PR #57 — Storage immutable 캐시·CDN 캐시 키를 버전으로 분리한다 */
+    `&v=${AUDIO_URL_VERSION}`
   );
+}
+
+let legacyAudioCleanupStarted = false;
+
+/** PR #57 — 구버전 오디오 캐시 DB(`de_audio_cache_v1`)는 더 이상 읽지 않는다. 남은 용량만 조용히 정리(실패 무시). */
+function cleanupLegacyAudioDBs(): void {
+  if (legacyAudioCleanupStarted) return;
+  if (!('indexedDB' in window) || typeof indexedDB.deleteDatabase !== 'function') return;
+  legacyAudioCleanupStarted = true;
+  for (const name of AUDIO_CACHE_LEGACY_DB_NAMES) {
+    if (!name || name === AUDIO_CACHE_DB_NAME) continue;
+    try {
+      const req = indexedDB.deleteDatabase(name);
+      req.onerror = () => {};
+      req.onblocked = () => {};
+    } catch {
+      /* 무시 — 정리 실패가 재생을 막지 않는다 */
+    }
+  }
 }
 
 function openAudioDB(): Promise<IDBDatabase | null> {
@@ -73,7 +98,10 @@ function openAudioDB(): Promise<IDBDatabase | null> {
           db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'path' });
         }
       };
-      req.onsuccess = (event) => resolve((event.target as IDBOpenDBRequest).result);
+      req.onsuccess = (event) => {
+        cleanupLegacyAudioDBs();
+        resolve((event.target as IDBOpenDBRequest).result);
+      };
       req.onerror = () => resolve(null);
       req.onblocked = () => resolve(null);
     } catch {
