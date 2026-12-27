@@ -30,6 +30,9 @@ import type { ToastType } from './ShareToast';
  *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 바깥 바로 아래 · 하단 독 위)에 들어온다.
  *  · 하단 독(PR #60): ‹ / 뜻 보기·다음 / 듣기 / › 4버튼 + 카운터·스와이프 힌트
  *    (덱 전환은 상단 `EN · JP · CH` 세그먼트 탭(Header)으로 이동 — 하단 독 덱 버튼 제거)
+ *  · PR #61 — 카드 우상단 ♥(좋아요)·✓(암송)를 카드 하단 좌(.card-bottom-actions · `← 뒤로` 바로 위)·우
+ *    (SEEN·출처 바로 위)로 옮겨 앞·뒷면 동일 배치로 통일하고, 상단 헤더의 `본 것`/`암송` 진행 막대가
+ *    헤더 전체 폭을 쓰게 했다. 버튼은 `no-flip` + `e.stopPropagation()` 유지(플립 미발생).
  */
 
 export interface FlashCardProps {
@@ -546,52 +549,6 @@ export function FlashCard({
           <div className="face face-front" id="cardFront">
             <div className="card-top-header no-flip">
               <StudyProgressBars seen={seenCount} known={knownCount} total={items.length} t={t} />
-              <div className="card-top-actions card-top-actions-front no-flip">
-              <button
-                type="button"
-                className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
-                id="btnLikeFront"
-                aria-label="좋아요"
-                aria-pressed={isLiked}
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleLike}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={`card-action-btn btn-know no-flip${isKnown ? ' known' : ''}`}
-                id="btnKnowFront"
-                aria-label="알아요"
-                aria-pressed={isKnown}
-                title="알아요 / 배우는 중"
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleKnow}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9.5" />
-                  <path d="m8.5 12.2 2.4 2.4 4.8-5" />
-                </svg>
-              </button>
-              </div>
             </div>
             <div className={`expr-reading${reading ? ' visible' : ''}`} id="frontReading">
               {reading}
@@ -638,6 +595,53 @@ export function FlashCard({
             <div className="hint" id="frontHint">
               {hintText}
             </div>
+            {/* ── PR #61 — ♥(좋아요) 좌하단 · ✓(암송) 우하단, 하단 밴드(← 뒤로 · SEEN) 바로 위 ── */}
+            <div className="card-bottom-actions no-flip" id="cardBottomActionsFront">
+              <button
+                type="button"
+                className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
+                id="btnLikeFront"
+                aria-label="좋아요"
+                aria-pressed={isLiked}
+                style={{ display: hasItem ? 'inline-flex' : 'none' }}
+                onClick={handleLike}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={`card-action-btn btn-know no-flip${isKnown ? ' known' : ''}`}
+                id="btnKnowFront"
+                aria-label="알아요"
+                aria-pressed={isKnown}
+                title="알아요 / 배우는 중"
+                style={{ display: hasItem ? 'inline-flex' : 'none' }}
+                onClick={handleKnow}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="m8.5 12.2 2.4 2.4 4.8-5" />
+                </svg>
+              </button>
+            </div>
             <div className="card-bottom-bar card-bottom-bar-front no-flip">
               <button
                 type="button"
@@ -666,52 +670,6 @@ export function FlashCard({
           <div className="face face-back" id="cardBack" ref={cardBackRef}>
             <div className="card-top-header no-flip">
               <StudyProgressBars seen={seenCount} known={knownCount} total={items.length} t={t} />
-              <div className="card-top-actions card-top-actions-back no-flip">
-              <button
-                type="button"
-                className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
-                id="btnLikeBack"
-                aria-label="좋아요"
-                aria-pressed={isLiked}
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleLike}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={`card-action-btn btn-know no-flip${isKnown ? ' known' : ''}`}
-                id="btnKnowBack"
-                aria-label="알아요"
-                aria-pressed={isKnown}
-                title="알아요 / 배우는 중"
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleKnow}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9.5" />
-                  <path d="m8.5 12.2 2.4 2.4 4.8-5" />
-                </svg>
-              </button>
-              </div>
             </div>
             <div className="back-scroll" id="backScroll" ref={backScrollRef}>
               <div>
@@ -825,6 +783,53 @@ export function FlashCard({
                   </div>
                 </div>
               </div>
+            </div>
+            {/* ── PR #61 — ♥(좋아요) 좌하단 · ✓(암송) 우하단, 하단 밴드(← 뒤로 · 출처) 바로 위 ── */}
+            <div className="card-bottom-actions no-flip" id="cardBottomActionsBack">
+              <button
+                type="button"
+                className={`card-action-btn btn-like no-flip${isLiked ? ' liked' : ''}`}
+                id="btnLikeBack"
+                aria-label="좋아요"
+                aria-pressed={isLiked}
+                style={{ display: hasItem ? 'inline-flex' : 'none' }}
+                onClick={handleLike}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={`card-action-btn btn-know no-flip${isKnown ? ' known' : ''}`}
+                id="btnKnowBack"
+                aria-label="알아요"
+                aria-pressed={isKnown}
+                title="알아요 / 배우는 중"
+                style={{ display: hasItem ? 'inline-flex' : 'none' }}
+                onClick={handleKnow}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="m8.5 12.2 2.4 2.4 4.8-5" />
+                </svg>
+              </button>
             </div>
             <div className="card-bottom-bar card-bottom-bar-back no-flip">
               <button
