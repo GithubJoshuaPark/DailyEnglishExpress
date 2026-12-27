@@ -11,7 +11,7 @@ import type {
 /**
  * 학습 진도 IndexedDB 저장소 (PR #40)
  *
- *   · 전용 IndexedDB `de_progress_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v1` ·
+ *   · 전용 IndexedDB `de_progress_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v2` ·
  *     세션 `de_session_state_v1` 과 분리된 DB. object store `progress` (out-of-line key).
  *   · 레코드 키 — 학습 진도 논리 슬라이스와 1:1
  *       `deck:en` · `deck:ja` · `deck:zh` → `{ seen: string[]; known: string[]; likes: string[]; leitner: LeitnerMap;

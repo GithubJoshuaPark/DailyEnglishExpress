@@ -5,7 +5,7 @@ import { isCardOrderMode } from './deckHelpers';
 /**
  * 이어보기 세션 저장 (PR #39)
  *
- *   · 전용 IndexedDB `de_session_state_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v1` 과
+ *   · 전용 IndexedDB `de_session_state_v1` — 카탈로그 `de_catalog_cache_v1` · 오디오 `de_audio_cache_v2` 과
  *     분리된 DB. object store `session` (out-of-line key).
  *   · 레코드 키
  *       `last:en` · `last:ja` · `last:zh` → `{ itemId: string; orderMode: CardOrderMode; flipped: boolean; updatedAt: number }`

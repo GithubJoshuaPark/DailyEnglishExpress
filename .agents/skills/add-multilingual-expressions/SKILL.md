@@ -105,13 +105,14 @@ python3 scripts/sync_after_add.py
 | 단계 | 명령 | 하는 일 | 기대 결과 |
 |---|---|---|---|
 | 1/4 | `scripts/cosSimilarityCalcAndApply.py` | 교차 언어 TF-IDF 코사인 Top-10(최대 10개) 전체 재계산 → `cosSimilarity` 덮어쓰기 | `[cos] … updated` 류 출력 |
-| 2/4 | `generate_audio.py --deck en` | 신규 영어 표현(`-e.mp3`)·예문(`-ex.mp3`) **증분** 생성 | `Ready 282 MP3 files…` (신규만 생성, 기존 파일 >1KB는 건너뜀) |
-| 2/4 | `generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 | `Ready 600 MP3 files…` |
-| 3/4 | `scripts/validate_deck.py` | §4 7개 규칙 검사 | `OK [en] … 0건` / `OK [ja] … 0건` |
+| 2/4 | `scripts/generate_audio.py --deck en` | 신규 영어 표현(`-e.mp3`)·예문(`-ex.mp3`) **증분** 생성 + 잘림 가드(PR #57 · 미달 시 최대 3회 재합성 · 실패 시 exit 1) | `[en] … PASS` |
+| 2/4 | `scripts/generate_audio.py --deck ja` | 신규 일본어 MP3(`audio/ja/…`) 증분 생성 + 잘림 가드 | `[ja] … PASS` |
+| 2/4 | `scripts/generate_audio.py --deck zh` | 신규 중국어 MP3(`audio/zh/…`) 증분 생성 + 잘림 가드 | `[zh] … PASS` |
+| 3/4 | `scripts/validate_deck.py --audio-mode local` | §4 7개 규칙 + 길이·디코딩 가드(`scripts/check_audio.py`) | `OK [en] … 0건` / `OK [ja] … 0건` / `OK [zh] … 0건` |
 | 4/4 | `build.py` | 데이터 정본 점검(파일 미생성 — Vite 가 `data/` JSON 을 직접 번들) | `OK build.py data check: data/expressions.json … items … · MP3 … — Vite bundles data/ directly (no fallback JS to regenerate)` |
 
 - 사전 조건: `pip install edge-tts` + 인터넷(Edge TTS). 네트워크 실패로 특정 MP3가 안 만들어지면 `validate_deck.py`가 누락을 잡는다 → 해당 항목만 `.mp3`를 지우거나 다시 실행.
-- 단계별로 따로 돌려도 된다: `python3 scripts/cosSimilarityCalcAndApply.py` → `python3 generate_audio.py --deck en` → `--deck ja` → `python3 scripts/validate_deck.py` → `python3 build.py`.
+- 단계별로 따로 돌려도 된다: `python3 scripts/cosSimilarityCalcAndApply.py` → `python3 scripts/generate_audio.py --deck en` → `--deck ja` → `--deck zh` → `python3 scripts/validate_deck.py --audio-mode local` → `python3 build.py`.
 - **빌드 확인(Node 22)**: `npm ci` → `npm run typecheck` → `npm run build` → `dist/` 에 새 `data/expressions.json` 이 복사되고 `assets/expressions-<hash>.json` 해시가 바뀌었는지 확인한다. (MP3 890개 기준이면 추가분만큼 늘어난다.) → PR #33 이후 `dist/audio/` 는 `flip-book.mp3` 1개만(학습 MP3 는 Firebase Storage 전용이라 `dist/` 파일 수는 늘지 않는다).
 - **Firebase 동기화(필수 · must — PR #33)**: `sync_after_add.py` 5/5가 `scripts/sync_firebase_data.py`(Firestore `expressions`)와 `scripts/sync_firebase_media.py`(Storage `daily-express/audio/**`, MD5 중복 스킵)를 실행한다. **신규 MP3 는 Firebase Storage 업로드가 필수**이며 실패하면 스크립트가 0이 아닌 종료로 멈춘다 — 인증(`gcloud auth application-default login` 또는 `--credentials`)과 `pip install google-cloud-storage google-cloud-firestore`를 먼저 준비한다. 수동 실행: `python3 scripts/sync_firebase_data.py` · `python3 scripts/sync_firebase_media.py` (둘 다 `--dry-run` 지원). **신규 MP3 를 Git 에 커밋하지 않는다** — `.gitignore`(`audio/*.mp3` · `audio/ja/` · `!audio/flip-book.mp3`)가 막고, 0/5·최종 Git 가드가 학습 MP3 추적·스테이징 0건과 `audio/flip-book.mp3` 1개 추적을 확인한다.
 - `keywords` 타입·문법 오류가 나면 `validate_deck.py` 출력의 `[track:id]`를 보고 데이터를 고친 뒤 3/4·4/4만 다시 돌린다.

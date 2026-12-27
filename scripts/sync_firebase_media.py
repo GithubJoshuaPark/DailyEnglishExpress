@@ -33,6 +33,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_audio  # noqa: E402  (PR #57 — 업로드 전 잘림·손상 가드)
+
 AUDIO_DIR = ROOT / "audio"
 BUCKET_NAME = "joshua-24f46.firebasestorage.app"
 STORAGE_PREFIX = "daily-express/audio/"
@@ -49,6 +52,33 @@ def md5_hex(path: Path) -> str:
 
 def md5_b64(path: Path) -> str:
     return base64.b64encode(bytes.fromhex(md5_hex(path))).decode("ascii")
+
+
+def guard_uploads(to_upload: list[tuple[Path, str]]) -> list[dict]:
+    """PR #57 — 업로드할 파일을 `scripts/check_audio.py` 기준으로 먼저 검사한다(미달 시 업로드 차단)."""
+    if not to_upload:
+        return []
+    items_path = ROOT / "data" / "expressions.json"
+    if not items_path.is_file():
+        return []
+    try:
+        items = json.loads(items_path.read_text(encoding="utf-8")).get("items", [])
+    except (OSError, ValueError):
+        return []
+    spec_by_rel = {s["rel"]: s for s in check_audio.audio_specs(items)}
+    failures: list[dict] = []
+    checked = 0
+    for path, name in to_upload:
+        rel = name[len(STORAGE_PREFIX):] if name.startswith(STORAGE_PREFIX) else name
+        spec = spec_by_rel.get(rel)
+        if spec is None:  # flip-book.mp3 같은 UI 효과음은 학습 MP3 가드 대상이 아니다
+            continue
+        checked += 1
+        issues = check_audio.check_audio_file(path, track=spec["track"], kind=spec["kind"], text=spec["text"])
+        if issues:
+            failures.append({"object": name, "issues": issues})
+    print(f"  · 업로드 전 오디오 가드: {checked}개 검사 · 미달 {len(failures)}건")
+    return failures
 
 
 def iter_local_audio() -> list[tuple[Path, str]]:
@@ -144,6 +174,15 @@ def main() -> int:
             return name, str(e)
 
     if to_upload:
+        guard_failures = guard_uploads(to_upload)
+        if guard_failures:
+            for g in guard_failures:
+                print(f"  · FAIL {g['object']}: {' · '.join(g['issues'])}", file=sys.stderr)
+            print(
+                f"업로드 차단: 오디오 가드 미달 {len(guard_failures)}건 — 잘린/손상된 MP3 는 Storage 에 올리지 않습니다.",
+                file=sys.stderr,
+            )
+            return 1
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = [pool.submit(upload_one, it) for it in to_upload]
             for fut in as_completed(futures):

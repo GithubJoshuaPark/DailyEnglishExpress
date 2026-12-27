@@ -22,13 +22,25 @@ Vite 빌드에서 직접 번들·해시 URL 로 읽는다. 바닐라 시절의 �
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'expressions.json'
 I18N_PATH = ROOT / 'data' / 'daily-english-express_i18n.json'
+FIREBASE_CONFIG_PATH = ROOT / 'src' / 'config' / 'firebase.ts'
 AUDIO_DIR = ROOT / 'audio'
 FLIP_BOOK_MP3 = AUDIO_DIR / 'flip-book.mp3'
+
+
+def audio_url_version_from_ts() -> int | None:
+    """`src/config/firebase.ts` 의 `AUDIO_URL_VERSION` — `data/expressions.json` 의 `audioVersion` 과 일치해야 한다(PR #57)."""
+    try:
+        src = FIREBASE_CONFIG_PATH.read_text(encoding='utf-8')
+    except OSError:
+        return None
+    m = re.search(r'AUDIO_URL_VERSION\s*=\s*(\d+)', src)
+    return int(m.group(1)) if m else None
 
 
 def count_mp3(directory: Path, exclude: set[Path] | None = None) -> int:
@@ -59,6 +71,19 @@ def main() -> int:
         track = str(it.get('trackId', 'en'))
         if track in counts:
             counts[track] += 1
+
+    # 1b) 오디오 캐시 버스팅 버전 — data/expressions.json `audioVersion` == src/config/firebase.ts `AUDIO_URL_VERSION`(PR #57)
+    audio_version = payload.get('audioVersion') if isinstance(payload, dict) else None
+    ts_audio_version = audio_url_version_from_ts()
+    if not isinstance(audio_version, int) or isinstance(audio_version, bool) or audio_version < 1:
+        errors.append(f"expressions.json audioVersion 이 1 이상의 정수여야 합니다(현재 {audio_version!r})")
+    elif ts_audio_version is None:
+        errors.append('src/config/firebase.ts 에서 AUDIO_URL_VERSION 상수를 찾지 못했습니다.')
+    elif audio_version != ts_audio_version:
+        errors.append(
+            f"audioVersion 불일치: data/expressions.json {audio_version} != src/config/firebase.ts AUDIO_URL_VERSION {ts_audio_version} "
+            '(오디오 교체 시 두 값을 함께 올리세요)'
+        )
 
     # 2) UI i18n 정본
     i18n_version = 0
@@ -104,6 +129,7 @@ def main() -> int:
     print(
         f'OK build.py data check: data/expressions.json {len(items)} items '
         f'(en {counts["en"]} · ja {counts["ja"]} · zh {counts["zh"]}) · '
+        f'audioVersion {audio_version} · '
         f'audio/flip-book.mp3 OK (UI 효과음 1개 유지) · '
         f'학습 MP3 {expected_learning_mp3}개 기대(en {counts["en"] * 2} · ja {counts["ja"] * 2} · zh {counts["zh"] * 2}) '
         f'= Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 {local_learning_mp3}개 · Git 추적 금지) · '

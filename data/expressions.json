@@ -1,6 +1,7 @@
 {
   "version": 2,
   "schema": "unified-iso-639-1",
+  "audioVersion": 2,
   "items": [
     {
       "id": "01",

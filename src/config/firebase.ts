@@ -32,7 +32,20 @@ export const EXPRESS_I18N_RTDB_BASE = `${RTDB_I18N_BASE}/${EXPRESS_PROJECT_ID}`;
 export const FIREBASE_STORAGE_BUCKET = FIREBASE_CONFIG.storageBucket;
 export const FIREBASE_STORAGE_PREFIX = 'daily-express/';
 
-/** IndexedDB MP3 캐시 (assets/firebase-media-cache.js 와 동일) */
-export const AUDIO_CACHE_DB_NAME = 'de_audio_cache_v1';
+/**
+ * IndexedDB MP3 캐시 — PR #57(2026-12-27)에서 `de_audio_cache_v1` → `de_audio_cache_v2` 로 무효화했다.
+ * 파일만 교체해도 예전 기기가 잘린 `156-ex.mp3` 를 계속 재생하던 문제를 막기 위해 DB 이름을 올리고,
+ * 구버전 DB(`AUDIO_CACHE_LEGACY_DB_NAMES`)는 새 DB 를 연 뒤 백그라운드에서 조용히 정리한다.
+ */
+export const AUDIO_CACHE_DB_NAME = 'de_audio_cache_v2';
+export const AUDIO_CACHE_LEGACY_DB_NAMES = ['de_audio_cache_v1'];
 export const AUDIO_CACHE_STORE_NAME = 'audio';
 export const AUDIO_CACHE_MIN_BLOB_BYTES = 64;
+
+/**
+ * PR #57 — MP3 URL 캐시 버스팅 버전. Storage `Cache-Control: public, max-age=31536000, immutable` 와
+ * 브라우저 CDN/HTTP 캐시를 뚫기 위해 Storage URL 끝에 `&v=<AUDIO_URL_VERSION>` 을 붙인다.
+ * `data/expressions.json` 최상위 `audioVersion` 과 같은 값이어야 하며(build.py 가 일치 검사),
+ * 오디오 파일을 하나라도 교체하면 둘 다 +1 한다.
+ */
+export const AUDIO_URL_VERSION = 2;
