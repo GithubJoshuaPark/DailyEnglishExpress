@@ -4,17 +4,15 @@ import type { DeckMeta, UiLang } from '../types/express';
 /**
  * 상단 바 — 라이브 `index.html` 의 `header.topbar` 1:1 이식.
  *  · 좌측 브랜드: `{건수} {Eng|Jpn}`
- *  · 우측: 🔍 검색(찾아보기 바텀시트) · ❤️ 좋아요 필터 칩 · ··· 더보기 버튼(+ MoreSheet 드롭다운)
+ *  · 우측: 🔍 검색(찾아보기 바텀시트) · ··· 더보기 버튼(+ MoreSheet 드롭다운) — 2버튼
+ *    (PR #59 — ❤️ 좋아요 필터 칩 제거: 좋아요 필터는 찾아보기 🔍 페이지 `#sheetFilterLikedBtn` 에서 토글한다)
  * 테마·언어 순환(한/En/日)·트랙 전환은 더보기 메뉴(MoreSheet · TrackBar) 안에 있다.
  */
 export interface HeaderProps {
   lang: UiLang;
   meta: DeckMeta;
   itemCount: number;
-  likedCount: number;
-  filterLikedActive: boolean;
   onOpenSearch: () => void;
-  onToggleLikedFilter: () => void;
   moreOpen: boolean;
   onToggleMore: () => void;
   /** MoreSheet 드롭다운 (`.more-menu`) */
@@ -25,10 +23,7 @@ export function Header({
   lang,
   meta,
   itemCount,
-  likedCount,
-  filterLikedActive,
   onOpenSearch,
-  onToggleLikedFilter,
   moreOpen,
   onToggleMore,
   moreMenu,
@@ -62,15 +57,6 @@ export function Header({
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.2-3.2" />
           </svg>
-        </button>
-        <button
-          type="button"
-          className={`hud-filter-chip${filterLikedActive ? ' active' : ''}`}
-          id="hudFilterLiked"
-          title="좋아요 필터"
-          onClick={onToggleLikedFilter}
-        >
-          ❤️ {likedCount}
         </button>
         <button
           type="button"
