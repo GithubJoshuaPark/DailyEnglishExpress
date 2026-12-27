@@ -19,7 +19,7 @@
 ## 2. 화면 구조 불변식
 
 - [ ] **상단 바(`.topbar`)**: 좌측 3단 세그먼트(`#brandLabel` · `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `[ EN 167 | JP 316 | CH 54 ]`, PR #60) + 우측 `hudSearchBtn` · `moreBtn` 2버튼(PR #59 — `hudFilterLiked` 제거). 390px에서 한 줄·가로 넘침·줄바꿈 0, 카운트는 `counts[deck]` 동적. 활성 탭=`--deck-pill-bg`/`--deck-pill-fg` 필, 비활성=`--deck-tab-idle` 회색 톤. 글씨체·글자 크기·언어·테마·퀴즈 등은 전부 `#moreMenu` 안에 둔다.
-- [ ] **플래시카드**: 카드 1장 + 하단 도크 **`[‹] [👀 뜻 보기/다음] [🔊] [›]` 4버튼**(`btnPrev`, `primaryBtn`, `dockListenBtn`, `btnNext` · PR #60) 구조 유지. **초슬림 밴드**(상단 36px/버튼 26px, 하단 30px/`← 뒤로` 22px)와 **상하 간격 대칭 8px**(`.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`)를 깨지 않는다.
+- [ ] **플래시카드**: 카드 1장 + 하단 도크 **`[‹] [👀 뜻 보기/다음] [🔊] [›]` 4버튼**(`btnPrev`, `primaryBtn`, `dockListenBtn`, `btnNext` · PR #60) 구조 유지. **초슬림 밴드**(상단 36px / 하단 30px/`← 뒤로` 22px)와 **상하 간격 대칭 8px**(`.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`)를 깨지 않는다. 좋아요 `♥`·암송 `✓` 26px 버튼은 카드 하단 좌·우 모서리(하단 밴드 바로 위 · 앞·뒷면 동일 · `#cardBottomActionsFront`/`#cardBottomActionsBack` · PR #61)에 두고, 상단 헤더 36px 밴드는 `본 것`/`암송` 진행 막대 2행이 전체 폭을 쓴다(PR #61). 버튼은 `no-flip` + `stopPropagation`(클릭 시 카드 플립 0).
 - [ ] **선택지는 순환토글 우선**: 학습 덱은 상단 `EN · JP · CH` 세그먼트 탭(PR #60)과 더보기 `#menuStudyLangToggleBtn` 순환(PR #19 배지), 찾아보기 덱 필터(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`), 지식맵 범례(전체→미학습→본 것), 지식맵 노드 범위, 테마, 찾아보기 좋아요 필터(`#sheetFilterLikedBtn`)는 버튼 나열 대신 순환/토글로 동작한다. 상태는 라벨·`aria-pressed`/`aria-selected`·`.active`/`.is-selected`/`.is-muted`로 즉시 보여야 한다.
 - [ ] **선택지를 한 번에 나열해 고르게 하지 않는다** — 버튼 하나를 먼저 두고, 누른 뒤에 갈래를 보여 준다.
 - [ ] **카운트는 하드코딩하지 않는다.** 표현 수·MP3 수·seen/known 수는 항상 `deckItems.length`·저장 배열에서 계산한다. 아이콘·OG 썸네일에 숫자(135·42·431 등)를 넣지 않는다.
@@ -88,7 +88,7 @@
 - [ ] 1. 첫 화면이 카드 1장 + 주요 행동 하나인가? 새 요소가 상단 바/도크를 늘리지 않았는가?
 - [ ] 2. 새 요소의 존재 이유를 한 문장으로 설명할 수 있는가? 기존 요소와 중복되지 않는가?
 - [ ] 3. 선택지가 3개 이상이면 순환토글로 접었는가?
-- [ ] 4. 390×844 라이트·다크에서 가로 넘침 0px · 잘림 0 · 카드 밴드 36/30px · 상하 간격 8px인가?
+- [ ] 4. 390×844 라이트·다크에서 가로 넘침 0px · 잘림 0 · 카드 밴드 36/30px · 상하 간격 8px · 카드 하단 `♥`(좌)·`✓`(우) 배치·진행 막대 전체 폭(PR #61)인가?
 - [ ] 5. 새 버튼/입력/시트가 PrjBtnStyle(.prj-btn)과 --app-font 상속(font-family: inherit)을 따르는가?
 - [ ] 6. FontSelect(daily-express:font-v1)·PickleFontSize(dee:font-size-step)가 새 영역에 적용되는가?
 - [ ] 7. UI 언어(한/En/日)와 학습 덱(trackId)이 섞이지 않는가? 새 문구가 `data/daily-english-express_i18n.json`의 ko/en/ja 3개 언어에 모두 있는가? (validate_i18n.py PASS · `--bump --deploy --verify`로 RTDB 반영)
