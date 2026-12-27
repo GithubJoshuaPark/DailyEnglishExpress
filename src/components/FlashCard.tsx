@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -6,7 +6,6 @@ import type {
 } from 'react';
 import type { UseAudioPlayerResult } from '../hooks/useAudioPlayer';
 import type { UseProgressResult } from '../hooks/useProgress';
-import { DECK_META, normalizeTrackId } from '../config/decks';
 import type {
   AudioKind,
   DeckMeta,
@@ -16,20 +15,19 @@ import type {
   UiLang,
 } from '../types/express';
 import { copyTextSafe } from '../utils/clipboard';
-import { normalizeCosSimilarity } from '../utils/similarityHelpers';
 import { ListenSpeedButton } from './ListenSpeedButton';
 import type { ListenSpeedAnchor } from './ListenSpeedButton';
 import type { ToastType } from './ShareToast';
-import { WheelPicker } from './WheelPicker';
-import type { WheelRow } from './WheelPicker';
 
 /**
  * 플래시카드 + 하단 독 — 라이브 `index.html` `#flashcardView` · `js/daily-express-app.js` `renderCard()` 이식.
  *  · 앞/뒤 3D 플립(`.card-flipper.flipped`) · 읽기(`r`) · 뜻(`m`/`k`) · 와/왜(`w`) · 예문(`x`) · `source`
- *  · `cosSimilarity` 최대 10개 연관 표현 휠 피커 점프 · 표현/예문 MP3 (`useAudioPlayer`)
+ *  · 표현/예문 MP3 (`useAudioPlayer`)
  *  · 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)은 `ListenSpeedButton`
  *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
- *  · 좋아요/알아요/섞기 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
+ *  · 좋아요/알아요 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
+ *  · PR #58 — 카드 우상단 섞기(🔀) 버튼을 더보기 메뉴(`MoreSheet` `#menuShuffleBtn`)로 옮겼고,
+ *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 바깥 바로 아래 · 하단 독 위)에 들어온다.
  *  · 하단 독: ‹ / 트랙 전환(TrackBar) / 뜻 보기·다음 / 듣기 / › / 카운터·스와이프 힌트 (PR #43 복사 버튼 제거)
  */
 
@@ -39,16 +37,13 @@ export interface FlashCardProps {
   deck: TrackId;
   meta: DeckMeta;
   items: ExpressionItem[];
-  allItems: ExpressionItem[];
   pos: number;
   item: ExpressionItem | null;
   flipped: boolean;
   historyLen: number;
   onFlip: () => void;
   onNavigate: (delta: number) => void;
-  onShuffle: () => void;
   onBackHistory: () => void;
-  onJump: (trackId: TrackId, itemId: string) => void;
   onToast: (msg: string, type?: ToastType) => void;
   progress: UseProgressResult;
   audio: UseAudioPlayerResult;
@@ -59,6 +54,8 @@ export interface FlashCardProps {
   knownCount: number;
   /** 하단 독 `#dockStudyLangSlot` 에 들어가는 트랙 전환 버튼(TrackBar compact) */
   trackToggle: ReactNode;
+  /** PR #58 — 3D 플립 카드 바깥 바로 아래(하단 독 위) 슬롯. App 이 `<SimilarExpressions />` 를 넣는다. */
+  belowCard?: ReactNode;
 }
 
 interface DragState {
@@ -103,12 +100,6 @@ function emptyDesc(lang: UiLang, meta: DeckMeta): string {
   if (lang === 'en') return meta.emptyDescEn;
   if (lang === 'ja') return meta.emptyDescJa || meta.emptyDescEn;
   return meta.emptyDescKo;
-}
-
-function similarLabel(lang: UiLang): string {
-  if (lang === 'en') return '✨ Similar Expressions';
-  if (lang === 'ja') return '✨ 似た表現 · Similar';
-  return '✨ 비슷한 표현 · Similar';
 }
 
 /* ── 카드 헤더 진도 막대 (PR #41 · PR #44) — 앞·뒷면 공용 1개 컴포넌트 ──
@@ -177,21 +168,19 @@ export function FlashCard({
   deck,
   meta,
   items,
-  allItems,
   pos,
   item,
   flipped,
   historyLen,
   onFlip,
   onNavigate,
-  onShuffle,
   onBackHistory,
-  onJump,
   onToast,
   progress,
   audio,
   keyboardActive,
   trackToggle,
+  belowCard,
   seenCount,
   knownCount,
 }: FlashCardProps) {
@@ -242,31 +231,6 @@ export function FlashCard({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [speedAnchor]);
-
-  /* ── 연관 표현(cosSimilarity 최대 10개 · PR #46) → 휠 피커 행 ──
-   *  PR #47 — 객체 포맷·압축 배열 포맷(["track:id", score])을 `normalizeCosSimilarity()` 로 통일해 읽는다. */
-  const similarRows = useMemo<WheelRow<{ trackId: TrackId; itemId: string }>[]>(() => {
-    if (!item) return [];
-    const rows: WheelRow<{ trackId: TrackId; itemId: string }>[] = [];
-    normalizeCosSimilarity(item.cosSimilarity).slice(0, 10).forEach((sim) => {
-      const tId: TrackId = sim.trackId;
-      const target = allItems.find(
-        (it) => normalizeTrackId(it.trackId) === tId && String(it.id) === String(sim.id),
-      );
-      if (!target) return;
-      /* PR #48 — 유사 항목 깃발은 DECK_META[tId].flag (🇺🇸/🇯🇵/🇨🇳) */
-      const flag = DECK_META[tId].flag;
-      const pct = Math.max(1, Math.min(99, Math.round((Number(sim.score) || 0) * 100)));
-      rows.push({
-        key: `${tId}:${target.id}`,
-        flag,
-        label: target.e,
-        pct,
-        data: { trackId: tId, itemId: String(target.id) },
-      });
-    });
-    return rows;
-  }, [item, allItems]);
 
   /* ── 뒤집을 때/카드가 바뀔 때 뒤판 스크롤 적응(fit-1/2/3) — 라이브 updateBackScrollHint ── */
   useEffect(() => {
@@ -471,11 +435,6 @@ export function FlashCard({
     onToast(t(willKnow ? 'knownAdded' : 'knownRemoved'), willKnow ? 'success' : 'info');
   };
 
-  const handleShuffle = (e: ReactMouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    onShuffle();
-  };
-
   /* 듣기 버튼 탭 동작(팝오버 열기 / 재생 중 재탭 시 정지 / 속도 선택 즉시 재생)은
      ListenSpeedButton 이 맡는다 — 여기서는 단일 팝오버 열림 상태만 관리한다. */
   const handleSpeedOpenChange = (anchor: ListenSpeedAnchor) => (nextOpen: boolean) => {
@@ -634,31 +593,6 @@ export function FlashCard({
                   <path d="m8.5 12.2 2.4 2.4 4.8-5" />
                 </svg>
               </button>
-              <button
-                type="button"
-                className="card-action-btn btn-shuffle no-flip"
-                id="btnShuffleFront"
-                aria-label="섞기"
-                title="카드 섞기"
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleShuffle}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="16 3 21 3 21 8" />
-                  <line x1="4" y1="20" x2="21" y2="3" />
-                  <polyline points="21 16 21 21 16 21" />
-                  <line x1="15" y1="15" x2="21" y2="21" />
-                  <line x1="4" y1="4" x2="9" y2="9" />
-                </svg>
-              </button>
               </div>
             </div>
             <div className={`expr-reading${reading ? ' visible' : ''}`} id="frontReading">
@@ -779,31 +713,6 @@ export function FlashCard({
                   <path d="m8.5 12.2 2.4 2.4 4.8-5" />
                 </svg>
               </button>
-              <button
-                type="button"
-                className="card-action-btn btn-shuffle no-flip"
-                id="btnShuffleBack"
-                aria-label="섞기"
-                title="카드 섞기"
-                style={{ display: hasItem ? 'inline-flex' : 'none' }}
-                onClick={handleShuffle}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="16 3 21 3 21 8" />
-                  <line x1="4" y1="20" x2="21" y2="3" />
-                  <polyline points="21 16 21 21 16 21" />
-                  <line x1="15" y1="15" x2="21" y2="21" />
-                  <line x1="4" y1="4" x2="9" y2="9" />
-                </svg>
-              </button>
               </div>
             </div>
             <div className="back-scroll" id="backScroll" ref={backScrollRef}>
@@ -919,22 +828,6 @@ export function FlashCard({
                 </div>
               </div>
             </div>
-            <div
-              className={`similar-box no-flip${similarRows.length > 0 ? ' visible' : ''}`}
-              id="backSimilarBox"
-            >
-              <div className="sub-heading" id="backSimilarLabel">
-                {similarLabel(lang)}
-              </div>
-              <div className="similar-chips" id="backSimilarChips">
-                {similarRows.length > 0 ? (
-                  <WheelPicker
-                    rows={similarRows}
-                    onSelect={(row) => onJump(row.data.trackId, row.data.itemId)}
-                  />
-                ) : null}
-              </div>
-            </div>
             <div className="card-bottom-bar card-bottom-bar-back no-flip">
               <button
                 type="button"
@@ -956,6 +849,9 @@ export function FlashCard({
           </div>
         </div>
       </main>
+
+      {/* ── PR #58 — 카드 바깥 바로 아래 독립 슬롯 (App 이 <SimilarExpressions /> 를 넣는다) ── */}
+      {belowCard}
 
       {/* ── Common Bottom Dock ── */}
       <footer className="bottom-dock stagger-in">

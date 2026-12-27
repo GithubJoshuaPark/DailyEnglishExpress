@@ -1307,9 +1307,6 @@ html[data-theme="dark"] .card-progress-row-known .card-progress-track {
 .btn-know.known svg circle {
   fill: rgba(11, 143, 122, 0.18);
 }
-.btn-shuffle {
-  color: var(--accent);
-}
 /* PR #51 — 다크 .face 는 background-color 만 바꿔 물방울 패턴(background-image)을 지우지 않는다 */
 html[data-theme="dark"] .face {
   background-color: #171c24;
@@ -1545,7 +1542,6 @@ html[data-theme="dark"] .face-back .card-source-footer {
 .face-back.fit-1 .sub-heading { margin-bottom: 3px; }
 .face-back.fit-1 .body-text { margin-bottom: 8px; }
 .face-back.fit-1 .example-box { padding: 9px 11px; }
-.face-back.fit-1 .similar-box { margin-top: 6px; padding-top: 6px; }
 .face-back.fit-2 .expr-title { font-size: 22px; margin-top: 0; }
 .face-back.fit-2 .mean-en { font-size: 17px; }
 .face-back.fit-2 .mean-ko { font-size: 16px; margin-bottom: 8px; }
@@ -1555,29 +1551,101 @@ html[data-theme="dark"] .face-back .card-source-footer {
 .face-back.fit-3 .mean-en { font-size: 16px; }
 .face-back.fit-3 .mean-ko { font-size: 15px; }
 .face-back.fit-3 .body-text { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
-.face-back.fit-3 .similar-chip { padding: 4px 8px; font-size: 11px; }
 
-/* Similar Expressions Top-3 (Step 3) */
-.similar-box {
-  display: none;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px dashed rgba(11, 143, 122, 0.22);
+/* PR #58 — Similar Expressions(비슷한 표현) 독립 유리 패널 (`SimilarExpressions.tsx` → `#similarExpressions`)
+ * 3D 플립 카드 바깥 바로 아래(하단 독 위) 슬롯 — 카드 앞·뒷면 어느 쪽이든 항상 같은 자리에 보인다.
+ * 카드와 같은 물방울(도트) 패턴 배경 + 에메랄드 유리 테두리로 라이트/다크 톤을 이어받는다. */
+.similar-panel {
+  --sim-muted: #55606e;
+  --sim-accent: #05463c;
+  flex: 0 0 auto;
+  margin: 6px 0 2px;
+  padding: 8px 12px 9px;
+  border-radius: 20px;
+  border: 1px solid rgba(11, 143, 122, 0.20);
+  background-color: rgba(255, 255, 255, 0.88);
+  background-image: radial-gradient(circle, var(--card-dot) 1.6px, transparent 1.9px);
+  background-size: 22px 22px;
+  background-repeat: repeat;
+  box-shadow: 0 10px 24px rgba(22, 26, 34, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
-html[data-theme="dark"] .face-back .similar-box {
-  border-top-color: rgba(62, 201, 174, 0.24);
+html[data-theme="dark"] .similar-panel {
+  --sim-muted: #9aa3b2;
+  --sim-accent: #6fe2cc;
+  border-color: rgba(62, 201, 174, 0.26);
+  background-color: rgba(23, 28, 36, 0.88);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .face-back .similar-box {
-    border-top-color: rgba(62, 201, 174, 0.24);
+  :root:not([data-theme="light"]) .similar-panel {
+    --sim-muted: #9aa3b2;
+    --sim-accent: #6fe2cc;
+    border-color: rgba(62, 201, 174, 0.26);
+    background-color: rgba(23, 28, 36, 0.88);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 }
-.similar-box.visible {
-  display: block;
+.similar-panel .sub-heading {
+  margin: 0 0 4px 2px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sim-muted);
 }
-.similar-chips {
+.similar-panel .similar-chips {
   display: block;
-  margin-top: 5px;
+  margin-top: 0;
+}
+.similar-panel .wheel-picker-wrap {
+  background: linear-gradient(180deg, rgba(236, 249, 245, 0.92) 0%, rgba(255, 255, 255, 0.66) 50%, rgba(236, 249, 245, 0.92) 100%);
+  border-color: rgba(11, 143, 122, 0.16);
+  box-shadow: inset 0 6px 12px rgba(11, 143, 122, 0.06), inset 0 -6px 12px rgba(11, 143, 122, 0.06);
+}
+html[data-theme="dark"] .similar-panel .wheel-picker-wrap {
+  background: linear-gradient(180deg, rgba(18, 46, 43, 0.92) 0%, rgba(30, 41, 59, 0.60) 50%, rgba(18, 46, 43, 0.92) 100%);
+  border-color: rgba(62, 201, 174, 0.22);
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.28), inset 0 -6px 12px rgba(0, 0, 0, 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .similar-panel .wheel-picker-wrap {
+    background: linear-gradient(180deg, rgba(18, 46, 43, 0.92) 0%, rgba(30, 41, 59, 0.60) 50%, rgba(18, 46, 43, 0.92) 100%);
+    border-color: rgba(62, 201, 174, 0.22);
+    box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.28), inset 0 -6px 12px rgba(0, 0, 0, 0.28);
+  }
+}
+/* PR #58 — 휠 항목 대비(WCAG AA): 가운데 1.0 · 근접(near) 라이트 0.82 / 다크 0.80 · 원거리(far) 라이트 0.72 / 다크 0.68
+ * 라이트에서도 근접·원거리 항목과 점수가 4.5:1 이상을 지키도록 near 를 기존 0.56 → 0.82, far 를 0.24 → 0.72 로 올렸다. */
+.similar-panel .wheel-picker-item.is-near-up,
+.similar-panel .wheel-picker-item.is-near-down {
+  opacity: 0.82;
+}
+.similar-panel .wheel-picker-item.is-far-up,
+.similar-panel .wheel-picker-item.is-far-down {
+  opacity: 0.72;
+}
+html[data-theme="dark"] .similar-panel .wheel-picker-item.is-near-up,
+html[data-theme="dark"] .similar-panel .wheel-picker-item.is-near-down {
+  opacity: 0.80;
+}
+html[data-theme="dark"] .similar-panel .wheel-picker-item.is-far-up,
+html[data-theme="dark"] .similar-panel .wheel-picker-item.is-far-down {
+  opacity: 0.68;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .similar-panel .wheel-picker-item.is-near-up,
+  :root:not([data-theme="light"]) .similar-panel .wheel-picker-item.is-near-down {
+    opacity: 0.80;
+  }
+  :root:not([data-theme="light"]) .similar-panel .wheel-picker-item.is-far-up,
+  :root:not([data-theme="light"]) .similar-panel .wheel-picker-item.is-far-down {
+    opacity: 0.68;
+  }
+}
+.similar-panel .wheel-picker-item .sim-score {
+  color: var(--sim-accent);
+  opacity: 1;
 }
 /* iOS Wheel Picker (PrjBtnStyle Glassmorphism) */
 .wheel-picker-wrap {

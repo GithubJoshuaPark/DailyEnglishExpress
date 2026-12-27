@@ -5,7 +5,7 @@
  *   1) 기존 객체 포맷 (N < 2,000):  `{ "key": "en:02", "trackId": "en", "id": "02", "score": 0.1913 }`
  *   2) 압축 배열 포맷 (N >= 2,000 자동 전환): `["en:02", 0.1913]`
  *
- * 앱의 참조처(FlashCard · KnowledgeMap3D · KnowledgeMapNN)는 직접 필드를 읽지 않고
+ * 앱의 참조처(SimilarExpressions(PR #58) · KnowledgeMap3D · KnowledgeMapNN)는 직접 필드를 읽지 않고
  * `normalizeCosSimilarity()` 만 사용해 두 포맷을 같은 모양으로 받는다.
  * 잘못되거나 빈 항목은 예외 없이 건너뛴다.
  */
