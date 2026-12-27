@@ -500,8 +500,9 @@ export default function App() {
     };
   }, []);
 
-  /* ── html[data-deck] 동기화 (일본어 카드 타이포그래피 CSS) ── */
-  useEffect(() => {
+  /* ── html[data-deck] 동기화 — PR #60 언어별 동적 컬러 테마(en · ja · zh) + CJK 타이포그래피 CSS ──
+   *  · useLayoutEffect 로 페인트 전에 먼저 맞춘다(첫 페인트는 index.html 인라인 스크립트가 선반영). */
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-deck', deck);
   }, [deck]);
 
@@ -866,8 +867,9 @@ export default function App() {
       <div className="wrap">
         <Header
           lang={lang}
-          meta={meta}
-          itemCount={deckItems.length}
+          deck={deck}
+          counts={counts}
+          onSwitchDeck={handleSwitchDeck}
           onOpenSearch={handleOpenSearch}
           moreOpen={moreOpen}
           onToggleMore={() => setMoreOpen((prev) => !prev)}
@@ -948,16 +950,6 @@ export default function App() {
             keyboardActive={keyboardActive}
             seenCount={stats.seen}
             knownCount={stats.known}
-            trackToggle={
-              <TrackBar
-                variant="compact"
-                deck={deck}
-                lang={lang}
-                counts={counts}
-                seenCount={stats.seen}
-                onSwitchDeck={handleSwitchDeck}
-              />
-            }
             belowCard={
               /* PR #58 — 3D 플립 카드 바깥 바로 아래 독립 슬롯(앞·뒷면 공통 · 하단 독 위) */
               <SimilarExpressions

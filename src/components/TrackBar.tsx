@@ -4,7 +4,8 @@ import { DECK_ORDER } from '../config/decks';
 /**
  * 학습 트랙 바 — 라이브 `SelectStudyLangToggleBtn()` (`js/daily-express-app.js`) 이식.
  *
- *   · `compact` — 하단 독 `#dockStudyLangSlot` 의 🇺🇸 EN / 🇯🇵 JP / 🇨🇳 ZH 전환 버튼
+ *   · `compact` — (PR #60 이전) 하단 독 `#dockStudyLangSlot` 의 전환 버튼. 지금은 상단 `EN · JP · CH`
+ *                 세그먼트(`Header.tsx`)가 덱 전환을 맡아 하단 독에서 쓰지 않는다(컴포넌트 호환용으로 유지).
  *   · `fill`    — 더보기 메뉴 `#menuStudyLangSlot` 의 "🌐 학습 언어 · Deck" 전체 폭 버튼
  *
  *   PR #48 — 3트랙 코어 확장: 옵션 순서는 DECK_ORDER(`en → ja → zh → en`)를 따른다.

@@ -1,6 +1,6 @@
 # AGENTS.md — Daily Express 정본 지침서
 
-> 최종 확인: 2026-12-27 (KST · PR #59 상단 HUD ❤️ 좋아요 필터 칩 제거 · 우측 🔍 · ··· 2버튼 HUD) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
+> 최종 확인: 2026-12-27 (KST · PR #60 상단 EN·JP·CH 세그먼트 탭 + 언어별 동적 컬러 테마 · 하단 독 4버튼) · 대상 저장소: `GithubJoshuaPark/DailyEnglishExpress` (`main`, GitHub Actions `deploy-pages.yml` 2-job 배포) · **React 19 + Vite 6 + TypeScript 5.7** · git 클론 `/workspace/daily-english-express-repo` · 로컬 작업 사본 `english-expressions-practice/`
 > 이 문서는 **사실의 정본(아키텍처 · 데이터 스키마 · DOM · 저장소 키 · 서비스 워커 · 명령)**이다.
 > "반드시 지킬 규칙"은 `.agents/rules/`, "단계별 실행 레시피"는 `.agents/skills/`에 있다. 같은 내용을 여기에 복붙하지 않는다.
 
@@ -37,9 +37,10 @@
 
 ### 1.1 기능 요약 (현재 화면)
 
-- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기·좋아요·알아요 — 우상단 `♥·✔` 2개, PR #58) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·**하단 출처 `source`**·`← 뒤로`). 카드 바깥 바로 아래(하단 독 위) 독립 슬롯 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58 — 앞·뒷면 공통 · `cosSimilarity` 최대 10개 3D 휠 피커 · 클릭 시 `onJump` 점프)가 항상 보이고, `🔀` 3그룹 셔플(안 본 것 → 봤지만 안 외운 것 → 외운 것, PR #46)은 더보기 `학습 · 이동` 그룹 `#menuShuffleBtn`(PR #58)에서 실행한다. 좌우 스와이프/`‹ ›` 이동, 하단 도크 `이전 · 다음 · 듣기 · 복사`, `SelectStudyLangToggleBtn`으로 학습 덱(`🇺🇸 EN` ↔ `🇯🇵 JP`) 전환. **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`, 하단 독은 코너 배지)가 보인다. 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
+- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기·좋아요·알아요 — 우상단 `♥·✔` 2개, PR #58) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·**하단 출처 `source`**·`← 뒤로`). 카드 바깥 바로 아래(하단 독 위) 독립 슬롯 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58 — 앞·뒷면 공통 · `cosSimilarity` 최대 10개 3D 휠 피커 · 클릭 시 `onJump` 점프)가 항상 보이고, `🔀` 3그룹 셔플(안 본 것 → 봤지만 안 외운 것 → 외운 것, PR #46)은 더보기 `학습 · 이동` 그룹 `#menuShuffleBtn`(PR #58)에서 실행한다. 좌우 스와이프/`‹ ›` 이동, 하단 도크 **`[‹] [👀 뜻 보기/다음] [🔊] [›]` 4버튼**(PR #60 — 덱 전환 버튼 제거), 학습 덱 전환은 상단 `[ EN 167 | JP 316 | CH 54 ]` 세그먼트 탭(PR #60). **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`, 하단 독은 코너 배지)가 보인다. 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
 - **찾아보기**: 전체/좋아요 필터(`#sheetFilterLikedBtn`), 통합 검색(표현·뜻·읽기·키워드, 언어 범위 필터), 통합 토큰 조회(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`).
 - **상단 HUD 2버튼 정리(PR #59)**: `.topbar` 우측의 `#hudFilterLiked`(`❤️ {likedCount}`) 칩을 제거해 상단 바는 좌측 브랜드(`#brandLabel`) + 우측 `#hudSearchBtn`(🔍) · `#moreBtn`(··· 더보기) **2버튼만** 남긴다(PR #59 — 찾아보기 🔍 `#sheetFilterLikedBtn` 좋아요 필터로 충분). `Header.tsx` 의 `likedCount` · `filterLikedActive` · `onToggleLikedFilter` props 와 `App.tsx` 의 `handleToggleLikedFilter` · 미사용 `.hud-filter-chip` CSS 를 삭제했다. 찾아보기 좋아요 필터 · 카드 안 `♥` 버튼 · 좋아요 데이터(`DECK_META[deck].likesKey`) · `MoreSheet` · i18n `v19` 는 **무변경**.
+- **상단 EN · JP · CH 세그먼트 + 언어별 동적 컬러 테마(PR #60)**: `src/components/Header.tsx` · `src/components/FlashCard.tsx` · `src/App.tsx` · `src/styles/daily-express.css` · `src/styles/prj-btn.css` · `index.html`. ① **상단 세그먼트 캡슐 탭** — 좌측 `167 Eng` 텍스트를 `[ EN 167 | JP 316 | CH 54 ]` 3단 세그먼트(`#brandLabel` · `role="tablist"` · `.deck-segment`/`.deck-tab` · 탭 `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `data-deck-tab` · `aria-selected`)로 교체, 우측 `#hudSearchBtn` · `#moreBtn` 과 한 줄 유지(390px 넘침·줄바꿈 0 · 카운트는 `counts[deck]` 동적). 활성 탭 = 덱 포인트 컬러 필(`--deck-pill-bg`) + 고대비 글씨(`--deck-pill-fg`), 비활성 = 회색 톤(`--deck-tab-idle`), 클릭 즉시 해당 덱 전환(`handleSwitchDeck` · 80ms 내 `data-deck`·`#frontExpr`·`?deck=` 갱신). ② **하단 독 4버튼** — `FlashCard` 의 `trackToggle`(TrackBar compact)·`#dockStudyLangSlot` 제거, `.dock-row` 4열 `[‹] [👀 뜻 보기/다음] [🔊] [›]`(42px · 1fr · 50px · 42px · gap 8px). 덱 전환은 상단 세그먼트와 더보기 `#menuStudyLangToggleBtn`(TrackBar fill · 유지)에서. ③ **언어별 동적 컬러 테마** — `App` 이 `html[data-deck]` 을 `useLayoutEffect` 로 동기화하고 `index.html` 첫 페인트 스크립트가 `?deck=` → `daily-express:selected-deck` → `en` 선반영. `:root`(EN) · `html[data-deck="en|ja|zh"]`(라이트) · `html[data-theme="dark"]`/`prefers-color-scheme` + `[data-deck]`(다크) 토큰: EN 에메랄드 틸(라이트 `#0F766E`/`#0D9488` · 다크 `#2DD4BF`/`#14B8A6`) · JP 사쿠라 로즈(라이트 `#BE123C`/`#E11D48` · 다크 `#FB7185`/`#F43F5E`) · CH 앰버/테라코타(라이트 `#B45309`/`#C2410C` · 다크 `#FBBF24`/`#F59E0B`). `--accent`·`--accent-soft`·`--on-accent`·`--accent-deep`·`--accent-rgb`·`--deck-bg-tint`·`--card-dot`·`--deck-pill-bg/fg`·`--header-band`·`--back-surface/band/border/accent/muted`·`--sim-accent/border`·`--glass-border`·`--example-border`·`--dock-meta-ink` 토큰이 페이지 배경 틴트(`.bg-glass-layer::after`) · 카드 도트 · 상단 캡슐 · 카드 헤더/푸터 밴드 · 뒷면 틴트 · 비슷한 표현 패널·휠 렌즈 · 예문/문법/한자 박스 테두리 · 주 버튼(`prj-btn.css`)에 자동 적용(0.28~0.38s 전환). ④ **상태별 폰트 컬러(미학습 `--ink` / 본 것 `--status-seen-ink` / 암송 `--status-known-ink`)** — 덱·테마별 단일 토큰으로 앞면 표현 제목·뒷면 예문(`#backExample`)·헤더 진도 라벨이 함께 동적 연동. 라이트: EN seen `#B93C0B` known `#3730A3` · JP seen `#A94D08` known `#1D4ED8` · CH seen `#BE123C` known `#0F766E`. 다크: EN seen `#FDBA74` known `#A5B4FC` · JP seen `#FDBA74` known `#93C5FD` · CH seen `#FDA4AF` known `#5EEAD4`. 진행 막대 트랙·그라디언트도 `--status-seen/known-track`·`--status-seen/known-fill-a/b` 토큰으로 같은 의미 체계 유지. ⑤ 검증 481/481 PASS(390×844 Playwright · EN/JA/ZH × 라이트/다크 6조합 · 세그먼트 3탭 한 줄·80ms 즉시 전환·하단 독 4버튼 · 넘침 0px·세로 스크롤 0·콘솔/페이지 에러 0 · WCAG AA 실측(미학습/본 것/암송 폰트·진도 라벨·뒷면·예문·세그먼트·주 버튼 포함) · `data/`·MP3·i18n v19 무변경).
 - **3D 지식맵(`#wordCloudView`)**: 검색·회전·확대, 미학습=꽃(영어 🌹 / 일본어 🌸), 본 것=열매(🍎 / 🍊), 검색어는 장면 노드 풀도 좁히고(`e`·`k`·`m` 부분 일치) 첫 일치 노드 정면 회전 + `cosSimilarity` Top-5 연결 아크, 헤더 제목 옆 `#wcFilterCount` 알약 배지(현재 범위·범례 필터·검색어 반영 실제 노드 수 — PR #23), 하단 범례 토글(순환 필터: 전체→미학습→본 것), 노드 팝오버(표현·읽기·뜻·연결 링크·듣기·이동).
 - **퀴즈(`#quizSheet`)**: 10문항, 미학습 가중, 오답 목록·다시 풀기.
 - **학습 회고 · 월간 비교(`#reviewModal`)**: 연도 선택 `‹ YYYY ›`, 이번 달 vs 지난 달 비교 카드, 12개월 막대 그래프(막대 탭으로 비교 월 변경), 연간 요약, **연간 회고 카드(1080×1350 PNG) 미리보기·공유·저장**. 데이터 원천은 `de_daily_log_v1`.
@@ -173,13 +174,14 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 
 | ID | 역할 |
 |---|---|
-| `brandLabel` | 좌측 브랜드 라벨(EN/JP 등) |
+| `brandLabel` | PR #60 — 상단 3단 세그먼트 캡슐 컨테이너(`div[role="tablist"]`, 구 좌측 브랜드 라벨). 내부 탭 `#deckTab-en` · `#deckTab-ja` · `#deckTab-zh`(`role="tab"` · `aria-selected` · `data-deck-tab` · `data-count`) — `EN 167 \| JP 316 \| CH 54`(카운트 동적) · 클릭 즉시 덱 전환 |
 | `hudSearchBtn` | 🔍 찾아보기/검색 팝업 열기 |
 | `moreBtn` / `moreText` | `··· 더보기` 버튼(`aria-expanded`) |
 | `moreMenu` | 더보기 드롭다운(`role="menu"`) — 항목 목록은 아래 표 |
 | `pwaSplash` | 앱 내 2단 스플래시 오버레이 |
 
 > **PR #59** — `#hudFilterLiked`(`❤️ {likedCount}` 좋아요 필터 칩)는 제거됐다. 상단 바 우측 버튼은 `hudSearchBtn` · `moreBtn` 2개뿐이며, 좋아요 필터는 찾아보기 시트의 `#sheetFilterLikedBtn`(`❤️ 좋아요 ({n})`, `active` 토글 · `BrowseSheet.tsx`)으로만 켠다.
+> **PR #60** — 상단 바 좌측은 `#brandLabel` 3단 세그먼트(`#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `[ EN 167 | JP 316 | CH 54 ]`)가 맡고, 하단 독의 덱 전환 버튼(`#dockStudyLangToggleBtn`)·`#dockStudyLangSlot` 은 제거됐다(더보기 `#menuStudyLangToggleBtn` fill 은 유지).
 
 **더보기 메뉴(`#moreMenu`) 내부** — PR #16 부터 4개 `.menu-group`(소제목 + `.menu-card`) 구조
 
@@ -228,13 +230,13 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 | `backSource` | 카드 뒷면 하단 **출처 표기**(`source`) |
 | `btnPrev` / `btnNext` / `cardPos` / `swipeHint` | 이전/다음/위치 카운터/스와이프 힌트 |
 
-**하단 도크 (`.bottom-dock`)**
+**하단 도크 (`.bottom-dock`)** — PR #60 4버튼 `[‹] [👀 뜻 보기/다음] [🔊] [›]`
 
 | ID | 역할 |
 |---|---|
-| `dockStudyLangSlot` | 학습 언어 토글(compact) 마운트 지점 |
-| `primaryBtn` / `primaryBtnFit` / `primaryBtnKr` / `primaryBtnSep` / `primaryBtnEn` | 주요 행동 버튼(`.btn-primary`, 뜻 보기/다시 보기 등) |
-| `dockListenBtn` / `dockCopyBtn` | 하단 듣기·복사 — `ListenSpeedButton`(dock): 팝오버 위쪽 중앙 · 비-1.0 재생 시 코너 배지(`.listen-speed-badge--corner`, 레이아웃 밀림 없음) |
+| `btnPrev` / `btnNext` | 이전 / 다음 카드(42px · `‹` `›`) |
+| `primaryBtn` / `primaryBtnFit` / `primaryBtnKr` / `primaryBtnSep` / `primaryBtnEn` | 주요 행동 버튼(`.btn-primary`, 뜻 보기/다음 등 · 가운데 1fr) |
+| `dockListenBtn` | 하단 듣기 — `ListenSpeedButton`(dock): 팝오버 위쪽 중앙 · 비-1.0 재생 시 코너 배지(`.listen-speed-badge--corner`, 레이아웃 밀림 없음) |
 
 **찾아보기 시트 (`BrowseSheet.tsx`)**
 

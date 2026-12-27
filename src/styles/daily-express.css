@@ -16,25 +16,155 @@
   --ink: #161a22;
   --muted: #6a7280;
   --line: #e3e6eb;
-  --accent: #0b8f7a;
-  --accent-soft: #e7f4f1;
+  --accent: #0f766e;
+  --accent-soft: #e6f4f2;
   --on-accent: #ffffff;
   --bad: #c0392b;
   --bad-soft: #fdecec;
   --shadow: 0 16px 40px rgba(22, 26, 34, .09);
-  /* PR #45 — 학습 상태 글자색 단일 소스 (본 것=Red/Rose · 암송=Blue).
-   * 헤더 진도 라벨(PR #44)과 카드 앞면 표현 제목 · 뒷면 예문이 함께 쓴다. */
-  --status-seen-ink: #be123c;
-  --status-known-ink: #1d4ed8;
+  /* PR #60 — 언어별 동적 컬러 테마 토큰 (기본 = EN 라이트 · 에메랄드 틸).
+   * html[data-deck="en|ja|zh"] · 라이트/다크마다 아래에서 재정의한다. */
+  --accent-deep: #05443a;      /* 주 버튼 유리 위 글씨(고대비) */
+  --accent-strong: #0d9488;    /* 장식용 밝은 포인트 */
+  --accent-rgb: 15, 118, 110;
+  --dock-meta-ink: #4b5360;    /* 하단 독 카운터·스와이프 힌트 글씨(AA) */
+  --deck-bg-tint: rgba(13, 148, 136, 0.10);
+  --deck-pill-bg: #0f766e;
+  --deck-pill-fg: #ffffff;
+  --deck-tab-idle: #5b6472;
+  --deck-segment-bg: rgba(241, 243, 246, 0.88);
+  --deck-segment-border: rgba(22, 26, 34, 0.07);
+  --header-band: rgba(15, 118, 110, 0.05);
+  --footer-band: rgba(15, 118, 110, 0.05);
+  --back-surface: #ecf6f4;
+  --back-band: #f4faf9;
+  --back-border: rgba(15, 118, 110, 0.24);
+  --back-band-border: rgba(15, 118, 110, 0.14);
+  --back-accent: #0c6a62;
+  --back-muted: #57606d;
+  --sim-accent: #0c5f57;
+  --sim-border: rgba(15, 118, 110, 0.22);
+  --glass-border: rgba(15, 118, 110, 0.22);
+  --example-border: rgba(15, 118, 110, 0.20);
+  /* PR #45·#60 — 학습 상태 글자색 단일 소스 (미학습 = --ink · 본 것 = seen · 암송 = known).
+   * 헤더 진도 라벨(PR #44)과 카드 앞면 표현 제목 · 뒷면 예문이 함께 쓰고,
+   * 덱 테마(en/ja/zh) · 라이트/다크마다 WCAG AA(≥4.5:1)를 만족하도록 조정한다. */
+  --status-seen-ink: #b93c0b;
+  --status-known-ink: #3730a3;
+  --status-seen-track: rgba(185, 60, 11, 0.16);
+  --status-seen-fill-a: #ef8a4a;
+  --status-seen-fill-b: #b93c0b;
+  --status-known-track: rgba(55, 48, 163, 0.16);
+  --status-known-fill-a: #818cf8;
+  --status-known-fill-b: #3730a3;
   /* PR #49 — 손글씨·시스템 글씨체의 CJK 폴백 스택(중국어 Noto Sans SC · 일본어 덱은 data-deck="ja" 에서 Noto Sans JP 우선) */
   --cjk-fallback: "Noto Sans SC", sans-serif;
-  /* PR #51 — 카드 앞·뒷면 공통 물방울(폴카도트) 패턴 점 색 (라이트: 은은한 민트 틴트) */
-  --card-dot: rgba(11, 143, 122, 0.14);
+  /* PR #51·#60 — 카드 앞·뒷면 공통 물방울(폴카도트) 패턴 점 색 (덱 테마별 동적) */
+  --card-dot: rgba(13, 148, 136, 0.17);
 }
 
-/* PR #49 — 일본어 덱은 한자 글자 꼴을 위해 Noto Sans JP 를 먼저 둔다 */
+/* ── PR #60 — 라이트 테마 · 언어별 동적 컬러 팔레트 ──
+ *  EN(에메랄드 틸) : #0F766E / #0D9488  ·  JP(사쿠라 로즈/베리) : #BE123C / #E11D48
+ *  CH(앰버/테라코타) : #B45309 / #C2410C  — 저채도·유리 톤, 모든 글자 대비 WCAG AA(≥4.5:1) */
+html[data-deck="en"] {
+  --accent: #0f766e;
+  --accent-soft: #e6f4f2;
+  --on-accent: #ffffff;
+  --accent-deep: #05443a;
+  --accent-strong: #0d9488;
+  --accent-rgb: 15, 118, 110;
+  --deck-bg-tint: rgba(13, 148, 136, 0.10);
+  --deck-pill-bg: #0f766e;
+  --deck-pill-fg: #ffffff;
+  --header-band: rgba(15, 118, 110, 0.05);
+  --footer-band: rgba(15, 118, 110, 0.05);
+  --back-surface: #ecf6f4;
+  --back-band: #f4faf9;
+  --back-border: rgba(15, 118, 110, 0.24);
+  --back-band-border: rgba(15, 118, 110, 0.14);
+  --back-accent: #0c6a62;
+  --back-muted: #57606d;
+  --sim-accent: #0c5f57;
+  --sim-border: rgba(15, 118, 110, 0.22);
+  --glass-border: rgba(15, 118, 110, 0.22);
+  --example-border: rgba(15, 118, 110, 0.20);
+  --status-seen-ink: #b93c0b;
+  --status-known-ink: #3730a3;
+  --status-seen-track: rgba(185, 60, 11, 0.16);
+  --status-seen-fill-a: #ef8a4a;
+  --status-seen-fill-b: #b93c0b;
+  --status-known-track: rgba(55, 48, 163, 0.16);
+  --status-known-fill-a: #818cf8;
+  --status-known-fill-b: #3730a3;
+  --card-dot: rgba(13, 148, 136, 0.17);
+  --cjk-fallback: "Noto Sans SC", sans-serif;
+}
 html[data-deck="ja"] {
+  --accent: #be123c;
+  --accent-soft: #fbe9ee;
+  --on-accent: #ffffff;
+  --accent-deep: #6e0a22;
+  --accent-strong: #e11d48;
+  --accent-rgb: 190, 18, 60;
+  --deck-bg-tint: rgba(225, 29, 72, 0.07);
+  --deck-pill-bg: #be123c;
+  --deck-pill-fg: #ffffff;
+  --header-band: rgba(190, 18, 60, 0.05);
+  --footer-band: rgba(190, 18, 60, 0.05);
+  --back-surface: #fbf0f2;
+  --back-band: #fef6f8;
+  --back-border: rgba(190, 18, 60, 0.22);
+  --back-band-border: rgba(190, 18, 60, 0.14);
+  --back-accent: #a8123a;
+  --back-muted: #5e5964;
+  --sim-accent: #8f1235;
+  --sim-border: rgba(190, 18, 60, 0.22);
+  --glass-border: rgba(190, 18, 60, 0.22);
+  --example-border: rgba(190, 18, 60, 0.20);
+  --status-seen-ink: #a94d08;
+  --status-known-ink: #1d4ed8;
+  --status-seen-track: rgba(169, 77, 8, 0.16);
+  --status-seen-fill-a: #e59a4a;
+  --status-seen-fill-b: #a94d08;
+  --status-known-track: rgba(29, 78, 216, 0.15);
+  --status-known-fill-a: #60a5fa;
+  --status-known-fill-b: #1d4ed8;
+  --card-dot: rgba(225, 29, 72, 0.15);
+  /* PR #49 — 일본어 덱은 한자 글자 꼴을 위해 Noto Sans JP 를 먼저 둔다 */
   --cjk-fallback: "Noto Sans JP", "Noto Sans SC", sans-serif;
+}
+html[data-deck="zh"] {
+  --accent: #b45309;
+  --accent-soft: #fef8f0;
+  --on-accent: #ffffff;
+  --accent-deep: #5e2905;
+  --accent-strong: #c2410c;
+  --accent-rgb: 180, 83, 9;
+  --deck-bg-tint: rgba(217, 119, 6, 0.09);
+  --deck-pill-bg: #b45309;
+  --deck-pill-fg: #ffffff;
+  --header-band: rgba(180, 83, 9, 0.055);
+  --footer-band: rgba(180, 83, 9, 0.055);
+  --back-surface: #fbf3e8;
+  --back-band: #fef8f0;
+  --back-border: rgba(180, 83, 9, 0.24);
+  --back-band-border: rgba(180, 83, 9, 0.14);
+  --back-accent: #9a4708;
+  --back-muted: #655d52;
+  --sim-accent: #8a4207;
+  --sim-border: rgba(180, 83, 9, 0.24);
+  --glass-border: rgba(180, 83, 9, 0.24);
+  --example-border: rgba(180, 83, 9, 0.20);
+  --status-seen-ink: #be123c;
+  --status-known-ink: #0f766e;
+  --status-seen-track: rgba(190, 18, 60, 0.14);
+  --status-seen-fill-a: #f472b6;
+  --status-seen-fill-b: #be123c;
+  --status-known-track: rgba(15, 118, 110, 0.16);
+  --status-known-fill-a: #2dd4bf;
+  --status-known-fill-b: #0f766e;
+  --card-dot: rgba(194, 65, 12, 0.16);
+  --cjk-fallback: "Noto Sans SC", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,15 +175,108 @@ html[data-deck="ja"] {
     --ink: #eef1f6;
     --muted: #9aa3b2;
     --line: #2a313d;
-    --accent: #3ec9ae;
-    --accent-soft: #17352f;
-    --on-accent: #0b201b;
+    --accent: #2dd4bf;
+    --accent-soft: #123330;
+    --on-accent: #04211c;
     --bad: #ff8a7a;
     --bad-soft: #3d2226;
     --shadow: 0 16px 40px rgba(0, 0, 0, .4);
-    --status-seen-ink: #fda4af;
+    /* PR #60 — EN 다크 (에메랄드 틸) */
+    --accent-deep: #8ff5df;
+    --accent-strong: #14b8a6;
+    --accent-rgb: 45, 212, 191;
+    --deck-bg-tint: rgba(45, 212, 191, 0.07);
+    --deck-pill-bg: #14b8a6;
+    --deck-pill-fg: #04211c;
+    --deck-tab-idle: #a8b2c2;
+    --deck-segment-bg: rgba(18, 22, 30, 0.74);
+    --deck-segment-border: rgba(255, 255, 255, 0.10);
+    --dock-meta-ink: #b5bfcc;
+    --header-band: rgba(45, 212, 191, 0.055);
+    --footer-band: rgba(45, 212, 191, 0.05);
+    --back-surface: #102422;
+    --back-band: #16302d;
+    --back-border: rgba(45, 212, 191, 0.32);
+    --back-band-border: rgba(45, 212, 191, 0.18);
+    --back-accent: #5eead4;
+    --back-muted: #9aa9ab;
+    --sim-accent: #6fe2cc;
+    --sim-border: rgba(45, 212, 191, 0.26);
+    --glass-border: rgba(45, 212, 191, 0.30);
+    --example-border: rgba(45, 212, 191, 0.30);
+    --status-seen-ink: #fdba74;
+    --status-known-ink: #a5b4fc;
+    --status-seen-track: rgba(253, 186, 116, 0.20);
+    --status-seen-fill-a: #fbbf24;
+    --status-seen-fill-b: #fb923c;
+    --status-known-track: rgba(165, 180, 252, 0.20);
+    --status-known-fill-a: #818cf8;
+    --status-known-fill-b: #a5b4fc;
+    --card-dot: rgba(45, 212, 191, 0.13);
+  }
+  :root:not([data-theme="light"])[data-deck="ja"] {
+    --accent: #fb7185;
+    --accent-soft: #3a1622;
+    --on-accent: #2b0610;
+    --accent-deep: #ffd6dc;
+    --accent-strong: #f43f5e;
+    --accent-rgb: 251, 113, 133;
+    --deck-bg-tint: rgba(251, 113, 133, 0.08);
+    --deck-pill-bg: #fb7185;
+    --deck-pill-fg: #2b0610;
+    --header-band: rgba(251, 113, 133, 0.07);
+    --footer-band: rgba(251, 113, 133, 0.06);
+    --back-surface: #26161f;
+    --back-band: #301c27;
+    --back-border: rgba(251, 113, 133, 0.30);
+    --back-band-border: rgba(251, 113, 133, 0.18);
+    --back-accent: #fda4af;
+    --back-muted: #b0a3ac;
+    --sim-accent: #fda4af;
+    --sim-border: rgba(251, 113, 133, 0.28);
+    --glass-border: rgba(251, 113, 133, 0.32);
+    --example-border: rgba(251, 113, 133, 0.30);
+    --status-seen-ink: #fdba74;
     --status-known-ink: #93c5fd;
-    --card-dot: rgba(62, 201, 174, 0.11);
+    --status-seen-track: rgba(253, 186, 116, 0.20);
+    --status-seen-fill-a: #f59e0b;
+    --status-seen-fill-b: #fdba74;
+    --status-known-track: rgba(147, 197, 253, 0.20);
+    --status-known-fill-a: #60a5fa;
+    --status-known-fill-b: #93c5fd;
+    --card-dot: rgba(251, 113, 133, 0.13);
+  }
+  :root:not([data-theme="light"])[data-deck="zh"] {
+    --accent: #fbbf24;
+    --accent-soft: #33260f;
+    --on-accent: #2b1703;
+    --accent-deep: #fde68a;
+    --accent-strong: #f59e0b;
+    --accent-rgb: 251, 191, 36;
+    --deck-bg-tint: rgba(251, 191, 36, 0.07);
+    --deck-pill-bg: #fbbf24;
+    --deck-pill-fg: #2b1703;
+    --header-band: rgba(251, 191, 36, 0.06);
+    --footer-band: rgba(251, 191, 36, 0.055);
+    --back-surface: #271e15;
+    --back-band: #32271b;
+    --back-border: rgba(251, 191, 36, 0.30);
+    --back-band-border: rgba(251, 191, 36, 0.18);
+    --back-accent: #fcd34d;
+    --back-muted: #b3a795;
+    --sim-accent: #fcd34d;
+    --sim-border: rgba(251, 191, 36, 0.28);
+    --glass-border: rgba(251, 191, 36, 0.32);
+    --example-border: rgba(251, 191, 36, 0.30);
+    --status-seen-ink: #fda4af;
+    --status-known-ink: #5eead4;
+    --status-seen-track: rgba(253, 164, 175, 0.20);
+    --status-seen-fill-a: #fb7185;
+    --status-seen-fill-b: #fda4af;
+    --status-known-track: rgba(94, 234, 212, 0.20);
+    --status-known-fill-a: #2dd4bf;
+    --status-known-fill-b: #5eead4;
+    --card-dot: rgba(251, 191, 36, 0.13);
   }
 }
 html[data-theme="dark"] {
@@ -63,15 +286,108 @@ html[data-theme="dark"] {
   --ink: #eef1f6;
   --muted: #9aa3b2;
   --line: #2a313d;
-  --accent: #3ec9ae;
-  --accent-soft: #17352f;
-  --on-accent: #0b201b;
+  --accent: #2dd4bf;
+  --accent-soft: #123330;
+  --on-accent: #04211c;
   --bad: #ff8a7a;
   --bad-soft: #3d2226;
   --shadow: 0 16px 40px rgba(0, 0, 0, .4);
-  --status-seen-ink: #fda4af;
+  /* PR #60 — EN 다크 (에메랄드 틸) */
+  --accent-deep: #8ff5df;
+  --accent-strong: #14b8a6;
+  --accent-rgb: 45, 212, 191;
+  --deck-bg-tint: rgba(45, 212, 191, 0.07);
+  --deck-pill-bg: #14b8a6;
+  --deck-pill-fg: #04211c;
+  --deck-tab-idle: #a8b2c2;
+  --deck-segment-bg: rgba(18, 22, 30, 0.74);
+  --deck-segment-border: rgba(255, 255, 255, 0.10);
+  --dock-meta-ink: #b5bfcc;
+  --header-band: rgba(45, 212, 191, 0.055);
+  --footer-band: rgba(45, 212, 191, 0.05);
+  --back-surface: #102422;
+  --back-band: #16302d;
+  --back-border: rgba(45, 212, 191, 0.32);
+  --back-band-border: rgba(45, 212, 191, 0.18);
+  --back-accent: #5eead4;
+  --back-muted: #9aa9ab;
+  --sim-accent: #6fe2cc;
+  --sim-border: rgba(45, 212, 191, 0.26);
+  --glass-border: rgba(45, 212, 191, 0.30);
+  --example-border: rgba(45, 212, 191, 0.30);
+  --status-seen-ink: #fdba74;
+  --status-known-ink: #a5b4fc;
+  --status-seen-track: rgba(253, 186, 116, 0.20);
+  --status-seen-fill-a: #fbbf24;
+  --status-seen-fill-b: #fb923c;
+  --status-known-track: rgba(165, 180, 252, 0.20);
+  --status-known-fill-a: #818cf8;
+  --status-known-fill-b: #a5b4fc;
+  --card-dot: rgba(45, 212, 191, 0.13);
+}
+html[data-theme="dark"][data-deck="ja"] {
+  --accent: #fb7185;
+  --accent-soft: #3a1622;
+  --on-accent: #2b0610;
+  --accent-deep: #ffd6dc;
+  --accent-strong: #f43f5e;
+  --accent-rgb: 251, 113, 133;
+  --deck-bg-tint: rgba(251, 113, 133, 0.08);
+  --deck-pill-bg: #fb7185;
+  --deck-pill-fg: #2b0610;
+  --header-band: rgba(251, 113, 133, 0.07);
+  --footer-band: rgba(251, 113, 133, 0.06);
+  --back-surface: #26161f;
+  --back-band: #301c27;
+  --back-border: rgba(251, 113, 133, 0.30);
+  --back-band-border: rgba(251, 113, 133, 0.18);
+  --back-accent: #fda4af;
+  --back-muted: #b0a3ac;
+  --sim-accent: #fda4af;
+  --sim-border: rgba(251, 113, 133, 0.28);
+  --glass-border: rgba(251, 113, 133, 0.32);
+  --example-border: rgba(251, 113, 133, 0.30);
+  --status-seen-ink: #fdba74;
   --status-known-ink: #93c5fd;
-  --card-dot: rgba(62, 201, 174, 0.11);
+  --status-seen-track: rgba(253, 186, 116, 0.20);
+  --status-seen-fill-a: #f59e0b;
+  --status-seen-fill-b: #fdba74;
+  --status-known-track: rgba(147, 197, 253, 0.20);
+  --status-known-fill-a: #60a5fa;
+  --status-known-fill-b: #93c5fd;
+  --card-dot: rgba(251, 113, 133, 0.13);
+}
+html[data-theme="dark"][data-deck="zh"] {
+  --accent: #fbbf24;
+  --accent-soft: #33260f;
+  --on-accent: #2b1703;
+  --accent-deep: #fde68a;
+  --accent-strong: #f59e0b;
+  --accent-rgb: 251, 191, 36;
+  --deck-bg-tint: rgba(251, 191, 36, 0.07);
+  --deck-pill-bg: #fbbf24;
+  --deck-pill-fg: #2b1703;
+  --header-band: rgba(251, 191, 36, 0.06);
+  --footer-band: rgba(251, 191, 36, 0.055);
+  --back-surface: #271e15;
+  --back-band: #32271b;
+  --back-border: rgba(251, 191, 36, 0.30);
+  --back-band-border: rgba(251, 191, 36, 0.18);
+  --back-accent: #fcd34d;
+  --back-muted: #b3a795;
+  --sim-accent: #fcd34d;
+  --sim-border: rgba(251, 191, 36, 0.28);
+  --glass-border: rgba(251, 191, 36, 0.32);
+  --example-border: rgba(251, 191, 36, 0.30);
+  --status-seen-ink: #fda4af;
+  --status-known-ink: #5eead4;
+  --status-seen-track: rgba(253, 164, 175, 0.20);
+  --status-seen-fill-a: #fb7185;
+  --status-seen-fill-b: #fda4af;
+  --status-known-track: rgba(94, 234, 212, 0.20);
+  --status-known-fill-a: #2dd4bf;
+  --status-known-fill-b: #5eead4;
+  --card-dot: rgba(251, 191, 36, 0.13);
 }
 .btn-theme {
   appearance: none;
@@ -139,6 +455,14 @@ body {
   background: rgba(246, 247, 249, 0.72);
   transition: background 0.22s ease;
 }
+/* PR #60 — 언어별 페이지 배경 틴트(덱 전환 시 background-color 부드럽게 전환) */
+.bg-glass-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--deck-bg-tint);
+  transition: background-color 0.38s ease;
+}
 html[data-theme="dark"] .bg-glass-layer {
   background: rgba(15, 18, 24, 0.80);
 }
@@ -198,7 +522,7 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   position: relative;
   z-index: 40;
   flex-wrap: nowrap;
@@ -214,6 +538,87 @@ button, a, .nav-btn, .primary-btn, .card, .card-scene, .lang-btn, .btn-more, .bt
   gap: 6px;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+/* PR #60 — 상단 EN · JP · CH 3단 세그먼트 캡슐 탭(`Header.tsx` · `#brandLabel`)
+ *  · 좌측 남는 폭을 채우되 우측 🔍 · ··· 더보기 2버튼과 한 줄 유지(390px 넘침·줄바꿈 0)
+ *  · 활성 탭 = 해당 언어 포인트 컬러 필 + 고대비 글씨, 비활성 탭 = 회색 톤 */
+.deck-segment {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 218px;
+  height: 34px;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--deck-segment-bg);
+  border: 1px solid var(--deck-segment-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: background-color 0.32s ease, border-color 0.32s ease;
+}
+html[data-theme="dark"] .deck-segment {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .deck-segment {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+.deck-segment .deck-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--deck-tab-idle);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease, transform 0.12s ease;
+}
+.deck-segment .deck-tab:active {
+  transform: scale(0.95);
+}
+.deck-segment .deck-tab .deck-tab-code {
+  font-weight: 800;
+}
+.deck-segment .deck-tab .deck-tab-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+.deck-segment .deck-tab.is-active {
+  background: var(--deck-pill-bg);
+  color: var(--deck-pill-fg);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.deck-segment .deck-tab.is-active .deck-tab-count {
+  opacity: 0.94;
+}
+.deck-segment .deck-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .topbar-actions {
@@ -1103,12 +1508,13 @@ html[data-theme="dark"] .face-front {
   left: 0;
   right: 0;
   height: 36px;
-  background: rgba(15, 118, 110, 0.05);
+  background-color: var(--header-band);
   border-bottom: 1px solid var(--line);
   /* .face에 overflow 클리핑이 없어졌으므로 밴드 모서리를 카드 내부 곡률(28px - 1px 테두리)에 맞춘다 */
   border-radius: 27px 27px 0 0;
   pointer-events: none;
   z-index: 1;
+  transition: background-color 0.32s ease;
 }
 .face::after {
   content: "";
@@ -1117,11 +1523,12 @@ html[data-theme="dark"] .face-front {
   left: 0;
   right: 0;
   height: 30px;
-  background: rgba(15, 118, 110, 0.05);
+  background-color: var(--footer-band);
   border-top: 1px solid var(--line);
   border-radius: 0 0 27px 27px;
   pointer-events: none;
   z-index: 1;
+  transition: background-color 0.32s ease;
 }
 .card-bottom-bar {
   position: absolute;
@@ -1217,20 +1624,21 @@ html[data-theme="dark"] .face-front {
   min-width: 0;
   height: 5px;
   border-radius: 999px;
-  background: rgba(236, 72, 153, 0.16);
+  background: var(--status-seen-track);
   overflow: hidden;
+  transition: background-color 0.32s ease;
 }
 .card-progress-row-known .card-progress-track {
-  background: rgba(59, 130, 246, 0.16);
+  background: var(--status-known-track);
 }
 .card-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #f472b6, #ec4899);
-  transition: width 240ms ease;
+  background: linear-gradient(90deg, var(--status-seen-fill-a), var(--status-seen-fill-b));
+  transition: width 240ms ease, background 0.32s ease;
 }
 .card-progress-row-known .card-progress-fill {
-  background: linear-gradient(90deg, #60a5fa, #3b82f6);
+  background: linear-gradient(90deg, var(--status-known-fill-a), var(--status-known-fill-b));
 }
 .card-progress-count {
   flex: 0 0 auto;
@@ -1244,19 +1652,9 @@ html[data-theme="dark"] .face-front {
   color: var(--ink);
   white-space: nowrap;
 }
-html[data-theme="dark"] .card-progress-track {
-  background: rgba(244, 114, 182, 0.22);
-}
-html[data-theme="dark"] .card-progress-row-known .card-progress-track {
-  background: rgba(96, 165, 250, 0.22);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .card-progress-track {
-    background: rgba(244, 114, 182, 0.22);
-  }
-  :root:not([data-theme="light"]) .card-progress-row-known .card-progress-track {
-    background: rgba(96, 165, 250, 0.22);
-  }
+/* PR #60 — 진행 막대 라벨 색도 덱 전환 시 부드럽게 바뀌도록 */
+.card-progress-label {
+  transition: color 0.32s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .card-progress-fill { transition: none; }
@@ -1300,12 +1698,12 @@ html[data-theme="dark"] .card-progress-row-known .card-progress-track {
   stroke: #ef4444;
 }
 .btn-know.known {
-  background: rgba(11, 143, 122, 0.16);
-  border-color: rgba(11, 143, 122, 0.46);
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.46);
   color: var(--accent);
 }
 .btn-know.known svg circle {
-  fill: rgba(11, 143, 122, 0.18);
+  fill: rgba(var(--accent-rgb), 0.18);
 }
 /* PR #51 — 다크 .face 는 background-color 만 바꿔 물방울 패턴(background-image)을 지우지 않는다 */
 html[data-theme="dark"] .face {
@@ -1316,16 +1714,7 @@ html[data-theme="dark"] .face {
     background-color: #171c24;
   }
 }
-html[data-theme="dark"] .face::before,
-html[data-theme="dark"] .face::after {
-  background: rgba(255, 255, 255, 0.035);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .face::before,
-  :root:not([data-theme="light"]) .face::after {
-    background: rgba(255, 255, 255, 0.035);
-  }
-}
+/* PR #60 — 카드 헤더·푸터 밴드는 다크에서도 --header-band·--footer-band(덱 테마 토큰)가 처리한다 */
 html[data-theme="dark"] .card-action-btn,
 html[data-theme="dark"] .btn-like {
   background: rgba(255, 255, 255, 0.08);
@@ -1336,8 +1725,8 @@ html[data-theme="dark"] .btn-like.liked {
   border-color: rgba(239, 68, 68, 0.45);
 }
 html[data-theme="dark"] .btn-know.known {
-  background: rgba(20, 184, 166, 0.18);
-  border-color: rgba(20, 184, 166, 0.45);
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.45);
 }
 
 .face-front .expr-main {
@@ -1397,52 +1786,26 @@ html[data-deck="zh"] .browse-item .bi-expr {
   letter-spacing: -0.01em;
 }
 
-/* Back face — PR #22 1안: 라이트 민트 틴트(#EEF7F5) ↔ 다크 딥 틸(#162F2D)
- * 라이트 민트 위에서도 글자 대비(AA)를 지키도록 뒷면 전용 accent·muted 를 살짝 깊게 둔다.
- * 다크는 앞면(#171C24)과 한눈에 구분되도록 딥 틸 + 민트 테두리(rgba 0.36)를 쓴다. */
+/* Back face — PR #22 1안(깨끗한 화이트 ↔ 은은한 민트 틴트)을 PR #60 에서 덱 테마 틴트로 확장.
+ * 라이트/다크 · EN/JA/ZH 색은 --back-surface·--back-band·--back-accent·--back-muted 토큰이 담당하고,
+ * 모든 본문·라벨 대비는 WCAG AA(≥4.5:1)를 지킨다. */
 .face-back {
-  --back-accent: #087766;
-  --back-muted: #5f6774;
-  background-color: #eef7f5;
-  border-color: rgba(11, 143, 122, 0.24);
+  background-color: var(--back-surface);
+  border-color: var(--back-border);
   transform: rotateY(180deg) translateZ(1px);
   text-align: left;
   justify-content: flex-start;
   /* PR #43 — #backScroll 이 36px 헤더 밴드 바로 아래에서 시작해 그 선에서 깔끔하게 잘리도록 */
   padding-top: 36px;
   padding-bottom: 34px;
-}
-html[data-theme="dark"] .face-back {
-  --back-accent: #3ec9ae;
-  --back-muted: #9aa3b2;
-  background-color: #162f2d;
-  border-color: rgba(62, 201, 174, 0.36);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .face-back {
-    --back-accent: #3ec9ae;
-    --back-muted: #9aa3b2;
-    background-color: #162f2d;
-    border-color: rgba(62, 201, 174, 0.36);
-  }
+  transition: background-color 0.32s ease, border-color 0.32s ease;
 }
 .face-back::before,
 .face-back::after {
   /* PR #43 — 반투명 밴드 뒤로 스크롤 글자가 비쳐 보이던 문제(IMG_8029) 수정: 카드 틴트 위 합성색과 같은 불투명 배경 */
-  background: #e3f1ee;
-  border-color: rgba(11, 143, 122, 0.16);
-}
-html[data-theme="dark"] .face-back::before,
-html[data-theme="dark"] .face-back::after {
-  background: #1b3835;
-  border-color: rgba(62, 201, 174, 0.20);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .face-back::before,
-  :root:not([data-theme="light"]) .face-back::after {
-    background: #1b3835;
-    border-color: rgba(62, 201, 174, 0.20);
-  }
+  background-color: var(--back-band);
+  border-color: var(--back-band-border);
+  transition: background-color 0.32s ease, border-color 0.32s ease;
 }
 
 .face-back .expr-title {
@@ -1495,7 +1858,7 @@ html[data-theme="dark"] .face-back::after {
   font-size: 11px;
   line-height: 1.3;
   color: var(--back-muted, var(--muted));
-  opacity: 0.72;
+  opacity: 1;
   text-align: right;
   letter-spacing: -0.01em;
   overflow: hidden;
@@ -1507,14 +1870,14 @@ html[data-theme="dark"] .face-back::after {
 .card-source-footer.visible {
   display: block;
 }
-/* PR #22 — 다크 뒷면 출처 텍스트 WCAG AA (opacity 0.72 → 1, 밝은 muted) */
+/* PR #22·#60 — 뒷면 출처 텍스트 WCAG AA (라이트·다크 모두 --back-muted · opacity 1) */
 html[data-theme="dark"] .face-back .card-source-footer {
-  color: #aab4c3;
+  color: var(--back-muted, #aab4c3);
   opacity: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back .card-source-footer {
-    color: #aab4c3;
+    color: var(--back-muted, #aab4c3);
     opacity: 1;
   }
 }
@@ -1557,30 +1920,26 @@ html[data-theme="dark"] .face-back .card-source-footer {
  * 카드와 같은 물방울(도트) 패턴 배경 + 에메랄드 유리 테두리로 라이트/다크 톤을 이어받는다. */
 .similar-panel {
   --sim-muted: #55606e;
-  --sim-accent: #05463c;
   flex: 0 0 auto;
   margin: 6px 0 2px;
   padding: 8px 12px 9px;
   border-radius: 20px;
-  border: 1px solid rgba(11, 143, 122, 0.20);
+  border: 1px solid var(--sim-border);
   background-color: rgba(255, 255, 255, 0.88);
   background-image: radial-gradient(circle, var(--card-dot) 1.6px, transparent 1.9px);
   background-size: 22px 22px;
   background-repeat: repeat;
   box-shadow: 0 10px 24px rgba(22, 26, 34, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: border-color 0.32s ease;
 }
 html[data-theme="dark"] .similar-panel {
   --sim-muted: #9aa3b2;
-  --sim-accent: #6fe2cc;
-  border-color: rgba(62, 201, 174, 0.26);
   background-color: rgba(23, 28, 36, 0.88);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .similar-panel {
     --sim-muted: #9aa3b2;
-    --sim-accent: #6fe2cc;
-    border-color: rgba(62, 201, 174, 0.26);
     background-color: rgba(23, 28, 36, 0.88);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
@@ -1599,19 +1958,19 @@ html[data-theme="dark"] .similar-panel {
   margin-top: 0;
 }
 .similar-panel .wheel-picker-wrap {
-  background: linear-gradient(180deg, rgba(236, 249, 245, 0.92) 0%, rgba(255, 255, 255, 0.66) 50%, rgba(236, 249, 245, 0.92) 100%);
-  border-color: rgba(11, 143, 122, 0.16);
-  box-shadow: inset 0 6px 12px rgba(11, 143, 122, 0.06), inset 0 -6px 12px rgba(11, 143, 122, 0.06);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.09) 0%, rgba(255, 255, 255, 0.66) 50%, rgba(var(--accent-rgb), 0.09) 100%);
+  border-color: rgba(var(--accent-rgb), 0.18);
+  box-shadow: inset 0 6px 12px rgba(var(--accent-rgb), 0.06), inset 0 -6px 12px rgba(var(--accent-rgb), 0.06);
 }
 html[data-theme="dark"] .similar-panel .wheel-picker-wrap {
-  background: linear-gradient(180deg, rgba(18, 46, 43, 0.92) 0%, rgba(30, 41, 59, 0.60) 50%, rgba(18, 46, 43, 0.92) 100%);
-  border-color: rgba(62, 201, 174, 0.22);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(30, 41, 59, 0.50) 50%, rgba(var(--accent-rgb), 0.14) 100%);
+  border-color: rgba(var(--accent-rgb), 0.24);
   box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.28), inset 0 -6px 12px rgba(0, 0, 0, 0.28);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .similar-panel .wheel-picker-wrap {
-    background: linear-gradient(180deg, rgba(18, 46, 43, 0.92) 0%, rgba(30, 41, 59, 0.60) 50%, rgba(18, 46, 43, 0.92) 100%);
-    border-color: rgba(62, 201, 174, 0.22);
+    background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(30, 41, 59, 0.50) 50%, rgba(var(--accent-rgb), 0.14) 100%);
+    border-color: rgba(var(--accent-rgb), 0.24);
     box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.28), inset 0 -6px 12px rgba(0, 0, 0, 0.28);
   }
 }
@@ -1676,14 +2035,21 @@ html[data-theme="dark"] .wheel-picker-wrap {
   z-index: 1;
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
-  background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(15,118,110,0.10) 100%);
-  border: 1px solid rgba(15,118,110,0.26);
-  box-shadow: 0 2px 8px rgba(15,118,110,0.10), inset 0 1px 0 rgba(255,255,255,0.85);
+  background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(var(--accent-rgb),0.10) 100%);
+  border: 1px solid rgba(var(--accent-rgb),0.26);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb),0.10), inset 0 1px 0 rgba(255,255,255,0.85);
 }
 html[data-theme="dark"] .wheel-picker-lens {
-  background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(45,212,191,0.14) 100%);
-  border-color: rgba(45,212,191,0.28);
+  background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(var(--accent-rgb),0.14) 100%);
+  border-color: rgba(var(--accent-rgb),0.28);
   box-shadow: 0 2px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wheel-picker-lens {
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(var(--accent-rgb),0.14) 100%);
+    border-color: rgba(var(--accent-rgb),0.28);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
 }
 .wheel-picker-track {
   position: relative;
@@ -1777,7 +2143,7 @@ html[data-theme="dark"] .face-back .wheel-picker-item.is-far-down {
   opacity: 0.68;
 }
 html[data-theme="dark"] .face-back .wheel-picker-item .sim-score {
-  color: #6fe2cc;
+  color: var(--sim-accent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back .wheel-picker-item.is-near-up,
@@ -1789,7 +2155,7 @@ html[data-theme="dark"] .face-back .wheel-picker-item .sim-score {
     opacity: 0.68;
   }
   :root:not([data-theme="light"]) .face-back .wheel-picker-item .sim-score {
-    color: #6fe2cc;
+    color: var(--sim-accent);
   }
 }
 .similar-chip {
@@ -2297,7 +2663,7 @@ html[data-theme="dark"] .pk-tabbar .pk-tab.is-active {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(11, 143, 122, 0.28);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
   background: var(--surface);
   color: var(--back-accent, var(--accent));
   font-family: inherit;
@@ -2325,7 +2691,7 @@ html[data-theme="dark"] .pk-tabbar .pk-tab.is-active {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
-  box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28);
 }
 
 .btn-listen.speaking .wave-1,
@@ -2373,7 +2739,7 @@ html[data-theme="dark"] .pk-tabbar .pk-tab.is-active {
   -webkit-backdrop-filter: blur(18px) saturate(185%);
   backdrop-filter: blur(18px) saturate(185%);
   box-shadow:
-    0 12px 28px -8px rgba(11, 143, 122, 0.26),
+    0 12px 28px -8px rgba(var(--accent-rgb), 0.26),
     0 3px 8px -2px rgba(15, 23, 42, 0.12),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
   animation: listenSpeedPop 0.14s ease-out;
@@ -2427,14 +2793,14 @@ html[data-theme="dark"] .pk-tabbar .pk-tab.is-active {
 }
 .listen-speed-opt.is-default,
 .prj-btn.listen-speed-opt.is-default {
-  background: linear-gradient(135deg, #0b8f7a 0%, #16a88d 100%);
+  background: var(--accent);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: 0 3px 10px rgba(11, 143, 122, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 html[data-theme="dark"] .listen-speed-popover {
-  border-color: rgba(62, 201, 174, 0.34);
+  border-color: rgba(var(--accent-rgb), 0.34);
   background: linear-gradient(135deg, rgba(23, 28, 36, 0.92) 0%, rgba(30, 36, 47, 0.84) 100%);
   box-shadow:
     0 14px 30px -8px rgba(0, 0, 0, 0.56),
@@ -2443,7 +2809,7 @@ html[data-theme="dark"] .listen-speed-popover {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .listen-speed-popover {
-    border-color: rgba(62, 201, 174, 0.34);
+    border-color: rgba(var(--accent-rgb), 0.34);
     background: linear-gradient(135deg, rgba(23, 28, 36, 0.92) 0%, rgba(30, 36, 47, 0.84) 100%);
     box-shadow:
       0 14px 30px -8px rgba(0, 0, 0, 0.56),
@@ -2452,13 +2818,13 @@ html[data-theme="dark"] .listen-speed-popover {
   }
 }
 html[data-theme="dark"] .prj-btn.listen-speed-opt.is-default {
-  background: linear-gradient(135deg, #2fb79d 0%, #3ec9ae 100%);
-  box-shadow: 0 3px 12px rgba(62, 201, 174, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: var(--accent);
+  box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .prj-btn.listen-speed-opt.is-default {
-    background: linear-gradient(135deg, #2fb79d 0%, #3ec9ae 100%);
-    box-shadow: 0 3px 12px rgba(62, 201, 174, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    background: var(--accent);
+    box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 }
 
@@ -2469,7 +2835,7 @@ html[data-theme="dark"] .prj-btn.listen-speed-opt.is-default {
   justify-content: center;
   padding: 1px 5px;
   border-radius: 999px;
-  border: 1px solid rgba(11, 143, 122, 0.28);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
   background: rgba(255, 255, 255, 0.72);
   color: inherit;
   font-family: inherit;
@@ -2482,12 +2848,12 @@ html[data-theme="dark"] .prj-btn.listen-speed-opt.is-default {
   pointer-events: none;
 }
 html[data-theme="dark"] .listen-speed-badge {
-  border-color: rgba(62, 201, 174, 0.36);
+  border-color: rgba(var(--accent-rgb), 0.36);
   background: rgba(15, 18, 24, 0.46);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .listen-speed-badge {
-    border-color: rgba(62, 201, 174, 0.36);
+    border-color: rgba(var(--accent-rgb), 0.36);
     background: rgba(15, 18, 24, 0.46);
   }
 }
@@ -2501,7 +2867,7 @@ html[data-theme="dark"] .listen-speed-badge {
   border: 1.5px solid var(--surface);
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 2px 6px rgba(11, 143, 122, 0.34);
+  box-shadow: 0 2px 6px rgba(var(--accent-rgb), 0.34);
   font-size: 9px;
 }
 html[data-theme="dark"] .listen-speed-badge--corner {
@@ -2520,29 +2886,31 @@ html[data-theme="dark"] .listen-speed-badge--corner {
 }
 
 .example-box {
-  /* PR #22 — 민트 뒷면 위에서 예문 박스가 또렷한 흰 판으로 떠 보이게 (라이트 0.72 / 다크 0.05) */
+  /* PR #22 — 뒷면 틴트 위에서 예문 박스가 또렷한 흰 판으로 떠 보이게 (라이트 0.72 / 다크 0.05)
+   * PR #60 — 테두리·왼쪽 포인트 바는 덱 테마(--example-border · --back-accent)를 따른다 */
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(11, 143, 122, 0.20);
+  border: 1px solid var(--example-border);
   border-left: 3.5px solid var(--back-accent, var(--accent));
   border-radius: 14px;
   padding: 12px 14px;
   margin-top: 2px;
+  transition: border-color 0.32s ease;
 }
 
 html[data-theme="dark"] .example-box {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(62, 201, 174, 0.30);
+  border-color: var(--example-border);
   border-left-color: var(--back-accent, var(--accent));
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .example-box {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(62, 201, 174, 0.30);
+    border-color: var(--example-border);
     border-left-color: var(--back-accent, var(--accent));
   }
 }
 html[data-theme="dark"] .btn-listen {
-  border-color: rgba(62, 201, 174, 0.32);
+  border-color: rgba(var(--accent-rgb), 0.32);
 }
 
 .btn-listen.prj-btn:not(.speaking) {
@@ -2572,32 +2940,32 @@ html[data-theme="dark"] .btn-listen.prj-btn:not(.speaking) {
   }
 }
 .btn-listen.prj-btn.speaking {
-  background: linear-gradient(135deg, rgba(16, 168, 144, 0.34) 0%, rgba(11, 143, 122, 0.18) 100%);
-  border-color: rgba(11, 143, 122, 0.45);
-  color: #064e43;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.34) 0%, rgba(var(--accent-rgb), 0.18) 100%);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  color: var(--accent-deep);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
-    inset 0 -2px 4px rgba(11, 143, 122, 0.12),
-    0 6px 18px rgba(11, 143, 122, 0.18);
+    inset 0 -2px 4px rgba(var(--accent-rgb), 0.12),
+    0 6px 18px rgba(var(--accent-rgb), 0.18);
 }
 html[data-theme="dark"] .btn-listen.prj-btn.speaking {
-  background: linear-gradient(135deg, rgba(62, 201, 174, 0.26) 0%, rgba(44, 176, 150, 0.13) 100%);
-  border-color: rgba(62, 201, 174, 0.48);
-  color: #8ff5df;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.26) 0%, rgba(var(--accent-rgb), 0.13) 100%);
+  border-color: rgba(var(--accent-rgb), 0.48);
+  color: var(--accent-deep);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
     inset 0 -2px 4px rgba(0, 38, 32, 0.24),
-    0 6px 20px rgba(62, 201, 174, 0.20);
+    0 6px 20px rgba(var(--accent-rgb), 0.20);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .btn-listen.prj-btn.speaking {
-    background: linear-gradient(135deg, rgba(62, 201, 174, 0.26) 0%, rgba(44, 176, 150, 0.13) 100%);
-    border-color: rgba(62, 201, 174, 0.48);
-    color: #8ff5df;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.26) 0%, rgba(var(--accent-rgb), 0.13) 100%);
+    border-color: rgba(var(--accent-rgb), 0.48);
+    color: var(--accent-deep);
     box-shadow:
       inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
       inset 0 -2px 4px rgba(0, 38, 32, 0.24),
-      0 6px 20px rgba(62, 201, 174, 0.20);
+      0 6px 20px rgba(var(--accent-rgb), 0.20);
   }
 }
 .btn-listen.prj-btn:active,
@@ -2618,13 +2986,13 @@ html[data-theme="dark"] .btn-listen.prj-btn.speaking {
   color: var(--back-accent, var(--accent));
 }
 
-/* PR #22 — 다크 뒷면 예문 듣기 버튼 라벨: 유리 배경 위 accent(#3ec9ae) 대비 3.6:1 → 밝은 민트로 AA 확보 */
+/* PR #22·#60 — 다크 뒷면 예문 듣기 버튼 라벨: 덱 테마 --accent-deep(밝은 파스텔)로 AA 확보 */
 html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
-  color: #8ff5df;
+  color: var(--accent-deep);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back .btn-listen.prj-btn:not(.speaking) {
-    color: #8ff5df;
+    color: var(--accent-deep);
   }
 }
 
@@ -2668,18 +3036,19 @@ html[data-theme="dark"] .face-back .btn-listen.prj-btn:not(.speaking) {
   padding: 9px 12px 10px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(11, 143, 122, 0.20);
+  border: 1px solid var(--example-border);
+  transition: border-color 0.32s ease;
 }
 html[data-theme="dark"] .face-back .grammar-box,
 html[data-theme="dark"] .face-back .hanja-box {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(62, 201, 174, 0.30);
+  border-color: var(--example-border);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back .grammar-box,
   :root:not([data-theme="light"]) .face-back .hanja-box {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(62, 201, 174, 0.30);
+    border-color: var(--example-border);
   }
 }
 .face-back .grammar-box .sub-heading,
@@ -2710,17 +3079,17 @@ html[data-theme="dark"] .face-back .hanja-box {
   max-width: 100%;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(11, 143, 122, 0.08);
-  border: 1px solid rgba(11, 143, 122, 0.20);
+  background: rgba(var(--accent-rgb), 0.08);
+  border: 1px solid rgba(var(--accent-rgb), 0.20);
 }
 html[data-theme="dark"] .face-back .hanja-chip {
-  background: rgba(62, 201, 174, 0.10);
-  border-color: rgba(62, 201, 174, 0.26);
+  background: rgba(var(--accent-rgb), 0.10);
+  border-color: rgba(var(--accent-rgb), 0.26);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .face-back .hanja-chip {
-    background: rgba(62, 201, 174, 0.10);
-    border-color: rgba(62, 201, 174, 0.26);
+    background: rgba(var(--accent-rgb), 0.10);
+    border-color: rgba(var(--accent-rgb), 0.26);
   }
 }
 .face-back .hanja-char {
@@ -2761,7 +3130,7 @@ html[data-theme="dark"] .face-back .hanja-chip {
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  border: 1px solid rgba(11, 143, 122, 0.24);
+  border: 1px solid rgba(var(--accent-rgb), 0.24);
   background: rgba(255, 255, 255, 0.85);
   color: var(--back-accent, var(--accent));
   display: inline-flex;
@@ -2790,7 +3159,7 @@ html[data-theme="dark"] .face-back .hanja-chip {
 
 html[data-theme="dark"] .btn-copy-ex {
   background: rgba(20, 26, 36, 0.72);
-  border-color: rgba(62, 201, 174, 0.34);
+  border-color: rgba(var(--accent-rgb), 0.34);
 }
 
 /* Common Bottom Dock Layout */
@@ -2803,20 +3172,17 @@ html[data-theme="dark"] .btn-copy-ex {
   gap: 8px;
 }
 
-/* PR #43 — 하단 복사 버튼(#dockCopyBtn) 제거로 비워진 폭을 가운데 3버튼이
- * 1 : 2 : 1 비율로 정확히 나눠 갖는다(트랙 전환 · 뜻 보기/다음 · 듣기). 좌우 화살표(42px)는 가장자리 고정.
- * #dockStudyLangSlot 은 display:contents 라 TrackBar 버튼이 그대로 2번째 그리드 트랙을 차지한다. */
+/* PR #43 — 하단 복사 버튼(#dockCopyBtn) 제거 · PR #60 — 덱 전환 버튼을 상단 세그먼트로 옮겨
+ * 하단 독은 `[‹] [뜻 보기/다음] [🔊] [›]` 4버튼으로 깔끔하게 정리한다.
+ * 4열 그리드: 좌우 화살표 42px 고정 · 가운데 주요 버튼이 남는 폭을 모두 갖고 · 듣기 50px. */
 .dock-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) 42px;
+  grid-template-columns: 42px minmax(0, 1fr) 50px 42px;
   align-items: center;
-  gap: 7px;
-}
-.dock-row .study-lang-toggle.is-compact {
-  width: 100%;
+  gap: 8px;
 }
 .dock-row > .listen-speed-anchor {
-  width: 100%;
+  width: 50px;
   min-width: 0;
 }
 .dock-row > .listen-speed-anchor .btn-dock-sub {
@@ -2864,7 +3230,7 @@ html[data-theme="dark"] .btn-copy-ex {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  box-shadow: 0 4px 14px rgba(11, 143, 122, 0.28);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28);
   transition: transform 0.1s ease, filter 0.15s ease;
 }
 
@@ -2913,7 +3279,7 @@ html[data-theme="dark"] .btn-copy-ex {
 .btn-dock-sub.speaking {
   border-color: var(--accent);
   color: var(--accent);
-  background: rgba(11, 143, 122, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .btn-dock-sub.speaking .wave-1,
@@ -2931,7 +3297,7 @@ html[data-theme="dark"] .btn-copy-ex {
   justify-content: center;
   gap: 8px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--dock-meta-ink, var(--muted));
   font-weight: 600;
 }
 
@@ -2944,7 +3310,7 @@ html[data-theme="dark"] .btn-copy-ex {
 
 .swipe-hint {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--dock-meta-ink, var(--muted));
 }
 
 /* Modals / Sheets (Quiz, All, Browse) */
@@ -2956,7 +3322,7 @@ html[data-theme="dark"] .btn-copy-ex {
   height: 34px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgba(11, 143, 122, 0.22);
+  border: 1px solid var(--glass-border);
   background: var(--accent-soft);
   color: var(--accent);
   display: inline-flex;
@@ -2966,6 +3332,7 @@ html[data-theme="dark"] .btn-copy-ex {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
+  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
 }
 .hud-search-btn svg { width: 17px; height: 17px; display: block; }
 html[data-theme="dark"] .hud-search-btn {
@@ -3384,8 +3751,8 @@ html[data-theme="dark"] .review-card {
   font-weight: 800;
   color: var(--ink);
 }
-.review-card-actions button.prj-btn-primary { color: #064e43; }
-html[data-theme="dark"] .review-card-actions button.prj-btn-primary { color: #8ff5df; }
+.review-card-actions button.prj-btn-primary { color: var(--accent-deep, #064e43); }
+html[data-theme="dark"] .review-card-actions button.prj-btn-primary { color: var(--accent-deep, #8ff5df); }
 
 /* Quiz styles */
 .quiz-progress {
