@@ -26,13 +26,21 @@ import type {
  *
  *   경로: 영어 `audio/{id}-e.mp3` · `audio/{id}-ex.mp3`, 일본어 `audio/ja/{id}-e.mp3` · `audio/ja/{id}-ex.mp3`,
  *          중국어 `audio/zh/{id}-e.mp3` · `audio/zh/{id}-ex.mp3` (PR #48 — DECK_META.audioPrefix · TTS `zh-CN`)
- *   1) 메모리 blob URL (세션)
- *   2) IndexedDB `de_audio_cache_v2` > store `audio` (keyPath `path`) 히트 → 네트워크 0건
- *   3) Firebase Storage 공개 URL `...?alt=media&v=<AUDIO_URL_VERSION>` → 성공 시 IndexedDB 저장
- *   4) GitHub Pages 상대경로 `./<path>` → 성공 시 IndexedDB 저장
- *   (PR #57 — 잘린 `156-ex.mp3` 교체와 함께 DB 이름 v1→v2 · URL 에 `&v=2` 캐시 버스팅을 붙여
- *    Storage immutable 캐시를 우회하고, 구버전 `de_audio_cache_v1` 은 백그라운드에서 삭제한다.)
- *   5) 모두 실패하거나 재생 오류 → SpeechSynthesis(TTS) 폴백 → 그것도 불가하면 status:'error'
+ *
+ *   PR #65 — iOS Safari 오디오 재생 수정(제스처 안 공유 Audio 즉시 언락 · HTTPS 폴백 · 먹통 방지):
+ *   - 모듈 공유 `HTMLAudioElement` 1개를 `play()` 의 동기 구간(첫 await 이전)에서 잡고,
+ *     **온라인**이면 Firebase Storage 원본 HTTPS URL `...?alt=media&v=<AUDIO_URL_VERSION>` 을
+ *     `src` 에 바로 할당하고 즉시 `play()` 를 호출해 iOS user-activation 을 잃지 않는다.
+ *     IndexedDB 저장(오프라인 대비 캐시)은 `resolveAudio()` 백그라운드 작업으로 디커플링한다.
+ *   - **오프라인**(`navigator.onLine === false`)일 때만 메모리·IndexedDB `blob:` 캐시를 먼저 쓴다.
+ *   - `blob:` 재생 실패 시 TTS 로 바로 떨어지지 않고 원본 HTTPS URL 로 1회 자동 폴백한다.
+ *     (온라인 1차 HTTPS 실패 시에는 캐시 blob → TTS 순으로 폴백한다.)
+ *   - TTS 폴백은 `speechSynthesis.speak()` 를 동기 호출하고, `loading` 10초 · TTS 예상 발화 시간+여유(최소 15초) ·
+ *     재생 완료 워치독을 두어 `onend`/`onerror` 가 끝내 오지 않아도 `idle` + `playingKey=null` 로 복구한다.
+ *   - 캐시 유지: `resolveAudio()` 는 메모리 → IndexedDB `de_audio_cache_v2` > store `audio`(keyPath `path`) →
+ *     Firebase Storage → GitHub Pages 상대경로 순으로 해석·저장한다(PR #57 — `&v=2` 캐시 버스팅 · 구버전
+ *     `de_audio_cache_v1` 백그라운드 삭제).
+ *   - 모든 MP3 후보가 실패하면 SpeechSynthesis(TTS) 폴백 → 그것도 불가하면 status:'error'
  *
  *  상태: idle → loading → playing | tts | error → idle
  */
@@ -162,6 +170,27 @@ function finishResolve(path: string, blob: Blob, source: AudioResolveSource): Re
   return { path, url: entry.url, source, size: blob.size || 0 };
 }
 
+/**
+ * PR #65 — 오프라인·폴백 전용 캐시 조회: 메모리 blob URL → IndexedDB blob 만 본다(네트워크 0건).
+ * 온라인 1차 재생은 Storage 원본 HTTPS URL 을 동기로 바로 쓰고, 캐시 저장은 백그라운드에서만 한다.
+ */
+export function resolveCachedAudio(path: string): Promise<ResolvedAudio | null> {
+  const norm = normalizePath(path);
+  if (!norm) return Promise.resolve(null);
+
+  const mem = memUrls.get(norm);
+  if (mem) return Promise.resolve({ path: norm, url: mem.url, source: 'memory', size: mem.size });
+
+  return (async (): Promise<ResolvedAudio | null> => {
+    const db = await openAudioDB();
+    const rec = db ? await idbGet(db, norm) : null;
+    if (rec && rec.blob && rec.blob.size >= AUDIO_CACHE_MIN_BLOB_BYTES) {
+      return finishResolve(norm, rec.blob, 'indexeddb');
+    }
+    return null;
+  })();
+}
+
 /** MP3 상대경로를 재생 가능한 blob URL로 해석한다(라이브 DeFirebaseMedia.resolve 와 동일). */
 export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
   const norm = normalizePath(path);
@@ -173,12 +202,11 @@ export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
   if (inflight) return inflight;
 
   const task = (async (): Promise<ResolvedAudio | null> => {
-    /* 1) IndexedDB 히트 → 네트워크 0건 */
+    /* 1) 메모리·IndexedDB 히트 → 네트워크 0건 */
+    const cached = await resolveCachedAudio(norm);
+    if (cached) return cached;
+
     const db = await openAudioDB();
-    const rec = db ? await idbGet(db, norm) : null;
-    if (rec && rec.blob && rec.blob.size >= AUDIO_CACHE_MIN_BLOB_BYTES) {
-      return finishResolve(norm, rec.blob, 'indexeddb');
-    }
 
     /* 2) Firebase Storage → 성공 시 IndexedDB 저장 */
     let blob = await fetchBlob(storageUrlFor(norm));
@@ -204,6 +232,43 @@ export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
   return task.finally(() => {
     pendingResolves.delete(norm);
   });
+}
+
+/* ───────────────────────────── PR #65 — 공유 HTMLAudioElement (iOS 제스처 언락) ───────────────────────────── */
+
+/**
+ * iOS Safari 는 사용자 제스처(user activation) 안에서 `audio.play()` 를 호출해야 소리를 허용한다.
+ * 탭 직후 `await`(IndexedDB·fetch) 뒤에 새 `Audio` 를 만들면 토큰이 이미 사라져 `NotAllowedError` 가 난다.
+ * 그래서 모듈에 HTMLAudioElement 1개를 공유해 두고, `play()` 의 동기 구간(첫 await 이전)에서
+ * `src` 할당 + `play()` 호출까지 끝낸다.
+ */
+let sharedAudioEl: HTMLAudioElement | null = null;
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function') return null;
+  if (sharedAudioEl) return sharedAudioEl;
+  try {
+    sharedAudioEl = new window.Audio();
+    sharedAudioEl.preload = 'auto';
+  } catch {
+    sharedAudioEl = null;
+  }
+  return sharedAudioEl;
+}
+
+/* ───────────────────────────── PR #65 — 상태 고착(영구 초록색) 방지 안전 타임아웃 ───────────────────────────── */
+
+const AUDIO_LOADING_TIMEOUT_MS = 10_000;
+const TTS_MIN_TIMEOUT_MS = 15_000;
+const TTS_MAX_TIMEOUT_MS = 90_000;
+const PLAYING_WATCHDOG_MARGIN_MS = 8_000;
+const PLAYING_WATCHDOG_FALLBACK_MS = 30_000;
+
+/** TTS 예상 발화 시간 + 5초 여유 (최소 15초 · 최대 90초) */
+function ttsSafetyTimeoutMs(text: string, track: TrackId, rate: number): number {
+  const charsPerSecond = (track === 'en' ? 14 : 7) * Math.max(0.4, rate);
+  const estimate = (text.length / charsPerSecond) * 1000 + 5000;
+  return Math.min(TTS_MAX_TIMEOUT_MS, Math.max(TTS_MIN_TIMEOUT_MS, Math.ceil(estimate)));
 }
 
 /* ───────────────────────────── TTS 폴백 (라이브와 같은 음성 선택) ───────────────────────────── */
@@ -308,11 +373,22 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
   playingKeyRef.current = playingKey;
   const playbackSpeedRef = useRef<ListenPlaybackSpeed>(1);
   playbackSpeedRef.current = playbackSpeed;
+  const safetyTimerRef = useRef<number | null>(null);
+  const clearSafetyTimer = useCallback(() => {
+    if (safetyTimerRef.current !== null) {
+      window.clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
+    }
+  }, []);
 
   const stop = useCallback(() => {
     seqRef.current += 1;
+    clearSafetyTimer();
     const audio = audioRef.current;
     if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onloadedmetadata = null;
       try {
         audio.pause();
         audio.currentTime = 0;
@@ -330,7 +406,7 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     }
     setStatus('idle');
     setPlayingKey(null);
-  }, []);
+  }, [clearSafetyTimer]);
 
   const play = useCallback(
     async (item: ExpressionItem, kind: AudioKind = 'e', speed?: ListenPlaybackSpeed): Promise<void> => {
@@ -344,8 +420,14 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
       setPlaybackSpeedState(speed);
     }
 
+    /* ── 동기 구간: 첫 await 이전에 공유 Audio 를 잡고 이전 재생을 멈춘다(iOS 제스처 유지) ── */
+    clearSafetyTimer();
+    const shared = getSharedAudio();
     const prevAudio = audioRef.current;
     if (prevAudio) {
+      prevAudio.onended = null;
+      prevAudio.onerror = null;
+      prevAudio.onloadedmetadata = null;
       try {
         prevAudio.pause();
         prevAudio.currentTime = 0;
@@ -353,6 +435,13 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
         /* 무시 */
       }
       audioRef.current = null;
+    } else if (shared) {
+      try {
+        shared.pause();
+        shared.currentTime = 0;
+      } catch {
+        /* 무시 */
+      }
     }
     if ('speechSynthesis' in window) {
       try {
@@ -367,17 +456,71 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     setPlayingKey(key);
     setLastPath(relPath);
 
+    const clearTimer = (): void => {
+      if (safetyTimerRef.current !== null) {
+        window.clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
+    };
+    const armTimer = (ms: number, onFire: () => void): void => {
+      clearTimer();
+      safetyTimerRef.current = window.setTimeout(() => {
+        safetyTimerRef.current = null;
+        if (seq !== seqRef.current) return;
+        onFire();
+      }, ms);
+    };
+    /* PR #65 — 안전 타임아웃: onend/onerror 가 끝내 오지 않아도 idle 로 복구해 버튼이 영구히 초록색으로 굳지 않는다 */
+    const recoverToIdle = (cancelTts: boolean): void => {
+      if (seq !== seqRef.current) return;
+      seqRef.current += 1; /* 늦게 도착하는 ended/onend/onerror 무시 */
+      clearTimer();
+      if (shared) {
+        shared.onended = null;
+        shared.onerror = null;
+        shared.onloadedmetadata = null;
+        try {
+          shared.pause();
+          shared.currentTime = 0;
+        } catch {
+          /* 무시 */
+        }
+      }
+      audioRef.current = null;
+      if (cancelTts && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          /* 무시 */
+        }
+      }
+      setStatus('idle');
+      setPlayingKey(null);
+    };
+
     const startTtsFallback = (): void => {
       if (seq !== seqRef.current) return;
+      if (shared) {
+        shared.onended = null;
+        shared.onerror = null;
+        shared.onloadedmetadata = null;
+        try {
+          shared.pause();
+        } catch {
+          /* 무시 */
+        }
+      }
       audioRef.current = null;
       const text = cleanSpeechText(item, kind);
       if (!text) {
+        clearTimer();
         setStatus('error');
         setError('empty-text');
         setPlayingKey(null);
         return;
       }
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        clearTimer();
         setStatus('error');
         setError('audio-unavailable');
         setPlayingKey(null);
@@ -392,6 +535,7 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
       if (bestVoice) utter.voice = bestVoice;
       utter.onend = () => {
         if (seq !== seqRef.current) return;
+        clearTimer();
         setStatus('idle');
         setPlayingKey(null);
         /* PR #23 — TTS 폴백도 정상 완료 시에만 듣기 완료 콜백 */
@@ -399,73 +543,173 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
       };
       utter.onerror = () => {
         if (seq !== seqRef.current) return;
+        clearTimer();
         setStatus('error');
         setError('tts-failed');
         setPlayingKey(null);
       };
       setStatus('tts');
       setLastSource('tts');
-      window.setTimeout(() => {
-        if (seq !== seqRef.current) return;
-        try {
-          window.speechSynthesis.speak(utter);
-        } catch {
-          setStatus('error');
-          setError('tts-failed');
-          setPlayingKey(null);
-        }
-      }, 20);
+      /* PR #65 — window.setTimeout(…, 20) 제거: 같은 제스처 안에서 동기 speak() (iOS 가 조용히 무시하던 원인) */
+      armTimer(ttsSafetyTimeoutMs(text, utterTrack, utter.rate), () => recoverToIdle(true));
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch {
+        clearTimer();
+        setStatus('error');
+        setError('tts-failed');
+        setPlayingKey(null);
+      }
     };
 
-    let resolved: ResolvedAudio | null = null;
-    try {
-      resolved = await resolveAudio(relPath);
-    } catch {
-      resolved = null;
-    }
-    if (seq !== seqRef.current) return;
+    /* PR #65 — loading 안전 타임아웃 10초 */
+    armTimer(AUDIO_LOADING_TIMEOUT_MS, () => recoverToIdle(true));
 
-    if (!resolved || !resolved.url) {
+    if (!shared) {
+      /* HTMLAudioElement 자체가 없는 환경 → 즉시 TTS(아직 같은 제스처 안) */
       startTtsFallback();
       return;
     }
 
-    const audio = new Audio(resolved.url);
-    audioRef.current = audio;
-    /* MP3 도 선택한 배속으로 즉시 재생 — defaultPlaybackRate 는 메타데이터 로드 시에도 유지된다 */
-    audio.defaultPlaybackRate = activeSpeed;
-    audio.playbackRate = activeSpeed;
-    const pitchAudio = audio as HTMLAudioElement & { preservesPitch?: boolean };
-    if ('preservesPitch' in pitchAudio) pitchAudio.preservesPitch = true;
-    audio.onloadedmetadata = () => {
+    /* 온라인: 원본 HTTPS 즉시(동기, 제스처 유지) → 캐시 blob → TTS
+     * 오프라인: IndexedDB blob 캐시 → 원본 HTTPS → TTS */
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const order: Array<'https' | 'blob'> = isOffline ? ['blob', 'https'] : ['https', 'blob'];
+    let orderIdx = 0;
+    let attemptSeq = 0;
+
+    function startAudioAttempt(url: string, source: AudioResolveSource): void {
+      if (seq !== seqRef.current || !shared) return;
+      const token = ++attemptSeq;
+      let settled = false;
+      let playingNotified = false; /* play() 가 resolve 되어 playing 상태가 된 뒤에만 재생 워치독을 건다 */
+      const fail = (): void => {
+        if (settled || seq !== seqRef.current || token !== attemptSeq || !shared) return;
+        settled = true;
+        runNextAttempt();
+      };
+      /* 새 재생 시도 — 이전 소스의 이벤트가 섞이지 않게 핸들러를 새로 건다 */
+      shared.onloadedmetadata = () => {
+        if (seq !== seqRef.current || token !== attemptSeq) return;
+        try {
+          shared.defaultPlaybackRate = activeSpeed;
+          shared.playbackRate = activeSpeed;
+          /* 아직 loading 이면 10초 loading 타임아웃을 그대로 두고, playing 이 된 뒤에만 길이 기반 워치독으로 교체한다 */
+          if (playingNotified) {
+            const dur = shared.duration;
+            if (isFinite(dur) && dur > 0) {
+              armTimer((dur / activeSpeed) * 1000 + PLAYING_WATCHDOG_MARGIN_MS, () => recoverToIdle(false));
+            }
+          }
+        } catch {
+          /* 무시 */
+        }
+      };
+      shared.onended = () => {
+        if (settled || seq !== seqRef.current || token !== attemptSeq) return;
+        settled = true;
+        clearTimer();
+        shared.onended = null;
+        shared.onerror = null;
+        shared.onloadedmetadata = null;
+        audioRef.current = null;
+        setStatus('idle');
+        setPlayingKey(null);
+        /* PR #23 — MP3 정상 종료 시에만 듣기 완료 콜백 (중간 정지·카드 전환·에러 제외) */
+        onPlayCompleteRef.current?.(item, kind);
+      };
+      shared.onerror = fail;
+      audioRef.current = shared;
+      try {
+        shared.src = url;
+        /* MP3 도 선택한 배속으로 즉시 재생 — defaultPlaybackRate 는 메타데이터 로드 시에도 유지된다 */
+        shared.defaultPlaybackRate = activeSpeed;
+        shared.playbackRate = activeSpeed;
+        const pitchAudio = shared as HTMLAudioElement & { preservesPitch?: boolean };
+        if ('preservesPitch' in pitchAudio) pitchAudio.preservesPitch = true;
+      } catch {
+        fail();
+        return;
+      }
+      let playPromise: Promise<void> | undefined;
+      try {
+        /* 동기 호출 — 온라인 1차(HTTPS)는 탭 제스처 안에서 그대로 실행된다 */
+        playPromise = shared.play();
+      } catch {
+        fail();
+        return;
+      }
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (settled || seq !== seqRef.current || token !== attemptSeq) return;
+            playingNotified = true;
+            clearTimer(); /* loading 타임아웃 해제 */
+            setStatus('playing');
+            setLastSource(source);
+            /* 재생 완료 워치독 — onended 가 끝내 오지 않아도 idle 로 복구 */
+            let dur = NaN;
+            try {
+              dur = shared.duration;
+            } catch {
+              /* 무시 */
+            }
+            if (isFinite(dur) && dur > 0) {
+              armTimer((dur / activeSpeed) * 1000 + PLAYING_WATCHDOG_MARGIN_MS, () => recoverToIdle(false));
+            } else {
+              armTimer(PLAYING_WATCHDOG_FALLBACK_MS, () => recoverToIdle(false));
+            }
+          })
+          .catch(() => {
+            fail();
+          });
+      } else {
+        playingNotified = true;
+        clearTimer();
+        setStatus('playing');
+        setLastSource(source);
+        armTimer(PLAYING_WATCHDOG_FALLBACK_MS, () => recoverToIdle(false));
+      }
+    }
+
+    const runNextAttempt = (): void => {
       if (seq !== seqRef.current) return;
-      audio.defaultPlaybackRate = activeSpeed;
-      audio.playbackRate = activeSpeed;
-    };
-    let fellBack = false;
-    const fallbackOnce = (): void => {
-      if (fellBack || seq !== seqRef.current) return;
-      fellBack = true;
+      while (orderIdx < order.length) {
+        const next = order[orderIdx++];
+        if (next === 'https') {
+          /* 동기 — 첫 제스처 안에서 src 할당 + play() 즉시 실행 */
+          startAudioAttempt(storageUrlFor(relPath), 'storage');
+          return;
+        }
+        /* blob 캐시는 IndexedDB 라 비동기 — 없거나 실패하면 다음 후보(HTTPS)로 */
+        void resolveCachedAudio(relPath)
+          .then((cached) => {
+            if (seq !== seqRef.current) return;
+            if (cached && cached.url) {
+              startAudioAttempt(cached.url, cached.source);
+            } else {
+              runNextAttempt();
+            }
+          })
+          .catch(() => {
+            if (seq === seqRef.current) runNextAttempt();
+          });
+        return;
+      }
+      /* 모든 MP3 후보가 실패했을 때만 TTS 폴백 */
       startTtsFallback();
     };
-    audio.onended = () => {
-      if (seq !== seqRef.current) return;
-      audioRef.current = null;
-      setStatus('idle');
-      setPlayingKey(null);
-      /* PR #23 — MP3 정상 종료 시에만 듣기 완료 콜백 (중간 정지·카드 전환·에러 제외) */
-      onPlayCompleteRef.current?.(item, kind);
-    };
-    audio.onerror = fallbackOnce;
-    try {
-      await audio.play();
-      if (seq !== seqRef.current) return;
-      setStatus('playing');
-      setLastSource(resolved.source);
-    } catch {
-      fallbackOnce();
+
+    runNextAttempt();
+
+    /* 온라인 1차 HTTPS 재생과 디커플링된 백그라운드 캐시 저장 —
+     * 다음 오프라인 재생을 위해 Storage MP3 를 받아 IndexedDB·메모리에 남겨 둔다(await 0). */
+    if (order[0] === 'https') {
+      void resolveAudio(relPath).catch(() => {});
     }
-  }, []);
+  },
+    [clearSafetyTimer],
+  );
 
   /* PR #62 — 하단 캡슐 바 인라인 배속 세그먼트: 선택 즉시 현재 재생 MP3 에 반영 */
   const setPlaybackSpeed = useCallback((speed: ListenPlaybackSpeed): void => {
@@ -505,8 +749,12 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
   useEffect(() => {
     return () => {
       seqRef.current += 1;
+      clearSafetyTimer();
       const audio = audioRef.current;
       if (audio) {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onloadedmetadata = null;
         try {
           audio.pause();
         } catch {
@@ -522,7 +770,8 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
         }
       }
     };
-  }, []);
+  }, [clearSafetyTimer]);
 
   return { status, playingKey, lastSource, lastPath, error, playbackSpeed, setPlaybackSpeed, play, toggle, stop, isActive };
+
 }
