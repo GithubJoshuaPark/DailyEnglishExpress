@@ -19,7 +19,7 @@
 ## 2. 화면 구조 불변식
 
 - [ ] **상단 바(`.topbar`)**: 좌측 3단 세그먼트(`#brandLabel` · `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `[ EN 167 | JP 316 | CH 54 ]`, PR #60) + 우측 `hudSearchBtn` · `moreBtn` 2버튼(PR #59 — `hudFilterLiked` 제거). 390px에서 한 줄·가로 넘침·줄바꿈 0, 카운트는 `counts[deck]` 동적. 활성 탭=`--deck-pill-bg`/`--deck-pill-fg` 필, 비활성=`--deck-tab-idle` 회색 톤. 글씨체·글자 크기·언어·테마·퀴즈 등은 전부 `#moreMenu` 안에 둔다.
-- [ ] **플래시카드**: 카드 1장 + 하단 도크 **`[‹] [👀 뜻 보기/다음] [🔊] [›]` 4버튼**(`btnPrev`, `primaryBtn`, `dockListenBtn`, `btnNext` · PR #60) 구조 유지. **초슬림 밴드**(상단 36px / 하단 30px/`← 뒤로` 22px)와 **상하 간격 대칭 8px**(`.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`)를 깨지 않는다. 좋아요 `♥`·암송 `✓` 26px 버튼은 카드 하단 좌·우 모서리(하단 밴드 바로 위 · 앞·뒷면 동일 · `#cardBottomActionsFront`/`#cardBottomActionsBack` · PR #61)에 두고, 상단 헤더 36px 밴드는 `본 것`/`암송` 진행 막대 2행이 전체 폭을 쓴다(PR #61). 버튼은 `no-flip` + `stopPropagation`(클릭 시 카드 플립 0).
+- [ ] **플래시카드**: 카드 1장 + 하단 도크 **단일 유리 알약 캡슐** `.dock-capsule`(`[←] 🔊 문장 🔊 예문 [×0.7 | ×1 | ×1.2] [→]` · `#btnPrev`, `#dockSentenceBtn`, `#dockExampleBtn`, `.dock-speed-opt`, `#btnNext` · PR #62 — `.dock-meta`·`primaryBtn`·`dockListenBtn` 제거). **초슬림 밴드**(상단 36px / 하단 30px/`← 뒤로` 22px)와 **상하 간격 대칭 8px**(`.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`)를 깨지 않는다. 좋아요 `♥`·암송 `✓` 26px 버튼은 카드 하단 좌·우 모서리(하단 밴드 바로 위 · 앞·뒷면 동일 · `#cardBottomActionsFront`/`#cardBottomActionsBack` · PR #61)에 두고, 상단 헤더 36px 밴드는 `본 것`/`암송` 진행 막대 2행이 전체 폭을 쓴다(PR #61). 버튼은 `no-flip` + `stopPropagation`(클릭 시 카드 플립 0).
 - [ ] **선택지는 순환토글 우선**: 학습 덱은 상단 `EN · JP · CH` 세그먼트 탭(PR #60)과 더보기 `#menuStudyLangToggleBtn` 순환(PR #19 배지), 찾아보기 덱 필터(`🌐 ALL ↔ 🇺🇸 EN ↔ 🇯🇵 JP`), 지식맵 범례(전체→미학습→본 것), 지식맵 노드 범위, 테마, 찾아보기 좋아요 필터(`#sheetFilterLikedBtn`)는 버튼 나열 대신 순환/토글로 동작한다. 상태는 라벨·`aria-pressed`/`aria-selected`·`.active`/`.is-selected`/`.is-muted`로 즉시 보여야 한다.
 - [ ] **선택지를 한 번에 나열해 고르게 하지 않는다** — 버튼 하나를 먼저 두고, 누른 뒤에 갈래를 보여 준다.
 - [ ] **카운트는 하드코딩하지 않는다.** 표현 수·MP3 수·seen/known 수는 항상 `deckItems.length`·저장 배열에서 계산한다. 아이콘·OG 썸네일에 숫자(135·42·431 등)를 넣지 않는다.
@@ -58,7 +58,7 @@
 ## 6. 버튼 & `PrjBtnStyle`
 
 - [ ] 모든 버튼·칩·토글은 `usePrjBtnStyle`(`src/hooks/usePrjBtnStyle.ts` · `src/styles/prj-btn.css`)의 투명 에메랄드 유리 스타일(눌림 `.prj-pressed`, 0/90/180ms 3중 물 수제비 파동, Web Audio G5 `783.99Hz` 솔 음)을 유지한다. 새 버튼에 별도 글래스 CSS를 만들지 않는다.
-- [ ] `usePrjBtnStyle` 의 `{ selector: 'button', primarySelector: '.prj-btn-primary', soundEnabled }` 옵션을 유지한다. 주요 행동은 `.prj-btn-primary` 하나(`#primaryBtn`).
+- [ ] `usePrjBtnStyle` 의 `{ selector: 'button', primarySelector: '.btn-primary', soundEnabled }` 옵션을 유지한다. 주요 행동은 `.prj-btn-primary` 하나다(하단 캡슐 PR #62 이후 카드 화면의 주요 행동은 카드 탭·캡슐 `→` 이며 `.btn-primary` 는 퀴즈·카탈로그 재시도 등에 쓴다).
 - [ ] `📲 앱 설치 안내` 시트(`PwaInstallSheet` · `.pwa-*`)의 둥근 카드 버튼 `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 은 iOS풍 카드로 직접 그리므로 `usePrjBtnStyle` selector 에서 제외한다(PR #11 — 유리 사각형이 덮이지 않게).
 - [ ] 사운드는 사용자 제스처 뒤에만. 종이 소리 설정(`#soundToggle`, `english-expressions-practice:page-sound`)을 존중한다.
 

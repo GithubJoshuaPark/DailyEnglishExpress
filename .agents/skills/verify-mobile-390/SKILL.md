@@ -81,7 +81,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "01-front-light.png"))
 
     # 2) 카드 뒤집기 → 뒷면(뜻·예문·유사 표현·출처)
-    pg.locator("#primaryBtn").click(); pg.wait_for_timeout(700)   # 뜻 보기 버튼 = 카드 뒤집기
+    pg.locator("#frontExpr").click(); pg.wait_for_timeout(700)   # 카드 직접 탭 = 카드 뒤집기 (PR #62)
     put(pg, "card_flipped", pg.locator("#cardFlipper").evaluate("el => el.classList.contains('flipped')"))
     put(pg, "back_source_visible", bool(pg.locator("#backSource").inner_text().strip()))
     put(pg, "similar_chips", pg.locator("#backSimilarChips > *").count() >= 0)
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     # 3) --app-font 상속 샘플 (카드·도크 버튼)
     fam = pg.evaluate("""() => {
       const want = getComputedStyle(document.documentElement).getPropertyValue('--app-font').trim();
-      return ['#primaryBtn', '#dockListenBtn', '#moreBtn'].map(s => {
+      return ['#dockSentenceBtn', '#dockExampleBtn', '#moreBtn'].map(s => {
         const el = document.querySelector(s); return {s, family: el ? getComputedStyle(el).fontFamily : null, want};
       });
     }""")
@@ -196,7 +196,7 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 4 | 카드 앞면 | `#frontExpr` 비어 있지 않음, `#frontReading`은 일본어 덱일 때 표시 |
 | 5 | 카드 뒤집기 | `#cardFlipper.click()` → `.flipped`, `.face-back` 노출, `#backSource`에 출처 문구 표시(모든 카드) |
 | 6 | 유사 표현 | 카드 바깥 바로 아래 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58) 안 `#backSimilarChips`에 `cosSimilarity` 최대 10개(있는 항목 기준 · PR #46) 렌더, 휠 피커(`.wheel-picker-wrap`) 존재 · 앞·뒷면 공통 |
-| 7 | `--app-font` 상속 | `#primaryBtn`·`#dockListenBtn`·`#moreBtn` computed `fontFamily`에 `--app-font` 값 포함 |
+| 7 | `--app-font` 상속 | `#dockSentenceBtn`·`#dockExampleBtn`·`#moreBtn` computed `fontFamily`에 `--app-font` 값 포함 |
 | 8 | 더보기 메뉴 | `#moreMenu.open`, 13개 항목 ID 모두 존재(§2 4번 `items` · `menuShuffleBtn` = 🔀 셔플 PR #58) |
 | 9 | 지식맵 | `#wordCloudView` 표시(`display:flex`), 캔버스 크기 > 0, 닫기(`#wcBackBtn`) 동작, 넘침 0 |
 | 10 | 학습 회고 | `#reviewModal.open`, `#reviewChart .review-bar-col` 12개(월별 막대), 연도 라벨 표시, 닫기 동작 |
@@ -210,10 +210,10 @@ python3 /tmp/verify390-dee/verify_dee_390.py https://githubjoshuapark.github.io/
 | 18 | Storage→GitHub 폴백(Step 1) | 미스 시 요청 순서가 `firebasestorage.googleapis.com/v0/b/joshua-24f46.firebasestorage.app/o/daily-express%2Faudio%2F…?alt=media&v=2` → `./audio/…` (Storage 404/오류 시 GitHub 200 → IDB에 `source:'github'` 저장). Storage를 route fulfill 200으로 모의하면 `source:'storage'`로 저장. 둘 다 실패 시 null → TTS |
 | 19 | Firestore expressions 캐시(Step 2) | `localStorage['de_expressions_cache_v1']` `{source, metaKey, updatedAt, itemCount, items}` 저장(정적 폴백 시 `source:'static'`·445개). `DeFirebaseData.loadExpressions` mock으로 `status:'ok'` → 아이템·캐시(`source:'firestore'`, `metaKey`) 반영, `status:'unchanged'` → 캐시 렌더 유지. 둘 다 실패 → 내장 `DATA`(영어 143) 폴백. 재방문 metaKey 동일 시 1회 읽기 |
 | 20 | SW 등록 · 외부 요청 제외 · 캐시 버전 | `navigator.serviceWorker.ready` scope `/DailyEnglishExpress/` · script `/DailyEnglishExpress/sw.js`, `caches.keys()`에 `daily-express-sw-YYYYMMDD-HHmmss-shortSha` 하나만, 캐시에 `CORE_ASSETS`(index.html · manifest · data/expressions.json · data/daily-english-express_i18n.json · assets/og-thumbnail.png · icon-192.png 등)와 Vite 해시 자산(`assets/index-<hash>.js|css`) 포함, 캐시 키에 `firebasestorage`·`firestore`·`gstatic` URL 0건. (버킷 미시드 시 Storage 404가 브라우저 네트워크 로그에 찍히지만 앱 예외·pageerror는 0 — 시드 후 없어짐) |
-| 21 | 듣기 속도 선택 (PR #10 · ListenVerse 패턴) | `#btnSpeakFront`·`#btnSpeakExample`(플립 후)·`#dockListenBtn` 탭 시 `.listen-speed-popover`(`role="group"`, `x0.7·x1.0·x1.2`, `x1.0` `.is-default`)가 버튼 위 8px에 열림(예문은 `--end` 오른쪽 정렬 — 잘림 0), 카드 뒤집힘 0, 바깥 포인터/Esc/플립/이동 시 닫힘, 한 번에 하나만. 옵션 탭 → 즉시 재생(MP3 `audio.playbackRate/defaultPlaybackRate == 0.7/1/1.2`, TTS 폴백 `utter.rate == (ja?0.95:0.94)×배속`) + 비-1.0 재생 시 `.listen-speed-badge`(도크 `--corner`), 재생 중 재탭 → 팝오버 없이 즉시 정지 |
+| 21 | 듣기 속도 선택 (PR #10 · PR #62) | `#btnSpeakFront`·`#btnSpeakExample`(플립 후) 탭 시 `.listen-speed-popover`(`role="group"`, `x0.7·x1.0·x1.2`, `x1.0` `.is-default`)가 버튼 위 8px에 열림(예문은 `--end` 오른쪽 정렬 — 잘림 0), 카드 뒤집힘 0, 바깥 포인터/Esc/플립/이동 시 닫힘, 한 번에 하나만. 옵션 탭 → 즉시 재생(MP3 `audio.playbackRate/defaultPlaybackRate == 0.7/1/1.2`, TTS 폴백 `utter.rate == (ja?0.95:0.94)×배속`) + 비-1.0 재생 시 `.listen-speed-badge`, 재생 중 재탭 → 팝오버 없이 즉시 정지. 하단 캡슐 `#dockSentenceBtn`/`#dockExampleBtn` 은 원탭 즉시 재생·재탭 정지, 인라인 `.dock-speed-opt`(`×0.7|×1|×1.2`) 탭 시 `audio.setPlaybackSpeed` 로 재생 중 MP3 에 즉시 반영 |
 | 22 | 📲 앱 설치 안내 (PR #11 · `PwaInstallSheet`) | 더보기 `[data-testid="more-pwa-install"]`(`#menuPwaInstall`) 노출·탭 시 메뉴 닫힘 + `#pwaInstallBackdrop.open`(`role="dialog"` · `aria-modal="true"` · 화면 맨 아래 밀착 28px 라운드 · 라이트/다크 그라디언트). `🍎 iOS` ↔ `🤖 Android` 탭 전환(카드 3종/4종), `🔗 현재 주소 복사` → 클립보드 + `#shareToast`, `beforeinstallprompt` 스텁 → `#pwa-native-install` 원클릭 설치(`prompt()` 1회 · `accepted` 토스트 · 버튼 소멸), `standalone` 컨텍스트에서 `✅ 이미 홈 화면 앱으로 실행 중이에요` 배지, Escape/배경/닫기 동작, `.pwa-close`·`.pwa-tab`·`.pwa-native-btn`·`.pwa-copy-btn` 에 `prj-btn` 없음, 한/En/日 문구, 콘솔 에러 0 · 넘침 0px |
 | 23 | 상단 HUD 2버튼 (PR #59) | `#hudFilterLiked` · `.hud-filter-chip` DOM 0건, `.topbar-actions > button` 이 `#hudSearchBtn` · `#moreBtn` 2개뿐, `#brandLabel` 표시 · 찾아보기 `#sheetFilterLikedBtn` 좋아요 필터 토글(활성 `active` · 해제) · 카드 `#btnLikeFront` `aria-pressed` 토글 정상 · `#moreMenu` 에 좋아요 행 없음 · 세로 스크롤 0 · 가로 넘침 0px |
-| 24 | 상단 세그먼트 + 언어별 동적 컬러 테마 (PR #60) | `#brandLabel` 3탭 `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` 텍스트 `EN 167`·`JP 316`·`CH 54`(동적) 한 줄, 활성 탭 `--deck-pill-bg` 필 + 고대비(#FFFFFF/다크 딥), 비활성 `--deck-tab-idle` 회색(AA), 클릭 즉시 `data-deck`·`#frontExpr`·`?deck=` 전환(80ms), 하단 독 `btnPrev`·`primaryBtn`·`dockListenBtn`·`btnNext` 4버튼만(`#dockStudyLangToggleBtn` 0건) · EN/JA/ZH × 라이트/다크 6조합 `html[data-deck]`·`data-theme`, `--accent`/`--deck-bg-tint`/`--card-dot`/`--deck-pill-bg`/`--back-surface`/`--sim-accent` 토큰 일치 · 미학습 `--ink` / 본 것 `--status-seen-ink` / 암송 `--status-known-ink` 폰트(앞면 표현·뒷면 예문·진도 라벨) WCAG AA ≥4.5:1 실측 · 넘침 0px |
+| 24 | 상단 세그먼트 + 언어별 동적 컬러 테마 (PR #60) | `#brandLabel` 3탭 `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` 텍스트 `EN 167`·`JP 316`·`CH 54`(동적) 한 줄, 활성 탭 `--deck-pill-bg` 필 + 고대비(#FFFFFF/다크 딥), 비활성 `--deck-tab-idle` 회색(AA), 클릭 즉시 `data-deck`·`#frontExpr`·`?deck=` 전환(80ms), 하단 독은 PR #62 캡슐 `#btnPrev`·`#dockSentenceBtn`·`#dockExampleBtn`·`.dock-speed-opt`×3·`#btnNext` 한 줄(`#dockStudyLangToggleBtn`·`#primaryBtn`·`#dockListenBtn` 0건) · EN/JA/ZH × 라이트/다크 6조합 `html[data-deck]`·`data-theme`, `--accent`/`--deck-bg-tint`/`--card-dot`/`--deck-pill-bg`/`--back-surface`/`--sim-accent` 토큰 일치 · 미학습 `--ink` / 본 것 `--status-seen-ink` / 암송 `--status-known-ink` 폰트(앞면 표현·뒷면 예문·진도 라벨) WCAG AA ≥4.5:1 실측 · 넘침 0px |
 | 25 | 카드 ♥·✓ 하단 좌·우 + 진행 막대 전체 폭 (PR #61) | `.card-top-actions` · `.card-top-header button` 0건(양면), `#cardBottomActionsFront`/`#cardBottomActionsBack` 안 `#btnLikeFront`(왼쪽)·`#btnKnowFront`(오른쪽) 26px 같은 줄 · 좌 ♥ `left` == `.card-bottom-bar` `left` / 우 ✓ `right` == `.card-bottom-bar` `right` · 하단 밴드(30px) 위 10px · 앞면 힌트·뒷면 `#backScroll`(bottom 68px 안쪽)과 겹침 0(스크롤 끝 콘텐츠도 버튼 위) · 클릭 토글(`aria-pressed`·`.liked`/`.known`) 시 플립 0(앞·뒷면) · 버튼 사이 가운데 띠 탭은 카드 뒤집기 · `.card-progress` 폭 == `.card-top-header` 폭(328px · 트랙 240px) · EN/JA/ZH × 라이트/다크 6조합에서 아이콘 대비 4.35~6.72:1 · 활성은 3.63~6.85:1 · 가로 넘침 0px · 페이지 세로 스크롤 0 · 콘솔/페이지 에러 0 · 스크린샷 `downloads/dee-pr61-ch-front-390.png`·`downloads/dee-pr61-en-back-390.png` |
 
 ## 4. 배포 후 라이브 검증
