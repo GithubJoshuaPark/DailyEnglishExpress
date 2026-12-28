@@ -282,6 +282,8 @@ export interface UseAudioPlayerResult {
   error: string | null;
   /** 마지막으로 선택한 듣기 배속 (기본 1 — ListenVerse 패턴 이식, 2026-12-21 PR #10) */
   playbackSpeed: ListenPlaybackSpeed;
+  /** PR #62 — 재생 중이면 현재 MP3 playbackRate/defaultPlaybackRate 에 즉시 반영, 다음 재생에도 유지 */
+  setPlaybackSpeed: (speed: ListenPlaybackSpeed) => void;
   play: (item: ExpressionItem, kind?: AudioKind, speed?: ListenPlaybackSpeed) => Promise<void>;
   toggle: (item: ExpressionItem, kind?: AudioKind, speed?: ListenPlaybackSpeed) => void;
   stop: () => void;
@@ -296,7 +298,7 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
   const [lastSource, setLastSource] = useState<AudioPlaySource | null>(null);
   const [lastPath, setLastPath] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [playbackSpeed, setPlaybackSpeed] = useState<ListenPlaybackSpeed>(1);
+  const [playbackSpeed, setPlaybackSpeedState] = useState<ListenPlaybackSpeed>(1);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const seqRef = useRef(0);
@@ -339,7 +341,7 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     const activeSpeed: ListenPlaybackSpeed = speed ?? playbackSpeedRef.current;
     if (speed !== undefined && speed !== playbackSpeedRef.current) {
       playbackSpeedRef.current = speed;
-      setPlaybackSpeed(speed);
+      setPlaybackSpeedState(speed);
     }
 
     const prevAudio = audioRef.current;
@@ -465,6 +467,21 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     }
   }, []);
 
+  /* PR #62 — 하단 캡슐 바 인라인 배속 세그먼트: 선택 즉시 현재 재생 MP3 에 반영 */
+  const setPlaybackSpeed = useCallback((speed: ListenPlaybackSpeed): void => {
+    playbackSpeedRef.current = speed;
+    setPlaybackSpeedState(speed);
+    const audio = audioRef.current;
+    if (audio) {
+      try {
+        audio.defaultPlaybackRate = speed;
+        audio.playbackRate = speed;
+      } catch {
+        /* 재생 중 아님 — 다음 play() 때 적용된다 */
+      }
+    }
+  }, []);
+
   const toggle = useCallback(
     (item: ExpressionItem, kind: AudioKind = 'e', speed?: ListenPlaybackSpeed): void => {
       const key = audioKeyOf(item, kind);
@@ -507,5 +524,5 @@ export function useAudioPlayer(options: UseAudioPlayerOptions = {}): UseAudioPla
     };
   }, []);
 
-  return { status, playingKey, lastSource, lastPath, error, playbackSpeed, play, toggle, stop, isActive };
+  return { status, playingKey, lastSource, lastPath, error, playbackSpeed, setPlaybackSpeed, play, toggle, stop, isActive };
 }

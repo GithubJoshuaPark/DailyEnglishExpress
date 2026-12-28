@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -6,13 +6,14 @@ import type {
 } from 'react';
 import type { UseAudioPlayerResult } from '../hooks/useAudioPlayer';
 import type { UseProgressResult } from '../hooks/useProgress';
-import type {
-  AudioKind,
-  DeckMeta,
-  ExpressionItem,
-  I18nVars,
-  TrackId,
-  UiLang,
+import {
+  LISTEN_SPEED_OPTIONS,
+  type DeckMeta,
+  type ExpressionItem,
+  type I18nVars,
+  type ListenPlaybackSpeed,
+  type TrackId,
+  type UiLang,
 } from '../types/express';
 import { copyTextSafe } from '../utils/clipboard';
 import { ListenSpeedButton } from './ListenSpeedButton';
@@ -23,13 +24,13 @@ import type { ToastType } from './ShareToast';
  * 플래시카드 + 하단 독 — 라이브 `index.html` `#flashcardView` · `js/daily-express-app.js` `renderCard()` 이식.
  *  · 앞/뒤 3D 플립(`.card-flipper.flipped`) · 읽기(`r`) · 뜻(`m`/`k`) · 와/왜(`w`) · 예문(`x`) · `source`
  *  · 표현/예문 MP3 (`useAudioPlayer`)
- *  · 3곳 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample` · `#dockListenBtn`)은 `ListenSpeedButton`
+ *  · 앞면·뒷면 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample`)은 `ListenSpeedButton`
  *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
  *  · 좋아요/알아요 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
  *  · PR #58 — 카드 우상단 섞기(🔀) 버튼을 더보기 메뉴(`MoreSheet` `#menuShuffleBtn`)로 옮겼고,
  *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 바깥 바로 아래 · 하단 독 위)에 들어온다.
- *  · 하단 독(PR #60): ‹ / 뜻 보기·다음 / 듣기 / › 4버튼 + 카운터·스와이프 힌트
- *    (덱 전환은 상단 `EN · JP · CH` 세그먼트 탭(Header)으로 이동 — 하단 독 덱 버튼 제거)
+ *  · 하단 독(PR #62): 단일 유리 알약 캡슐 `[←] 🔊 문장 🔊 예문 [×0.7 | ×1 | ×1.2] [→]`
+ *    (카운터·스와이프 힌트 `.dock-meta` 제거 · 문장/예문 원탭 재생·재탭 정지 · 인라인 배속 세그먼트)
  *  · PR #61 — 카드 우상단 ♥(좋아요)·✓(암송)를 카드 하단 좌(.card-bottom-actions · `← 뒤로` 바로 위)·우
  *    (SEEN·출처 바로 위)로 옮겨 앞·뒷면 동일 배치로 통일하고, 상단 헤더의 `본 것`/`암송` 진행 막대가
  *    헤더 전체 폭을 쓰게 했다. 버튼은 `no-flip` + `e.stopPropagation()` 유지(플립 미발생).
@@ -79,17 +80,6 @@ function backLabelText(lang: UiLang): string {
   if (lang === 'en') return 'Back';
   if (lang === 'ja') return '戻る';
   return '뒤로';
-}
-
-function primaryLabel(lang: UiLang, flipped: boolean): string {
-  if (!flipped) {
-    if (lang === 'ja') return '👀 意味を見る';
-    if (lang === 'en') return '👀 Meaning';
-    return '👀 뜻 보기';
-  }
-  if (lang === 'ja') return '次へ';
-  if (lang === 'en') return 'Next';
-  return '다음';
 }
 
 function emptyTitle(lang: UiLang, meta: DeckMeta): string {
@@ -189,8 +179,6 @@ export function FlashCard({
   const flipperRef = useRef<HTMLDivElement | null>(null);
   const backScrollRef = useRef<HTMLDivElement | null>(null);
   const cardBackRef = useRef<HTMLDivElement | null>(null);
-  const primaryBtnRef = useRef<HTMLButtonElement | null>(null);
-  const fitRef = useRef<HTMLSpanElement | null>(null);
   const dragRef = useRef<DragState>({ dragging: false, startX: 0, startY: 0, horizontal: false });
 
   const [copiedEx, setCopiedEx] = useState(false);
@@ -206,8 +194,6 @@ export function FlashCard({
    * 카드 루트(`#cardFlipper`)의 data-study-status 로 노출해
    * 앞면 표현 제목(#frontExpr)과 뒷면 예문(#backExample)이 같은 색을 즉시 따라간다. */
   const studyStatus: 'known' | 'seen' | 'new' = !item ? 'new' : isKnown ? 'known' : isSeen ? 'seen' : 'new';
-
-  const dockKind: AudioKind = flipped ? 'ex' : 'e';
 
   /* ── 듣기 속도 팝오버: 카드 플립·이동·덱/언어 변경 시 자동 닫힘 ── */
   useEffect(() => {
@@ -299,41 +285,6 @@ export function FlashCard({
       unbind();
     };
   }, [flipped, itemId, lang]);
-
-  /* ── 기본 버튼 라벨 자동 축소 — 라이브 fitPrimaryLabel ── */
-  const fitPrimaryLabel = useCallback(() => {
-    const fit = fitRef.current;
-    const btn = primaryBtnRef.current;
-    if (!fit || !btn) return;
-    fit.style.transform = '';
-    const avail = btn.clientWidth - 20;
-    const need = fit.scrollWidth;
-    if (!avail || !need) return;
-    if (need > avail) {
-      const s = Math.max(0.7, (avail / need) * 0.985);
-      fit.style.transform = `scale(${s.toFixed(3)})`;
-    }
-  }, []);
-
-  const primaryMain = item ? primaryLabel(lang, flipped) : t('comingSoonKr');
-
-  useEffect(() => {
-    fitPrimaryLabel();
-  }, [fitPrimaryLabel, primaryMain, lang, itemId]);
-
-  useEffect(() => {
-    window.addEventListener('resize', fitPrimaryLabel);
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(() => fitPrimaryLabel());
-      if (primaryBtnRef.current) observer.observe(primaryBtnRef.current);
-      if (fitRef.current) observer.observe(fitRef.current);
-    }
-    return () => {
-      window.removeEventListener('resize', fitPrimaryLabel);
-      if (observer) observer.disconnect();
-    };
-  }, [fitPrimaryLabel]);
 
   /* ── 키보드 ← → Space/Enter ── */
   useEffect(() => {
@@ -442,6 +393,23 @@ export function FlashCard({
     setSpeedAnchor(nextOpen ? anchor : null);
   };
 
+  /* PR #62 — 하단 캡슐 바: 문장(e)/예문(ex) 원탭 재생 · 재생 중 재탭 정지 · 인라인 배속 세그먼트 */
+  const sentenceActive = item ? audio.isActive(item, 'e') : false;
+  const exampleActive = item ? audio.isActive(item, 'ex') : false;
+  const handleDockListen = (kind: 'e' | 'ex') => (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (!item) return;
+    if (audio.isActive(item, kind)) {
+      audio.stop();
+      return;
+    }
+    void audio.play(item, kind, audio.playbackSpeed);
+  };
+  const handleDockSpeed = (speed: ListenPlaybackSpeed) => (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    audio.setPlaybackSpeed(speed);
+  };
+
   const handleCopyExample = async (e: ReactMouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (!item || !item.x) return;
@@ -462,12 +430,6 @@ export function FlashCard({
       if (exCopyTimer.current) window.clearTimeout(exCopyTimer.current);
     };
   }, []);
-
-  const handlePrimary = () => {
-    if (!item) return;
-    if (!flipped) onFlip();
-    else onNavigate(1);
-  };
 
   /* ── 표시 값 ── */
   const hasItem = item !== null;
@@ -509,13 +471,6 @@ export function FlashCard({
   const sourceText = hasItem ? `${srcPrefix} · ${srcText}` : '';
 
   const backLabel = backLabelText(lang);
-  const counterText = hasItem ? `${pos + 1} / ${items.length}` : '0 / 0';
-  const swipeHint =
-    lang === 'en'
-      ? 'Swipe left/right ← →'
-      : lang === 'ja'
-        ? '左右にスワイプ ← →'
-        : '좌우로 쓸어 넘기기 · Swipe ← →';
   const listenLabel = lang === 'en' ? 'Listen' : lang === 'ja' ? '再生' : '듣기';
   const whyLabel =
     lang === 'en' ? 'Why it means that' : lang === 'ja' ? '意味・ニュアンス' : 'Why it means that · 왜?';
@@ -856,90 +811,99 @@ export function FlashCard({
       {/* ── PR #58 — 카드 바깥 바로 아래 독립 슬롯 (App 이 <SimilarExpressions /> 를 넣는다) ── */}
       {belowCard}
 
-      {/* ── Common Bottom Dock ── */}
+      {/* ── Common Bottom Dock (PR #62 — 단일 유리 알약 캡슐) ── */}
       <footer className="bottom-dock stagger-in">
-        <div className="dock-row">
+        <div className="dock-capsule">
           <button
             type="button"
-            className="btn-arrow"
+            className="dock-nav dock-nav-prev no-flip"
             id="btnPrev"
             aria-label="이전 카드 (Previous Card)"
+            disabled={!hasItem}
             style={hasItem ? undefined : { opacity: 0.35 }}
-            onClick={() => onNavigate(-1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onNavigate(-1);
+            }}
           >
-            ‹
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m11 18-6-6 6-6" />
+            </svg>
           </button>
           <button
             type="button"
-            className="btn-primary"
-            id="primaryBtn"
-            ref={primaryBtnRef}
-            disabled={!hasItem}
-            style={hasItem ? undefined : { opacity: 0.45, pointerEvents: 'none' }}
-            onClick={handlePrimary}
-          >
-            <span className="pb-fit" id="primaryBtnFit" ref={fitRef}>
-              <span className="kr" id="primaryBtnKr">
-                {primaryMain}
-              </span>
-              <span id="primaryBtnSep" aria-hidden="true">
-                {hasItem ? '' : ' · '}
-              </span>
-              <span id="primaryBtnEn">{hasItem ? '' : t('comingSoonSub')}</span>
-            </span>
-          </button>
-          <ListenSpeedButton
-            anchor="dock"
-            id="dockListenBtn"
-            className="btn-dock-sub no-flip"
-            ariaLabel={t('dockListen')}
-            title={t('dockListen')}
-            item={item}
-            kind={dockKind}
-            lang={lang}
-            t={t}
-            audio={audio}
-            open={speedAnchor === 'dock'}
-            onOpenChange={handleSpeedOpenChange('dock')}
+            className={`dock-text-btn no-flip${sentenceActive ? ' speaking' : ''}`}
+            id="dockSentenceBtn"
+            aria-label={t('dockSentence')}
+            title={t('dockSentence')}
+            aria-pressed={sentenceActive}
             disabled={!hasItem}
             style={hasItem ? undefined : { opacity: 0.35, pointerEvents: 'none' }}
+            onClick={handleDockListen('e')}
           >
-            <svg
-              className="speaker-svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
               <path className="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
-          </ListenSpeedButton>
+            <span>{t('dockSentence')}</span>
+          </button>
           <button
             type="button"
-            className="btn-arrow"
+            className={`dock-text-btn no-flip${exampleActive ? ' speaking' : ''}`}
+            id="dockExampleBtn"
+            aria-label={t('dockExample')}
+            title={t('dockExample')}
+            aria-pressed={exampleActive}
+            disabled={!hasItem}
+            style={hasItem ? undefined : { opacity: 0.35, pointerEvents: 'none' }}
+            onClick={handleDockListen('ex')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path className="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path className="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>{t('dockExample')}</span>
+          </button>
+          <div className="dock-speed-seg no-flip" role="group" aria-label={t('listenSpeedGroup')}>
+            {LISTEN_SPEED_OPTIONS.map((option) => {
+              const active = audio.playbackSpeed === option.value;
+              const label = option.value === 1 ? '×1' : `×${option.value}`;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`dock-speed-opt no-flip${active ? ' is-active' : ''}`}
+                  data-speed={option.value}
+                  aria-label={`${label} ${t('listenSpeedGroup')}`}
+                  aria-pressed={active}
+                  disabled={!hasItem}
+                  onClick={handleDockSpeed(option.value)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className="dock-nav dock-nav-next no-flip"
             id="btnNext"
             aria-label="다음 카드 (Next Card)"
+            disabled={!hasItem}
             style={hasItem ? undefined : { opacity: 0.35 }}
-            onClick={() => onNavigate(1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onNavigate(1);
+            }}
           >
-            ›
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
           </button>
-        </div>
-        <div className="dock-meta">
-          <span className="counter" id="cardPos">
-            {counterText}
-          </span>
-          <span>·</span>
-          <span className="swipe-hint" id="swipeHint">
-            {swipeHint}
-          </span>
         </div>
       </footer>
     </div>
