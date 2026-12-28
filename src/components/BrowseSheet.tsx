@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { playTap } from '../utils/sound';
 import { DECK_ORDER, normalizeTrackId } from '../config/decks';
 import { readDeckLikedIds } from '../utils/deckHelpers';
@@ -7,10 +7,13 @@ import type { BrowseFilter, BrowseScope } from '../utils/search';
 import type { ExpressionItem, I18nVars, TrackId, UiLang } from '../types/express';
 
 /**
- * 찾아보기(단어장) 바텀시트 — 라이브 `#browseSheetOverlay` · `renderBrowseInto()` · `searchBrowseInSheet()` 이식.
+ * 찾아보기(단어 검색) 바텀시트 — 라이브 `#browseSheetOverlay` · `renderBrowseInto()` · `searchBrowseInSheet()` 이식.
  *
  *   · 실시간 검색: 표현·읽기·뜻(한/영)·설명·예문·keywords 토큰 + 초성 검색(ㄱ-ㅎ)
- *   · 필터: 조회 언어 순환(`🌐 ALL → 🇺🇸 EN → 🇯🇵 JP → 🇨🇳 ZH`) · ❤️ 좋아요(전체 덱 좋아요 기준)
+ *   · PR #64 — 헤더 `단어 검색` + 알약형 `카드로 돌아가기` 닫기 버튼 · 단일 보더 검색 입력창
+ *              · 4단 알약 세그먼트(`전체 | English | 日本語 | 中文` · 활성 칩 = 덱 `--accent` 테마색)
+ *              · `❤️ 좋아요` 토글은 개수 라벨 줄 오른쪽 알약 토글 · 병음 성조 무시·예문(xr·xk) 검색
+ *   · 필터: 조회 언어 4단 세그먼트(전체·en·ja·zh) · ❤️ 좋아요(전체 덱 좋아요 기준)
  *   · 결과 카드 클릭 → 해당 덱/카드로 점프(카드 앞면)
  *
  *   PR #48 — 3트랙 코어 확장: 범위 순환에 `zh`를 추가하고, 인덱스·좋아요 조회를 DECK_ORDER 기반으로 일반화했다.
@@ -18,11 +21,11 @@ import type { ExpressionItem, I18nVars, TrackId, UiLang } from '../types/express
  */
 
 const SCOPE_ORDER: BrowseScope[] = ['all', 'en', 'ja', 'zh'];
-const SCOPE_LABELS: Record<BrowseScope, string> = {
-  all: '🌐 ALL',
-  en: '🇺🇸 EN',
-  ja: '🇯🇵 JP',
-  zh: '🇨🇳 ZH',
+/** 언어 이름은 각 언어 표기 그대로 둔다(PR #64 세그먼트: 전체 · English · 日本語 · 中文). `all` 만 UI 언어 i18n 키 사용. */
+const SCOPE_FIXED_LABELS: Record<Exclude<BrowseScope, 'all'>, string> = {
+  en: 'English',
+  ja: '日本語',
+  zh: '中文',
 };
 
 /** PR #29 (P0-6): 초기 렌더 100건 상한 · `더 보기 (+N)` 페이지 단위. */
@@ -41,18 +44,6 @@ export interface BrowseSheetProps {
   onFilterChange: (next: BrowseFilter) => void;
   likedIds: Set<string>;
   onSelectResult: (deck: TrackId, itemId: string) => void;
-}
-
-function sheetTitle(lang: UiLang): string {
-  if (lang === 'en') return 'Browse';
-  if (lang === 'ja') return '検索';
-  return '찾아보기';
-}
-
-function searchPlaceholder(lang: UiLang): string {
-  if (lang === 'en') return 'Search by keyword · Search';
-  if (lang === 'ja') return 'キーワードで検索';
-  return '연관 단어로 검색 · Search';
 }
 
 export function BrowseSheet({
@@ -174,13 +165,23 @@ export function BrowseSheet({
   const hasMoreResults = !searchResult.emptyMessage && searchResult.results.length > visibleLimit;
   const nextPageCount = Math.min(BROWSE_PAGE_SIZE, searchResult.results.length - visibleLimit);
 
-  const handleScopeCycle = () => {
-    const next = SCOPE_ORDER[(SCOPE_ORDER.indexOf(scope) + 1) % SCOPE_ORDER.length];
-    setScope(next);
-  };
-
   const handleLikedToggle = () => {
     onFilterChange(filter === 'liked' ? 'all' : 'liked');
+  };
+
+  const handleScopeKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const idx = SCOPE_ORDER.indexOf(scope);
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SCOPE_ORDER.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SCOPE_ORDER.length) % SCOPE_ORDER.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = SCOPE_ORDER.length - 1;
+    if (nextIdx === null) return;
+    e.preventDefault();
+    const nextScope = SCOPE_ORDER[nextIdx];
+    setScope(nextScope);
+    const tab = document.getElementById(`browseScopeTab-${nextScope}`);
+    if (tab) tab.focus();
   };
 
   const handleCardSelect = (deck: TrackId, itemId: string) => {
@@ -202,10 +203,15 @@ export function BrowseSheet({
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="browseSheetTitle">
         <div className="sheet-header">
           <div className="sheet-title" id="browseSheetTitle">
-            {sheetTitle(lang)}
+            {t('browseTitle')}
           </div>
-          <button type="button" className="btn-close" id="browseSheetCloseBtn" onClick={requestClose}>
-            ✕
+          <button
+            type="button"
+            className="browse-back-btn"
+            id="browseSheetCloseBtn"
+            onClick={requestClose}
+          >
+            {t('browseBackToCard')}
           </button>
         </div>
         <div className="search-box-wrap" style={{ marginTop: 0 }}>
@@ -214,7 +220,8 @@ export function BrowseSheet({
             className="search-input-roomy"
             id="sheetBrowseInput"
             ref={inputRef}
-            placeholder={searchPlaceholder(lang)}
+            placeholder={t('browseSearchPlaceholder')}
+            aria-label={t('browseSearchPlaceholder')}
             autoComplete="off"
             autoCapitalize="none"
             value={query}
@@ -235,28 +242,46 @@ export function BrowseSheet({
             ✕
           </button>
         </div>
-        <div className="browse-filter-row" id="sheetBrowseFilterRow">
+        <div
+          className="browse-scope-segment"
+          id="sheetBrowseFilterRow"
+          role="tablist"
+          aria-label={t('browseScopeAria')}
+          onKeyDown={handleScopeKeyDown}
+        >
+          {SCOPE_ORDER.map((s) => {
+            const active = scope === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                id={`browseScopeTab-${s}`}
+                data-scope={s}
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                className={`browse-scope-tab${active ? ' is-active' : ''}`}
+                onClick={() => setScope(s)}
+              >
+                {s === 'all' ? t('browseFilterAll') : SCOPE_FIXED_LABELS[s]}
+              </button>
+            );
+          })}
+        </div>
+        <div className="browse-count-row">
+          <div className="browse-count-label" id="sheetBrowseCountLabel">
+            {searchResult.countText}
+          </div>
           <button
             type="button"
-            className="browse-filter-chip active"
-            id="sheetDeckCycleBtn"
-            title="조회 언어 순환"
-            onClick={handleScopeCycle}
-          >
-            {SCOPE_LABELS[scope]}
-          </button>
-          <button
-            type="button"
-            className={`browse-filter-chip${filter === 'liked' ? ' active' : ''}`}
+            className={`browse-liked-toggle${filter === 'liked' ? ' active' : ''}`}
             id="sheetFilterLikedBtn"
             data-filter="liked"
+            aria-pressed={filter === 'liked'}
             onClick={handleLikedToggle}
           >
             {t('browseFilterLiked', { n: likedIds.size })}
           </button>
-        </div>
-        <div className="browse-count-label" id="sheetBrowseCountLabel">
-          {searchResult.countText}
         </div>
         <div className="sheet-body" style={{ padding: '0 2px' }}>
           <div className="browse-card-list" id="sheetBrowseResults">
