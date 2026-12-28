@@ -4039,41 +4039,196 @@ html[data-theme="dark"] .review-card-actions button.prj-btn-primary { color: var
   margin-bottom: 12px;
 }
 
-.browse-filter-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+/* PR #64 — 찾아보기 헤더(`단어 검색` + 알약형 `카드로 돌아가기` 닫기) · 4단 알약 세그먼트 · 좋아요 알약 토글 */
+#browseSheetOverlay .sheet-header {
+  gap: 10px;
   margin-bottom: 14px;
 }
-.browse-filter-chip {
-  appearance: none;
+#browseSheetTitle {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+#browseSheetOverlay .browse-back-btn,
+#browseSheetOverlay .browse-back-btn.prj-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(22, 26, 34, 0.04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  touch-action: manipulation;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+#browseSheetOverlay .browse-back-btn:active {
+  transform: scale(0.96);
+}
+html[data-theme="dark"] #browseSheetOverlay .browse-back-btn,
+html[data-theme="dark"] #browseSheetOverlay .browse-back-btn.prj-btn {
+  background: var(--surface2);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #browseSheetOverlay .browse-back-btn,
+  :root:not([data-theme="light"]) #browseSheetOverlay .browse-back-btn.prj-btn {
+    background: var(--surface2);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* PR #64 — 4단 알약 세그먼트 `[ 전체 | English | 日本語 | 中文 ]`
+ *  · 활성 칩 = 현재 덱 `--accent` 테마색 + `--on-accent` 고대비 글씨(WCAG AA ≥4.5:1)
+ *  · 트랙 = 둥근 연한 캡슐(999px) · 390px 한 줄 · 가로 넘침 0 */
+#browseSheetOverlay .browse-scope-segment {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 46px;
+  padding: 4px;
+  margin: 0 0 14px;
+  border-radius: 999px;
+  background: var(--deck-segment-bg);
+  border: 1px solid var(--deck-segment-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-sizing: border-box;
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+html[data-theme="dark"] #browseSheetOverlay .browse-scope-segment {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #browseSheetOverlay .browse-scope-segment {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+#browseSheetOverlay .browse-scope-segment .browse-scope-tab,
+#browseSheetOverlay .browse-scope-segment .browse-scope-tab.prj-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--deck-tab-idle);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease;
+}
+#browseSheetOverlay .browse-scope-segment .browse-scope-tab:active {
+  transform: scale(0.96);
+}
+#browseSheetOverlay .browse-scope-segment .browse-scope-tab.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+#browseSheetOverlay .browse-scope-segment .browse-scope-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* PR #64 — `전체 543개` 개수 라벨 줄 오른쪽 좋아요 알약 토글 */
+.browse-count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.browse-count-row .browse-count-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#browseSheetOverlay .browse-liked-toggle,
+#browseSheetOverlay .browse-liked-toggle.prj-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 13px;
+  margin: 0;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 700;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  user-select: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   touch-action: manipulation;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
 }
-.browse-filter-chip:active { transform: scale(0.96); }
-.browse-filter-chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-html[data-theme="dark"] .browse-filter-chip {
+html[data-theme="dark"] #browseSheetOverlay .browse-liked-toggle,
+html[data-theme="dark"] #browseSheetOverlay .browse-liked-toggle.prj-btn {
   background: var(--surface2);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--muted);
 }
-html[data-theme="dark"] .browse-filter-chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0b1412;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #browseSheetOverlay .browse-liked-toggle,
+  :root:not([data-theme="light"]) #browseSheetOverlay .browse-liked-toggle.prj-btn {
+    background: var(--surface2);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: var(--muted);
+  }
 }
+#browseSheetOverlay .browse-liked-toggle:active {
+  transform: scale(0.96);
+}
+#browseSheetOverlay .browse-liked-toggle.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.26) !important;
+}
+
 .browse-card .bc-like {
   margin-left: auto;
   font-size: 14px;
@@ -4083,8 +4238,8 @@ html[data-theme="dark"] .browse-filter-chip.active {
 .search-input-roomy {
   width: 100%;
   background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   padding: 15px 18px;
   font-size: 16px;
   font-weight: 600;
@@ -4092,16 +4247,28 @@ html[data-theme="dark"] .browse-filter-chip.active {
   color: var(--ink);
   outline: none;
   touch-action: manipulation;
-  transition: box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 26, 34, 0.03);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   -webkit-appearance: none;
+  box-sizing: border-box;
 }
 
 html[data-theme="dark"] .search-input-roomy {
   background: var(--surface2);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .search-input-roomy {
+    background: var(--surface2);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
 }
 
 .search-input-roomy:focus {
-  box-shadow: 0 0 0 4px rgba(11, 143, 122, 0.22);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
 }
 
 .search-input-roomy::placeholder {

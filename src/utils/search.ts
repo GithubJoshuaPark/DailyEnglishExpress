@@ -13,6 +13,27 @@ const CHOSUNG_LIST = [
   'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ',
 ];
 
+/**
+ * PR #64 — 병음 성조(발음기호) 제거 헬퍼.
+ * NFD 로 분해한 뒤 결합 발음기호(`[\u0300-\u036f]`)를 지우고 다시 NFC 로 합친다.
+ * 마지막 NFC 는 한글 음절(NFD 에서 자모로 풀림)을 원래 음절로 되돌려 한국어 매칭을 그대로 유지하기 위함이다.
+ * 예: `jiā yóu` → `jia you`, `lǐ miàn` → `li mian`, `nǐ hǎo` → `ni hao`.
+ */
+export function stripDiacritics(str: string | undefined | null): string {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC');
+}
+
+/** PR #64 — 병음 문자열의 성조 제거 버전(공백 유지 토큰 + 공백 제거 압축 토큰). 예: `jia you` / `jiayou` */
+function toneFreePinyinTokens(str: string | undefined | null): string[] {
+  const stripped = stripDiacritics(str).toLowerCase();
+  if (!stripped.trim()) return [];
+  const compact = stripped.replace(/\s+/g, '');
+  return [...tokenizeText(stripped), ...(compact && compact !== stripped ? [compact] : [])];
+}
+
 export function getKoreanChosung(str: string): string {
   let out = '';
   for (let i = 0; i < str.length; i++) {
@@ -98,6 +119,12 @@ export function buildIndexForDeck(deck: TrackId, items: ExpressionItem[] | undef
         ...tokenizeText(item.k),
         ...tokenizeText(item.w),
         ...tokenizeText(item.x),
+        // PR #64 — 예문 병음(item.xr) · 예문 한국어 해석(item.xk) 검색 보강
+        ...tokenizeText(item.xr),
+        ...tokenizeText(item.xk),
+        // PR #64 — 성조 무시 병음 검색: 표현 읽기(item.r) · 예문 병음(item.xr)의 성조 제거 + 공백 제거 토큰
+        ...toneFreePinyinTokens(item.r),
+        ...toneFreePinyinTokens(item.xr),
         ...tokenizeText(kw),
       ]),
     );
@@ -151,7 +178,8 @@ export interface BrowseSearchResult {
 
 export function runBrowseSearch(opts: BrowseSearchOptions): BrowseSearchResult {
   const { query, allIndex, scope, filter, likesOf, lang } = opts;
-  const q = (query || '').trim().toLowerCase().replace(/[’']/g, "'");
+  // PR #64 — 대소문자·성조 무관 매칭: 쿼리에도 성조 제거를 적용한다(인덱스의 성조 제거 토큰과 짝).
+  const q = stripDiacritics((query || '').trim().toLowerCase().replace(/[’']/g, "'"));
   const sourcePool = scope === 'all' ? allIndex : allIndex.filter((e) => e.deck === scope);
   const baseIndex =
     filter === 'liked' ? sourcePool.filter((entry) => likesOf(entry.deck).has(entry.id)) : sourcePool;
@@ -180,6 +208,9 @@ export function runBrowseSearch(opts: BrowseSearchOptions): BrowseSearchResult {
       const enR = stripEnStem(tok);
       return koR || enR || tok;
     });
+    // PR #64 — `jia you` 처럼 띄어 쓴 쿼리는 인덱스의 공백 제거 토큰(`jiayou`)과도 비교한다.
+    const compactQtokens = qTokens.map((tok) => stripDiacritics(tok));
+    const compactQ = q.replace(/\s+/g, '');
     const scored: BrowseResult[] = [];
     for (let i = 0; i < baseIndex.length; i++) {
       const entry = baseIndex[i];
@@ -191,7 +222,9 @@ export function runBrowseSearch(opts: BrowseSearchOptions): BrowseSearchResult {
         return (
           entry.tokens.some((t) => t.includes(tok)) ||
           entry.fullCorpus.includes(tok) ||
-          (rawTok !== tok && entry.fullCorpus.includes(rawTok))
+          (rawTok !== tok && entry.fullCorpus.includes(rawTok)) ||
+          entry.tokens.some((t) => t.includes(compactQtokens[tIdx])) ||
+          entry.fullCorpus.includes(compactQ)
         );
       });
       if (allMatch) {
