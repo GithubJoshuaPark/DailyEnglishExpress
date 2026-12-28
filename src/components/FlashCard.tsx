@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -34,6 +34,9 @@ import type { ToastType } from './ShareToast';
  *  · PR #61 — 카드 우상단 ♥(좋아요)·✓(암송)를 카드 하단 좌(.card-bottom-actions · `← 뒤로` 바로 위)·우
  *    (SEEN·출처 바로 위)로 옮겨 앞·뒷면 동일 배치로 통일하고, 상단 헤더의 `본 것`/`암송` 진행 막대가
  *    헤더 전체 폭을 쓰게 했다. 버튼은 `no-flip` + `e.stopPropagation()` 유지(플립 미발생).
+ *  · PR #63 — 하단 캡슐 `🔊 문장`은 앞면으로 전환 후 표현 재생, `🔊 예문`은 뒷면으로 전환 후 예문 재생.
+ *    이미 뒷면일 때 `🔊 예문`을 누르면 `#exampleBox` 가 잘려 있을 때만 PR #38 스크롤 함수를 재사용해
+ *    부드럽게 내린다. 재생 중 같은 버튼을 다시 누르면 카드 면을 유지한 채 정지만 한다.
  */
 
 export interface FlashCardProps {
@@ -235,6 +238,23 @@ export function FlashCard({
     if (over()) bs.classList.add('is-scrollable');
   }, [flipped, itemId, lang, item]);
 
+  /* ── #exampleBox 가 잘렸을 때만 최소한으로 부드럽게 내리는 스크롤(PR #38 · PR #63 재사용) ── */
+  const scrollExampleIntoView = useCallback((bs: HTMLElement): void => {
+    const ex = bs.querySelector<HTMLElement>('#exampleBox');
+    if (!ex) return;
+    const maxScroll = bs.scrollHeight - bs.clientHeight;
+    if (maxScroll <= 0) return;
+    const bsRect = bs.getBoundingClientRect();
+    const exRect = ex.getBoundingClientRect();
+    const exTop = exRect.top - bsRect.top - bs.clientTop + bs.scrollTop;
+    const exBottom = exRect.bottom - bsRect.top - bs.clientTop + bs.scrollTop;
+    if (exBottom <= bs.clientHeight + 4) return;
+    let target = Math.min(maxScroll, Math.max(0, exBottom - bs.clientHeight + 16));
+    if (exRect.height > bs.clientHeight) target = Math.min(target, Math.max(0, exTop - 12));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bs.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, []);
+
   /* ── 뒷면 예문 자동 스크롤(PR #38) — 3D 플립(0.42s)이 끝난 뒤 #exampleBox 가 잘렸을 때만 최소한으로 부드럽게 내린다 ── */
   useEffect(() => {
     if (!flipped) return;
@@ -266,25 +286,14 @@ export function FlashCard({
       timer = null;
       if (cancelled) return;
       unbind();
-      const ex = bs.querySelector<HTMLElement>('#exampleBox');
-      if (!ex) return;
-      const maxScroll = bs.scrollHeight - bs.clientHeight;
-      if (maxScroll <= 0) return;
-      const bsRect = bs.getBoundingClientRect();
-      const exRect = ex.getBoundingClientRect();
-      const exTop = exRect.top - bsRect.top - bs.clientTop + bs.scrollTop;
-      const exBottom = exRect.bottom - bsRect.top - bs.clientTop + bs.scrollTop;
-      if (exBottom <= bs.clientHeight + 4) return;
-      let target = Math.min(maxScroll, Math.max(0, exBottom - bs.clientHeight + 16));
-      if (exRect.height > bs.clientHeight) target = Math.min(target, Math.max(0, exTop - 12));
-      bs.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+      scrollExampleIntoView(bs);
     }, reducedMotion ? 0 : 460);
 
     return () => {
       cancel();
       unbind();
     };
-  }, [flipped, itemId, lang]);
+  }, [flipped, itemId, lang, scrollExampleIntoView]);
 
   /* ── 키보드 ← → Space/Enter ── */
   useEffect(() => {
@@ -393,7 +402,9 @@ export function FlashCard({
     setSpeedAnchor(nextOpen ? anchor : null);
   };
 
-  /* PR #62 — 하단 캡슐 바: 문장(e)/예문(ex) 원탭 재생 · 재생 중 재탭 정지 · 인라인 배속 세그먼트 */
+  /* PR #62 — 하단 캡슐 바: 문장(e)/예문(ex) 원탭 재생 · 재생 중 재탭 정지 · 인라인 배속 세그먼트
+   * PR #63 — 문장은 앞면 전환 후 재생, 예문은 뒷면 전환 후 재생(이미 뒷면이면 #exampleBox 를 자동 스크롤).
+   *          재생 중 재탭은 카드 면을 바꾸지 않고 정지만 한다. */
   const sentenceActive = item ? audio.isActive(item, 'e') : false;
   const exampleActive = item ? audio.isActive(item, 'ex') : false;
   const handleDockListen = (kind: 'e' | 'ex') => (e: ReactMouseEvent<HTMLButtonElement>) => {
@@ -402,6 +413,20 @@ export function FlashCard({
     if (audio.isActive(item, kind)) {
       audio.stop();
       return;
+    }
+    if (kind === 'e') {
+      /* 뒷면이면 앞면으로 전환해 표현을 들려준다 — 이미 앞면이면 그대로 재생 */
+      if (flipped) onFlip();
+      void audio.play(item, kind, audio.playbackSpeed);
+      return;
+    }
+    if (!flipped) {
+      /* 앞면이면 뒷면으로 전환 — PR #38 자동 스크롤 useEffect 가 플립 뒤 #exampleBox 를 내린다 */
+      onFlip();
+    } else {
+      /* 이미 뒷면이면 #exampleBox 가 잘려 있을 때만 기존 스크롤 함수를 재사용한다 */
+      const bs = backScrollRef.current;
+      if (bs) scrollExampleIntoView(bs);
     }
     void audio.play(item, kind, audio.playbackSpeed);
   };
