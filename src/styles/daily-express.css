@@ -1955,12 +1955,13 @@ html[data-theme="dark"] .face-back .card-source-footer {
 .face-back.fit-3 .body-text { font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
 
 /* PR #58 — Similar Expressions(비슷한 표현) 독립 유리 패널 (`SimilarExpressions.tsx` → `#similarExpressions`)
- * 3D 플립 카드 바깥 바로 아래(하단 독 위) 슬롯 — 카드 앞·뒷면 어느 쪽이든 항상 같은 자리에 보인다.
+ * 3D 플립 카드 → 하단 독 아래 슬롯 — 카드 앞·뒷면 어느 쪽이든 항상 같은 자리에 보인다.
  * 카드와 같은 물방울(도트) 패턴 배경 + 에메랄드 유리 테두리로 라이트/다크 톤을 이어받는다. */
 .similar-panel {
   --sim-muted: #55606e;
   flex: 0 0 auto;
-  margin: 6px 0 2px;
+  /* 하단 독 아래·맨 아래 슬롯 — 아래 safe-area 여백을 패널이 맡아 홈 인디케이터에 가리지 않는다. */
+  margin: 6px 0 max(2px, env(safe-area-inset-bottom, 0px));
   padding: 8px 12px 9px;
   border-radius: 20px;
   border: 1px solid var(--sim-border);
@@ -3208,7 +3209,8 @@ html[data-theme="dark"] .btn-copy-ex {
 .bottom-dock {
   margin-top: auto;
   padding-top: 6px;
-  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  /* 카드 바로 아래·비슷한 표현 위(중간) 자리 — safe-area 여백은 맨 아래 .similar-panel 이 맡는다. */
+  padding-bottom: 4px;
   display: flex;
   flex-direction: column;
 }
