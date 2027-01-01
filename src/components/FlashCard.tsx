@@ -28,7 +28,7 @@ import type { ToastType } from './ShareToast';
  *    (ListenVerse 패턴)으로 `x0.7 · x1.0 · x1.2` 속도 팝오버 · 배속 재생 · 비-1.0 배지를 제공한다(2026-12-21 PR #10).
  *  · 좋아요/알아요 · 이전 본 카드로 뒤로 가기 · 스와이프(포인터) · 키보드(← → Space/Enter)
  *  · PR #58 — 카드 우상단 섞기(🔀) 버튼을 더보기 메뉴(`MoreSheet` `#menuShuffleBtn`)로 옮겼고,
- *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 바깥 바로 아래 · 하단 독 위)에 들어온다.
+ *    비슷한 표현(SIMILAR)은 `SimilarExpressions` 독립 컴포넌트로 분리해 `belowCard` 슬롯(카드 → 하단 독 → 비슷한 표현 순서로 맨 아래)에 들어온다.
  *  · 하단 독(PR #62): 단일 유리 알약 캡슐 `[←] 🔊 문장 🔊 예문 [×0.7 | ×1 | ×1.2] [→]`
  *    (카운터·스와이프 힌트 `.dock-meta` 제거 · 문장/예문 원탭 재생·재탭 정지 · 인라인 배속 세그먼트)
  *  · PR #61 — 카드 우상단 ♥(좋아요)·✓(암송)를 카드 하단 좌(.card-bottom-actions · `← 뒤로` 바로 위)·우
@@ -60,7 +60,7 @@ export interface FlashCardProps {
   seenCount: number;
   /** 덱 전체 기준 암기(known) 건수 — 카드 헤더 파랑 막대 (PR #41) */
   knownCount: number;
-  /** PR #58 — 3D 플립 카드 바깥 바로 아래(하단 독 위) 슬롯. App 이 `<SimilarExpressions />` 를 넣는다. */
+  /** PR #58 — 3D 플립 카드 → 하단 독 아래 슬롯. App 이 `<SimilarExpressions />` 를 넣는다. */
   belowCard?: ReactNode;
 }
 
@@ -833,9 +833,6 @@ export function FlashCard({
         </div>
       </main>
 
-      {/* ── PR #58 — 카드 바깥 바로 아래 독립 슬롯 (App 이 <SimilarExpressions /> 를 넣는다) ── */}
-      {belowCard}
-
       {/* ── Common Bottom Dock (PR #62 — 단일 유리 알약 캡슐) ── */}
       <footer className="bottom-dock stagger-in">
         <div className="dock-capsule">
@@ -931,6 +928,9 @@ export function FlashCard({
           </button>
         </div>
       </footer>
+
+      {/* ── PR #58 — 카드·하단 독 아래 독립 슬롯 (App 이 <SimilarExpressions /> 를 넣는다) ── */}
+      {belowCard}
     </div>
   );
 }
