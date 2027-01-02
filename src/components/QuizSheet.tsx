@@ -10,10 +10,12 @@ import { shuffleArray } from '../utils/deckHelpers';
  *   · 홀수/짝수 교대: 0 = 표현 → 뜻 고르기(4지선다), 1 = 뜻 → 표현 고르기(4지선다)
  *   · 정답/오답 즉시 피드백(표현 · 뜻 · 설명) → 다음 문제 / 결과 보기
  *   · 결과: 점수 · 점수대별 메시지 · 오답 목록 · 다시 풀기 / 카드로 돌아가기
- *   · 결과 저장은 `useProgress.recordQuiz(score, mistakes)` (퀴즈 기록 최신 10개 · 일일 로그 quiz +1)
+ *   · 결과 저장은 `useProgress.recordQuiz(score, mistakes, total)` (퀴즈 기록 최신 10개 · 일일 로그 quiz +1)
+ *     P1-12 — total 은 10 하드코딩이 아닌 실제 출제 문항 수(`quiz.indices.length`)를 넘긴다.
  */
 
-const QUIZ_TOTAL = 10;
+/** 최대 출제 문항 수 — 실제 출제 수는 덱 크기에 따라 이보다 작을 수 있다(P1-12). */
+const QUIZ_MAX_QUESTIONS = 10;
 
 interface Question {
   targetIdx: number;
@@ -38,7 +40,7 @@ export interface QuizSheetProps {
   lang: UiLang;
   t: (key: string, vars?: I18nVars) => string;
   isSeen: (id: string) => boolean;
-  recordQuiz: (score: number, mistakes?: QuizMistake[]) => void;
+  recordQuiz: (score: number, mistakes?: QuizMistake[], total?: number) => void;
 }
 
 function makeQuestion(items: ExpressionItem[], indices: number[], current: number): Question {
@@ -78,7 +80,7 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
       if (isSeen(String(items[i].id))) seen.push(i);
       else unseen.push(i);
     }
-    const candidateIndices = shuffleArray(unseen).concat(shuffleArray(seen)).slice(0, QUIZ_TOTAL);
+    const candidateIndices = shuffleArray(unseen).concat(shuffleArray(seen)).slice(0, QUIZ_MAX_QUESTIONS);
     const indices = shuffleArray(candidateIndices);
     if (!indices.length) {
       setQuiz(null);
@@ -128,6 +130,7 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
     recordQuiz(
       quiz.score,
       quiz.mistakes.map((m) => ({ id: m.id || '', e: m.e, k: m.k })),
+      quiz.indices.length,
     );
     setQuiz({ ...quiz, finished: true, question: null });
   };
@@ -159,7 +162,7 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
             {t('quizFinished')}
           </div>
           <div style={{ fontSize: '56px', fontWeight: 800, color: 'var(--accent)', margin: '12px 0' }}>
-            {score} / {QUIZ_TOTAL}
+            {score} / {quiz.indices.length}
           </div>
           <div style={{ fontSize: '15px', lineHeight: 1.5, color: 'var(--ink)', marginBottom: '20px' }}>
             {message}
@@ -198,7 +201,9 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
   } else if (quiz.question) {
     const q = quiz.question;
     const target = items[q.targetIdx];
-    const progressPct = (quiz.current / QUIZ_TOTAL) * 100;
+    /* P1-12 — 진행률 · 문제 번호도 10 고정이 아닌 실제 출제 문항 수 기준 */
+    const totalQuestions = quiz.indices.length;
+    const progressPct = (quiz.current / totalQuestions) * 100;
     const meaningText = lang === 'en' ? target.m : target.k;
     const chosen = q.chosen;
     const isCorrect = chosen === q.targetIdx;
@@ -208,7 +213,7 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
           <div className="quiz-bar" style={{ width: `${progressPct}%` }} />
         </div>
         <div className="quiz-q-label">
-          {quiz.current + 1} / {QUIZ_TOTAL} · {q.type === 0 ? t('quizQ0') : t('quizQ1')}
+          {quiz.current + 1} / {totalQuestions} · {q.type === 0 ? t('quizQ0') : t('quizQ1')}
         </div>
         <div className="quiz-question">{q.type === 0 ? target.e : target.m}</div>
         <div className="quiz-options">
@@ -264,7 +269,7 @@ export function QuizSheet({ open, onClose, items, lang, t, isSeen, recordQuiz }:
           style={{ display: chosen !== null ? 'flex' : 'none', margin: '14px auto 0' }}
           onClick={handleNext}
         >
-          {quiz.current === QUIZ_TOTAL - 1 ? t('quizSeeScore') : t('quizNext')}
+          {quiz.current === totalQuestions - 1 ? t('quizSeeScore') : t('quizNext')}
         </button>
       </>
     );
