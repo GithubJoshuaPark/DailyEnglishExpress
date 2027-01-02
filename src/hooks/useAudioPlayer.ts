@@ -37,9 +37,9 @@ import type {
  *     (온라인 1차 HTTPS 실패 시에는 캐시 blob → TTS 순으로 폴백한다.)
  *   - TTS 폴백은 `speechSynthesis.speak()` 를 동기 호출하고, `loading` 10초 · TTS 예상 발화 시간+여유(최소 15초) ·
  *     재생 완료 워치독을 두어 `onend`/`onerror` 가 끝내 오지 않아도 `idle` + `playingKey=null` 로 복구한다.
- *   - 캐시 유지: `resolveAudio()` 는 메모리 → IndexedDB `de_audio_cache_v2` > store `audio`(keyPath `path`) →
+ *   - 캐시 유지: `resolveAudio()` 는 메모리 → IndexedDB `de_audio_cache_v2` > store `audio`(keyPath `path`, 키 `v<AUDIO_URL_VERSION>:<path>`) →
  *     Firebase Storage → GitHub Pages 상대경로 순으로 해석·저장한다(PR #57 — `&v=2` 캐시 버스팅 · 구버전
- *     `de_audio_cache_v1` 백그라운드 삭제).
+ *     `de_audio_cache_v1` 백그라운드 삭제 · P1-6 — 구버전 키 레코드는 백그라운드 정리).
  *   - 모든 MP3 후보가 실패하면 SpeechSynthesis(TTS) 폴백 → 그것도 불가하면 status:'error'
  *
  *  상태: idle → loading → playing | tts | error → idle
@@ -49,7 +49,7 @@ export const AUDIO_DB_NAME = AUDIO_CACHE_DB_NAME;
 export const AUDIO_STORE_NAME = AUDIO_CACHE_STORE_NAME;
 
 interface MemAudio {
-  path: string;
+  relPath: string;
   url: string;
   source: AudioResolveSource;
   size: number;
@@ -61,6 +61,29 @@ let dbPromise: Promise<IDBDatabase | null> | null = null;
 
 function normalizePath(path: string): string {
   return String(path ?? '').replace(/^\.?\//, '').replace(/^\/+/, '');
+}
+
+/**
+ * P1-6 — IndexedDB 오디오 캐시 키에 `audioVersion` 을 포함한다(키 `v<AUDIO_URL_VERSION>:<path>`).
+ * 버전이 오르면 구버전 레코드는 조회되지 않아 온라인·오프라인 모두 새 HTTPS MP3 를 받는다.
+ */
+export const AUDIO_CACHE_KEY_PREFIX = `v${AUDIO_URL_VERSION}:`;
+
+export function audioCacheKey(path: string): string {
+  return `${AUDIO_CACHE_KEY_PREFIX}${normalizePath(path)}`;
+}
+
+/**
+ * P1-6 — 구버전 오디오 캐시 레코드 키인지 판별한다.
+ *   · 현재 버전 키(`v<현재>:…`) — 보존(정리 대상 아님)
+ *   · 다른 버전 키(`v<N>:…`) · 버전 없는 레거시 키(`audio/…`) — 정리 대상
+ *   · 그 밖의 알 수 없는 키 — 건드리지 않는다(안전)
+ */
+export function isStaleAudioCacheKey(key: unknown): boolean {
+  if (typeof key !== 'string' || !key) return false;
+  if (key.startsWith(AUDIO_CACHE_KEY_PREFIX)) return false;
+  if (/^v\d+:/.test(key)) return true;
+  return key.startsWith('audio/');
 }
 
 export function storageUrlFor(path: string): string {
@@ -94,6 +117,44 @@ function cleanupLegacyAudioDBs(): void {
   }
 }
 
+let staleAudioCleanupStarted = false;
+
+/**
+ * P1-6 — 버전이 다른 오디오 캐시 레코드(이전 `v<N>:…` · 버전 없는 `audio/…`)를 백그라운드에서 정리한다.
+ * 현재 버전 키와 알 수 없는 키는 보존하며 실패·차단은 조용히 무시한다(재생을 막지 않는다).
+ */
+function cleanupStaleAudioRecords(db: IDBDatabase): void {
+  if (staleAudioCleanupStarted) return;
+  staleAudioCleanupStarted = true;
+  try {
+    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(AUDIO_STORE_NAME);
+    const req = store.openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      const rec = cursor.value as { path?: unknown } | null;
+      if (isStaleAudioCacheKey(cursor.primaryKey) || isStaleAudioCacheKey(rec?.path)) {
+        try {
+          cursor.delete();
+        } catch {
+          /* 무시 */
+        }
+      }
+      try {
+        cursor.continue();
+      } catch {
+        /* 무시 */
+      }
+    };
+    req.onerror = () => {};
+    tx.onerror = () => {};
+    tx.onabort = () => {};
+  } catch {
+    /* 무시 */
+  }
+}
+
 function openAudioDB(): Promise<IDBDatabase | null> {
   if (!('indexedDB' in window)) return Promise.resolve(null);
   if (dbPromise) return dbPromise;
@@ -108,7 +169,13 @@ function openAudioDB(): Promise<IDBDatabase | null> {
       };
       req.onsuccess = (event) => {
         cleanupLegacyAudioDBs();
-        resolve((event.target as IDBOpenDBRequest).result);
+        const db = (event.target as IDBOpenDBRequest).result;
+        try {
+          cleanupStaleAudioRecords(db);
+        } catch {
+          /* 무시 */
+        }
+        resolve(db);
       };
       req.onerror = () => resolve(null);
       req.onblocked = () => resolve(null);
@@ -119,11 +186,11 @@ function openAudioDB(): Promise<IDBDatabase | null> {
   return dbPromise;
 }
 
-function idbGet(db: IDBDatabase, path: string): Promise<{ blob?: Blob } | null> {
+function idbGet(db: IDBDatabase, key: string): Promise<{ blob?: Blob } | null> {
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
-      const req = tx.objectStore(AUDIO_STORE_NAME).get(path);
+      const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
       req.onsuccess = () => resolve((req.result as { blob?: Blob } | undefined) ?? null);
       req.onerror = () => resolve(null);
     } catch {
@@ -132,10 +199,19 @@ function idbGet(db: IDBDatabase, path: string): Promise<{ blob?: Blob } | null> 
   });
 }
 
-function idbPut(
-  db: IDBDatabase,
-  record: { path: string; blob: Blob; size: number; source: 'storage' | 'github'; updatedAt: number },
-): Promise<boolean> {
+interface AudioCacheRecord {
+  /** P1-6 — `v<AUDIO_URL_VERSION>:<relPath>` (keyPath) */
+  path: string;
+  /** 버전 없는 실제 MP3 상대경로(디버그·정리 판별용) */
+  relPath: string;
+  blob: Blob;
+  size: number;
+  source: 'storage' | 'github';
+  updatedAt: number;
+  audioVersion: number;
+}
+
+function idbPut(db: IDBDatabase, record: AudioCacheRecord): Promise<boolean> {
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
@@ -161,31 +237,33 @@ async function fetchBlob(url: string): Promise<Blob | null> {
   }
 }
 
-function finishResolve(path: string, blob: Blob, source: AudioResolveSource): ResolvedAudio {
-  let entry = memUrls.get(path);
+function finishResolve(cacheKey: string, relPath: string, blob: Blob, source: AudioResolveSource): ResolvedAudio {
+  let entry = memUrls.get(cacheKey);
   if (!entry) {
-    entry = { path, url: URL.createObjectURL(blob), source, size: blob.size || 0 };
-    memUrls.set(path, entry);
+    entry = { relPath, url: URL.createObjectURL(blob), source, size: blob.size || 0 };
+    memUrls.set(cacheKey, entry);
   }
-  return { path, url: entry.url, source, size: blob.size || 0 };
+  return { path: relPath, url: entry.url, source, size: blob.size || 0 };
 }
 
 /**
  * PR #65 — 오프라인·폴백 전용 캐시 조회: 메모리 blob URL → IndexedDB blob 만 본다(네트워크 0건).
  * 온라인 1차 재생은 Storage 원본 HTTPS URL 을 동기로 바로 쓰고, 캐시 저장은 백그라운드에서만 한다.
+ * P1-6 — 조회 키는 `v<AUDIO_URL_VERSION>:<path>` 라 버전이 오르면 구버전 캐시는 히트하지 않는다.
  */
 export function resolveCachedAudio(path: string): Promise<ResolvedAudio | null> {
   const norm = normalizePath(path);
   if (!norm) return Promise.resolve(null);
+  const cacheKey = audioCacheKey(norm);
 
-  const mem = memUrls.get(norm);
+  const mem = memUrls.get(cacheKey);
   if (mem) return Promise.resolve({ path: norm, url: mem.url, source: 'memory', size: mem.size });
 
   return (async (): Promise<ResolvedAudio | null> => {
     const db = await openAudioDB();
-    const rec = db ? await idbGet(db, norm) : null;
+    const rec = db ? await idbGet(db, cacheKey) : null;
     if (rec && rec.blob && rec.blob.size >= AUDIO_CACHE_MIN_BLOB_BYTES) {
-      return finishResolve(norm, rec.blob, 'indexeddb');
+      return finishResolve(cacheKey, norm, rec.blob, 'indexeddb');
     }
     return null;
   })();
@@ -195,10 +273,11 @@ export function resolveCachedAudio(path: string): Promise<ResolvedAudio | null> 
 export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
   const norm = normalizePath(path);
   if (!norm) return Promise.resolve(null);
+  const cacheKey = audioCacheKey(norm);
 
-  const mem = memUrls.get(norm);
+  const mem = memUrls.get(cacheKey);
   if (mem) return Promise.resolve({ path: norm, url: mem.url, source: 'memory', size: mem.size });
-  const inflight = pendingResolves.get(norm);
+  const inflight = pendingResolves.get(cacheKey);
   if (inflight) return inflight;
 
   const task = (async (): Promise<ResolvedAudio | null> => {
@@ -212,25 +291,41 @@ export function resolveAudio(path: string): Promise<ResolvedAudio | null> {
     let blob = await fetchBlob(storageUrlFor(norm));
     if (blob) {
       if (db) {
-        await idbPut(db, { path: norm, blob, size: blob.size, source: 'storage', updatedAt: Date.now() });
+        await idbPut(db, {
+          path: cacheKey,
+          relPath: norm,
+          blob,
+          size: blob.size,
+          source: 'storage',
+          updatedAt: Date.now(),
+          audioVersion: AUDIO_URL_VERSION,
+        });
       }
-      return finishResolve(norm, blob, 'storage');
+      return finishResolve(cacheKey, norm, blob, 'storage');
     }
 
     /* 3) GitHub Pages 상대경로 폴백 → 성공 시 IndexedDB 저장 */
     blob = await fetchBlob(`./${norm}`);
     if (blob) {
       if (db) {
-        await idbPut(db, { path: norm, blob, size: blob.size, source: 'github', updatedAt: Date.now() });
+        await idbPut(db, {
+          path: cacheKey,
+          relPath: norm,
+          blob,
+          size: blob.size,
+          source: 'github',
+          updatedAt: Date.now(),
+          audioVersion: AUDIO_URL_VERSION,
+        });
       }
-      return finishResolve(norm, blob, 'github');
+      return finishResolve(cacheKey, norm, blob, 'github');
     }
     return null;
   })();
 
-  pendingResolves.set(norm, task);
+  pendingResolves.set(cacheKey, task);
   return task.finally(() => {
-    pendingResolves.delete(norm);
+    pendingResolves.delete(cacheKey);
   });
 }
 

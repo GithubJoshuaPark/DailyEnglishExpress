@@ -1,16 +1,21 @@
-import { DECK_META, STORAGE_KEYS } from '../config/decks';
+import { DECK_ORDER } from '../config/decks';
 import type {
   DailyLogBucket,
   DailyLogMap,
   I18nVars,
+  LeitnerMap,
+  TrackId,
   UiLang,
 } from '../types/express';
 
 /**
  * 학습 회고 헬퍼 — 라이브 `js/daily-express-app.js` 의
- * `loadDailyLog()` · `getMonthMetrics()` · `computeLongestStreak()` · `computeCurrentStreak()` ·
+ * `getMonthMetrics()` · `computeLongestStreak()` · `computeCurrentStreak()` ·
  * `getMasteredStats()` · `getReviewYearOverview()` · `getReviewYearBounds()` · `getReviewTargetMonth()`
- * 를 1:1 로 옮긴 순수 함수 모음. 데이터 원천은 `de_daily_log_v1` (+ known·leitner 저장 키).
+ * 를 옮긴 순수 함수 모음.
+ *
+ * P1-8 — 회고도 `localStorage` 를 직접 읽지 않는다. 일일 로그(`dailyLog`)와 덱별 알아요·Leitner 는
+ * `useProgress`(권위 IDB 스토어 `de_progress_v1` + 반응형 상태)가 공급하는 값을 인자로 받는다.
  */
 
 export const REVIEW_MONTH_LABELS: Record<UiLang, string[]> = {
@@ -85,24 +90,6 @@ export function bucketTotal(bucket: DailyLogBucket | undefined): number {
     (bucket.known || 0) +
     (bucket.quiz || 0)
   );
-}
-
-/** 라이브 `loadDailyLog()` — `de_daily_log_v1` 을 매번 localStorage 에서 새로 읽는다. */
-export function loadDailyLog(): DailyLogMap {
-  const out: DailyLogMap = {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.dailyLog);
-    if (!raw) return out;
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      Object.entries(parsed as Record<string, unknown>).forEach(([k, v]) => {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = sanitizeDailyBucket(v);
-      });
-    }
-  } catch {
-    return {};
-  }
-  return out;
 }
 
 export function getReviewMonthLabels(lang: UiLang): string[] {
@@ -185,47 +172,46 @@ export function computeCurrentStreak(dailyLog: DailyLogMap): number {
   return streak;
 }
 
-function readJsonArrayFromStorage(key: string): string[] {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.map((v) => String(v)) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function getMasteredStats(): MasteredStats {
+/**
+ * P1-8 — '암기 완료' 통계(순수 함수 · localStorage 직접 읽기 없음).
+ *   · `useProgress.knownByDeck` · `useProgress.leitnerByDeck`(단일 스토어)을 그대로 받는다.
+ *   · `validKeys`(`track:id` 집합 — 정본 expressions.json 의 현존 id)를 넘기면 정본에 없는 id 는 집계하지 않는다(P1-7).
+ */
+export function getMasteredStats(
+  knownByDeck: Partial<Record<TrackId, Iterable<string>>>,
+  leitnerByDeck: Partial<Record<TrackId, LeitnerMap>>,
+  validKeys?: Set<string>,
+): MasteredStats {
   let knownCount = 0;
   let box3Plus = 0;
   const union = new Set<string>();
-  const decks = [
-    { id: 'en', knownKey: DECK_META.en.knownKey, leitnerKey: DECK_META.en.leitnerKey },
-    { id: 'ja', knownKey: DECK_META.ja.knownKey, leitnerKey: DECK_META.ja.leitnerKey },
-    { id: 'zh', knownKey: DECK_META.zh.knownKey, leitnerKey: DECK_META.zh.leitnerKey },
-  ];
-  decks.forEach((d) => {
-    const knownArr = readJsonArrayFromStorage(d.knownKey);
-    knownCount += knownArr.length;
-    knownArr.forEach((id) => union.add(`${d.id}:${String(id)}`));
-    let map: Record<string, { box?: number }> = {};
-    try {
-      map = JSON.parse(localStorage.getItem(d.leitnerKey) || '{}') || {};
-    } catch {
-      map = {};
+  for (const deck of DECK_ORDER) {
+    const knownArr = Array.from(knownByDeck?.[deck] ?? []);
+    const map = leitnerByDeck?.[deck] ?? {};
+    for (const id of knownArr) {
+      const key = `${deck}:${String(id)}`;
+      if (validKeys && !validKeys.has(key)) continue;
+      knownCount += 1;
+      union.add(key);
     }
     Object.keys(map).forEach((id) => {
       const box = map[id] && typeof map[id].box === 'number' ? map[id].box : 0;
       if (box >= 3) {
+        const key = `${deck}:${String(id)}`;
+        if (validKeys && !validKeys.has(key)) return;
         box3Plus += 1;
-        union.add(`${d.id}:${String(id)}`);
+        union.add(key);
       }
     });
-  });
+  }
   return { known: knownCount, box3Plus, mastered: union.size };
 }
 
-export function getReviewYearOverview(dailyLog: DailyLogMap, year: number): ReviewYearOverview {
+export function getReviewYearOverview(
+  dailyLog: DailyLogMap,
+  year: number,
+  mastered: MasteredStats = { known: 0, box3Plus: 0, mastered: 0 },
+): ReviewYearOverview {
   const months: ReviewMonthMetrics[] = [];
   for (let m = 1; m <= 12; m += 1) months.push(getMonthMetrics(dailyLog, year, m));
   const totals: ReviewMonthMetrics = {
@@ -258,7 +244,7 @@ export function getReviewYearOverview(dailyLog: DailyLogMap, year: number): Revi
     activeDates,
     longestStreak: computeLongestStreak(activeDates),
     currentStreak: computeCurrentStreak(dailyLog),
-    mastered: getMasteredStats(),
+    mastered,
   };
 }
 
