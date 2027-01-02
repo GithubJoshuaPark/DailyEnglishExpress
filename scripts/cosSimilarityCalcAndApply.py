@@ -9,6 +9,9 @@ Daily Express 교차 언어 코사인 유사도 계산 및 적용 스크립트 (
 - **PR #47** — `N >= COMPACT_THRESHOLD(2,000)` 이면 사람 손 없이 자동으로 압축 배열 포맷(`["en:02", 0.1913]`)을 출력한다.
   `N < 2,000` 이면 기존 객체 포맷(`{"key":"en:02","trackId":"en","id":"02","score":0.1913}`)을 그대로 유지한다.
   테스트용 수동 override: `--compact` / `--no-compact`.
+- **정본 메타 보존** — 입력 `expressions.json` 의 최상위 메타(`version` · `schema` · `audioVersion` 등)를 그대로 이어받아
+  `items` 만 새 `cosSimilarity` 로 교체한다(`audioVersion` 을 지우지 않는다 · 없으면 새로 만들지도 않는다).
+  항목(`items[]`)의 다른 필드도 `dict(it)` 복사로 그대로 보존한다.
 """
 
 from __future__ import annotations
@@ -235,6 +238,39 @@ def load_source_items(input_path: Path) -> list[dict]:
     return merged
 
 
+def load_source_meta(input_path: Path) -> dict:
+    """입력 파일의 최상위 메타(version · schema · audioVersion 등, `items` 제외)를 읽는다.
+
+    파일이 없거나(레거시 en/ja 병합 경로) object 가 아니면 빈 dict — 이때는 기존처럼
+    `version` · `schema` · `items` 만 있는 페이로드를 만든다(없는 메타를 새로 지어내지 않는다).
+    """
+    if not input_path.exists():
+        return {}
+    try:
+        raw = json.loads(input_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {k: v for k, v in raw.items() if k != "items"}
+
+
+def build_output_payload(updated: list[dict], source_meta: dict) -> dict:
+    """출력 페이로드 — 입력 정본의 최상위 키 순서·값(`audioVersion` 등)을 보존하고 `version`/`schema`/`items` 만 갱신한다."""
+    payload: dict = {}
+    for key, value in source_meta.items():
+        if key == "version":
+            payload[key] = 2
+        elif key == "schema":
+            payload[key] = "unified-iso-639-1"
+        else:
+            payload[key] = value  # audioVersion 등 정본 메타 보존
+    payload.setdefault("version", 2)
+    payload.setdefault("schema", "unified-iso-639-1")
+    payload["items"] = updated
+    return payload
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Daily Express 교차 언어 cosSimilarity Top-K 계산 및 적용"
@@ -285,11 +321,7 @@ def main() -> int:
         raise SystemExit("표현 데이터가 없습니다.")
 
     updated = compute_cosine_similarity(items, top_k=args.top_k, compact=args.compact)
-    payload = {
-        "version": 2,
-        "schema": "unified-iso-639-1",
-        "items": updated,
-    }
+    payload = build_output_payload(updated, load_source_meta(args.input))
 
     if not args.dry_run:
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
