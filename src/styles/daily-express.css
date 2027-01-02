@@ -4653,3 +4653,17 @@ html[data-theme="dark"] .catalog-state-card {
 @media (prefers-reduced-motion: reduce) {
   .catalog-state-spinner { animation: none; }
 }
+
+/* PWA(홈 화면 앱 · display-mode: standalone) 전용 — 카드 세로 +≈50px
+ * 하단 safe-area-inset-bottom(홈 인디케이터 34px)이 .wrap padding-bottom(18px + safe)과
+ * .similar-panel margin-bottom(max(2px, safe))에 두 번 예약돼 '비슷한 표현' 아래에 ~86px 빈 띠가 남는다.
+ * standalone 에서는 안전영역 몫만 남기고 중복 예약을 걷어 flex:1 인 .card-scene(카드)이 그만큼(≈+52px) 세로로 자란다.
+ * 일반 Safari/PC(display-mode: browser)에는 매칭되지 않아 영향 0. */
+@media (display-mode: standalone) {
+  .wrap {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  .similar-panel {
+    margin-bottom: 0;
+  }
+}
