@@ -32,7 +32,7 @@ import {
 } from './hooks';
 import type { ExpressionItem, I18nVars, TrackId } from './types/express';
 import { copyTextSafe } from './utils/clipboard';
-import { buildCardOrder, buildGroupedShuffleOrder } from './utils/deckHelpers';
+import { buildCardOrder, buildGroupedShuffleOrder, findOrderPosByItemId } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob, MAX_PDF_ITEMS } from './utils/exportPdf';
 import type { PdfBuildMeta } from './utils/exportPdf';
 import {
@@ -224,12 +224,15 @@ export default function App() {
     soundEnabled: () => soundRef.current,
   });
 
-  /* ── 트랙/표현/카드 순서 모드가 바뀌면 카드 순서를 다시 만든다 ── */
-  const baseOrder = useMemo(() => {
-    const seen = progressRef.current.seenIds;
-    const leitner = progressRef.current.leitner;
-    return buildCardOrder(deckItems, orderMode, seen, leitner);
-  }, [deck, deckItems, orderMode]);
+  /* ── 트랙/표현/카드 순서 모드·학습 진도가 바뀌면 카드 순서를 다시 만든다 ──
+   *  P1-3 — `unseen`(미열람) 모드는 seenIds·leitner 로 정렬하므로 두 값을 의존성에 넣는다.
+   *  (deps 에 없으면 뒤집기·듣기로 seen/known 이 바뀌어도 순서가 그대로라 방금 본 카드가
+   *   뒤로 가지 않고 due 승격도 반영되지 않는다. 재정렬 뒤 현재 카드 위치는 아래 useLayoutEffect 가
+   *   `findOrderPosByItemId` 로 카드 id 를 기준해 다시 계산해 방금 본 카드가 튀지 않게 한다.) */
+  const baseOrder = useMemo(
+    () => buildCardOrder(deckItems, orderMode, progress.seenIds, progress.leitner),
+    [deck, deckItems, orderMode, progress.seenIds, progress.leitner],
+  );
 
   const [nav, setNav] = useState<NavState>(() => ({ deck, items: deckItems, order: baseOrder, pos: 0 }));
   const navRef = useRef(nav);
@@ -302,11 +305,9 @@ export default function App() {
       restore = { flipped: restored.matched ? restored.flipped : false, matched: restored.matched };
     } else if (prev.deck === deck) {
       // 같은 덱의 표현 데이터·순서가 갱신되면 보고 있던 카드를 유지한다(라이브 preservePosition).
-      const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
-      if (idx >= 0) {
-        const fp = baseOrder.indexOf(idx);
-        if (fp >= 0) targetPos = fp;
-      }
+      // P1-3 — unseen 재정렬(seen·leitner 변화) 때도 현재 카드 id 로 새 pos 를 다시 계산한다.
+      const fp = prevItem ? findOrderPosByItemId(deckItems, baseOrder, String(prevItem.id)) : -1;
+      if (fp >= 0) targetPos = fp;
     }
     /* PR #21 — 첫 로드 1초 내 비동기 동기화(같은 덱 데이터 갱신)가 도착해도, 보고 있던 카드가 그대로면
      * (동일 카드 id) 뒤집힘 상태와 재생 중인 오디오를 유지한다. 덱 변경 · 카드 id 변경 · pendingJump 일 때만 초기화. */
@@ -349,8 +350,8 @@ export default function App() {
     } else if (nav.deck === deck && nav.items.length > 0 && nav.order.length > 0) {
       const prevItem = nav.items[nav.order[nav.pos]];
       if (prevItem) {
-        const idx = deckItems.findIndex((it) => String(it.id) === String(prevItem.id));
-        const fp = idx >= 0 ? baseOrder.indexOf(idx) : -1;
+        /* P1-3 — 순서가 재정렬돼도 현재 카드 id 의 새 위치(pos)를 계산해 같은 카드를 그린다. */
+        const fp = findOrderPosByItemId(deckItems, baseOrder, String(prevItem.id));
         curPos = fp >= 0 ? fp : 0;
       } else {
         curPos = 0;
@@ -929,6 +930,7 @@ export default function App() {
         filter={browseFilter}
         onFilterChange={setBrowseFilter}
         likedIds={progress.likedIds}
+        likesByDeck={progress.likesByDeck}
         onSelectResult={handleBrowseSelect}
       />
 

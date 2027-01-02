@@ -37,7 +37,7 @@ import type { DeckProgressRecord } from '../utils/progressCache';
  *
  *   값 모양:
  *     · seen·known·likes — item.id 문자열 배열 (과거 숫자 인덱스는 item.id 로 이관)
- *     · quiz-history    — 최신순 최대 10개 `{ date, score, total:10, mistakes:[{id,e,k}] }`
+ *     · quiz-history    — 최신순 최대 10개 `{ date, score, total, mistakes:[{id,e,k}] }` (total = 실제 출제 문항 수 · 기본 10)
  *     · leitner         — `{ [item.id]: { box: 1..4, nextDue: epoch ms } }`
  *     · listen-counts   — `{ [item.id]: number }` 듣기 정상 완료 누적 횟수 (PR #23)
  *
@@ -59,6 +59,9 @@ export const DAILY_LOG_KEY = STORAGE_KEYS.dailyLog;
 
 /** 듣기 정상 완료 5회에 도달하면 `알아요(known)` 자동 등록 (PR #23) */
 export const LISTEN_KNOWN_THRESHOLD = 5;
+
+/** P1-12 — 기본 퀴즈 문항 수. 출제 문항이 이보다 적으면 recordQuiz 가 실제 출제 수를 인자로 받아 저장한다. */
+export const DEFAULT_QUIZ_TOTAL = 10;
 
 /** PR #48 — 트랙별 `de_daily_log_v1` 의 '본 것' 필드 (zhSeen 은 선택 필드 · 값이 생길 때만 기록) */
 export const TRACK_SEEN_FIELD: Record<TrackId, DailyLogField> = {
@@ -268,6 +271,13 @@ function loadDeckProgress(deck: TrackId, items: ExpressionItem[]): DeckProgress 
   };
 }
 
+/** P1-4 — 모든 덱의 좋아요 집합을 저장소(localStorage 미러)에서 동기로 읽는다(첫 렌더 0ms). */
+function loadAllDeckLikes(): Record<TrackId, Set<string>> {
+  const out = {} as Record<TrackId, Set<string>>;
+  for (const d of DECK_ORDER) out[d] = new Set(loadIdList(DECK_META[d].likesKey, []));
+  return out;
+}
+
 /** 메모리 진도 → IDB `deck:en` / `deck:ja` 레코드 */
 function toDeckRecord(p: DeckProgress): DeckProgressRecord {
   return {
@@ -444,6 +454,8 @@ export interface UseProgressResult {
   seenIds: string[];
   knownIds: Set<string>;
   likedIds: Set<string>;
+  /** P1-4 — 덱별 좋아요 집합(현재 덱은 effective.liked · 타 덱은 하이드레이션/토글 파생) — 찾아보기 라벨·필터·하트 표시 공용 */
+  likesByDeck: Record<TrackId, Set<string>>;
   leitner: LeitnerMap;
   quizHistory: QuizRecord[];
   listenCounts: ListenCountMap;
@@ -460,8 +472,8 @@ export interface UseProgressResult {
   toggleLike: (id: string) => boolean;
   /** Leitner 복습 상태 갱신 (라이브 recordLeitner 와 동일) */
   recordLeitner: (id: string, isKnown: boolean) => void;
-  /** 퀴즈 결과 저장 — 최신순 최대 10개 · quiz +1 */
-  recordQuiz: (score: number, mistakes?: QuizMistake[]) => void;
+  /** 퀴즈 결과 저장 — 최신순 최대 10개 · quiz +1 · total 은 실제 출제 문항 수(P1-12 · 생략 시 10) */
+  recordQuiz: (score: number, mistakes?: QuizMistake[], total?: number) => void;
   /** 일일 활동 로그 증감 */
   bumpDailyLog: (field: DailyLogField, delta?: number) => void;
   /** 현재 덱의 본 기록 초기화 (라이브 resetSeen 과 동일: 키 삭제) */
@@ -477,6 +489,8 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   const [dailyLog, setDailyLog] = useState<DailyLogMap>(() => loadDailyLog());
   const dailyLogRef = useRef(dailyLog);
   dailyLogRef.current = dailyLog;
+  /** P1-4 — 타 덱 좋아요 파생 상태(localStorage 스냅샷이 아닌 반응형 상태로 찾아보기에 공급). */
+  const [deckLikes, setDeckLikes] = useState<Record<TrackId, Set<string>>>(() => loadAllDeckLikes());
   const backfilledRef = useRef(false);
   const deckRef = useRef(deck);
   deckRef.current = deck;
@@ -512,6 +526,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       const snap = await readProgressSnapshot();
       if (seq !== hydrateSeqRef.current || !snap) return;
       const now = Date.now();
+      const nextDeckLikes: Record<TrackId, Set<string>> = {} as Record<TrackId, Set<string>>;
       (DECK_ORDER as readonly TrackId[]).forEach((d) => {
         const isCurrent = d === targetDeck;
         const rec = snap.decks[d] ?? null;
@@ -540,6 +555,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
           persist = rec === null;
         }
         mirrorDeckProgressToLocalStorage(next);
+        nextDeckLikes[d] = next.liked;
         dirtyDecksRef.current.delete(d);
         if (persist) queueDeckProgressRecord(d, toDeckRecord(next));
         if (isCurrent && seq === hydrateSeqRef.current && deckRef.current === d) {
@@ -547,6 +563,8 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
           setProgress(next);
         }
       });
+      /* P1-4 — 하이드레이션으로 갱신된 모든 덱의 좋아요를 파생 상태에 반영 */
+      setDeckLikes(nextDeckLikes);
     })();
   }, [deck, items]);
 
@@ -675,6 +693,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       if (willLike) nextLiked.add(id);
       else nextLiked.delete(id);
       writeJson(DECK_META[cur.deck].likesKey, Array.from(nextLiked));
+      setDeckLikes((prev) => ({ ...prev, [cur.deck]: nextLiked }));
       commitProgress({ ...cur, liked: nextLiked });
       return willLike;
     },
@@ -682,12 +701,15 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   );
 
   const recordQuiz = useCallback(
-    (score: number, mistakes: QuizMistake[] = []): void => {
+    (score: number, mistakes: QuizMistake[] = [], total: number = DEFAULT_QUIZ_TOTAL): void => {
       const cur = progressRef.current;
+      /* P1-12 — QUIZ_TOTAL=10 하드코딩 대신 실제 출제 문항 수(quiz.indices.length)를 저장한다. */
+      const safeTotal =
+        Number.isFinite(Number(total)) && Number(total) > 0 ? Math.floor(Number(total)) : DEFAULT_QUIZ_TOTAL;
       const entry: QuizRecord = {
         date: new Date().toISOString(),
         score,
-        total: 10,
+        total: safeTotal,
         mistakes: (mistakes || []).map((m) => ({ id: m.id || '', e: m.e, k: m.k })),
       };
       const nextHistory = [entry, ...cur.quizHistory].slice(0, 10);
@@ -794,7 +816,7 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       due,
       quizCount: effective.quizHistory.length,
       lastQuizScore: lastQuiz && typeof lastQuiz.score === 'number' ? lastQuiz.score : null,
-      lastQuizTotal: lastQuiz && typeof lastQuiz.total === 'number' ? lastQuiz.total : 10,
+      lastQuizTotal: lastQuiz && typeof lastQuiz.total === 'number' ? lastQuiz.total : DEFAULT_QUIZ_TOTAL,
       today: sanitizeDailyBucket(dailyLog[getLocalDateKey()]),
       currentStreak: computeCurrentStreak(dailyLog),
     };
@@ -804,11 +826,18 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   const isKnown = useCallback((id: string) => effective.known.has(id), [effective.known]);
   const isLiked = useCallback((id: string) => effective.liked.has(id), [effective.liked]);
 
+  /* P1-4 — 현재 덱은 authoritative effective.liked, 다른 덱은 하이드레이션/토글 상태에서 파생 */
+  const likesByDeck = useMemo<Record<TrackId, Set<string>>>(
+    () => ({ ...deckLikes, [effective.deck]: effective.liked }),
+    [deckLikes, effective.deck, effective.liked],
+  );
+
   return {
     deck: effective.deck,
     seenIds: effective.seen,
     knownIds: effective.known,
     likedIds: effective.liked,
+    likesByDeck,
     leitner: effective.leitner,
     quizHistory: effective.quizHistory,
     listenCounts: effective.listenCounts,

@@ -23,6 +23,10 @@ import type {
  *   3) RTDB 오프라인·오류·미적재 시 정적 `data/daily-english-express_i18n.json` fetch
  *   4) 마지막 폴백: 같은 JSON 을 빌드에 번들한 사본 (라이브의 내장 `I18N_BUILTIN` 자리)
  *
+ *  P1-1 — 버전 단조 가드: RTDB·정적 폴백 어느 경로든 현재 페이로드보다 낮은(또는 같은) 버전은
+ *  채택하지 않는다. 특히 오프라인·오류로 RTDB 가 막힌 뒤 정적/번들 폴백이 구버전 i18n 으로
+ *  최신 캐시를 덮어쓰고 `writeI18nCache` 로 영구 저장하던 회귀를 막는다.
+ *
  *  실패는 콘솔 에러 없이 `source`/`status` 로만 기록한다.
  */
 
@@ -138,7 +142,7 @@ interface LatestI18nResult {
  * RTDB → 정적 JSON 순서로 최신 페이로드를 찾는다.
  * 현재 페이로드와 같으면 null(또는 cacheOnly)을 돌려준다.
  */
-async function fetchLatestI18n(
+export async function fetchLatestI18n(
   current: I18nPayload | null,
   currentSource: I18nSource,
   signal: AbortSignal,
@@ -161,6 +165,8 @@ async function fetchLatestI18n(
         await fetchJsonWithTimeout(`${EXPRESS_I18N_RTDB_BASE}.json`, signal, I18N_FETCH_TIMEOUT_MS),
       );
       if (full) {
+        /* P1-1 — 버전 단조 가드: RTDB 응답이 현재 페이로드보다 낮은 버전이면 덮어쓰지 않는다. */
+        if (current !== null && Number(current.version) > Number(full.version)) return null;
         return { payload: full, source: 'rtdb', cacheOnly: sameStrings(current, full) };
       }
       needStaticFallback = true;
@@ -176,6 +182,9 @@ async function fetchLatestI18n(
         await fetchJsonWithTimeout(I18N_STATIC_URL, signal, I18N_FETCH_TIMEOUT_MS),
       );
       if (stat) {
+        /* P1-1 — 정적 폴백(번들 사본 포함)에도 버전 단조 가드: 현재 캐시·번들 버전이
+         * 정적 버전과 같거나 높으면 구버전으로 덮어쓰지 않고 캐시도 갱신하지 않는다. */
+        if (current !== null && Number(current.version) >= Number(stat.version)) return null;
         return { payload: stat, source: 'static', cacheOnly: sameStrings(current, stat) };
       }
     } catch {

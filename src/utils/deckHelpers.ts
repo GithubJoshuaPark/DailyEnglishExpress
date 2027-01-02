@@ -52,6 +52,20 @@ export function isCardOrderMode(value: unknown): value is CardOrderMode {
   return value === 'latest' || value === 'legacy' || value === 'unseen';
 }
 
+/**
+ * P1-3 — 재정렬된 `order` 안에서 보고 있던 카드 id 의 새 위치(pos)를 찾는다.
+ * 카드가 현재 덱 항목에 없으면 -1.
+ */
+export function findOrderPosByItemId(
+  items: ExpressionItem[],
+  order: readonly number[],
+  itemId: string,
+): number {
+  const idx = items.findIndex((it) => String(it.id) === String(itemId));
+  if (idx < 0) return -1;
+  return order.indexOf(idx);
+}
+
 /** `de_card_order` 저장값을 읽는다. 저장소 불가·손상·미지 값은 기본값 `latest` 로 방어한다. */
 export function readCardOrderMode(): CardOrderMode {
   try {
