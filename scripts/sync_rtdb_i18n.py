@@ -27,8 +27,15 @@ Admin SDK 서비스 계정(REST PUT)으로 올리고, 공개 REST GET 으로 읽
     --bump       내용이 RTDB 와 달라졌으면 version +1 · updatedAt(현재 KST) 자동 갱신 후 로컬 JSON 저장
     --diff       로컬 JSON vs RTDB `/i18n/{projectId}` 차이 출력 (같으면 exit 0, 다르면 exit 1)
     --deploy     RTDB 로 PUT (생략해도 기본 동작은 동일)
+    --force      P1-10 — 원격 RTDB version 이 로컬 version 보다 높거나 같아도 강제 PUT (단조 가드 해제)
     --verify     공개 REST GET 으로 HTTP 200 · version · 본문 일치 확인 (인증 불필요)
     --all       3개 프로젝트 일괄
+
+P1-10 버전 단조 가드:
+    PUT 전에 공개 GET 으로 원격 `/i18n/{projectId}` 의 `version` 을 확인해
+    **원격 version ≥ 로컬 version 이면 `--force` 없이는 PUT 를 거부**한다(구버전 페이로드로 최신 내용을 덮어쓰는 사고 방지).
+    내용을 바꿔 올리는 정상 경로는 `--bump`(version +1) 이고, 원격보다 낮은/같은 version 의 로컬 페이로드는 차단된다.
+    원격 version 확인 자체가 실패(HTTP 오류·네트워크)하면 기본 적재로 간주하지 않고 배포를 중단한다.
 
 인증 키 탐색 순서 (저장소에 키·토큰을 절대 커밋하지 않는다):
     1. --credentials <path>
@@ -182,6 +189,38 @@ def bump_payload(payload: dict, remote: dict | None) -> tuple[dict, bool, str]:
     return new, True, f"내용 변경 감지 — version {payload.get('version')} → {new_version} · updatedAt 갱신"
 
 
+def _as_version(value: object) -> int:
+    try:
+        if isinstance(value, bool):
+            return 0
+        n = int(value)  # type: ignore[arg-type]
+        return n if n >= 0 else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def deploy_guard(local: dict, remote: dict | None, *, force: bool = False) -> tuple[bool, str]:
+    """P1-10 — PUT 전 버전 단조 가드.
+
+    원격 `/i18n/{projectId}` 의 version 이 로컬 version 보다 **높거나 같으면** `force=True` 가 아닌 한 거부한다.
+    원격이 비어(null)있으면 최초 적재로 보고 허용한다.
+    반환: (허용 여부, 사유).
+    """
+    if remote is None:
+        return True, "RTDB 비어 있음 — 최초 적재 허용"
+    remote_version = _as_version(remote.get("version"))
+    local_version = _as_version(local.get("version"))
+    if remote_version >= local_version:
+        if force:
+            return True, f"--force 강제 허용: RTDB version {remote_version} ≥ 로컬 version {local_version}"
+        return (
+            False,
+            f"버전 단조 가드 차단: RTDB version {remote_version} ≥ 로컬 version {local_version} "
+            "(다운그레이드/동일 버전 PUT 금지 — 내용을 바꿔 올리려면 --bump, 강제는 --force)",
+        )
+    return True, f"로컬 version {local_version} > RTDB version {remote_version} — PUT 허용"
+
+
 def write_local_payload(source: str, payload: dict) -> None:
     if source.startswith("raw:") or source.startswith("http"):
         raise RuntimeError("원격 raw 에서 읽은 파일은 저장할 수 없습니다. 로컬 저장소 클론에서 실행하세요.")
@@ -306,6 +345,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--bump", action="store_true", help="변경 시 version +1 · updatedAt 자동 갱신")
     p.add_argument("--diff", action="store_true", help="로컬 vs RTDB 차이 출력 (같으면 exit 0, 다르면 exit 1)")
     p.add_argument("--deploy", action="store_true", help="RTDB /i18n/{projectId} 로 PUT")
+    p.add_argument(
+        "--force",
+        action="store_true",
+        help="P1-10 — 원격 RTDB version 이 로컬 version 보다 높거나 같아도 강제 PUT (버전 단조 가드 해제)",
+    )
     p.add_argument("--verify", action="store_true", help="공개 REST GET 으로 HTTP 200·version·본문 확인")
     p.add_argument("--dry-run", action="store_true", help="검증·계획만 출력 (RTDB 쓰기 없음)")
     p.add_argument("--check-write-lock", action="store_true", help="비인증 PUT 차단(읽기 전용) 확인")
@@ -434,11 +478,42 @@ def main(argv: list[str] | None = None) -> int:
     # 4) --deploy (또는 기본 동작) — PUT
     did_deploy = False
     if do_deploy and items:
+        # P1-10 — 배포 전 공개 GET 으로 원격 version 을 확인하는 단조 가드(인증 불필요).
+        #   원격 version ≥ 로컬 version 이면 --force 없이 차단하고, 원격 확인 자체가 실패해도 배포를 중단한다.
+        deployable: list[dict] = []
+        for it in items:
+            if it["payload"] is None:
+                continue
+            status, remote = read_remote(it["projectId"])
+            if status != 200:
+                problems.append(
+                    f"[{it['projectId']}] 원격 version 확인 실패(HTTP {status}) — 단조 가드로 배포 중단"
+                )
+                print(f"[guard] {it['projectId']}: BLOCKED — 원격 version 확인 실패 HTTP {status}")
+                continue
+            if remote is not None and not isinstance(remote, dict):
+                problems.append(
+                    f"[{it['projectId']}] 원격 응답 형식 오류(JSON object 아님) — 단조 가드로 배포 중단"
+                )
+                print(f"[guard] {it['projectId']}: BLOCKED — 원격 응답 형식 오류")
+                continue
+            remote_dict = remote if isinstance(remote, dict) else None
+            allowed, reason = deploy_guard(it["payload"], remote_dict, force=args.force)
+            if not allowed:
+                problems.append(f"[{it['projectId']}] {reason}")
+                print(f"[guard] {it['projectId']}: BLOCKED — {reason}")
+                continue
+            print(f"[guard] {it['projectId']}: OK — {reason}")
+            deployable.append(it)
+        if problems:
+            print("\nFAIL")
+            for e in problems:
+                print(f"  - {e}")
+            return 1
         if args.dry_run:
-            for it in items:
-                if it["payload"] is not None:
-                    print(f"[dry-run] PUT 예정: /{RTDB_I18N_ROOT}/{it['projectId']} ← version {it['payload']['version']} (쓰기 없음)")
-        else:
+            for it in deployable:
+                print(f"[dry-run] PUT 예정: /{RTDB_I18N_ROOT}/{it['projectId']} ← version {it['payload']['version']} (쓰기 없음)")
+        elif deployable:
             try:
                 cred_path = find_credentials(args.credentials)
                 print(f"[인증] 서비스 계정: {cred_path.name} ({FIREBASE_PROJECT})")
@@ -446,9 +521,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as exc:  # noqa: BLE001
                 print(f"[인증] FAIL: {exc}")
                 return 1
-            for it in items:
-                if it["payload"] is None:
-                    continue
+            for it in deployable:
                 status, text = http_request("PUT", public_url(it["projectId"], ".json"), token=token, payload=it["payload"])
                 if status == 200:
                     did_deploy = True
