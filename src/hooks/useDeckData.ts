@@ -330,6 +330,32 @@ function parseTrackItems(doc: unknown): ExpressionItem[] {
   }
 }
 
+/** P1-2 — Firestore 에서 받은 트랙 문서들을 트랙별로 합치고 `meta.tracks[].count` · `meta.itemCount` 와 대조한다.
+ *
+ *  트랙 문서 1개가 파싱 실패·빈 응답이어도 개수 검사가 없으면 부분 카탈로그가 정상으로 채택되어
+ *  IDB(`de_catalog_cache_v1`)에 영구 저장되고 해당 트랙이 조용히 사라진다. 불일치는 예외를 던져
+ *  호출부가 정적 폴백으로 가게 하고 부분 카탈로그를 캐시하지 않게 한다.
+ *  (서버 meta 에 count 가 없는 레거시 응답은 count 0 → 검사 생략.) */
+export function collectFirestoreItems(
+  meta: FirestoreExpressionsMeta,
+  trackDocs: Array<{ track: FirestoreExpressionsMeta['tracks'][number]; docs: unknown[] }>,
+): ExpressionItem[] {
+  const items: ExpressionItem[] = [];
+  for (const { track, docs } of trackDocs) {
+    const trackItems: ExpressionItem[] = [];
+    for (const doc of docs) trackItems.push(...parseTrackItems(doc));
+    if (track.count > 0 && trackItems.length !== track.count) {
+      throw new Error(`firestore-track-count-mismatch:${track.trackId}:${trackItems.length}/${track.count}`);
+    }
+    items.push(...trackItems);
+  }
+  if (items.length === 0) throw new Error('empty-firestore-items');
+  if (meta.itemCount > 0 && items.length !== meta.itemCount) {
+    throw new Error(`firestore-item-count-mismatch:${items.length}/${meta.itemCount}`);
+  }
+  return items;
+}
+
 /* ───────────────────────────── 초기 덱·트랙 ───────────────────────────── */
 
 export function resolveInitialDeck(): TrackId {
@@ -490,12 +516,18 @@ export function useDeckData(): UseDeckDataResult {
       }
       const docs = meta.tracks.flatMap((track) => track.docs);
       if (docs.length === 0) throw new Error('empty-meta-tracks');
-      const trackDocs = await Promise.all(
-        docs.map((docName) => fetchJsonWithTimeout(fsDocUrl(docName), signal, FIRESTORE_TIMEOUT_MS)),
+      const fetchedTracks = await Promise.all(
+        meta.tracks.map(async (track) => ({
+          track,
+          docs: await Promise.all(
+            track.docs.map((docName) =>
+              fetchJsonWithTimeout(fsDocUrl(docName), signal, FIRESTORE_TIMEOUT_MS),
+            ),
+          ),
+        })),
       );
-      const items: ExpressionItem[] = [];
-      for (const trackDoc of trackDocs) items.push(...parseTrackItems(trackDoc));
-      if (items.length === 0) throw new Error('empty-firestore-items');
+      /* P1-2 — tracks[].count · meta.itemCount 대조. 불일치면 throw → 정적 폴백(부분 카탈로그 미채택·미캐시). */
+      const items = collectFirestoreItems(meta, fetchedTracks);
       if (signal.aborted) return;
       await saveCachedExpressions(
         {

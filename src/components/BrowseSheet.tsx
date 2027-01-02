@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { playTap } from '../utils/sound';
 import { DECK_ORDER, normalizeTrackId } from '../config/decks';
 import { readDeckLikedIds } from '../utils/deckHelpers';
-import { buildIndexForDeck, runBrowseSearch } from '../utils/search';
-import type { BrowseFilter, BrowseScope } from '../utils/search';
+import { buildIndexForDeck, countLikedInScope, createLikesLookup, runBrowseSearch } from '../utils/search';
+import type { BrowseFilter, BrowseScope, LikesByDeck } from '../utils/search';
 import type { ExpressionItem, I18nVars, TrackId, UiLang } from '../types/express';
 
 /**
@@ -43,6 +43,8 @@ export interface BrowseSheetProps {
   filter: BrowseFilter;
   onFilterChange: (next: BrowseFilter) => void;
   likedIds: Set<string>;
+  /** P1-4 — useProgress 가 파생한 덱별 좋아요 집합(타 덱 좋아요도 최신 상태). 미지정 덱은 저장소 스냅샷 폴백 */
+  likesByDeck?: Partial<LikesByDeck>;
   onSelectResult: (deck: TrackId, itemId: string) => void;
 }
 
@@ -56,6 +58,7 @@ export function BrowseSheet({
   filter,
   onFilterChange,
   likedIds,
+  likesByDeck,
   onSelectResult,
 }: BrowseSheetProps) {
   const [closing, setClosing] = useState(false);
@@ -138,29 +141,39 @@ export function BrowseSheet({
     setVisibleLimit(BROWSE_PAGE_SIZE);
   }, [debouncedQuery, scope, filter, open]);
 
-  const { searchResult, likesOf } = useMemo(() => {
-    const storedLikes: Record<TrackId, Set<string>> = {
-      en: new Set(readDeckLikedIds('en')),
-      ja: new Set(readDeckLikedIds('ja')),
-      zh: new Set(readDeckLikedIds('zh')),
-    };
-    const likesOfFn = (deck: TrackId): Set<string> => {
-      if (deck === currentDeck) return likedIds;
-      return storedLikes[deck] || storedLikes.en;
-    };
-    const result = runBrowseSearch({
-      query: debouncedQuery,
-      allIndex,
-      scope,
-      filter,
-      likesOf: likesOfFn,
-      lang,
-      emptyListText: t('emptyList'),
-      noLikedResultsText: t('noLikedResults'),
-      noResultsText: t('noResults'),
-    });
-    return { searchResult: result, likesOf: likesOfFn };
-  }, [debouncedQuery, allIndex, scope, filter, currentDeck, likedIds, lang, t]);
+  /* P1-4 — 덱별 좋아요 집합을 한 곳에서 만든다. 현재 덱은 likedIds(useProgress 최신 상태),
+   * 타 덱은 App 이 넘긴 useProgress 파생 맵(likesByDeck)을 우선 쓰고, 없을 때만 저장소 스냅샷으로 폴백한다.
+   * `❤️ 좋아요 (N)` 라벨 숫자 · 좋아요 필터 결과 · 하트 표시가 모두 이 단일 헬퍼(likesOf)를 공유한다. */
+  const resolvedLikesByDeck = useMemo<LikesByDeck>(() => {
+    const out = {} as LikesByDeck;
+    for (const deck of DECK_ORDER) {
+      if (deck === currentDeck) out[deck] = likedIds;
+      else out[deck] = likesByDeck?.[deck] ?? new Set(readDeckLikedIds(deck));
+    }
+    return out;
+  }, [likedIds, currentDeck, likesByDeck]);
+  const likesOf = useMemo(() => createLikesLookup(resolvedLikesByDeck), [resolvedLikesByDeck]);
+
+  const searchResult = useMemo(
+    () =>
+      runBrowseSearch({
+        query: debouncedQuery,
+        allIndex,
+        scope,
+        filter,
+        likesOf,
+        lang,
+        emptyListText: t('emptyList'),
+        noLikedResultsText: t('noLikedResults'),
+        noResultsText: t('noResults'),
+      }),
+    [debouncedQuery, allIndex, scope, filter, likesOf, lang, t],
+  );
+  /* P1-4 — 라벨 숫자도 좋아요 필터와 같은 scope · 같은 집합(likedEntriesInScope)에서 센다. */
+  const likedCountInScope = useMemo(
+    () => countLikedInScope(allIndex, scope, likesOf),
+    [allIndex, scope, likesOf],
+  );
 
   const hasMoreResults = !searchResult.emptyMessage && searchResult.results.length > visibleLimit;
   const nextPageCount = Math.min(BROWSE_PAGE_SIZE, searchResult.results.length - visibleLimit);
@@ -280,7 +293,7 @@ export function BrowseSheet({
             aria-pressed={filter === 'liked'}
             onClick={handleLikedToggle}
           >
-            {t('browseFilterLiked', { n: likedIds.size })}
+            {t('browseFilterLiked', { n: likedCountInScope })}
           </button>
         </div>
         <div className="sheet-body" style={{ padding: '0 2px' }}>

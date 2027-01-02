@@ -157,12 +157,41 @@ export interface BrowseResult {
 export type BrowseScope = 'all' | TrackId;
 export type BrowseFilter = 'all' | 'liked';
 
+/** 덱별 좋아요 집합 — 찾아보기 라벨 숫자 · 좋아요 필터 · 하트 표시가 공유하는 단일 입력(P1-4). */
+export type LikesByDeck = Record<TrackId, ReadonlySet<string>>;
+/** 덱 → 좋아요 집합 조회 함수. 없는 덱은 빈 집합을 돌려준다. */
+export type LikesLookup = (deck: TrackId) => ReadonlySet<string>;
+
+const EMPTY_LIKES: ReadonlySet<string> = new Set<string>();
+
+/** P1-4 — 덱별 좋아요 맵에서 단일 조회 헬퍼를 만든다. 라벨·필터·하트 표시가 모두 이 헬퍼를 쓴다. */
+export function createLikesLookup(likesByDeck: Partial<LikesByDeck> | null | undefined): LikesLookup {
+  return (deck: TrackId) => likesByDeck?.[deck] ?? EMPTY_LIKES;
+}
+
+/** P1-4 — scope(`all` | `en` | `ja` | `zh`) 안에서 '좋아요'인 검색 항목만 고른다.
+ *  `❤️ 좋아요 (N)` 버튼 라벨 숫자와 좋아요 필터 결과가 항상 같은 scope · 같은 좋아요 집합을
+ *  참조하도록 이 헬퍼 하나를 공유한다. */
+export function likedEntriesInScope(
+  allIndex: SearchEntry[],
+  scope: BrowseScope,
+  likesOf: LikesLookup,
+): SearchEntry[] {
+  const pool = scope === 'all' ? allIndex : allIndex.filter((entry) => entry.deck === scope);
+  return pool.filter((entry) => likesOf(entry.deck).has(entry.id));
+}
+
+/** P1-4 — `❤️ 좋아요 (N)` 라벨 숫자 = 좋아요 필터 결과(`likedEntriesInScope`)의 개수. */
+export function countLikedInScope(allIndex: SearchEntry[], scope: BrowseScope, likesOf: LikesLookup): number {
+  return likedEntriesInScope(allIndex, scope, likesOf).length;
+}
+
 export interface BrowseSearchOptions {
   query: string;
   allIndex: SearchEntry[];
   scope: BrowseScope;
   filter: BrowseFilter;
-  likesOf: (deck: TrackId) => Set<string>;
+  likesOf: LikesLookup;
   lang: UiLang;
   emptyListText: string;
   noLikedResultsText: string;
@@ -181,8 +210,8 @@ export function runBrowseSearch(opts: BrowseSearchOptions): BrowseSearchResult {
   // PR #64 — 대소문자·성조 무관 매칭: 쿼리에도 성조 제거를 적용한다(인덱스의 성조 제거 토큰과 짝).
   const q = stripDiacritics((query || '').trim().toLowerCase().replace(/[’']/g, "'"));
   const sourcePool = scope === 'all' ? allIndex : allIndex.filter((e) => e.deck === scope);
-  const baseIndex =
-    filter === 'liked' ? sourcePool.filter((entry) => likesOf(entry.deck).has(entry.id)) : sourcePool;
+  /* P1-4 — 좋아요 필터도 라벨 숫자와 같은 헬퍼(likedEntriesInScope)로 같은 집합을 쓴다. */
+  const baseIndex = filter === 'liked' ? likedEntriesInScope(allIndex, scope, likesOf) : sourcePool;
 
   let itemsToRender: BrowseResult[] = [];
   let countText = '';
