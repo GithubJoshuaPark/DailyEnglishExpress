@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
-import type { I18nVars, UiLang } from '../types/express';
+import { useLayoutEffect, useState } from 'react';
+import type { DailyLogMap, I18nVars, UiLang } from '../types/express';
 import type { ToastType } from './ShareToast';
 import {
   formatReviewYearMonth,
@@ -8,7 +8,7 @@ import {
   getReviewTargetMonth,
   getReviewYearBounds,
   getReviewYearOverview,
-  loadDailyLog,
+  type MasteredStats,
 } from '../utils/review';
 import {
   downloadReviewCardPng,
@@ -26,7 +26,9 @@ import {
  *   · 12개월 막대 그래프(막대 탭/Enter·Space 로 비교 월 변경)
  *   · 연간 요약(총 학습 · 암기 완료 · 최장/현재 연속 · 퀴즈 · 활동 일수)
  *   · 연간 회고 카드(1080×1350 PNG) 미리보기 · 공유(navigator.share, 실패 시 PNG 저장) · PNG 저장
- *   데이터 원천은 `de_daily_log_v1` (+ known·leitner 저장 키) — `src/utils/review.ts`.
+ *   데이터는 "단일 스토어"(useProgress: 권위 IDB `de_progress_v1` + 반응형 상태)가 공급하는
+ *   `dailyLog` · `masteredStats` prop 을 그대로 쓴다(P1-8 — Review 가 localStorage 를 직접 읽지 않는다 ·
+ *   열려 있는 동안에도 최신 상태를 반영한다).
  */
 
 export interface ReviewSheetProps {
@@ -35,16 +37,20 @@ export interface ReviewSheetProps {
   lang: UiLang;
   t: (key: string, vars?: I18nVars) => string;
   onToast: (message: string, type?: ToastType) => void;
+  /** useProgress.dailyLog — 권위 IDB 스토어에서 하이드레이션된 반응형 일일 로그 */
+  dailyLog: DailyLogMap;
+  /** useProgress.knownByDeck/leitnerByDeck 로 계산한 암기 완료 통계(P1-8 · 단일 스토어 파생) */
+  masteredStats: MasteredStats;
 }
 
-export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProps) {
+export function ReviewSheet({ open, onClose, lang, t, onToast, dailyLog, masteredStats }: ReviewSheetProps) {
   const currentYear = new Date().getFullYear();
   const [reviewYear, setReviewYear] = useState<number>(currentYear);
   const [reviewMonth, setReviewMonth] = useState<number | null>(null);
   const [card, setCard] = useState<ReviewCardImage | null>(null);
   const [generating, setGenerating] = useState(false);
 
-  // 라이브 openReview(): reviewMonth = null · reviewYear = 올해 · loadDailyLog() → renderReview()
+  // 라이브 openReview(): reviewMonth = null · reviewYear = 올해 → renderReview() (데이터는 useProgress prop)
   useLayoutEffect(() => {
     if (open) {
       setReviewMonth(null);
@@ -52,15 +58,13 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
     }
   }, [open]);
 
-  const dailyLog = useMemo(() => (open ? loadDailyLog() : {}), [open]);
-
   const now = new Date();
   const curYear = now.getFullYear();
   const curMonth = now.getMonth() + 1;
   const bounds = getReviewYearBounds(dailyLog);
   const year = reviewYear >= bounds.min && reviewYear <= bounds.max ? reviewYear : curYear;
   const labels = getReviewMonthLabels(lang);
-  const yearData = getReviewYearOverview(dailyLog, year);
+  const yearData = getReviewYearOverview(dailyLog, year, masteredStats);
   const targetMonth = getReviewTargetMonth(year, reviewMonth);
   const prevInfo = targetMonth === 1 ? { year: year - 1, month: 12 } : { year, month: targetMonth - 1 };
   const curM = yearData.months[targetMonth - 1];
@@ -147,10 +151,9 @@ export function ReviewSheet({ open, onClose, lang, t, onToast }: ReviewSheetProp
     if (generating) return;
     setGenerating(true);
     try {
-      const freshLog = loadDailyLog();
-      const freshYear = reviewYear;
-      const freshData = getReviewYearOverview(freshLog, freshYear);
-      const image = await generateReviewCardImage(freshYear, freshData, lang, t, reviewMonth);
+      /* P1-8 — localStorage 재읽기 없이 단일 스토어(useProgress) 최신 상태로 회고 카드를 만든다 */
+      const freshData = getReviewYearOverview(dailyLog, reviewYear, masteredStats);
+      const image = await generateReviewCardImage(reviewYear, freshData, lang, t, reviewMonth);
       setCard(image);
       onToast(t('reviewCardReady'), 'success');
     } catch {

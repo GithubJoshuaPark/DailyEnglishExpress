@@ -35,6 +35,7 @@ import { copyTextSafe } from './utils/clipboard';
 import { buildCardOrder, buildGroupedShuffleOrder, findOrderPosByItemId } from './utils/deckHelpers';
 import { buildDeckPdfBlob, downloadPdfBlob, MAX_PDF_ITEMS } from './utils/exportPdf';
 import type { PdfBuildMeta } from './utils/exportPdf';
+import { getMasteredStats } from './utils/review';
 import {
   configureFlipSound,
   playFlipSound,
@@ -503,6 +504,15 @@ export default function App() {
     };
   }, []);
 
+  /* ── P1-8 — 회고 mastered 통계를 단일 스토어(useProgress)에서 파생한다.
+   *  정본 expressions.json 의 현존 id(validKeys)만 집계해 삭제·번호변경된 옛 id 를 걸러낸다(P1-7). ── */
+  const reviewMastered = useMemo(() => {
+    const validKeys = allItems.length
+      ? new Set(allItems.map((it) => `${normalizeTrackId(it.trackId)}:${String(it.id)}`))
+      : undefined;
+    return getMasteredStats(progress.knownByDeck, progress.leitnerByDeck, validKeys);
+  }, [allItems, progress.knownByDeck, progress.leitnerByDeck]);
+
   /* ── 카드 이력(뒤로 가기) ── */
   const pushHistory = useCallback(() => {
     const o = orderRef.current;
@@ -958,7 +968,15 @@ export default function App() {
         recordQuiz={progress.recordQuiz}
       />
 
-      <ReviewSheet open={reviewOpen} onClose={closeReview} lang={lang} t={t} onToast={showToast} />
+      <ReviewSheet
+        open={reviewOpen}
+        onClose={closeReview}
+        lang={lang}
+        t={t}
+        onToast={showToast}
+        dailyLog={progress.dailyLog}
+        masteredStats={reviewMastered}
+      />
 
       <FontSelectModal
         open={fontSelect.open}

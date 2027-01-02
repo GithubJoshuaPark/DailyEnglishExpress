@@ -5,6 +5,8 @@ Daily Express MP3 → Firebase Storage 동기화 (`scripts/sync_firebase_media.p
 - 로컬 `audio/**.mp3` (영어 `audio/{id}-e.mp3`·`{id}-ex.mp3` + 일본어 `audio/ja/…`)를
   Firebase Storage 버킷 `joshua-24f46.firebasestorage.app` 의
   `daily-express/audio/...` 경로로 업로드한다.
+- **P1-7 고아 MP3 가드** — `data/expressions.json` 의 기대 목록(표현 수 × 2)에 없는 고아 MP3 는
+  업로드하지 않고 보고만 한다(삭제하지 않는다 · 점검은 `scripts/audit_orphans.py`). UI 효과음 `flip-book.mp3` 는 허용.
 - 원격 객체의 MD5(base64)와 로컬 파일 MD5를 비교해 같은 파일은 건너뛴다(중복 스킵).
 - 경로는 모두 `Path(__file__).resolve()` 기준 상대 경로다(절대경로·비밀값 없음).
 
@@ -92,6 +94,36 @@ def iter_local_audio() -> list[tuple[Path, str]]:
     return out
 
 
+ALLOWED_UI_AUDIO = {"flip-book.mp3"}
+
+
+def expected_learning_rels() -> set[str] | None:
+    """표현 정본 기준 기대 학습 MP3 상대경로 집합. 정본을 읽지 못하면 None(필터 생략)."""
+    items_path = ROOT / "data" / "expressions.json"
+    try:
+        items = json.loads(items_path.read_text(encoding="utf-8")).get("items", [])
+    except (OSError, ValueError):
+        return None
+    if not isinstance(items, list) or not items:
+        return None
+    return {s["rel"] for s in check_audio.audio_specs(items)}
+
+
+def split_local_audio() -> tuple[list[tuple[Path, str]], list[tuple[Path, str]]]:
+    """(업로드 대상, 고아) — P1-7: 표현 정본에 없는 고아 MP3 는 업로드 대상에서 빼고 보고만 한다."""
+    files = iter_local_audio()
+    expected = expected_learning_rels()
+    if expected is None:
+        return files, []
+    allowed = expected | ALLOWED_UI_AUDIO
+    kept: list[tuple[Path, str]] = []
+    orphans: list[tuple[Path, str]] = []
+    for item in files:
+        rel = item[1][len(STORAGE_PREFIX):] if item[1].startswith(STORAGE_PREFIX) else item[1]
+        (kept if rel in allowed else orphans).append(item)
+    return kept, orphans
+
+
 def build_client(credentials: str | None):
     try:
         from google.cloud import storage  # type: ignore
@@ -115,19 +147,30 @@ def main() -> int:
     ap.add_argument("--json-out", default="", help="결과 요약 JSON을 저장할 경로(선택)")
     args = ap.parse_args()
 
-    files = iter_local_audio()
+    files, orphan_files = split_local_audio()
     total_bytes = sum(p.stat().st_size for p, _ in files)
     summary = {
         "bucket": BUCKET_NAME,
         "prefix": STORAGE_PREFIX,
         "localFiles": len(files),
         "localBytes": total_bytes,
+        "orphanFiles": len(orphan_files),
         "dryRun": bool(args.dry_run),
         "uploaded": 0,
         "skipped": 0,
         "failed": 0,
         "failures": [],
     }
+
+    if orphan_files:
+        print(
+            f"고아 MP3 {len(orphan_files)}개 — 표현 정본에 없어 업로드에서 제외합니다(삭제는 하지 않음 · "
+            "점검: python3 scripts/audit_orphans.py)"
+        )
+        for _p, name in orphan_files[:20]:
+            print(f"  · 고아(제외): {name}")
+        if len(orphan_files) > 20:
+            print(f"  … 외 {len(orphan_files) - 20}건")
 
     if not files:
         print(f"로컬 MP3가 없습니다: {AUDIO_DIR}")

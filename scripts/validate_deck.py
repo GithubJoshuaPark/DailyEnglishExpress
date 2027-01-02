@@ -5,6 +5,8 @@ Daily Express 덱 데이터(data/expressions.json 통합 · 레거시 eng_expres
 - 예문 한국어 해석 `xk`(en·ja·zh 전 트랙) · 예문 병음 `xr`(zh) 필수 검사(PR #53)
 - 문법 설명 `g`(en·ja·zh 전 트랙) · 한자 뜻 `hj`(zh 필수 · ja 는 표현에 한자가 있으면 필수, 각 한자 누락 검사) 필수 검사(PR #56)
 - id 중복·순번 검사
+- **고아(orphan) cosSimilarity edge 검사(P1-7)** — 각 edge 의 대상 key(`track:id`)가 정본 `expressions.json` 에 없으면 보고한다
+  (압축 배열 포맷 포함 · 클라이언트가 조용히 skip 하는 dangling edge 를 검증기에서 잡는다)
 - 백틱(`) 및 원시 마크다운 금지 검사
 - keywords 명사형/짧은 검색 토큰 규칙 검사
 - 대응 MP3 검사 — `--audio-mode` 로 기준 선택:
@@ -110,6 +112,16 @@ def hj_errors(item: dict, *, required_always: bool) -> list[str]:
     if dup:
         errs.append(f"hj 한자 중복: {''.join(dup)}")
     return errs
+
+
+def cos_entry_key(entry: object) -> str | None:
+    """P1-7 — cosSimilarity 원소에서 대상 key(`track:id`)를 꺼낸다(객체·압축 배열 둘 다). 형식이 틀리면 None."""
+    if isinstance(entry, dict):
+        key = entry.get("key")
+        return key if isinstance(key, str) and key.strip() else None
+    if isinstance(entry, (list, tuple)) and len(entry) == 2 and isinstance(entry[0], str) and ":" in entry[0]:
+        return entry[0]
+    return None
 
 
 def cos_entry_error(entry: object) -> str | None:
@@ -252,8 +264,13 @@ def validate_items(
     audio_index: AudioIndex,
     unified: bool,
     audio_probes: dict[str, dict] | None = None,
+    known_keys: set[str] | None = None,
 ) -> tuple[list[str], dict[str, int]]:
-    """한 트랙의 규칙 검사. (issues, 통계) 반환."""
+    """한 트랙의 규칙 검사. (issues, 통계) 반환.
+
+    P1-7 — `known_keys`(전체 정본의 `track:id` 집합)를 넘기면 존재하지 않는 대상을 가리키는
+    고아 cosSimilarity edge 를 issue 로 보고한다. None 이면 형식 검사만 한다(레거시 단일 덱 파일).
+    """
     issues: list[str] = []
     stats = {
         "items": len(items),
@@ -342,6 +359,12 @@ def validate_items(
                         err = cos_entry_error(entry)
                         if err:
                             issues.append(f"[{deck}:{item_id}] cosSimilarity[{cpos}] {err}")
+                            continue
+                        # P1-7 — 참조 무결성: 대상 key 가 정본에 없으면 고아 edge
+                        if known_keys is not None:
+                            ref_key = cos_entry_key(entry)
+                            if ref_key is not None and ref_key not in known_keys:
+                                issues.append(f"[{deck}:{item_id}] cosSimilarity[{cpos}] 고아 edge — 대상 없음: {ref_key}")
             # 신규 추가 자료(기본 덱 이후)는 출처(source) 필수
             try:
                 num_id = int(item_id)
@@ -484,6 +507,15 @@ def main() -> int:
             total_item_count += len(items)
 
     all_issues: dict[str, list[str]] = {}
+    # P1-7 — 정본 전체의 `track:id` 집합(고아 cosSimilarity edge 판별용). 레거시 단일 덱 모드에서는 None.
+    known_keys: set[str] | None = None
+    if any(unified for _deck, _label, _items, unified in datasets):
+        known_keys = {
+            f"{deck}:{str(it.get('id', '')).strip()}"
+            for deck, _label, items, _unified in datasets
+            for it in items
+            if isinstance(it, dict) and str(it.get('id', '')).strip()
+        }
     totals = {
         "items": total_item_count,
         "mp3_expected": 0,
@@ -525,11 +557,17 @@ def main() -> int:
 
     for deck, label, items, unified in datasets:
         issues, stats = validate_items(
-            deck, items, audio_mode=audio_mode, audio_index=audio_index, unified=unified, audio_probes=audio_probes
+            deck,
+            items,
+            audio_mode=audio_mode,
+            audio_index=audio_index,
+            unified=unified,
+            audio_probes=audio_probes,
+            known_keys=known_keys,
         )
         all_issues[deck] = issues
         rule_desc = (
-            "스키마 · trackId · cosSimilarity(객체|압축배열) · source · keywords · xk/xr/g/hj"
+            "스키마 · trackId · cosSimilarity(객체|압축배열) · 고아 edge 0 · source · keywords · xk/xr/g/hj"
             if unified
             else "스키마 · keywords · xk/xr/g/hj"
         )

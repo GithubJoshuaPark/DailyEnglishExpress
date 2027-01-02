@@ -19,3 +19,5 @@ audio/*.mp3
 audio/ja/
 audio/zh/
 !audio/flip-book.mp3
+# P1-5 오디오 발화 지문 매니페스트 — 로컬 생성 산출물(학습 MP3 와 같은 수명 · Git 추적 금지)
+audio/audio_manifest.json

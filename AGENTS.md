@@ -25,19 +25,19 @@
 | 라이브 URL | https://githubjoshuapark.github.io/DailyEnglishExpress/ |
 | 저장소 | `GithubJoshuaPark/DailyEnglishExpress` (`main` 배포 · `dev` 작업 브랜치 → `dev → main` PR) |
 | 핵심 정체성 | 설치 없이 홈 화면 앱(PWA)으로 쓰는 한·영·일 짜투리 시간 핵심 표현 학습 웹앱 — **"손 안의 짜투리 학습"** |
-| 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `data/`·`assets/` 와 `audio/flip-book.mp3` **1개**는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(학습 MP3 1,062개는 Firebase Storage `daily-express/audio/**` 전용 · Git 추적 금지 · PR #33·#50). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 IndexedDB 카탈로그 캐시 `de_catalog_cache_v1`(구 localStorage 캐시 1회 이전 · IDB 불가 시에만 단일 `localStorage` 키 폴백) → Firestore `expressions` → 정적 폴백 `./data/expressions.json`(closeBundle 복사본 · PR #27 에서 JS 번들 인라인·`?url` 제거) 순으로 읽는다 |
+| 기술 스택 | **React 19 + Vite 6 + TypeScript 5.7**(2026-12-20 Step 5 라이브 전환 완료). 유일한 Vite 엔트리는 루트 `index.html`(`#root` + `/src/main.tsx`), 앱 소스는 `src/**`(컴포넌트·훅·스타일·유틸), 정적 자산은 `public/`(sw.js·manifest·아이콘·splash) → Vite 가 `dist/` 로 복사. 루트 `data/`·`assets/` 와 `audio/flip-book.mp3` **1개**는 `vite.config.ts` `closeBundle` 플러그인이 `dist/` 로 복사한다(학습 MP3 1,206개 = 표현 603 × 2 는 Firebase Storage `daily-express/audio/**` 전용 · Git 추적 금지 · PR #33·#50). 명령: `npm ci` · `npm run dev` · `npm run typecheck` · `npm run build` · `npm run preview`. 런타임 데이터는 IndexedDB 카탈로그 캐시 `de_catalog_cache_v1`(구 localStorage 캐시 1회 이전 · IDB 불가 시에만 단일 `localStorage` 키 폴백) → Firestore `expressions` → 정적 폴백 `./data/expressions.json`(closeBundle 복사본 · PR #27 에서 JS 번들 인라인·`?url` 제거) 순으로 읽는다 |
 | Service Worker | `public/sw.js` → `dist/sw.js` — 캐시 이름은 **빌드 시 자동 주입**(`vite.config.ts` `sw-cache-version` 플러그인이 `dist/sw.js` 의 `CACHE_NAME` 을 **`daily-express-sw-YYYYMMDD-HHmmss-shortSha`** 로 치환 · `public/sw.js` 기본값 `daily-express-sw-dev` · 수동 범프 불필요, §3.4). `src/main.tsx` 가 `${import.meta.env.BASE_URL}sw.js` 로 등록(https/localhost/127.0.0.1) |
-| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(학습 MP3 1,062개 + flip-book 1개 = 원격 객체 1,063개 — `sync_firebase_media.py` 업로드 · zh는 `daily-express/audio/zh/**`) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`·`track_zh`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
+| Firebase (`joshua-24f46`) | Storage `daily-express/audio/**`(학습 MP3 1,206개 + flip-book 1개 = 원격 객체 1,207개 — `sync_firebase_media.py` 업로드 · zh는 `daily-express/audio/zh/**`) · Firestore `expressions/meta` + `expressions/track_en`·`track_ja`·`track_zh`(읽기 전용 공개, `src/hooks/useDeckData.ts` 가 REST 로 읽음) · 공개 웹 클라이언트 설정만 코드에 있음(`src/config/firebase.ts`, 비밀키·토큰 없음) |
 | UI i18n (`joshua-24f46` RTDB) | `data/daily-english-express_i18n.json`(정본 · `version` 21 · `langs [ko,en,ja]` · 257키×3언어 · `menuShuffle` 1키(PR #58) · 하단 캡슐 `dockSentence`/`dockExample` 2키(PR #62) · **PR #64 찾아보기 4키**(`browseTitle`·`browseBackToCard`·`browseSearchPlaceholder`·`browseScopeAria`) · PwaInstallSheet 36키·폰트 이름/설명 17키·토스트 4키·지식맵 TabBar 2키·카탈로그 로딩/재시도 4키·찾아보기 더 보기 1키·6회 반복 응원 1키·PDF 안전 상한 안내 1키·**PR #49 3트랙 8키**(`wcLegendUnseenZh`·`wcLegendSeenZh`·`wcScopeAriaZh`·`wcBadgeUnseenZh`·`wcBadgeSeenZh`·`pdfTitleZh`·`pdfCoverDescZh`·`reviewSeenSubZh`) 포함) → `src/hooks/useRtdbI18n.ts` 가 ① localStorage `daily-english-express_i18n_v1` 동기 로드(0ms) → ② Firebase RTDB `/i18n/daily-english-express` version 비교 후 최신 `strings` → ③ 정적 JSON(`data/daily-english-express_i18n.json?url` → `assets/daily-english-express_i18n-<hash>.json`) → ④ 빌드 번들 사본(`import ... from '../../data/daily-english-express_i18n.json'`) 폴백. RTDB `/i18n`은 공개 읽기 전용(`.read: true`, `.write: false`, `.validate: "false"`), 쓰기는 `scripts/sync_rtdb_i18n.py`(Admin SDK)만 |
 | 배포 | `.github/workflows/deploy-pages.yml` — `main` 푸시/`workflow_dispatch` → `build` job(`npm ci` → `typecheck` → `vite build` → `upload-pages-artifact@v3 path: dist`) → `deploy` job(`needs: build` → `deploy-pages@v4`). `ci-vite.yml` 은 `dev` 푸시·`main` PR 에서 타입체크·빌드·dist(`audio/flip-book.mp3` 1개·`sw.js`) 검증만 한다 |
-| 현재 데이터 규모 (2026-12-26 기준 · PR #50) | `data/expressions.json`: **총 531개** — 영어(`trackId:"en"`) **165개**(id `01`~`165`), 일본어(`trackId:"ja"`) **314개**(id `01`~`314`), 중국어(`trackId:"zh"`) **52개**(id `01`~`52` — 핵심 12 + 생 기초 30 + 생 초보 10) |
-| 현재 MP3 | 학습 MP3 **1,062개** = 영어 330개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 628개(`audio/ja/…`) + 중국어 104개(`audio/zh/…`) — **Firebase Storage `daily-express/audio/**` 전용, Git 추적 0**. Git·`dist/` 에는 UI 책 넘김 효과음 `audio/flip-book.mp3` **1개**만 유지 |
+| 현재 데이터 규모 (2027-01-02 실측 · `data/expressions.json` 직접 카운트) | `data/expressions.json`: **총 603개** — 영어(`trackId:"en"`) **189개**(id `01`~`189`), 일본어(`trackId:"ja"`) **338개**(id `01`~`338`), 중국어(`trackId:"zh"`) **76개**(id `01`~`76`) |
+| 현재 MP3 | 학습 MP3 **1,206개** = 영어 378개(`audio/{id}-e.mp3`, `audio/{id}-ex.mp3`) + 일본어 676개(`audio/ja/…`) + 중국어 152개(`audio/zh/…`) — **Firebase Storage `daily-express/audio/**` 전용, Git 추적 0**. Git·`dist/` 에는 UI 책 넘김 효과음 `audio/flip-book.mp3` **1개**만 유지 |
 | 1차 목표 | 표현 **1,000개** (대시보드 `goalProgress` 게이지용 — `data/dashboard.json` 쪽 값) |
 | 데이터 스키마 버전 | `version: 2`, `schema: "unified-iso-639-1"` (2026-12-16 통합 이후 단일 파일) |
 
 ### 1.1 기능 요약 (현재 화면)
 
-- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·**하단 출처 `source`**·`← 뒤로`). 좋아요 `♥`·알아요 `✓` 2버튼은 카드 하단 좌·우 모서리(앞면 `← 뒤로`·`SEEN` 바로 위 / 뒷면 `← 뒤로`·출처 바로 위 · `#cardBottomActionsFront`·`#cardBottomActionsBack` · PR #61)이고, 상단 헤더(36px 밴드)는 `본 것`·`암송` 진행 막대 2행이 좌우 14px 끝까지 전체 폭을 쓴다(PR #61). 카드 바깥 바로 아래(하단 독 위) 독립 슬롯 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58 — 앞·뒷면 공통 · `cosSimilarity` 최대 10개 3D 휠 피커 · 클릭 시 `onJump` 점프)가 항상 보이고, `🔀` 3그룹 셔플(안 본 것 → 봤지만 안 외운 것 → 외운 것, PR #46)은 더보기 `학습 · 이동` 그룹 `#menuShuffleBtn`(PR #58)에서 실행한다. 좌우 스와이프/캡슐 화살표(`←`/`→`) 이동, 하단 도크는 **단일 유리 알약 캡슐**(PR #62 — `[←] 🔊 문장 🔊 예문 [×0.7 | ×1 | ×1.2] [→]`, `.dock-meta` 카운터·스와이프 힌트 제거 · `#btnPrev`/`#dockSentenceBtn`/`#dockExampleBtn`/`.dock-speed-opt`/`#btnNext`), 학습 덱 전환은 상단 `[ EN 167 | JP 316 | CH 54 ]` 세그먼트 탭(PR #60). **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 앞면·뒷면 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`)가 보인다. 하단 캡슐의 `×0.7 | ×1 | ×1.2` 세그먼트는 `audio.playbackSpeed` 를 공유하며 선택 즉시 재생 중 MP3 에 반영한다(PR #62). 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
+- **플래시카드(기본 화면)**: 앞면(표현·읽기·🔊 듣기) ↔ 뒷면(표현·읽기·영문 뜻·한국어 뜻·뉘앙스 `w`·예문 `x`·예문 복사·**하단 출처 `source`**·`← 뒤로`). 좋아요 `♥`·알아요 `✓` 2버튼은 카드 하단 좌·우 모서리(앞면 `← 뒤로`·`SEEN` 바로 위 / 뒷면 `← 뒤로`·출처 바로 위 · `#cardBottomActionsFront`·`#cardBottomActionsBack` · PR #61)이고, 상단 헤더(36px 밴드)는 `본 것`·`암송` 진행 막대 2행이 좌우 14px 끝까지 전체 폭을 쓴다(PR #61). 카드 바깥 바로 아래(하단 독 위) 독립 슬롯 `#similarExpressions`(`SimilarExpressions.tsx` · PR #58 — 앞·뒷면 공통 · `cosSimilarity` 최대 10개 3D 휠 피커 · 클릭 시 `onJump` 점프)가 항상 보이고, `🔀` 3그룹 셔플(안 본 것 → 봤지만 안 외운 것 → 외운 것, PR #46)은 더보기 `학습 · 이동` 그룹 `#menuShuffleBtn`(PR #58)에서 실행한다. 좌우 스와이프/캡슐 화살표(`←`/`→`) 이동, 하단 도크는 **단일 유리 알약 캡슐**(PR #62 — `[←] 🔊 문장 🔊 예문 [×0.7 | ×1 | ×1.2] [→]`, `.dock-meta` 카운터·스와이프 힌트 제거 · `#btnPrev`/`#dockSentenceBtn`/`#dockExampleBtn`/`.dock-speed-opt`/`#btnNext`), 학습 덱 전환은 상단 `[ EN 189 | JP 338 | CH 76 ]` 세그먼트 탭(PR #60 · 카운트 동적). **듣기 속도 선택(ListenVerse 패턴 · 2026-12-21 PR #10)**: 앞면·뒷면 듣기 버튼(`#btnSpeakFront` · `#btnSpeakExample`)을 탭하면 버튼 위쪽에 둥근 유리 알약 팝오버(`x0.7 · x1.0 · x1.2`, `x1.0` 기본 강조)가 열리고, 속도를 고르면 즉시 그 배속으로 재생한다(MP3 `audio.playbackRate` · TTS `rate × 배속`). 재생 중 다시 탭하면 팝오버 없이 즉시 정지. 재생 중 배속이 1이 아니면 `x0.7`/`x1.2` 배지(`.listen-speed-badge`)가 보인다. 하단 캡슐의 `×0.7 | ×1 | ×1.2` 세그먼트는 `audio.playbackSpeed` 를 공유하며 선택 즉시 재생 중 MP3 에 반영한다(PR #62). 팝오버는 한 번에 하나만 열리고 바깥 포인터 다운 · `Escape` · 카드 플립·이동·덱/언어 변경 시 자동으로 닫힌다. **카드 순서 순환토글**(`de_card_order`: `latest` 최신 → `legacy` 래거시 → `unseen` 미열람, 기본 `latest`)을 EN·JA 덱에 동일 적용하고 모드가 바뀌면 첫 카드(인덱스 0)로 이동한다.
 - **찾아보기(단어 검색 · PR #64)**: 헤더 `단어 검색`(`browseTitle`) + 알약형 `카드로 돌아가기` 닫기(`#browseSheetCloseBtn` · `browseBackToCard`, `requestClose()` 유지) · 단일 1px 보더 검색 입력창(`#sheetBrowseInput` · 플레이스홀더 `영어 · 日本語 · 中文 · 한글 · 병음`/`English · 日本語 · 中文 · Korean · Pinyin`/`英語 · 日本語 · 中文 · 韓国語 · ピンイン` · focus 시 `--accent` 3px 링 · `#sheetBrowseClear` 유지) · 4단 알약 세그먼트 `[ 전체 | English | 日本語 | 中文 ]`(`#sheetBrowseFilterRow` `role="tablist"` · 탭 `#browseScopeTab-all|en|ja|zh` `role="tab"` `aria-selected` · 활성 칩 = 덱 `--accent` + `--on-accent` · 390px 한 줄) · `❤️ 좋아요 (N)` 알약 토글(`#sheetFilterLikedBtn`, `aria-pressed`)은 `전체 N개` 개수 라벨 줄(`#sheetBrowseCountLabel`) 오른쪽(`.browse-count-row` `space-between`) · 통합 검색(표현·뜻·읽기·키워드·예문 `x`/`xr`/`xk`, 언어 범위 4탭 필터, 병음 성조 무시 `stripDiacritics` — `li mian`↔`里面`, `jia you`/`jiayou`↔`加油`, 한글 초성·영어 어간·일본어/중국어 2-gram 유지).
 - **상단 HUD 2버튼 정리(PR #59)**: `.topbar` 우측의 `#hudFilterLiked`(`❤️ {likedCount}`) 칩을 제거해 상단 바는 좌측 브랜드(`#brandLabel`) + 우측 `#hudSearchBtn`(🔍) · `#moreBtn`(··· 더보기) **2버튼만** 남긴다(PR #59 — 찾아보기 🔍 `#sheetFilterLikedBtn` 좋아요 필터로 충분). `Header.tsx` 의 `likedCount` · `filterLikedActive` · `onToggleLikedFilter` props 와 `App.tsx` 의 `handleToggleLikedFilter` · 미사용 `.hud-filter-chip` CSS 를 삭제했다. 찾아보기 좋아요 필터 · 카드 안 `♥` 버튼 · 좋아요 데이터(`DECK_META[deck].likesKey`) · `MoreSheet` · i18n `v19` 는 **무변경**.
 - **상단 EN · JP · CH 세그먼트 + 언어별 동적 컬러 테마(PR #60)**: `src/components/Header.tsx` · `src/components/FlashCard.tsx` · `src/App.tsx` · `src/styles/daily-express.css` · `src/styles/prj-btn.css` · `index.html`. ① **상단 세그먼트 캡슐 탭** — 좌측 `167 Eng` 텍스트를 `[ EN 167 | JP 316 | CH 54 ]` 3단 세그먼트(`#brandLabel` · `role="tablist"` · `.deck-segment`/`.deck-tab` · 탭 `#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `data-deck-tab` · `aria-selected`)로 교체, 우측 `#hudSearchBtn` · `#moreBtn` 과 한 줄 유지(390px 넘침·줄바꿈 0 · 카운트는 `counts[deck]` 동적). 활성 탭 = 덱 포인트 컬러 필(`--deck-pill-bg`) + 고대비 글씨(`--deck-pill-fg`), 비활성 = 회색 톤(`--deck-tab-idle`), 클릭 즉시 해당 덱 전환(`handleSwitchDeck` · 80ms 내 `data-deck`·`#frontExpr`·`?deck=` 갱신). ② **하단 독 4버튼** — `FlashCard` 의 `trackToggle`(TrackBar compact)·`#dockStudyLangSlot` 제거, `.dock-row` 4열 `[‹] [👀 뜻 보기/다음] [🔊] [›]`(42px · 1fr · 50px · 42px · gap 8px). 덱 전환은 상단 세그먼트와 더보기 `#menuStudyLangToggleBtn`(TrackBar fill · 유지)에서. ③ **언어별 동적 컬러 테마** — `App` 이 `html[data-deck]` 을 `useLayoutEffect` 로 동기화하고 `index.html` 첫 페인트 스크립트가 `?deck=` → `daily-express:selected-deck` → `en` 선반영. `:root`(EN) · `html[data-deck="en|ja|zh"]`(라이트) · `html[data-theme="dark"]`/`prefers-color-scheme` + `[data-deck]`(다크) 토큰: EN 에메랄드 틸(라이트 `#0F766E`/`#0D9488` · 다크 `#2DD4BF`/`#14B8A6`) · JP 사쿠라 로즈(라이트 `#BE123C`/`#E11D48` · 다크 `#FB7185`/`#F43F5E`) · CH 앰버/테라코타(라이트 `#B45309`/`#C2410C` · 다크 `#FBBF24`/`#F59E0B`). `--accent`·`--accent-soft`·`--on-accent`·`--accent-deep`·`--accent-rgb`·`--deck-bg-tint`·`--card-dot`·`--deck-pill-bg/fg`·`--header-band`·`--back-surface/band/border/accent/muted`·`--sim-accent/border`·`--glass-border`·`--example-border`·`--dock-meta-ink` 토큰이 페이지 배경 틴트(`.bg-glass-layer::after`) · 카드 도트 · 상단 캡슐 · 카드 헤더/푸터 밴드 · 뒷면 틴트 · 비슷한 표현 패널·휠 렌즈 · 예문/문법/한자 박스 테두리 · 주 버튼(`prj-btn.css`)에 자동 적용(0.28~0.38s 전환). ④ **상태별 폰트 컬러(미학습 `--ink` / 본 것 `--status-seen-ink` / 암송 `--status-known-ink`)** — 덱·테마별 단일 토큰으로 앞면 표현 제목·뒷면 예문(`#backExample`)·헤더 진도 라벨이 함께 동적 연동. 라이트: EN seen `#B93C0B` known `#3730A3` · JP seen `#A94D08` known `#1D4ED8` · CH seen `#BE123C` known `#0F766E`. 다크: EN seen `#FDBA74` known `#A5B4FC` · JP seen `#FDBA74` known `#93C5FD` · CH seen `#FDA4AF` known `#5EEAD4`. 진행 막대 트랙·그라디언트도 `--status-seen/known-track`·`--status-seen/known-fill-a/b` 토큰으로 같은 의미 체계 유지. ⑤ 검증 481/481 PASS(390×844 Playwright · EN/JA/ZH × 라이트/다크 6조합 · 세그먼트 3탭 한 줄·80ms 즉시 전환·하단 독 4버튼 · 넘침 0px·세로 스크롤 0·콘솔/페이지 에러 0 · WCAG AA 실측(미학습/본 것/암송 폰트·진도 라벨·뒷면·예문·세그먼트·주 버튼 포함) · `data/`·MP3·i18n v19 무변경).
@@ -107,13 +107,13 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   └── assets/splash/                  #   iOS 네이티브 런치 이미지 12종 (light/dark × 6해상도)
 ├── build.py                            # ★ 데이터 정본 점검기 — data/expressions.json(· audioVersion ≡ src/config/firebase.ts AUDIO_URL_VERSION) · i18n JSON · MP3 개수 검증(파일 미생성, exit 0/1)
 ├── data/
-│   ├── expressions.json                # ★ 단일 정본 데이터 (537항목: EN 167 · JA 316 · ZH 54 · version 2 · schema unified-iso-639-1 · audioVersion 2)
-│   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 15 · ko/en/ja 238키 · listenSpeedGroup · PwaInstallSheet 36키 · 지식맵 TabBar 2키 · catalogLoadingTitle/catalogErrorTitle/catalogErrorDesc/catalogRetry 4키 · browseLoadMore 1키 · listenRepeatBoostLine 1키 · pdfCappedToast 1키 포함)
+│   ├── expressions.json                # ★ 단일 정본 데이터 (603항목: EN 189 · JA 338 · ZH 76 · version 2 · schema unified-iso-639-1 · audioVersion 2)
+│   ├── daily-english-express_i18n.json # ★ UI i18n 정본 (projectId daily-english-express · version 21 · ko/en/ja 257키 · listenSpeedGroup · PwaInstallSheet 36키 · 지식맵 TabBar 2키 · catalogLoadingTitle/catalogErrorTitle/catalogErrorDesc/catalogRetry 4키 · browseLoadMore 1키 · listenRepeatBoostLine 1키 · pdfCappedToast 1키 포함)
 │   ├── eng_expressions.json            # (레거시) 영어 덱 원본. 런타임은 expressions.json을 읽는다
 │   └── jap_expressions.json            # (레거시) 일본어 덱 원본
 ├── audio/
 │   └── flip-book.mp3                   # ★ Git 추적·dist 복사 1개뿐 (UI 책 넘김 효과음 · 절대 삭제 금지)
-│                                       #   학습 MP3 1,062개(audio/{id}-e|ex.mp3 · audio/ja/… · audio/zh/…)는 Firebase Storage daily-express/audio/** 전용 · .gitignore 대상 (PR #33·#50)
+│                                       #   학습 MP3 1,206개(audio/{id}-e|ex.mp3 · audio/ja/… · audio/zh/…)는 Firebase Storage daily-express/audio/** 전용 · .gitignore 대상 (PR #33·#50)
 ├── assets/                             # closeBundle 이 dist/assets/ 로 복사 (og-thumbnail.png · splash/ · 레거시 공용 JS)
 │   ├── og-thumbnail.png                # 1200×630 OG 썸네일 (CSS 배경으로도 사용)
 │   ├── font-select.js / font-size-toggle.js / lang-cycle-toggle.js / prj-btn-style.js   # (레거시 바닐라 — React 는 src/hooks 의 훅으로 이관)
@@ -121,14 +121,15 @@ DailyEnglishExpress/                    (git 클론: /workspace/daily-english-ex
 │   └── splash/                         # iOS 런치 이미지 12종 (public/assets/splash/ 와 같은 파일)
 ├── scripts/
 │   ├── cosSimilarityCalcAndApply.py    # 교차 언어 TF-IDF 코사인 유사도 Top-10 계산·적용 — 역색인 + N≥2,000 자동 압축 배열(PR #47, 표준 라이브러리)
-│   ├── generate_audio.py               # 신경망 TTS(edge-tts) MP3 생성 — en/ja/zh · 증분 · check_audio 기준 미달 시 최대 3회 재합성 · 실패 시 exit 1(PR #57)
+│   ├── generate_audio.py               # 신경망 TTS(edge-tts) MP3 생성 — en/ja/zh · 증분 · 발화 지문(audio/audio_manifest.json)으로 텍스트/음성 변경 감지·재합성(P1-5) · check_audio 기준 미달 시 최대 3회 재합성 · 실패 시 exit 1(PR #57)
 │   ├── check_audio.py                  # PR #57 오디오 잘림·손상 가드 — ffprobe 길이·글자수 대비·ffmpeg 디코딩 0오류(local · storage)
 │   ├── sync_after_add.py               # 자료 추가 후 4단계 일괄 파이프라인(유사도 → MP3 → 검증 → build.py 데이터 점검) + 필수 Firebase 동기화
-│   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · 업로드 전 check_audio 가드 · --dry-run)
+│   ├── sync_firebase_media.py          # 로컬 audio/** 학습 MP3 → Firebase Storage daily-express/audio/** (MD5 중복 스킵 · 업로드 전 check_audio 가드 · 고아 MP3 업로드 제외 P1-7 · --dry-run)
 │   ├── sync_firebase_data.py           # data/expressions.json → Firestore expressions/meta + track_en·track_ja (--dry-run)
-│   ├── validate_deck.py                # 덱·출처·토큰·MP3 검증기(local 모드는 잘림·디코딩 가드 포함 · --deep-audio)
+│   ├── validate_deck.py                # 덱·출처·토큰·MP3 검증기 + 고아 cosSimilarity edge 검사(P1-7 · local 모드는 잘림·디코딩 가드 포함 · --deep-audio)
+│   ├── audit_orphans.py                # P1-7 고아 cosSimilarity edge·고아 MP3(로컬/Storage)·발화 지문 불일치 dry-run 리포트(읽기 전용 · 자동 삭제 없음)
 │   ├── validate_i18n.py                # i18n 검증기(스키마·언어 간 키/placeholder·index.html + src/**/*.tsx 의 t() 참조) — 정본은 pickle-prjs-dash-board/scripts/
-│   └── sync_rtdb_i18n.py               # data/*_i18n.json → RTDB /i18n/{projectId} 동기화(--bump·--diff·--deploy·--verify·--validate) — 정본은 pickle-prjs-dash-board/scripts/
+│   └── sync_rtdb_i18n.py               # data/*_i18n.json → RTDB /i18n/{projectId} 동기화(--bump·--diff·--deploy·--verify·--validate · --force 단조 가드 해제 P1-10) — 정본은 pickle-prjs-dash-board/scripts/
 ├── .github/workflows/
 │   ├── ci-vite.yml                     # dev 푸시 · main 대상 PR → npm ci · typecheck · build · dist 검증(audio/flip-book.mp3 1개 · sw.js)
 │   └── deploy-pages.yml                # main 푸시 · workflow_dispatch → build 아티팩트(upload-pages-artifact@v3) → deploy-pages@v4 (2-job)
@@ -159,7 +160,7 @@ data/daily-english-express_i18n.json ─┬─ import (번들 사본) ──▶ 
                                       ├─ ?url ──▶ 정적 폴백 fetch
                                       └─ sync_rtdb_i18n.py ──▶ RTDB /i18n/daily-english-express ──▶ 런타임
 audio/flip-book.mp3 ──▶ (closeBundle 이 dist/audio 로 복사) ──▶ GitHub Pages ./audio ──▶ src/hooks/useAudioPlayer.ts (UI 효과음 1개)
-audio/**/*.mp3 (학습 MP3 1,074개 · gitignore) ──▶ generate_audio.py(check_audio 가드) → sync_firebase_media.py(업로드 가드) ──▶ Firebase Storage daily-express/audio/** ──▶ IndexedDB de_audio_cache_v2 (URL `?alt=media&v=2`)
+audio/**/*.mp3 (학습 MP3 1,206개 · gitignore) ──▶ generate_audio.py(check_audio 가드) → sync_firebase_media.py(업로드 가드) ──▶ Firebase Storage daily-express/audio/** ──▶ IndexedDB de_audio_cache_v2 (URL `?alt=media&v=2`)
 scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosSimilarityCalcAndApply.py → ② scripts/generate_audio.py --deck en/ja/zh(잘림 가드 · 최대 3회 재합성) → ③ validate_deck.py --audio-mode local(길이·디코딩 가드 포함) → ④ build.py(데이터 점검 · audioVersion 일치) → ⑤ Firebase 동기화(필수 · Firestore + Storage MP3 업로드) → 최종 Git 가드
 빌드: npm run build = tsc --noEmit && vite build → dist/index.html + dist/assets/index-<hash>.{js,css} + public/ + closeBundle(data·assets·audio/flip-book.mp3)
 ```
@@ -179,14 +180,14 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 
 | ID | 역할 |
 |---|---|
-| `brandLabel` | PR #60 — 상단 3단 세그먼트 캡슐 컨테이너(`div[role="tablist"]`, 구 좌측 브랜드 라벨). 내부 탭 `#deckTab-en` · `#deckTab-ja` · `#deckTab-zh`(`role="tab"` · `aria-selected` · `data-deck-tab` · `data-count`) — `EN 167 \| JP 316 \| CH 54`(카운트 동적) · 클릭 즉시 덱 전환 |
+| `brandLabel` | PR #60 — 상단 3단 세그먼트 캡슐 컨테이너(`div[role="tablist"]`, 구 좌측 브랜드 라벨). 내부 탭 `#deckTab-en` · `#deckTab-ja` · `#deckTab-zh`(`role="tab"` · `aria-selected` · `data-deck-tab` · `data-count`) — `EN 189 \| JP 338 \| CH 76`(카운트 동적) · 클릭 즉시 덱 전환 |
 | `hudSearchBtn` | 🔍 찾아보기/검색 팝업 열기 |
 | `moreBtn` / `moreText` | `··· 더보기` 버튼(`aria-expanded`) |
 | `moreMenu` | 더보기 드롭다운(`role="menu"`) — 항목 목록은 아래 표 |
 | `pwaSplash` | 앱 내 2단 스플래시 오버레이 |
 
 > **PR #59** — `#hudFilterLiked`(`❤️ {likedCount}` 좋아요 필터 칩)는 제거됐다. 상단 바 우측 버튼은 `hudSearchBtn` · `moreBtn` 2개뿐이며, 좋아요 필터는 찾아보기 시트의 `#sheetFilterLikedBtn`(`❤️ 좋아요 ({n})`, `active` 토글 · `BrowseSheet.tsx`)으로만 켠다.
-> **PR #60** — 상단 바 좌측은 `#brandLabel` 3단 세그먼트(`#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `[ EN 167 | JP 316 | CH 54 ]`)가 맡고, 하단 독의 덱 전환 버튼(`#dockStudyLangToggleBtn`)·`#dockStudyLangSlot` 은 제거됐다(더보기 `#menuStudyLangToggleBtn` fill 은 유지).
+> **PR #60** — 상단 바 좌측은 `#brandLabel` 3단 세그먼트(`#deckTab-en`/`#deckTab-ja`/`#deckTab-zh` · `[ EN 189 | JP 338 | CH 76 ]`)가 맡고, 하단 독의 덱 전환 버튼(`#dockStudyLangToggleBtn`)·`#dockStudyLangSlot` 은 제거됐다(더보기 `#menuStudyLangToggleBtn` fill 은 유지).
 
 **더보기 메뉴(`#moreMenu`) 내부** — PR #16 부터 4개 `.menu-group`(소제목 + `.menu-card`) 구조
 
@@ -270,7 +271,7 @@ scripts/sync_after_add.py: ⓪ Git 가드(학습 MP3 추적 금지) → ① cosS
 - 카드 상하 간격 대칭(390×844): 상단 HUD ↔ 카드 `gapTop` = 카드 ↔ 하단 도크 `gapBottom` = `8px` (`.card-scene` `padding: 8px 0 2px` + `.bottom-dock` `padding-top: 6px`).
 - 3D 휠 피커: 높이 76px 드럼 + 중앙 30px 유리 렌즈, 스냅.
 - 지식맵 노드: 미학습 꽃(🌹/🌸/🌺), 본 것 열매(🍎/🍊/🍑); `cosSimilarity` Top-5 아크. (PR #49 — 중국어 🌺 히비스커스 / 🍑 복숭아)
-- NN diagram(PR #26 · 3트랙 PR #49): 노드 풀은 Sphere 와 같은 `wcFilterPool` → `#wcFilterCount` == NN 노드 수(`all`·`en`·`ja`·`zh` 모두). zh 가 있으면 4열 `EN | HUB | JA | ZH`(390px `W*0.115/0.385/0.645/0.885` · laneStep 8), zh 가 없으면 기존 2트랙 배치 그대로(PR #50 이후 실데이터 531에는 zh 52개가 있어 4열). 리본 색 = 기본 회색(라이트 `rgba(100,116,139,0.22)` / 다크 `rgba(203,213,225,0.24)`), 필터 시 `unseen:ja #DC2626/#F87171` · `unseen:en #2563EB/#60A5FA` · `unseen:zh #0891B2/#22D3EE` · `seen:ja #CA8A04/#FACC15` · `seen:en #7C3AED/#A78BFA` · `seen:zh #DB2777/#F472B6`. 상시 60fps 루프 없음(on-demand rAF 1프레임).
+- NN diagram(PR #26 · 3트랙 PR #49): 노드 풀은 Sphere 와 같은 `wcFilterPool` → `#wcFilterCount` == NN 노드 수(`all`·`en`·`ja`·`zh` 모두). zh 가 있으면 4열 `EN | HUB | JA | ZH`(390px `W*0.115/0.385/0.645/0.885` · laneStep 8), zh 가 없으면 기존 2트랙 배치 그대로(실데이터 603에는 zh 76개가 있어 4열). 리본 색 = 기본 회색(라이트 `rgba(100,116,139,0.22)` / 다크 `rgba(203,213,225,0.24)`), 필터 시 `unseen:ja #DC2626/#F87171` · `unseen:en #2563EB/#60A5FA` · `unseen:zh #0891B2/#22D3EE` · `seen:ja #CA8A04/#FACC15` · `seen:en #7C3AED/#A78BFA` · `seen:zh #DB2777/#F472B6`. 상시 60fps 루프 없음(on-demand rAF 1프레임).
 - 듣기 완료 3단계 상태(PR #23): 정상 완료 1회 → `seen`(본 것) 자동 등록 · 5회(`LISTEN_KNOWN_THRESHOLD`) 이상 → `known` 자동 등록 + `leitner` box 1 + 일일 로그 `known` +1. 카드 뒤집기 `seen` 등록·수동 `toggleKnown` 유지. `#wcFilterCount` 는 `wcFilterPool()`(범위·범례 필터+검색어) 노드 수와 항상 일치.
 - 토스트(PR #24·#25): `#shareToast` 는 《세 줄 일기》 `.tld-toast` 유리 알약(`backdrop-filter: blur(16px) saturate(170%)` · `border-radius: 999px` · `max-width: calc(100vw - 44px)` · `z-index: 10050`)이고 톤은 `data-type`(기본 `info`). 위치는 **카드 헤더 밴드(36px) 바로 아래 가운데** — `ShareToast` 가 `#cardFlipper` 상단을 실측해 `top = 카드 top + 헤더 밴드 36 + 간격 12`(390×844 → 98px)로 인라인 적용, 등장 `translate(-50%, -8px) → 0` · 가로 중앙 오차 0. 1~4회 듣기 완료는 **2줄 유리 카드**(`border-radius: 20px` · `.share-toast-line` + 12px `.share-toast-sub`): 1회 `info` `👀 본 것으로 기록했어요` / `암기까지 -4 번 반복 ~ 화이팅 ~`, 2~4회 `info` `🎧 {count}회 듣기 완료` / `암기까지 -{n} 번 반복 ~ 화이팅 ~`(n = 5 − count). 5회(known 신규) → 1줄 `success` 알약 `🎉 5회 듣기 완료! 알아요에 담았어요`. 복사·실패·수동 토글은 1줄 999px 알약 그대로. PR #28 — 앞·뒷면 모두 본문 밀림 없는 완전 플로팅 오버레이(뒷면 `.back-scroll` `padding-top: 80px` 보정 제거 · 표시 전후 레이아웃 시프트 0px). PR #30 — 6회 이상(`count >= 6`, 이미 `known` 인 카드 포함) 듣기 완료는 팡파레·색종이 축포 없이 **info 2줄 유리 카드** `🎧 {count}회 듣기 완료` / `반복은 장기기억의 필수 ~ 화이팅`(`listenRepeatBoostLine`)만 표시하고, 이미 `known` 카드의 5회 재청취는 무토스트.
 - 카드 하단 출처(`#backSource`)는 **모든 카드에 표시**한다.
@@ -358,26 +359,26 @@ python3 build.py
 |---|---|---|
 | `version` | number | 현재 `2` (구조 변경 시만 올린다) |
 | `schema` | string | `"unified-iso-639-1"` 고정 |
-| `audioVersion` | number | **PR #57** — MP3 URL 캐시 버스팅 버전(`src/config/firebase.ts` `AUDIO_URL_VERSION` 과 같아야 함 · `build.py` 가 일치 검사). 오디오 파일을 하나라도 교체하면 앱 `AUDIO_URL_VERSION`·IndexedDB `de_audio_cache_vN`·이 값을 함께 올린다(현재 `2`) |
+| `audioVersion` | number | **PR #57** — MP3 URL 캐시 버스팅 버전(`src/config/firebase.ts` `AUDIO_URL_VERSION` 과 같아야 함 · `build.py` 가 일치 검사). 오디오 파일을 하나라도 교체하면 앱 `AUDIO_URL_VERSION`·이 값을 함께 올린다(현재 `2`). IndexedDB 오디오 캐시 키가 `v<AUDIO_URL_VERSION>:<path>` 로 버전을 포함하므로 버전을 올리면 구버전 캐시는 자동으로 재사용되지 않고 백그라운드에서 정리된다(P1-6 · DB 이름 변경 불필요) |
 | `items` | object[] | 전체 표현. 트랙별 id 순서로 쌓는다 |
 
 **`items[]` 필드**
 
 | 필드 | 필수 | 타입 | 설명 / 허용 리터럴 |
 |---|---|---|---|
-| `id` | O | string | **트랙 안에서 유일한 일련번호**. 2자리 제로패딩(예 `"01"`…`"99"`), 100 이상은 그대로(`"100"`…`"141"`). 신규는 해당 `trackId`의 마지막 번호+1 (2026-12-20 기준 영어 다음 `"144"`, 일본어 다음 `"303"`) |
-| `trackId` | O | string | ISO 639-1 소문자 2자리. 코어 3트랙 `"en"` \| `"ja"` \| `"zh"`(PR #48 · PR #50 시드: en 165 · ja 314 · zh 52). **누락 시 레거시 `en`이 아니라 검증기에서 경고**되므로 반드시 명시 |
+| `id` | O | string | **트랙 안에서 유일한 일련번호**. 2자리 제로패딩(예 `"01"`…`"99"`), 100 이상은 그대로(`"100"`…`"189"`). 신규는 해당 `trackId`의 마지막 번호+1 (2027-01-02 실측 다음 번호 — en `"190"`, ja `"339"`, zh `"77"`) |
+| `trackId` | O | string | ISO 639-1 소문자 2자리. 코어 3트랙 `"en"` \| `"ja"` \| `"zh"`(2027-01-02 실측: en 189 · ja 338 · zh 76). **누락 시 레거시 `en`이 아니라 검증기에서 경고**되므로 반드시 명시 |
 | `e` | O | string | 원어 표현 (표현·검색 대상) |
 | `r` | CJK 필수 | string | 읽기 표기 — 일본어(`ja`)·중국어(`zh`)는 **필수**(히라가나 포함 또는 로마자). 영어는 없음 |
 | `m` | O | string | 원어/영문 뜻풀이 |
 | `k` | O | string | 한국어 뜻. 명사형·` · ` 구분 권장 |
 | `w` | O | string | 왜 쓰는지/뉘앙스. 성경 구절 기반이면 `[Hebrews 9:27] …` 접두 예 |
 | `x` | O | string | 실제 예문 (말하는 문장) |
-| `xr` | 선택 | string | **예문의 읽기 표기 — 중국어 예문 성조 병음 (PR #51)** — 카드 뒷면 `#backExampleReading` 로 `#backExample` 바로 아래에 표시. **zh 52/52** 채움 · EN/JA 는 없음(미렌더) |
-| `xk` | 선택 | string | **예문의 한국어 해석 (PR #51)** — 카드 뒷면 `#backExampleKo` 로 `#backExample` 바로 아래에 표시. 현재 **zh 52/52** 채움 · EN 165 / JA 314 는 후속 PR #52·#53 예정(값이 없으면 렌더 안 함) |
+| `xr` | 선택 | string | **예문의 읽기 표기 — 중국어 예문 성조 병음 (PR #51)** — 카드 뒷면 `#backExampleReading` 로 `#backExample` 바로 아래에 표시. **zh 76/76** 채움 · EN/JA 는 없음(미렌더) |
+| `xk` | 선택 | string | **예문의 한국어 해석 (PR #51)** — 카드 뒷면 `#backExampleKo` 로 `#backExample` 바로 아래에 표시. 현재 **전 트랙 채움**(en 189/189 · ja 338/338 · zh 76/76 · 값이 없으면 렌더 안 함) |
 | `keywords` | O | string \| string[] | 검색 토큰. **영어는 공백 구분 문자열**(전 항목 문자열), 일본어는 문자열 또는 배열 혼재(검증기는 둘 다 분리해 검사). 금지: 빈 토큰·백틱·토큰 길이 35자 초과 |
 | `source` | O(신규 필수) | string | 카드 하단 출처. `"출처 · 세부"` 형식, 백틱 금지. 예: `"Daily Express · Core"`, `"Oneenglishjiwon · Reels"`, `"Daily Bible Touch 60 · Romans 3:23"`, `"Sushiman Japanese · Reels"` |
-| `cosSimilarity` | O(자동) | object[] \| tuple[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 기본은 객체 포맷 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` 이고, **표현 수 `N >= 2,000` 이면 자동으로 압축 배열 포맷 `["{trackId}:{id}", score]`**(`["en:02", 0.1913]` · PR #47). 앱은 `normalizeCosSimilarity()` 로 두 포맷을 모두 읽는다. 현재 531표현은 객체 포맷 그대로 |
+| `cosSimilarity` | O(자동) | object[] \| tuple[] | **손으로 쓰지 않는다.** `scripts/cosSimilarityCalcAndApply.py`가 계산한 교차 언어 Top-10(최대 10개 · `min_score` 0.01 초과분만 · 부족하면 있는 만큼, PR #46). 기본은 객체 포맷 `{"key":"{trackId}:{id}","trackId":"en|ja","id":"…","score":0..1}` 이고, **표현 수 `N >= 2,000` 이면 자동으로 압축 배열 포맷 `["{trackId}:{id}", score]`**(`["en:02", 0.1913]` · PR #47). 앱은 `normalizeCosSimilarity()` 로 두 포맷을 모두 읽는다. 현재 603표현은 객체 포맷 그대로 |
 
 **검증기(`scripts/validate_deck.py`)가 보는 규칙**
 
@@ -395,7 +396,7 @@ python3 scripts/validate_deck.py                    # 저장소 루트에서 · 
 python3 scripts/validate_deck.py --audio-mode local # 업로드 전 로컬 audio/ 존재 검사
 python3 scripts/validate_deck.py --audio-mode skip  # 오프라인/CI용 — JSON 스키마만 검사
 ```
-현재 기대 출력: `OK [en] … 165개 항목 …` / `OK [ja] … 314개 항목 …` / `OK [zh] … 52개 항목 …` (531표현 · 학습 MP3 1,062개).
+현재 기대 출력: `OK [en] … 189개 항목 …` / `OK [ja] … 338개 항목 …` / `OK [zh] … 76개 항목 …` (603표현 · 학습 MP3 1,206개).
 
 ---
 
@@ -431,9 +432,12 @@ python3 scripts/validate_deck.py --audio-mode skip  # 오프라인/CI용 — JSO
 | `english-expressions-practice:ja:listen-counts` | JSON 객체 `{ [item.id]: number }` | 일본어 듣기 정상 완료 누적 횟수(PR #23) |
 | `english-expressions-practice:zh:{expressions-cache-v1,seen,known,quiz-history,leitner,likes,listen-counts}` | JSON | PR #48 중국어 덱 저장 키 7종(PR #50 중국어 52표현 시드 후 실제 학습 기록 저장 · IDB `de_progress_v1` `deck:zh` · `de_session_state_v1` `last:zh` 슬라이스) |
 | `de_theme` | 레거시 테마 키 | 현재 코드는 `KEY_THEME`에 쓰고, 첫 페인트 스크립트만 이 키를 읽는다(알려진 불일치). 확인 시 참고 |
+| `de_progress_mirror_ts_v1` | JSON 객체 `{ "deck:en": ms, "dailyLog": ms }` | **P1-9** — localStorage 진도 미러가 IDB 보다 새것인지 판단하는 슬라이스별 `updatedAt` 지문(`progressCache.ts`). 쓰기 큐에 넣는 순간 동기 기록되며, 다음 로드 하이드레이션에서 지문 > IDB `updatedAt` 이면 IDB 구레코드를 채택하지 않고 합집합·최댓값으로 병합한다 |
 
-- **IndexedDB `de_audio_cache_v2`**(PR #57 · 이전 `de_audio_cache_v1` 은 새 DB 첫 open 시 백그라운드 삭제) > object store `audio`(keyPath `path`): MP3 Blob 영구 캐시. 조회 순서는 §3.1(IndexedDB → Storage → GitHub 상대경로 → TTS). 레코드의 `source`가 `storage`/`github` 중 어디서 받았는지 기록한다. (레거시 `dee-audio-db-v1` > `audioBlobs`는 더 이상 읽거나 쓰지 않지만 지우지 않는다.)
-- **IndexedDB `de_catalog_cache_v1`**(PR #27 · `src/utils/catalogCache.ts`) > object store `catalog`(out-of-line key) · 레코드 키 `expressions`: 표현 카탈로그 `ExpressionsCacheEnvelope` 1건(531항목 약 900KB). `localStorage` 5MB 벽 대신 IDB 에만 저장하며, `readCatalogEnvelope()`/`writeCatalogEnvelope()` 는 IDB 차단·프라이빗 브라우징에서도 예외 없이 null/false 를 돌려준다.
+- **IndexedDB `de_audio_cache_v2`**(PR #57 · 이전 `de_audio_cache_v1` 은 새 DB 첫 open 시 백그라운드 삭제) > object store `audio`(keyPath `path` · **P1-6 레코드 키 `v<AUDIO_URL_VERSION>:<path>`** · 레코드 `{path, relPath, blob, size, source, updatedAt, audioVersion}`): MP3 Blob 영구 캐시. `AUDIO_URL_VERSION` 이 오르면 구버전 키(`v<N>:…` · 버전 없던 레거시 `audio/…`)는 조회되지 않고 첫 open 뒤 백그라운드 커서로 정리된다(현재 버전·알 수 없는 키는 보존 · DB 이름 변경 불필요). 조회 순서는 §3.1(IndexedDB → Storage → GitHub 상대경로 → TTS). 레코드의 `source`가 `storage`/`github` 중 어디서 받았는지 기록한다. (레거시 `dee-audio-db-v1` > `audioBlobs`는 더 이상 읽거나 쓰지 않지만 지우지 않는다.)
+- **IndexedDB `de_catalog_cache_v1`**(PR #27 · `src/utils/catalogCache.ts`) > object store `catalog`(out-of-line key) · 레코드 키 `expressions`: 표현 카탈로그 `ExpressionsCacheEnvelope` 1건(603항목 약 1.28MB). `localStorage` 5MB 벽 대신 IDB 에만 저장하며, `readCatalogEnvelope()`/`writeCatalogEnvelope()` 는 IDB 차단·프라이빗 브라우징에서도 예외 없이 null/false 를 돌려준다.
+- **IndexedDB `de_progress_v1`**(PR #40 · `src/utils/progressCache.ts`) > object store `progress`(out-of-line key · `deck:en`·`deck:ja`·`deck:zh`·`dailyLog`): 학습 진도 권위 저장소. **P1-9** — 모든 IDB 읽기·쓰기를 단일 프로미스 큐로 직렬화하고 `readProgressSnapshot()` 은 대기 중 쓰기를 먼저 flush 한 뒤 읽는다. 쓰기 큐 적재 시 localStorage 미러 지문(`de_progress_mirror_ts_v1`)을 동기 기록해 강제 종료로 flush 되지 못한 변경을 다음 로드가 병합으로 살린다.
+- **학습 회고(Review · P1-8)**: `ReviewSheet` 는 `localStorage` 를 직접 읽지 않고 `useProgress`(단일 스토어)가 공급하는 `dailyLog` prop 과 `knownByDeck`/`leitnerByDeck` 으로 계산한 `masteredStats` prop 만 쓴다. `getMasteredStats(knownByDeck, leitnerByDeck, validKeys)` 는 정본 `expressions.json` 에 없는 id 를 집계에서 제외한다(P1-7).
 - **🧹 로컬캐시 초기화(`#menuClearCache`) 동작**: 더보기 메뉴를 닫고 토스트(`캐시를 비우고 새로고침합니다`) → `caches.keys()` 전부 삭제 → `navigator.serviceWorker.getRegistrations()` 전부 `unregister()` → `location.href`에 `_cb=<Date.now()>` 쿼리를 붙여 `location.replace()`(700ms 뒤). **`localStorage`(학습 기록·좋아요·설정·`de_expressions_cache_v1` 포함)와 IndexedDB(`de_audio_cache_v2` 오디오 캐시 · `de_catalog_cache_v1` 카탈로그 캐시 포함)는 지우지 않는다.** 페이지가 다시 로드되면 `sw.js`가 재등록된다.
 
 ---
@@ -447,7 +451,7 @@ python3 build.py          # 파일을 새로 쓰지 않는다 — 데이터 정�
 ```
 - Python 표준 라이브러리만 사용. React + Vite 전환(Step 5)으로 앱이 `data/daily-english-express_i18n.json` 을 Vite 번들·`?url` 로 읽고(PR #27 부터 `data/expressions.json` 은 closeBundle 복사본 정적 fetch), 바닐라 시절의 `js/daily-express-fallback.js` 내장 폴백 생성기는 폐기됐다.
 - 검사 내용: `data/expressions.json` 이 읽히고 `items` 가 비어 있지 않은지(트랙별 en/ja/zh 개수) · `audio/flip-book.mp3` 1개 존재(없으면 FAIL) · 학습 MP3 기대 수(표현 수 × 2)는 Firebase Storage 전용으로 보고(로컬 `audio/` 에 학습 MP3 가 없어도 통과 · PR #33) · `data/daily-english-express_i18n.json` 최소 스키마(`projectId == 'daily-english-express'`, `version`, `langs`, `strings` 각 언어).
-- 성공 출력: `OK build.py data check: data/expressions.json 531 items (en 165 · ja 314 · zh 52) · audio/flip-book.mp3 OK (UI 효과음 1개 유지) · 학습 MP3 1062개 기대(en 330 · ja 628 · zh 104) = Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 1062개 · Git 추적 금지) · data/daily-english-express_i18n.json v17 (ko/en/ja 248 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
+- 성공 출력: `OK build.py data check: data/expressions.json 603 items (en 189 · ja 338 · zh 76) · audioVersion 2 · audio/flip-book.mp3 OK (UI 효과음 1개 유지) · 학습 MP3 1206개 기대(en 378 · ja 676 · zh 152) = Firebase Storage daily-express/audio/** 전용 (로컬 학습 MP3 0개 · Git 추적 금지) · data/daily-english-express_i18n.json v21 (ko/en/ja 257 keys) — Vite bundles data/ directly (no fallback JS to regenerate)` (exit 0 · 로컬 학습 MP3 개수는 실행 기기에 따라 달라진다). 비정상이면 `FAIL build.py data check:` + 사유 출력 후 exit 1.
 - `scripts/sync_after_add.py` 4/4 단계와 07:00 아침 말씀 자동화가 그대로 호출할 수 있게 안전 점검기로 유지한다.
 
 ### 6.2 `scripts/generate_audio.py` (신경망 MP3, `edge-tts`) + `scripts/check_audio.py` (잘림·손상 가드 · PR #57)
@@ -470,7 +474,7 @@ python3 scripts/check_audio.py --source storage --only en:156              # Sto
 
 - 데이터 원천: `data/expressions.json`의 `items`를 `trackId`로 필터(없으면 레거시 `eng_expressions.json`/`jap_expressions.json`).
 - `clean_text`: 큰따옴표(`“ ” "`) 제거·trim. 영어 표현 `"86"`은 `"eighty-six"`으로 치환.
-- **증분 생성**: 파일이 있고 1,000바이트를 넘으면 건너뛴다. 다시 녹음하려면 `--force` 또는 해당 `.mp3`를 지우고 실행.
+- **증분 생성 + 텍스트 변경 감지(P1-5)**: 파일이 있고 1,000바이트를 넘어도 `audio/audio_manifest.json`(gitignore · 로컬 산출물)의 발화 지문 `hash = sha256(발화 텍스트 + voice + rate)[:16]` 이 기대 지문과 같을 때만 건너뛴다. 표현 `e`/예문 `x` 수정 · voice/rate 변경 · 지문 미기록이면 기존 파일이 있어도 자동 재합성하고 지문을 갱신한다. 교체가 있었으면 `audioVersion`·`AUDIO_URL_VERSION` 도 함께 +1 하라고 안내한다(자동 수정하지 않음). `--force` 는 지문과 무관하게 전부 재합성한다.
 - **잘림 가드(PR #57)**: 생성 직후 `scripts/check_audio.py` 기준 — ① ffprobe 길이 >= 0.8s ② `duration / len(spoken_text)` >= 트랙·종류별 하한(EN `-e/-ex` 0.035 · JA 0.08 · ZH 0.12) ③ `ffmpeg -v error -f null -` 디코딩 오류 0건 ④ 파일 > 1,000B. **미달이면 최대 3회 자동 재합성**, 그래도 미달이면 해당 파일을 남기지 않고 **exit 1**(업로드 차단). 성공한 파일만 최종 경로로 옮겨 생성 중 실패가 기존 정상 파일을 덮어쓰지 않는다.
 - 동시성 `asyncio.Semaphore(6)`(기본 6), 네트워크 오류 시 1회 추가 재시도, API 키 불필요(Edge 온라인 TTS) — 네트워크 필요.
 
@@ -501,6 +505,7 @@ python3 scripts/sync_firebase_media.py --dry-run    # 로컬 학습 MP3 계획 �
 python3 scripts/sync_firebase_media.py              # audio/** → Storage daily-express/audio/** (MD5 같으면 건너뜀 · 업로드 전 check_audio 가드 — 미달 파일은 업로드 차단 exit 1)
 ```
 - **PR #57 업로드 가드**: 실제 업로드 대상(`to_upload`)만 `scripts/check_audio.py` 기준으로 먼저 검사한다(업로드 0건이면 검사 0). 잘린/손상 MP3 는 Storage 에 올리지 않는다. 오디오 교체 후에는 앱 `AUDIO_URL_VERSION`과 `data/expressions.json` `audioVersion`을 함께 +1 해 캐시를 분리한다.
+- **P1-7 고아 MP3 가드**: `data/expressions.json` 기대 목록(표현 수 × 2)에 없는 로컬 MP3(고아)는 업로드에서 제외하고 목록만 보고한다(삭제하지 않음 · `flip-book.mp3` 는 허용).
 - Firestore 구조: `expressions/meta` `{version, schema, updatedAt, contentHash, itemCount, tracks:[{trackId, count, doc}]}` + `expressions/track_en`·`track_ja` `{trackId, count, contentHash, updatedAt, itemsJson}`. 트랙 JSON이 900 KB를 넘으면 `track_{id}_1`… 청크로 나뉜다.
 - 브라우저 읽기: 재방문(metaKey 동일) 1회, 변경 시 meta + 트랙 2개 = 최대 3회.
 - 필요한 보안 규칙: Storage `daily-express/{allPaths=**} allow read: if true; write: if false` · Firestore `expressions/{doc} allow read: if true; write: if false` (다른 컬렉션 규칙은 유지).
@@ -510,7 +515,7 @@ python3 scripts/sync_firebase_media.py              # audio/** → Storage daily
 ```bash
 python3 scripts/validate_deck.py [--audio-mode {storage,local,skip}] [--deep-audio] [--credentials <service-account.json>]
 ```
-위 §4의 7개 규칙을 검사. `--audio-mode` 기본값 `storage`(Firebase Storage `daily-express/audio/**` 객체 목록 1회 일괄 조회 — Admin SDK 우선, 자격 증명이 없으면 공개 list API로 이름만 확인하고 0바이트 검사 생략 경고), `local`은 로컬 `audio/` 존재 검사 + **PR #57 잘림·손상 가드(`scripts/check_audio.py`) 항상 실행**, `skip`은 JSON 스키마만 검사(오프라인/CI — 가드 미실행). `--deep-audio`(storage 모드 전용 · 느림)는 Storage 객체를 내려받아 같은 길이·디코딩 가드를 실행한다. 실패 시 트랙별 최대 20건 출력 + 종료 코드 1, Storage 목록 조회·ffmpeg 도구 실패 시 ERROR + 종료 코드 2.
+위 §4의 7개 규칙을 검사(P1-7 — 각 `cosSimilarity` edge 의 대상 key 가 정본 전체 `track:id` 에 없으면 `고아 edge — 대상 없음` 으로 보고). `--audio-mode` 기본값 `storage`(Firebase Storage `daily-express/audio/**` 객체 목록 1회 일괄 조회 — Admin SDK 우선, 자격 증명이 없으면 공개 list API로 이름만 확인하고 0바이트 검사 생략 경고), `local`은 로컬 `audio/` 존재 검사 + **PR #57 잘림·손상 가드(`scripts/check_audio.py`) 항상 실행**, `skip`은 JSON 스키마만 검사(오프라인/CI — 가드 미실행). `--deep-audio`(storage 모드 전용 · 느림)는 Storage 객체를 내려받아 같은 길이·디코딩 가드를 실행한다. 실패 시 트랙별 최대 20건 출력 + 종료 코드 1, Storage 목록 조회·ffmpeg 도구 실패 시 ERROR + 종료 코드 2.
 
 ### 6.6 i18n 검증 · RTDB 동기화 (`scripts/validate_i18n.py` · `scripts/sync_rtdb_i18n.py`)
 
@@ -519,7 +524,11 @@ python3 scripts/validate_i18n.py --project daily-english-express      # 스키�
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --bump --deploy --verify
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --diff      # 로컬 vs RTDB (같으면 exit 0)
 python3 scripts/sync_rtdb_i18n.py --project daily-english-express --verify    # 공개 REST GET HTTP 200·version·본문
+python3 scripts/sync_rtdb_i18n.py --project daily-english-express --deploy --force   # P1-10 단조 가드 해제(강제 PUT)
+python3 scripts/audit_orphans.py [--source {local,storage,none}] [--json-out out.json] # P1-7 고아 edge·고아 MP3 dry-run 리포트(읽기 전용 · 삭제 없음)
 ```
+
+- **P1-10 버전 단조 가드**: PUT 전에 공개 GET 으로 원격 `/i18n/{projectId}` 를 읽어 **원격 version ≥ 로컬 version 이면 `--force` 없이 거부**한다(정상 경로는 `--bump`). `--dry-run` 도 같은 가드를 적용하고, 원격 확인 자체가 실패(HTTP 오류)하면 빈 RTDB 로 간주하지 않고 배포를 중단한다.
 
 - RTDB 경로: `https://joshua-24f46-default-rtdb.asia-southeast1.firebasedatabase.app/i18n/daily-english-express` (공개 읽기 전용)
 - 인증: `GOOGLE_APPLICATION_CREDENTIALS` → `~/.config/firebase/joshua-24f46-adminsdk.json` (필요 패키지 `google-auth`, `requests`). 키·토큰 커밋 금지.

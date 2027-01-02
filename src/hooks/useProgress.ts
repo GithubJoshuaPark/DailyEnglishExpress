@@ -15,10 +15,13 @@ import type {
   TrackId,
 } from '../types/express';
 import {
+  PROGRESS_KEY_DAILY_LOG,
+  deckProgressKey,
   hasDailyLogData,
   hasDeckRecordData,
   queueDailyLogRecord,
   queueDeckProgressRecord,
+  readMirrorStamp,
   readProgressSnapshot,
 } from '../utils/progressCache';
 import type { DeckProgressRecord } from '../utils/progressCache';
@@ -278,6 +281,19 @@ function loadAllDeckLikes(): Record<TrackId, Set<string>> {
   return out;
 }
 
+/** P1-8 — 모든 덱의 알아요 집합·Leitner 를 localStorage 미러에서 동기로 읽는다(회고 mastered 통계용 단일 스토어). */
+function loadAllDeckKnown(): Record<TrackId, Set<string>> {
+  const out = {} as Record<TrackId, Set<string>>;
+  for (const d of DECK_ORDER) out[d] = new Set(loadIdList(DECK_META[d].knownKey, []));
+  return out;
+}
+
+function loadAllDeckLeitner(): Record<TrackId, LeitnerMap> {
+  const out = {} as Record<TrackId, LeitnerMap>;
+  for (const d of DECK_ORDER) out[d] = loadLeitner(DECK_META[d].leitnerKey);
+  return out;
+}
+
 /** 메모리 진도 → IDB `deck:en` / `deck:ja` 레코드 */
 function toDeckRecord(p: DeckProgress): DeckProgressRecord {
   return {
@@ -456,6 +472,10 @@ export interface UseProgressResult {
   likedIds: Set<string>;
   /** P1-4 — 덱별 좋아요 집합(현재 덱은 effective.liked · 타 덱은 하이드레이션/토글 파생) — 찾아보기 라벨·필터·하트 표시 공용 */
   likesByDeck: Record<TrackId, Set<string>>;
+  /** P1-8 — 덱별 알아요 집합(현재 덱은 effective.known · 타 덱은 하이드레이션/듣기 파생) — 회고 mastered 통계가 단일 스토어로 읽는다 */
+  knownByDeck: Record<TrackId, Set<string>>;
+  /** P1-8 — 덱별 Leitner 맵(현재 덱은 effective.leitner · 타 덱은 하이드레이션/듣기 파생) — 회고 mastered 통계 공용 */
+  leitnerByDeck: Record<TrackId, LeitnerMap>;
   leitner: LeitnerMap;
   quizHistory: QuizRecord[];
   listenCounts: ListenCountMap;
@@ -491,6 +511,9 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
   dailyLogRef.current = dailyLog;
   /** P1-4 — 타 덱 좋아요 파생 상태(localStorage 스냅샷이 아닌 반응형 상태로 찾아보기에 공급). */
   const [deckLikes, setDeckLikes] = useState<Record<TrackId, Set<string>>>(() => loadAllDeckLikes());
+  /** P1-8 — 타 덱 알아요·Leitner 파생 상태(회고 mastered 통계를 반응형 단일 스토어로 공급). */
+  const [deckKnown, setDeckKnown] = useState<Record<TrackId, Set<string>>>(() => loadAllDeckKnown());
+  const [deckLeitner, setDeckLeitner] = useState<Record<TrackId, LeitnerMap>>(() => loadAllDeckLeitner());
   const backfilledRef = useRef(false);
   const deckRef = useRef(deck);
   deckRef.current = deck;
@@ -527,6 +550,8 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       if (seq !== hydrateSeqRef.current || !snap) return;
       const now = Date.now();
       const nextDeckLikes: Record<TrackId, Set<string>> = {} as Record<TrackId, Set<string>>;
+      const nextDeckKnown: Record<TrackId, Set<string>> = {} as Record<TrackId, Set<string>>;
+      const nextDeckLeitner: Record<TrackId, LeitnerMap> = {} as Record<TrackId, LeitnerMap>;
       (DECK_ORDER as readonly TrackId[]).forEach((d) => {
         const isCurrent = d === targetDeck;
         const rec = snap.decks[d] ?? null;
@@ -535,7 +560,9 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
           isCurrent && progressRef.current.deck === d
             ? progressRef.current
             : loadDeckProgress(d, normItems);
-        const dirty = dirtyDecksRef.current.has(d);
+        /* P1-9 — 이번 세션의 미변경 로컬 변경(dirty) 또는 강제 종료로 flush 되지 못한 미러(지문 > IDB updatedAt)도 dirty 로 본다 */
+        const dirty =
+          dirtyDecksRef.current.has(d) || readMirrorStamp(deckProgressKey(d)) > (rec?.updatedAt ?? 0);
         let next: DeckProgress;
         let persist = false;
         if (hasDeckRecordData(rec)) {
@@ -556,6 +583,8 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
         }
         mirrorDeckProgressToLocalStorage(next);
         nextDeckLikes[d] = next.liked;
+        nextDeckKnown[d] = next.known;
+        nextDeckLeitner[d] = next.leitner;
         dirtyDecksRef.current.delete(d);
         if (persist) queueDeckProgressRecord(d, toDeckRecord(next));
         if (isCurrent && seq === hydrateSeqRef.current && deckRef.current === d) {
@@ -565,6 +594,9 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       });
       /* P1-4 — 하이드레이션으로 갱신된 모든 덱의 좋아요를 파생 상태에 반영 */
       setDeckLikes(nextDeckLikes);
+      /* P1-8 — 같은 하이드레이션 결과로 알아요·Leitner 파생 상태도 함께 갱신 */
+      setDeckKnown(nextDeckKnown);
+      setDeckLeitner(nextDeckLeitner);
     })();
   }, [deck, items]);
 
@@ -588,8 +620,10 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
       const rec = snap.dailyLog;
       const mem = dailyLogRef.current;
       const now = Date.now();
+      /* P1-9 — 미러(로컬 변경)가 IDB 레코드보다 새로우면 채택하지 않고 병합한다 */
+      const mirrorNewer = readMirrorStamp(PROGRESS_KEY_DAILY_LOG) > (rec?.updatedAt ?? 0);
       if (rec && hasDailyLogData(rec.log)) {
-        if (dailyLogDirtyRef.current) {
+        if (dailyLogDirtyRef.current || mirrorNewer) {
           const merged = mergeDailyLogMaps(mem, rec.log);
           dailyLogRef.current = merged;
           writeJson(DAILY_LOG_KEY, merged);
@@ -781,6 +815,10 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
         const synced: DeckProgress = { ...loadDeckProgress(target, []), updatedAt: Date.now() };
         dirtyDecksRef.current.add(target);
         queueDeckProgressRecord(target, toDeckRecord(synced));
+        /* P1-8 — 타 트랙 듣기 완료로 바뀐 좋아요·알아요·Leitner 를 파생 상태에도 즉시 반영 */
+        setDeckLikes((prev) => ({ ...prev, [target]: synced.liked }));
+        setDeckKnown((prev) => ({ ...prev, [target]: synced.known }));
+        setDeckLeitner((prev) => ({ ...prev, [target]: synced.leitner }));
       }
 
       return { count, becameSeen, becameKnown };
@@ -832,12 +870,24 @@ export function useProgress(deck: TrackId, items: ExpressionItem[]): UseProgress
     [deckLikes, effective.deck, effective.liked],
   );
 
+  /* P1-8 — 알아요·Leitner 도 같은 규칙(현재 덱 authoritative effective · 타 덱 하이드레이션 파생) */
+  const knownByDeck = useMemo<Record<TrackId, Set<string>>>(
+    () => ({ ...deckKnown, [effective.deck]: effective.known }),
+    [deckKnown, effective.deck, effective.known],
+  );
+  const leitnerByDeck = useMemo<Record<TrackId, LeitnerMap>>(
+    () => ({ ...deckLeitner, [effective.deck]: effective.leitner }),
+    [deckLeitner, effective.deck, effective.leitner],
+  );
+
   return {
     deck: effective.deck,
     seenIds: effective.seen,
     knownIds: effective.known,
     likedIds: effective.liked,
     likesByDeck,
+    knownByDeck,
+    leitnerByDeck,
     leitner: effective.leitner,
     quizHistory: effective.quizHistory,
     listenCounts: effective.listenCounts,

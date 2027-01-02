@@ -23,6 +23,10 @@ import type {
  *     미러로 계속 유지한다(지우지 않는다).
  *   · 쓰기는 100ms 디바운스로 슬라이스별 최신 값 하나만 모아 한 트랜잭션으로 기록하고,
  *     `pagehide` · `visibilitychange(hidden)` 에서 즉시 flush 한다.
+ *   · P1-9 — ① 모든 IDB 읽기·쓰기를 단일 프로미스 큐(`serializeIdbOp`)로 직렬화해 flush·하이드레이션 읽기 경합을 막고,
+ *     ② 쓰기 큐에 넣는 순간 localStorage 미러의 `updatedAt` 지문(`de_progress_mirror_ts_v1`)을 동기로 남겨
+ *     강제 종료로 flush 되지 못한 변경을 다음 로드의 하이드레이션이 IDB 구레코드로 되돌리지 않게 한다
+ *     (`readMirrorStamp(key) > rec.updatedAt` 이면 더티로 보고 합집합·최댓값 병합 후 다시 기록).
  *   · 어떤 실패(손상된 값 · 저장소 차단 · 용량 초과)에서도 예외를 던지지 않는다
  *     (읽기 null · 쓰기 false → 호출자 `useProgress` 는 localStorage 미러로 계속 동작).
  */
@@ -34,6 +38,8 @@ export const PROGRESS_KEY_DECK_JA = 'deck:ja';
 /** PR #48 — 3트랙 코어 확장: 중국어 덱 진도 슬라이스 */
 export const PROGRESS_KEY_DECK_ZH = 'deck:zh';
 export const PROGRESS_KEY_DAILY_LOG = 'dailyLog';
+/** P1-9 — localStorage 미러(동기 쓰기)가 IDB 보다 새것인지 판단하는 슬라이스별 updatedAt 지문 키. */
+export const PROGRESS_MIRROR_STAMP_KEY = 'de_progress_mirror_ts_v1';
 
 const IDB_OPEN_TIMEOUT_MS = 1500;
 const WRITE_DEBOUNCE_MS = 100;
@@ -43,6 +49,11 @@ const DECK_KEYS: Record<TrackId, string> = {
   ja: PROGRESS_KEY_DECK_JA,
   zh: PROGRESS_KEY_DECK_ZH,
 };
+
+/** P1-9 — 덱 슬라이스 IDB 키(`deck:en`·`deck:ja`·`deck:zh`) — 미러 지문 조회에 같은 키를 쓴다. */
+export function deckProgressKey(deck: TrackId): string {
+  return DECK_KEYS[deck];
+}
 
 export interface DeckProgressRecord {
   seen: string[];
@@ -276,7 +287,7 @@ function openProgressDb(): Promise<IDBDatabase | null> {
  *   · IDB 사용 가능 → `{ decks, dailyLog }` (레코드가 없는 슬라이스는 생략 · 손상된 레코드는 버린다)
  *   · IDB 불가(open 실패·차단·타임아웃·트랜잭션 오류) → null (호출자는 localStorage 미러 유지)
  */
-export async function readProgressSnapshot(): Promise<ProgressSnapshot | null> {
+async function readProgressSnapshotInternal(): Promise<ProgressSnapshot | null> {
   let db: IDBDatabase | null = null;
   try {
     db = await openProgressDb();
@@ -379,6 +390,64 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let flushChain: Promise<boolean> = Promise.resolve(true);
 let flushHooksInstalled = false;
 
+/** P1-9 — 진행 IDB 작업(읽기·쓰기)을 한 줄로 직렬화하는 프로미스 큐. */
+let idbOpChain: Promise<unknown> = Promise.resolve();
+
+function serializeIdbOp<T>(task: () => Promise<T>): Promise<T> {
+  const run = idbOpChain.then(task, task);
+  idbOpChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+/* P1-9 — localStorage 미러 지문(슬라이스별 updatedAt) — 강제 종료로 flush 되지 못한 변경을 다음 로드가 알아본다. */
+
+function readStampMap(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(PROGRESS_MIRROR_STAMP_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!isRecord(parsed)) return {};
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      const n = Number(value);
+      if (Number.isFinite(n) && n > 0) out[key] = Math.floor(n);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeMirrorStamp(key: string, updatedAt: unknown): void {
+  const n = Number(updatedAt);
+  if (!Number.isFinite(n) || n <= 0) return;
+  try {
+    const map = readStampMap();
+    map[key] = Math.max(map[key] || 0, Math.floor(n));
+    localStorage.setItem(PROGRESS_MIRROR_STAMP_KEY, JSON.stringify(map));
+  } catch {
+    /* 무시 — 지문 저장 불가 시에도 진행 기록은 그대로 동작한다 */
+  }
+}
+
+/** P1-9 — 슬라이스 키(`deck:en`·`deck:ja`·`deck:zh`·`dailyLog`)의 localStorage 미러 마지막 기록 시각(ms). 없으면 0. */
+export function readMirrorStamp(key: string): number {
+  return readStampMap()[key] || 0;
+}
+
+/**
+ * P1-9 — 권위 저장소(IndexedDB) 스냅샷 읽기.
+ * 대기 중인 쓰기를 먼저 flush 하고(직렬화 큐) 그 뒤 읽기를 같은 큐에 넣어
+ * flush·write 경합으로 오래된 레코드를 읽는 일을 막는다.
+ */
+export function readProgressSnapshot(): Promise<ProgressSnapshot | null> {
+  return flushProgressWrites()
+    .catch(() => false)
+    .then(() => serializeIdbOp(readProgressSnapshotInternal));
+}
+
 function scheduleFlush(): void {
   if (typeof window === 'undefined') {
     void flushProgressWrites();
@@ -416,11 +485,13 @@ function enqueue(key: string, value: unknown): void {
 /** 덱 진도 슬라이스(`deck:en` / `deck:ja` / `deck:zh`)를 IDB 쓰기 큐에 넣는다(100ms 디바운스). */
 export function queueDeckProgressRecord(deck: TrackId, record: DeckProgressRecord): void {
   enqueue(DECK_KEYS[deck], record);
+  writeMirrorStamp(DECK_KEYS[deck], record.updatedAt);
 }
 
 /** 일일 로그 슬라이스(`dailyLog`)를 IDB 쓰기 큐에 넣는다(100ms 디바운스). */
 export function queueDailyLogRecord(record: DailyLogRecord): void {
   enqueue(PROGRESS_KEY_DAILY_LOG, record);
+  writeMirrorStamp(PROGRESS_KEY_DAILY_LOG, record.updatedAt);
 }
 
 /**
@@ -436,7 +507,7 @@ export function flushProgressWrites(): Promise<boolean> {
   const batch = pendingWrites;
   pendingWrites = new Map();
   flushChain = flushChain
-    .then(() => writeEntries(batch))
+    .then(() => serializeIdbOp(() => writeEntries(batch)))
     .catch(() => false);
   return flushChain;
 }
